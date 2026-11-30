@@ -980,6 +980,20 @@ that the solve failed. `fail_on_diagnostic: ["nonconvergence"]` then grades
 the unit `inconclusive` — correct evidence policy for a bench that must not
 trust an operating point the first-line algorithm could not find.
 
+**[Annotated 2026-11-30 (issue #201): "kept in `repro-gmin/`" was true of
+the top rungs only. The three decks committed with this addendum are Sweep B
+and their logs stop at `True gmin stepping completed`; the lower rungs quoted
+here are Sweep A's, from a single-corner probe that was not committed. They
+are now: `repro-gmin/deck-sweepa-tt-m40-full.cir` (Sweep A, `tt`/-40 C, the
+96-`.meas` deck as `klt sim` generates it) and its `.log.txt` print the full
+ladder four times — dynamic gmin failed, true gmin failed, source stepping
+failed, transient op finished — the base row's four failures in the
+shunt-probe table below, and its 96 measurements equal the `issue-176`
+`tt`/-40 C unit's to the printed digits. One line the quote compresses out:
+`Warning: True gmin stepping failed` sits between `Starting true gmin
+stepping` and `Starting source stepping`. The quote is kept as written;
+this annotation is the correction.]**
+
 ### The node cause (floating wells), tested not assumed
 
 In the unpowered state (VCCD = VDDIO = 0 V), `PWM`/`PWE` connect to the
@@ -995,6 +1009,26 @@ land on different DC solutions: `v(pwm)` 4.57e-2 → 2.27e-3 V,
 `v(pwe)` 5.88e-2 → 1.34e-3 V, `v(gim)` 2.20e-2 → 4.47e-4 V — a 20x collapse
 in one 10 mV step. The floating-well subcircuit has multiple DC solutions,
 and that fold is what the homotopy ladder trips over.
+
+**[Annotated 2026-11-30 (issue #201): these six figures came from an
+uncommitted single-corner Sweep A probe — the `repro-gmin/` decks committed
+with this addendum are Sweep B (`VPSRC` 0.9–1.6 V) and print no well node, so
+nothing committed produced them. They are now reproduced by
+`repro-gmin/deck-sweepa-tt-m40-pari.cir` and its `.log.txt`: Sweep A,
+`tt`/-40 C, `.meas` set reduced to the single `par('…i(…)…')` line (the
+committed minimal trigger), wells printed through the sweep. Its rows at
+`VPSRC` 0.30 → 0.31 V read `v(pwm)` 4.575e-2 → 2.268e-3, `v(pwe)`
+5.885e-2 → 1.344e-3, `v(gim)` 2.201e-2 → 4.473e-4 V — the figures above to
+three digits. Where the fold lands depends on the deck form, not whether it
+lands: with the full 96-`.meas` set
+(`repro-gmin/deck-sweepa-tt-m40-full.cir`) the sweep is already on the other
+solution from 0.07 V, its fold being at 0.06 → 0.07 V (`v(pwm)` 7.59e-3 →
+3.84e-4), and by 0.31 V both decks sit on the same solution, within 0.05 %
+on all three nodes. In the `pari` log the solver restarts the operating
+point from scratch at 0.30 V (dynamic gmin failed, true gmin completed) and
+the next point drops solution — a mid-sweep restart as described above,
+caught in the act. The multiple-DC-solutions reading is unchanged. The
+paragraph above is kept byte-stable; this annotation is the correction.]**
 
 **Shunt probes** (diagnostic only; one probe per run label; inserted in a
 throwaway design copy, never the bench):
@@ -1077,6 +1111,21 @@ Aggregates identical to the `issue-167-f3` baseline: Sweep A `inconclusive`
 | Sweep B other 8 units | fail (limits) | fail (limits) — unchanged |
 | Ramp `tt`/125 C, `sf`,`ff`,`ss`/-40 C | inconclusive (gmin) | inconclusive (gmin) — unchanged |
 | Ramp `tt`,`fs`/-40 C, `sf`,`ff`,`fs`/125 C | pass | pass — unchanged |
+
+**[Annotated 2026-11-30 (issue #201): the pass row above omits `ss`/125 C,
+so the table accounts for 29 of the 30 units. That unit is `pass` in both
+runs (`ss/novdd/125C` in `results/issue-167-f3/summary-ramp.json` and
+`results/issue-176/summary-ramp.json`), so "unchanged" holds for it too and
+the aggregate sentence above (6 pass / 0 fail / 4 inconclusive) was already
+right. The ramp block complete:
+
+| Unit | Baseline `issue-167-f3` | This re-run `issue-176` |
+|---|---|---|
+| Ramp `tt`/125 C, `sf`,`ff`,`ss`/-40 C | inconclusive (gmin) | inconclusive (gmin) — unchanged |
+| Ramp `tt`,`fs`/-40 C, `sf`,`ff`,`ss`,`fs`/125 C | pass | pass — unchanged |
+
+10 ramp units; the Sweep A and Sweep B rows above were complete. The rows
+above are kept byte-stable; this annotation is the correction.]**
 
 **All 12 gmin units remain unresolved**: nothing in this addendum changes
 the graded bench, by design. The disposition — a DC path (bleeder or
