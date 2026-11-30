@@ -1365,8 +1365,8 @@ converged-unit maxima above.
 `gw_*_a` and are retired: `gt2_main_a`/`gt2_e0_a`/`gt2_e1a_a`/`gt2_e1b_a` are
 removed from both DC requests, and the committed results are left as they are.
 The two sets were one measurement under two names: `par()` expressions
-byte-identical, the same gate-to-well pair (`XMGT2A`'s gate and bulk are `GPA`
-and `WELL`, the nodes `gw_main_a` reads), and all 40 (`gt2_*`, `gw_*_a`) pairs
+byte-identical, the same node pair (`gt2_*` read `XMGT2A`'s drain-to-bulk, `GPA`
+and `WELL` — `XPA` and `WELL` on the emphasis slices — which are `XMSPA`'s gate and bulk, the nodes `gw_*_a` read), and all 40 (`gt2_*`, `gw_*_a`) pairs
 per sweep bit-identical in every committed run — the #178 summaries and the
 `issue-187/` and `issue-187-junction-reading/` reports. `XMGT2A`/`XMGT2B` are
 `pfet_g5v0d10v5`, so P4b's thin-oxide gate does not reach them, and nothing
@@ -1378,7 +1378,7 @@ unchanged. Each request goes from 88 to 84 `par()` cards against ngspice's
 |---|---|
 | Requests sha256[:16] | sweep-a `ebea37d81455f6bc`, sweep-b `ad84aea8a70477ed`, ramp `29376173700c081a` (unchanged) |
 | Requests last run | sweep-a `e6234c825af45fc0`, sweep-b `0e925608568e9d42` — the current requests plus exactly these four cards; evidence `results/issue-187-junction-reading/` |
-| Validation | `klt sim --dry-run` on both trimmed requests (klt 0.9.3.dev6168): `status: valid`, 10 units each, no warnings |
+| Validation | `klt sim --dry-run` on both trimmed requests (klt 0.9.3.dev6168): `status: valid`, 10 units each, `warnings: []` |
 
 The trimmed digests are re-bound by the next grid re-run, which the #202
 netlist change requires; this change does not launch one of its own. Until
