@@ -1481,13 +1481,15 @@ larger value.
   Sweep A and the ramp were resubmitted unchanged (`--wait-for-capacity 600
   --capacity-retries 4`); both then ran in 136 s and 55 s. The never-started
   ids `klt-sim-5b6d4be25c72` and `klt-sim-7a85086d37a8` are recorded in
-  `set-manifest-initial.json`; the fleet has no cancel, so if either ever
-  boots it is an orphan with no collector.
+  `set-manifest-initial.json`; the fleet has no cancel
+  (klayout-tools#4351, #8359), so if either ever boots it is an orphan
+  with no collector.
 - **`--attach` after `--batch-set` refuses the original request file.** The
   receipt a `--batch-set` writes records the sha256 of the *materialized*
   request, so `--attach` with the committed file fails the identity check
   ("not the request this job was submitted from… pass the original request
-  file") whenever `-o` points at the set's output directory. Pointing `-o`
+  file") whenever `-o` points at the set's output directory (observed with
+  klt 0.9.1; upstream klayout-tools#7088). Pointing `-o`
   at an empty directory sidesteps the check; that is how all three
   committed reports were collected.
 - **`batch_ngspice_init_unverified`.** The 0.9.3.dev client reports that the
