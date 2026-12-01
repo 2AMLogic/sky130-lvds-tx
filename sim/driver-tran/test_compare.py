@@ -175,6 +175,26 @@ class PairingTests(unittest.TestCase):
         self.assertIsNone(after["power_mw"])
         self.assertEqual(result["per_leg"]["after"]["failed_steps"], 1)
 
+    def test_all_failed_leg_reports_null_eye_minima_and_corners(self):
+        report = read_json(BEFORE)
+        for corner in report["corners"]:
+            corner["steps"] = [{"name": "seq", "kind": "tran", "status": "failed"}]
+        with tempfile.TemporaryDirectory() as tmp:
+            mutated = Path(tmp) / "mutated.json"
+            mutated.write_text(json.dumps(report))
+            result = self.run_compare(mutated)
+        after = result["per_leg"]["after"]
+        self.assertEqual(after["failed_steps"], 75)
+        self.assertIsNone(after["min_eye_height_v"])
+        self.assertIsNone(after["min_eye_height_corner"])
+        self.assertIsNone(after["min_eye_width_s"])
+        self.assertIsNone(after["min_eye_width_corner"])
+        before = result["per_leg"]["before"]
+        self.assertEqual(before["min_eye_height_v"], 0.1011621)
+        self.assertEqual(before["min_eye_height_corner"], "sf/-40C/1.62/2.97")
+        self.assertEqual(before["min_eye_width_s"], 9.08285e-10)
+        self.assertEqual(before["min_eye_width_corner"], "sf/-40C/1.62/2.97")
+
     def test_renamed_step_grades_when_matched_and_fails_on_mismatch(self):
         req = read_json(HERE / "request-1g.json")
         req["analysis_steps"][0]["name"] = "tran_seq"
