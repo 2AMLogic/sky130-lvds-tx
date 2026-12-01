@@ -1473,7 +1473,7 @@ six corrected" column of issue #202 to every printed digit:
 | Sweep | Pass | Fail | Inconclusive | Aggregate |
 |---|---|---|---|---|
 | A, pads together (November 26 → now) | 2 → **3** | 1 → 1 | 7 → **6** | `inconclusive` (unchanged) |
-| B, differential (November 26 → now) | 0 → 0 | 5 → 5 | 5 → 5 | `fail` (unchanged) |
+| B, differential (November 26 → now) | 0 → 0 | 5 → 5 | 5 → 5 | `fail` on every converged unit; report status `inconclusive` (unchanged) |
 | ramp (November 25 → now) | 7 → **8** | 0 → 0 | 3 → **2** | `inconclusive` (unchanged) |
 
 Per-corner status is identical at 28 of 30 units. The two that moved are
