@@ -115,11 +115,11 @@ record**, produced by the regeneration command below. Never hand-edit it.
     declared (the DR-008 floating well and the pad-pair substrate are not
     claimed); see [`verification/README.md`](../verification/README.md#t1-item-11-power-delivery-klt-erc-supply-spec).
   - **Item 10 (repo hygiene)** is cited for both partitions. It cites
-    [`verification/signoff/evidence/item-10-repo-hygiene-r23.json`](../verification/signoff/evidence/item-10-repo-hygiene-r23.json),
+    [`verification/signoff/evidence/item-10-repo-hygiene-r24.json`](../verification/signoff/evidence/item-10-repo-hygiene-r24.json),
     produced by `klt signoff --attest 10` from
     [`verification/signoff/item-10-inventory.json`](../verification/signoff/item-10-inventory.json)
-    Revision 23 binds the workflow whose item 1 (analog) step checks the r6
-    envelope (issue #202). Earlier envelopes remain available.
+    Revision 24 binds the workflow whose item 1 (analog) step checks the r6 envelope
+    and whose item 10 step checks r24 (issue #202). Earlier envelopes remain available.
     The original r19 filename holds the version from #195 on main. The other
     r19 envelopes came from [#175](../verification/signoff/evidence/item-10-repo-hygiene-r19-issue-167.json)
     and [#187](../verification/signoff/evidence/item-10-repo-hygiene-r19-issue-178.json).
@@ -185,7 +185,7 @@ KLT="uvx --from klayout-tools==0.9.1 klt"
 $KLT signoff --attest 9 --inventory verification/signoff/item-9-inventory.json \
              -o verification/signoff/evidence/item-9-testbenches-r10.json   # runs the cold start using KLT_SIM_BACKEND
 $KLT signoff --attest 10 --inventory verification/signoff/item-10-inventory.json \
-             -o verification/signoff/evidence/item-10-repo-hygiene-r23.json
+             -o verification/signoff/evidence/item-10-repo-hygiene-r24.json
 # if the inventory changed, copy its sha256 (provenance.input.content_hash) into the manifest
 $KLT signoff --attest 1 --inventory verification/signoff/item-1-analog-inventory.json \
              -o verification/signoff/evidence/item-1-analog-design-sources-r6.json
