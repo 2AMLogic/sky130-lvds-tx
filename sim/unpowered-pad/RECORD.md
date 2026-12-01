@@ -1557,3 +1557,61 @@ larger value.
   sim/unpowered-pad/request-ramp.json --wait-for-capacity 600 --capacity-retries 4
   -o <outdir> --report-out <path>`; exit 4 (`inconclusive`) is the expected
   envelope code.
+
+## Addendum 2026-12-01 — correction: the November 30 addendum's item-10 envelope is `r24`, not `r23` (issue #215)
+
+**Append-only.** Everything above stays as written, including the sentence
+being corrected. This section changes no verdict, no measurement, no digest
+and no `spec/` text; it re-points one stale prose pointer, so an auditor
+following this record checks the envelope the tree actually binds.
+
+### What is superseded
+
+The November 30 addendum (issue #202), under "What changed in the netlist",
+says "Item 1 analog is re-attested as `r6` and item 10 as `r23` (the CI
+workflow's `--check` target moved to r6)". Two things in that sentence are
+corrected here:
+
+- **Item 10's envelope of record is `r24`, not `r23`.** The binding of record
+  is `verification/signoff/evidence/item-10-repo-hygiene-r24.json`, named by
+  both `manifests/sky130-lvds-tx.json` (`evidence["10"].file`) and the
+  item-10 `--check` line of `.github/workflows/signoff.yml`, and it is what
+  CI re-attests against. Re-derived at this addendum's base commit `462ee76`
+  (merge of #213): `klt signoff --attest 10 --inventory
+  verification/signoff/item-10-inventory.json --check
+  verification/signoff/evidence/item-10-repo-hygiene-r24.json` reports
+  `status: match`, `fresh_status: pass`. The same command against `r23`
+  reports `status: drifted`, on `attestation.checks.0.content_hash` for
+  `.github/workflows/signoff.yml` (committed `e84a9a48…`, fresh
+  `1aac8a1b…`), so the `r23` pointer resolves to a file, but to a
+  superseded envelope.
+- **The parenthetical covered item 1 only.** "The CI workflow's `--check`
+  target moved to r6" is true of item 1 analog and says nothing about item
+  10; the item-10 `--check` target moved as well, from `r22` to `r24`.
+
+### Why the pointer went stale
+
+`r23` was the fresh item-10 envelope when the sentence was written
+(`fb3d3ca`): the manifest already named it, while the workflow's `--check`
+line still named `r22`. The item-10 inventory
+(`verification/signoff/item-10-inventory.json`) covers
+`.github/workflows/signoff.yml` itself, so each edit of that file invalidates
+the envelope that names it, and it was edited twice more before #213 merged.
+`26f7556` pointed the workflow's `--check` at `r23` to match the manifest,
+which invalidated `r23`; `ce6116c` then re-attested item 10 as `r24` and
+bound both the manifest and the workflow to it. The sentence was not re-read
+after the second re-attestation.
+
+### What this does not change
+
+Item 1 analog is still `r6`
+(`verification/signoff/evidence/item-1-analog-design-sources-r6.json`), as
+the November 30 addendum says. The DUT closure, the verdicts and every digest
+in that addendum were re-derived against the committed reports and are
+unaffected: none of them names the item-10 envelope. No re-attestation and
+no grid re-run was needed for this correction, because
+`sim/unpowered-pad/RECORD.md` is in no signoff inventory (item 10 inventories
+`README.md`, `LICENSE`, `spec/README.md`, `.github/workflows/signoff.yml` and
+`verification/signoff/check-verdict-record.sh`), so this edit leaves the
+`r24` envelope and the verdict of record fresh: `pnpm check:signoff` under
+the pinned klt 0.9.1 reports "Committed signoff record is fresh."
