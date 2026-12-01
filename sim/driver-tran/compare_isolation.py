@@ -12,8 +12,9 @@ power, so a missing supporting measurement grades that metric inconclusive
 instead of passing on the derived card and a step that did not run cleanly
 grades everything from absent evidence. The per-edge durations paired for
 the deltas are each E5 card's own value, which the grader leaves unmodified
-for every edge it does not call missing. By default both legs share
-request-1g.json and stim_meta_1g.json so only design/lvds_tx_analog.spice
+for every edge it does not call missing. By default both legs share the
+archived r2 request, results/r2/fleet-attempt/request-1g.json (the bytes both
+legs' receipts hash), and stim_meta_1g.json so only design/lvds_tx_analog.spice
 differs; a re-phased after leg passes its own --request and --meta while
 --before-request and --before-meta stay on the before leg's inputs.
 
@@ -86,9 +87,10 @@ def main(argv=None):
     ap.add_argument("after_report")
     ap.add_argument("out_json")
     here = Path(__file__).resolve().parent
-    ap.add_argument("--before-request", default=str(here / "request-1g.json"),
+    r2_request = str(here / "results/r2/fleet-attempt/request-1g.json")
+    ap.add_argument("--before-request", default=r2_request,
                     help="before-leg request (expected cards and canonical hash)")
-    ap.add_argument("--request", default=str(here / "request-1g.json"),
+    ap.add_argument("--request", default=r2_request,
                     help="after-leg request (expected cards and canonical hash); "
                          "pass the re-phased variant for a re-phased after leg")
     ap.add_argument("--before-meta", default=str(here / "stim_meta_1g.json"))

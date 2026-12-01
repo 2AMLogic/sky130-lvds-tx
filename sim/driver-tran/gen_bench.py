@@ -147,13 +147,6 @@ def gate_pairs(bits, ui, tsamp, want, tstop):
     return pairs
 
 
-def window_pairs(ui, tstop):
-    """Measurement-window gate: 1 during [128*UI, 255*UI)."""
-    w0, w1, ramp = 128 * ui, 255 * ui, 1e-12
-    return [(0.0, 0), (w0 - ramp, 0), (w0, 1), (w1, 1), (w1 + ramp, 0),
-            (tstop, 0)]
-
-
 def write_stim(rate, bits, ui, te, tsamp, tstop):
     lines = [
         "* Ideal-source PRBS-7 stimulus and measurement strobe gates for the",
@@ -169,7 +162,7 @@ def write_stim(rate, bits, ui, te, tsamp, tstop):
         "* Bit i occupies [(i+1)*UI, (i+2)*UI); even bits on D0, odd bits on D1;",
         "* data lines update at (idx+0.5)*UI, 0.25 UI off each capture edge.",
         f"* Strobes: bit i sampled at (i+1.5)*UI + {fmt_t(tsamp)} s (s1 gates",
-        "* 1-bits, s0 gates 0-bits); sw gates the measurement window",
+        "* 1-bits, s0 gates 0-bits); the measurement window is",
         f"* [{fmt_t(128*ui)}, {fmt_t(255*ui)}] s. Gate fills are +-5 V so the",
         "* vecmin/vecmax reductions in the request are ramp-robust.",
         "",
@@ -178,7 +171,6 @@ def write_stim(rate, bits, ui, te, tsamp, tstop):
         "VPCLK pclk  0 " + pwl(clock_pairs(ui, te, tstop)),
         "VS1   s1    0 " + pwl(gate_pairs(bits, ui, tsamp, 1, tstop)),
         "VS0   s0    0 " + pwl(gate_pairs(bits, ui, tsamp, 0, tstop)),
-        "VSW   sw    0 " + pwl(window_pairs(ui, tstop)),
         "*",
         "* Ideal rail-tracking drivers for the DUT inputs (DR-007: ideal).",
         "BD0   d0    0 V = v(vccd)*v(p0)",
@@ -435,7 +427,7 @@ def base_options():
         "node_voltage_bounds": {"min": -0.5, "max": 4.0},
         "save_vectors": [
             "v(padp)", "v(padn)", "v(vccd)", "v(vddio)",
-            "v(s1)", "v(s0)", "v(sw)", "i(vvccd)", "i(vvddio)",
+            "v(s1)", "v(s0)", "i(vvccd)", "i(vvddio)",
         ],
     }
 
@@ -461,27 +453,6 @@ def write_requests(rate, bits, ui, tsamp, p, control_corner, control_cap,
         json.dump(main, f, indent=1)
         f.write("\n")
 
-    proc, temp, vccd, vddio = control_corner
-    control = {
-        "netlist": main["netlist"],
-        "netlist_source": main["netlist_source"],
-        "models": main["models"],
-        "corners": {
-            "process": [proc],
-            "temperature_c": [temp],
-            "supply_v": {"VVCCD": [vccd], "VVDDIO": [vddio]},
-        },
-        "analysis_steps": [
-            {"name": "ref", "analysis": dict(tran),
-             "alter": {"CLP": control_ref_cap, "CLN": control_ref_cap},
-             "measurements": m},
-            {"name": "ctl", "analysis": dict(tran), "reset": True,
-             "alter": {"CLP": control_cap, "CLN": control_cap},
-             "measurements": m},
-        ],
-        "options": base_options(),
-        "batch": {"capacity_wait_s": 600},
-    }
     # Nominal TT capture. Waveforms are refused with analysis_steps and
     # `intermediate` cards need steps, so it takes two requests over one corner:
     # the bit-order check (steps, extended observers) and a scalar-analysis
@@ -505,7 +476,28 @@ def write_requests(rate, bits, ui, tsamp, p, control_corner, control_cap,
         json.dump(wave, f, indent=1)
         f.write("\n")
 
+    proc, temp, vccd, vddio = control_corner
     if rate == "400m":
+        control = {
+            "netlist": main["netlist"],
+            "netlist_source": main["netlist_source"],
+            "models": main["models"],
+            "corners": {
+                "process": [proc],
+                "temperature_c": [temp],
+                "supply_v": {"VVCCD": [vccd], "VVDDIO": [vddio]},
+            },
+            "analysis_steps": [
+                {"name": "ref", "analysis": dict(tran),
+                 "alter": {"CLP": control_ref_cap, "CLN": control_ref_cap},
+                 "measurements": m},
+                {"name": "ctl", "analysis": dict(tran), "reset": True,
+                 "alter": {"CLP": control_cap, "CLN": control_cap},
+                 "measurements": m},
+            ],
+            "options": base_options(),
+            "batch": {"capacity_wait_s": 600},
+        }
         with open("request-control.json", "w") as f:
             json.dump(control, f, indent=1)
             f.write("\n")
