@@ -156,19 +156,26 @@ above is left as written; this section says how to read it.
   (`pfet_01v8`, `nfet_01v8`) in the unpowered state: the
   **gate-referenced pairs** (gate to source, gate to drain, gate to
   bulk) and the **channel pair** (drain to source).
-- **Row-P4a quantities, graded by forward bias only.** The
-  **drain-bulk and source-bulk pairs** of the same devices. They are
-  the junctions row P4a grades, at ≤ 0.3 V forward per device, and
-  they carry no magnitude limit under P4b. A reverse-biased junction
-  reports a negative forward bias and passes; a magnitude above 1.98 V
-  on such a pair is not a P4b miss. This includes the bottom NMOS
-  switch's n+ drain-to-p-substrate junction.
+- **Junction pairs, graded by forward bias only.** The **drain-bulk and
+  source-bulk pairs** of the same devices are junctions, not oxide
+  stress. They carry no magnitude limit under P4b: a reverse-biased
+  junction reports a negative forward bias and passes, and a magnitude
+  above 1.98 V on such a pair is not a P4b miss. The unpowered-pad bench
+  grades them as junction measurements at ≤ 0.3 V forward, classed
+  p+/n-well, n-well/p-substrate or n+/p-substrate in
+  `sim/unpowered-pad/RECORD.md`. Row P4a's text names only the first two
+  classes, and its device list in `target-spec.md` names the top switches
+  but not the bottom NMOS switches, so the n+/p-substrate pairs (the
+  bottom NMOS switch's n+ drain-to-p-substrate junction, the ESD diode
+  anode, the ESD NMOS drain) are not yet named by P4a. Widening P4a's
+  enumeration is a change to ratified row text and is **remaining work,
+  not made here**.
 - **Why the reading matters.** The bottom switch's drain is the pad and
   its bulk is the substrate at VSSIO, so with a pad driven to 2.4 V that
   pair is 2.400 V by construction and no tracking arrangement can
   reduce it: under a literal reading P4b could never pass. The junction
-  is reverse-biased there (forward bias −2.4 V), which is what P4a
-  grades.
+  is reverse-biased there (forward bias −2.4 V), which is what the
+  forward-bias junction grading reads.
 - **Unchanged.** The numeric limits (1.98 V, 0.3 V, ±1 mA), the
   well-tracking and gate-tracking criteria of P4b, the wording of rows
   P4 and P4a, and the powered-state statement of the 1.98 V terminal
@@ -180,5 +187,5 @@ The reading is the one the unpowered-pad bench already draws in
 `sim/unpowered-pad/tb_unpowered.spice` (its row-P4b "worst thin-oxide
 terminal pair" comment): gate-referenced and drain-source pairs are the
 P4b stress readings, and drain-bulk and source-bulk pairs are reported as
-the row-P4a junction measurements. The amendment makes the spec say what
+junction measurements. The amendment makes the spec say what
 the bench grades; it changes no bench, request or recorded result.
