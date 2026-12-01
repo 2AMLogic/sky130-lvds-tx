@@ -34,17 +34,17 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "verification/signoff/evidence/item-1-analog-design-sources-r5.json",
+        "file": "verification/signoff/evidence/item-1-analog-design-sources-r6.json",
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:715b9c7c68a4b3471cba336169662eef6325c821be2f89cfb6dfabfeea5c45b0",
+        "content_hash": "sha256:4b7bf4fd789a3487d3838e27215c73d80bdb87a7d547215ee87ab1dbb227a0be",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
           "t1_item": 1,
           "path": null,
-          "content_hash": "sha256:715b9c7c68a4b3471cba336169662eef6325c821be2f89cfb6dfabfeea5c45b0",
+          "content_hash": "sha256:4b7bf4fd789a3487d3838e27215c73d80bdb87a7d547215ee87ab1dbb227a0be",
           "input_verified": true,
           "members": [
             {
@@ -84,7 +84,7 @@
                 "path": "design/driver/driver.spice",
                 "scope": "repo"
               },
-              "content_hash": "sha256:a8972a3e2c18c48919db8b1ac439aff795b9e2cf088dc8d81de34613b90bddb5",
+              "content_hash": "sha256:74661ac9a742a5d28620ee9c9f00796a91e5f7d34d88bbc3a6fd9a4620ce7ec2",
               "status": "verified"
             },
             {
@@ -116,7 +116,7 @@
                 "path": "design/driver/drv_slice.sch",
                 "scope": "repo"
               },
-              "content_hash": "sha256:e81ba16da1958a0cb4fa4f4b093842a2cb40328d6cf3e8c6f7f724b07183a6f1",
+              "content_hash": "sha256:c01ce0ee3389a835c2cb0e97e116a20d64a86d650881583c011c6da4b1f47243",
               "status": "verified"
             },
             {
@@ -140,7 +140,7 @@
                 "path": "design/lvds_tx_analog.spice",
                 "scope": "repo"
               },
-              "content_hash": "sha256:68c53c0f80b2a1b48eb59d6526e2b721953068c3be7e668068d61cc5ae292eee",
+              "content_hash": "sha256:4acd14d642313a0e54a986801f776abf8617e2f8f8707a85ede738d54aa60c4f",
               "status": "verified"
             },
             {
@@ -865,7 +865,7 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "verification/signoff/evidence/item-10-repo-hygiene-r22.json",
+        "file": "verification/signoff/evidence/item-10-repo-hygiene-r24.json",
         "command": null,
         "kind": "generic",
         "check_status": "pass",
@@ -903,7 +903,7 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "verification/signoff/evidence/item-10-repo-hygiene-r22.json",
+        "file": "verification/signoff/evidence/item-10-repo-hygiene-r24.json",
         "command": null,
         "kind": "generic",
         "check_status": "pass",
