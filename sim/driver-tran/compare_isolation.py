@@ -14,9 +14,11 @@ grades everything from absent evidence. The per-edge durations paired for
 the deltas are each E5 card's own value, which the grader leaves unmodified
 for every edge it does not call missing. By default both legs share the
 archived r2 request, results/r2/fleet-attempt/request-1g.json (the bytes both
-legs' receipts hash), and stim_meta_1g.json so only design/lvds_tx_analog.spice
-differs; a re-phased after leg passes its own --request and --meta while
---before-request and --before-meta stay on the before leg's inputs.
+legs' receipts hash); the before leg's metadata is pinned to the r2
+stim_meta_1g.json archived beside it while the after leg's is the live
+stim_meta_1g.json, so only design/lvds_tx_analog.spice differs; a re-phased
+after leg passes its own --request and --meta while --before-request and
+--before-meta stay on the before leg's archived inputs.
 
 Usage:
   compare_isolation.py BEFORE_REPORT AFTER_REPORT OUTPUT_JSON
@@ -42,6 +44,12 @@ PS = 1e-12
 # The step grader calls absent evidence "missing"; the pairing keeps its
 # existing "inconclusive" label for it.
 ROW_STATUS = {"pass": "pass", "fail": "fail", "missing": "inconclusive"}
+
+HERE = Path(__file__).resolve().parent
+R2_FLEET = HERE / "results/r2/fleet-attempt"
+R2_REQUEST = R2_FLEET / "request-1g.json"
+R2_META = R2_FLEET / "stim_meta_1g.json"
+LIVE_META = HERE / "stim_meta_1g.json"
 
 
 def load_report(path):
@@ -86,15 +94,17 @@ def main(argv=None):
     ap.add_argument("before_report")
     ap.add_argument("after_report")
     ap.add_argument("out_json")
-    here = Path(__file__).resolve().parent
-    r2_request = str(here / "results/r2/fleet-attempt/request-1g.json")
+    r2_request = str(R2_REQUEST)
     ap.add_argument("--before-request", default=r2_request,
                     help="before-leg request (expected cards and canonical hash)")
     ap.add_argument("--request", default=r2_request,
                     help="after-leg request (expected cards and canonical hash); "
                          "pass the re-phased variant for a re-phased after leg")
-    ap.add_argument("--before-meta", default=str(here / "stim_meta_1g.json"))
-    ap.add_argument("--meta", default=str(here / "stim_meta_1g.json"))
+    ap.add_argument("--before-meta", default=str(R2_META),
+                    help="before-leg stimulus metadata; pinned to the archived "
+                         "r2 meta like --before-request")
+    ap.add_argument("--meta", default=str(LIVE_META),
+                    help="after-leg stimulus metadata (the live bench's)")
     ap.add_argument("--before-desc",
                     default="results/r2/fleet-attempt/report-1g.json.gz "
                             "(#168 fleet run, netlist e27999f)")

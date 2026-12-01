@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest import mock
 
 from compare_isolation import main as compare_main
 from summarize import read_json
@@ -63,6 +64,23 @@ class PairingTests(unittest.TestCase):
         self.assertFalse(result["pairing"]["shared_request"])
         self.assertEqual(result["pairing"]["sample_phase_s"],
                          {"before": 3.6e-10, "after_409ps": 4.09e-10})
+
+    def test_before_leg_phase_is_pinned_to_the_archived_r2_meta(self):
+        # Stand in for a re-phased live bench (gen_bench.py --sample-phase-ps
+        # 409 run in sim/driver-tran/): the live default meta now says 409 ps.
+        # Self-paired on defaults, the before leg must keep reporting the
+        # archived r2 phase beside its pinned request hash, never the live one.
+        with tempfile.TemporaryDirectory() as tmp:
+            out_path = Path(tmp) / "out.json"
+            with mock.patch("compare_isolation.LIVE_META",
+                            REPHASE_DIR / "stim_meta_1g.json"):
+                compare_main([str(BEFORE), str(BEFORE), str(out_path)])
+            result = json.loads(out_path.read_text())
+        before_receipt = read_json(HERE / "results/r2/fleet-attempt/batch-receipt-1g.json")
+        self.assertEqual(result["pairing"]["request_sha256"]["before"],
+                         before_receipt["request_sha256"])
+        self.assertEqual(result["pairing"]["sample_phase_s"],
+                         {"before": 3.6e-10, "after": 4.09e-10})
 
     def test_synthetic_edge_and_height_changes_are_counted(self):
         report = read_json(BEFORE)
