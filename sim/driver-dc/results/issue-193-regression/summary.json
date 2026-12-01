@@ -1,0 +1,2002 @@
+{
+  "bench": "sim/driver-dc",
+  "what": "V_OD and V_OS of the committed `driver` subcircuit in both static data states, pre-emphasis disabled, over the G75 PVT grid. DC only.",
+  "simulated": true,
+  "measured_in_silicon": false,
+  "spec_status": "PROPOSED",
+  "closes_no_spec_row": true,
+  "closes_no_spec_row_reason": "E1-E4 are statistical rows (G75 + local-mismatch Monte Carlo). The Monte Carlo is out of scope here, and E4's V_OS(PP) half is transient, so no row is closed by this bench.",
+  "repo_base_commit": "1ca8d7eafa8bd3fc792910b6f20cccc1801bdb83",
+  "run": {
+    "issue": 193,
+    "results_dir": "sim/driver-dc/results/issue-193-regression",
+    "dut_change": "XMPS bulk wired to the floating well XMPW (PR #187, 272f5ab); the only functional line that differs from results/issue-178-regression's driver.spice",
+    "request_sha256": "720db9bc886823aaea6c73243087fff9f5d0c2c4e2623f79a922076a195d1447",
+    "request_note": "request.json unchanged; the same request bytes produced results/issue-178-regression",
+    "any_miss_set_identical_to": [
+      "results/issue-167-regression (PR #175 baseline, driver.spice 5f008c90...)",
+      "results/issue-178-regression (PR #187, driver.spice 7f862a88...)"
+    ]
+  },
+  "grid": {
+    "name": "G75",
+    "conditions": 75,
+    "process": [
+      "tt",
+      "ff",
+      "ss",
+      "sf",
+      "fs"
+    ],
+    "temperature_c": [
+      -40,
+      27,
+      125
+    ],
+    "supply_pairs_vccd_vddio": [
+      [
+        1.62,
+        2.97
+      ],
+      [
+        1.8,
+        3.3
+      ],
+      [
+        1.98,
+        3.63
+      ],
+      [
+        1.62,
+        3.63
+      ],
+      [
+        1.98,
+        2.97
+      ]
+    ]
+  },
+  "stimulus": {
+    "iref_a": 5.43e-05,
+    "iref_rule": "chosen once at tt/27 C/1.80 V/3.30 V as the 0.1 uA step whose V_OD lands on the 350 mV E1 design nominal (349.98 mV), then frozen across all 75 conditions",
+    "vcmref_v": 1.25,
+    "vcmref_note": "ideal external reference (DR-007)",
+    "en": "VCCD (driver enabled)",
+    "em0_em1": "0 V (pre-emphasis disabled)",
+    "gate_drive": "0 V / VCCD, both gates of a side on one node, tracks VCCD",
+    "load_ohm": 100,
+    "load_note": "differential, across the two outputs",
+    "measured_at": "pad node",
+    "measured_at_note": "the corrected pad_cell (cd0c89a, PR #108) is instantiated on all four output nodes behind ideal 0 V ammeters (issue #116). pad_cell is a shunt-only network with no series element, so the driver output and the pad are the same node; the graded expressions read those nodes unchanged. The shunt current itself is measured by two ungraded diagnostic observers (ishunt_p1, ishunt_n1). Pre-#116 this field said \"driver output\" with the cell deliberately omitted."
+  },
+  "limits_v": {
+    "v_od": [
+      0.247,
+      0.454
+    ],
+    "v_os": [
+      1.125,
+      1.375
+    ],
+    "v_os_reg": [
+      1.175,
+      1.325
+    ],
+    "dv": [
+      -0.05,
+      0.05
+    ]
+  },
+  "results": {
+    "conditions_total": 75,
+    "conditions_all_rows_pass": 51,
+    "conditions_with_any_miss": 24,
+    "errored": 0,
+    "inconclusive": 0,
+    "per_row_pass_count": {
+      "E1": 60,
+      "E2_window": 62,
+      "E2_regulation_band": 62,
+      "E3": 75,
+      "E4_dc_half": 75
+    },
+    "v_od_state1_v": {
+      "min": 0.117134,
+      "max": 0.3685868
+    },
+    "v_os_state1_v": {
+      "min": 1.247141,
+      "max": 2.482242
+    },
+    "abs_delta_v_od_max_v": 1.603219e-05,
+    "abs_delta_v_os_max_v": 6.63243e-05,
+    "any_miss_corner_ids": [
+      "tt/VVCCD=1.620_VVDDIO=2.970V/-40C",
+      "tt/VVCCD=1.620_VVDDIO=2.970V/125C",
+      "tt/VVCCD=1.620_VVDDIO=3.630V/125C",
+      "tt/VVCCD=1.980_VVDDIO=2.970V/-40C",
+      "ss/VVCCD=1.620_VVDDIO=2.970V/-40C",
+      "ss/VVCCD=1.620_VVDDIO=2.970V/27C",
+      "ss/VVCCD=1.620_VVDDIO=2.970V/125C",
+      "ss/VVCCD=1.800_VVDDIO=3.300V/125C",
+      "ss/VVCCD=1.620_VVDDIO=3.630V/27C",
+      "ss/VVCCD=1.620_VVDDIO=3.630V/125C",
+      "ss/VVCCD=1.980_VVDDIO=2.970V/-40C",
+      "ss/VVCCD=1.980_VVDDIO=2.970V/27C",
+      "sf/VVCCD=1.620_VVDDIO=2.970V/-40C",
+      "sf/VVCCD=1.620_VVDDIO=2.970V/27C",
+      "sf/VVCCD=1.800_VVDDIO=3.300V/-40C",
+      "sf/VVCCD=1.980_VVDDIO=2.970V/-40C",
+      "sf/VVCCD=1.980_VVDDIO=2.970V/27C",
+      "fs/VVCCD=1.620_VVDDIO=2.970V/-40C",
+      "fs/VVCCD=1.620_VVDDIO=2.970V/27C",
+      "fs/VVCCD=1.620_VVDDIO=2.970V/125C",
+      "fs/VVCCD=1.800_VVDDIO=3.300V/125C",
+      "fs/VVCCD=1.620_VVDDIO=3.630V/27C",
+      "fs/VVCCD=1.620_VVDDIO=3.630V/125C",
+      "fs/VVCCD=1.980_VVDDIO=2.970V/125C"
+    ],
+    "diagnostic_warning_corners": 10,
+    "diagnostic_warning_corner_ids": [
+      "tt/VVCCD=1.980_VVDDIO=3.630V/-40C",
+      "tt/VVCCD=1.980_VVDDIO=3.630V/27C",
+      "tt/VVCCD=1.620_VVDDIO=3.630V/-40C",
+      "ff/VVCCD=1.800_VVDDIO=3.300V/-40C",
+      "ff/VVCCD=1.800_VVDDIO=3.300V/27C",
+      "ff/VVCCD=1.620_VVDDIO=3.630V/-40C",
+      "ff/VVCCD=1.620_VVDDIO=3.630V/27C",
+      "fs/VVCCD=1.800_VVDDIO=3.300V/-40C",
+      "fs/VVCCD=1.980_VVDDIO=3.630V/-40C",
+      "fs/VVCCD=1.980_VVDDIO=3.630V/27C"
+    ]
+  },
+  "environment": {
+    "pdk": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+    "pdk_variant": "sky130A",
+    "models_lib_sha256": "17c208a699228f5acb87bf59c09c22a4c4d3937b6766b4957737d34e8e075f64",
+    "netlist_sha256": "c522327d7f0994e51bb0774f95911b54a669639ac9633743d99f476860e06ed8",
+    "netlist_closure": [
+      {
+        "path": "sim/driver-dc/driver_dc.spice",
+        "scope": "repo",
+        "sha256": "c522327d7f0994e51bb0774f95911b54a669639ac9633743d99f476860e06ed8"
+      },
+      {
+        "path": "design/driver/driver.spice",
+        "scope": "repo",
+        "sha256": "a8972a3e2c18c48919db8b1ac439aff795b9e2cf088dc8d81de34613b90bddb5"
+      },
+      {
+        "path": "design/pad_cell/pad_cell.spice",
+        "scope": "repo",
+        "sha256": "11be4ca2e27e2f1fa4968792dd61a3af6a8bad9f7f755e344a306ff54f18e116"
+      }
+    ],
+    "klt_version": "0.9.3.dev6167+g368d3dedaf37",
+    "runner_klt_version": "0.9.0",
+    "klayout_version": "0.30.13",
+    "ngspice_version": "47",
+    "ngspice_binary_sha256": "e12148baf532d879d2e2053cecc5b498680bd4156a0dc3f69ce4f83e741e1314",
+    "client_ngspice_binary_sha256": "39ca1adb826660324c3626f72bd946ec40704f0f3fc8e243c623f76e24b3eee2",
+    "engine_build_comparison": {
+      "status": "match",
+      "digest": "mismatch"
+    },
+    "ngspice_init": [
+      "set wnflag=1",
+      "set num_threads=1"
+    ],
+    "ngspice_init_reported_by_worker": {
+      "source": "runner",
+      "lines": null,
+      "sha256": null
+    },
+    "backend": "batch",
+    "batch_job_id": "klt-sim-fe3f223d7a67",
+    "batch_job_state": "failed",
+    "batch_exit_code": "3",
+    "batch_elapsed_seconds": 126,
+    "instance_type": "c7i.4xlarge",
+    "staged_model_input_count": 319,
+    "report_level_diagnostics": [
+      "batch_ngspice_init_unverified"
+    ]
+  },
+  "conditions": [
+    {
+      "corner_id": "tt/VVCCD=1.620_VVDDIO=2.970V/-40C",
+      "process": "tt",
+      "temperature_c": -40,
+      "vccd_v": 1.62,
+      "vddio_v": 2.97,
+      "status": "fail",
+      "v_od_state1_v": 0.2278612,
+      "v_od_state0_v": 0.2278621,
+      "v_os_state1_v": 1.252744,
+      "v_os_state0_v": 1.252744,
+      "delta_v_od_v": -8.75418e-07,
+      "delta_v_os_v": -2.20772e-08,
+      "ishunt_p1_a": 6.9147e-12,
+      "ishunt_n1_a": 5.761945e-12,
+      "pass": {
+        "E1": false,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "tt/VVCCD=1.620_VVDDIO=2.970V/27C",
+      "process": "tt",
+      "temperature_c": 27,
+      "vccd_v": 1.62,
+      "vddio_v": 2.97,
+      "status": "pass",
+      "v_od_state1_v": 0.2944069,
+      "v_od_state0_v": 0.294412,
+      "v_os_state1_v": 1.258535,
+      "v_os_state0_v": 1.258535,
+      "delta_v_od_v": -5.13831e-06,
+      "delta_v_os_v": -3.91174e-07,
+      "ishunt_p1_a": 8.514085e-12,
+      "ishunt_n1_a": 6.914489e-12,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "tt/VVCCD=1.620_VVDDIO=2.970V/125C",
+      "process": "tt",
+      "temperature_c": 125,
+      "vccd_v": 1.62,
+      "vddio_v": 2.97,
+      "status": "fail",
+      "v_od_state1_v": 0.2998814,
+      "v_od_state0_v": 0.2998814,
+      "v_os_state1_v": 1.528369,
+      "v_os_state0_v": 1.528369,
+      "delta_v_od_v": -1.8484e-08,
+      "delta_v_os_v": 1.023779e-07,
+      "ishunt_p1_a": 1.391039e-09,
+      "ishunt_n1_a": 1.344736e-09,
+      "pass": {
+        "E1": true,
+        "E2_window": false,
+        "E2_regulation_band": false,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "tt/VVCCD=1.800_VVDDIO=3.300V/-40C",
+      "process": "tt",
+      "temperature_c": -40,
+      "vccd_v": 1.8,
+      "vddio_v": 3.3,
+      "status": "pass",
+      "v_od_state1_v": 0.3488287,
+      "v_od_state0_v": 0.3488278,
+      "v_os_state1_v": 1.251412,
+      "v_os_state0_v": 1.251412,
+      "delta_v_od_v": 9.370113e-07,
+      "delta_v_os_v": 1.931885e-08,
+      "ishunt_p1_a": 7.213948e-12,
+      "ishunt_n1_a": 5.449217e-12,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "tt/VVCCD=1.800_VVDDIO=3.300V/27C",
+      "process": "tt",
+      "temperature_c": 27,
+      "vccd_v": 1.8,
+      "vddio_v": 3.3,
+      "status": "pass",
+      "v_od_state1_v": 0.3499787,
+      "v_od_state0_v": 0.3499787,
+      "v_os_state1_v": 1.253748,
+      "v_os_state0_v": 1.253748,
+      "delta_v_od_v": 7.58353e-09,
+      "delta_v_os_v": 2.914771e-10,
+      "ishunt_p1_a": 8.63876e-12,
+      "ishunt_n1_a": 6.737085e-12,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "tt/VVCCD=1.800_VVDDIO=3.300V/125C",
+      "process": "tt",
+      "temperature_c": 125,
+      "vccd_v": 1.8,
+      "vddio_v": 3.3,
+      "status": "pass",
+      "v_od_state1_v": 0.3436484,
+      "v_od_state0_v": 0.3436484,
+      "v_os_state1_v": 1.262648,
+      "v_os_state0_v": 1.262648,
+      "delta_v_od_v": 2.323199e-10,
+      "delta_v_os_v": -2.40226e-10,
+      "ishunt_p1_a": 1.353366e-09,
+      "ishunt_n1_a": 1.300454e-09,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "tt/VVCCD=1.980_VVDDIO=3.630V/-40C",
+      "process": "tt",
+      "temperature_c": -40,
+      "vccd_v": 1.98,
+      "vddio_v": 3.63,
+      "status": "pass",
+      "v_od_state1_v": 0.3646813,
+      "v_od_state0_v": 0.3646813,
+      "v_os_state1_v": 1.248386,
+      "v_os_state0_v": 1.248386,
+      "delta_v_od_v": 1.69678e-10,
+      "delta_v_os_v": 9.037215e-13,
+      "ishunt_p1_a": 7.238739e-12,
+      "ishunt_n1_a": 5.393809e-12,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      },
+      "diagnostics": [
+        {
+          "severity": "warning",
+          "code": "nonconvergence",
+          "message": "Warning: Dynamic gmin stepping failed"
+        }
+      ]
+    },
+    {
+      "corner_id": "tt/VVCCD=1.980_VVDDIO=3.630V/27C",
+      "process": "tt",
+      "temperature_c": 27,
+      "vccd_v": 1.98,
+      "vddio_v": 3.63,
+      "status": "pass",
+      "v_od_state1_v": 0.3659188,
+      "v_od_state0_v": 0.3659188,
+      "v_os_state1_v": 1.249135,
+      "v_os_state0_v": 1.249135,
+      "delta_v_od_v": -8.4118e-11,
+      "delta_v_os_v": -2.35127e-10,
+      "ishunt_p1_a": 8.656962e-12,
+      "ishunt_n1_a": 6.66853e-12,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      },
+      "diagnostics": [
+        {
+          "severity": "warning",
+          "code": "nonconvergence",
+          "message": "Warning: Dynamic gmin stepping failed"
+        }
+      ]
+    },
+    {
+      "corner_id": "tt/VVCCD=1.980_VVDDIO=3.630V/125C",
+      "process": "tt",
+      "temperature_c": 125,
+      "vccd_v": 1.98,
+      "vddio_v": 3.63,
+      "status": "pass",
+      "v_od_state1_v": 0.3622719,
+      "v_od_state0_v": 0.3622719,
+      "v_os_state1_v": 1.252665,
+      "v_os_state0_v": 1.252665,
+      "delta_v_od_v": 2.846434e-11,
+      "delta_v_os_v": 1.429914e-10,
+      "ishunt_p1_a": 1.353266e-09,
+      "ishunt_n1_a": 1.297512e-09,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "tt/VVCCD=1.620_VVDDIO=3.630V/-40C",
+      "process": "tt",
+      "temperature_c": -40,
+      "vccd_v": 1.62,
+      "vddio_v": 3.63,
+      "status": "pass",
+      "v_od_state1_v": 0.3656076,
+      "v_od_state0_v": 0.3656076,
+      "v_os_state1_v": 1.249726,
+      "v_os_state0_v": 1.249726,
+      "delta_v_od_v": 3.686009e-08,
+      "delta_v_os_v": 1.125329e-09,
+      "ishunt_p1_a": 7.247862e-12,
+      "ishunt_n1_a": 5.398245e-12,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      },
+      "diagnostics": [
+        {
+          "severity": "warning",
+          "code": "nonconvergence",
+          "message": "Warning: Dynamic gmin stepping failed"
+        }
+      ]
+    },
+    {
+      "corner_id": "tt/VVCCD=1.620_VVDDIO=3.630V/27C",
+      "process": "tt",
+      "temperature_c": 27,
+      "vccd_v": 1.62,
+      "vddio_v": 3.63,
+      "status": "pass",
+      "v_od_state1_v": 0.3664925,
+      "v_od_state0_v": 0.3664925,
+      "v_os_state1_v": 1.253322,
+      "v_os_state0_v": 1.253322,
+      "delta_v_od_v": 9.430678e-12,
+      "delta_v_os_v": -1.25433e-10,
+      "ishunt_p1_a": 8.681213e-12,
+      "ishunt_n1_a": 6.689781e-12,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "tt/VVCCD=1.620_VVDDIO=3.630V/125C",
+      "process": "tt",
+      "temperature_c": 125,
+      "vccd_v": 1.62,
+      "vddio_v": 3.63,
+      "status": "fail",
+      "v_od_state1_v": 0.3578112,
+      "v_od_state0_v": 0.3578112,
+      "v_os_state1_v": 1.422246,
+      "v_os_state0_v": 1.422246,
+      "delta_v_od_v": -5.79205e-09,
+      "delta_v_os_v": 1.642746e-07,
+      "ishunt_p1_a": 1.379066e-09,
+      "ishunt_n1_a": 1.323954e-09,
+      "pass": {
+        "E1": true,
+        "E2_window": false,
+        "E2_regulation_band": false,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "tt/VVCCD=1.980_VVDDIO=2.970V/-40C",
+      "process": "tt",
+      "temperature_c": -40,
+      "vccd_v": 1.98,
+      "vddio_v": 2.97,
+      "status": "fail",
+      "v_od_state1_v": 0.2271219,
+      "v_od_state0_v": 0.2271236,
+      "v_os_state1_v": 1.252362,
+      "v_os_state0_v": 1.252362,
+      "delta_v_od_v": -1.74538e-06,
+      "delta_v_os_v": -3.63893e-08,
+      "ishunt_p1_a": 6.9109e-12,
+      "ishunt_n1_a": 5.761885e-12,
+      "pass": {
+        "E1": false,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "tt/VVCCD=1.980_VVDDIO=2.970V/27C",
+      "process": "tt",
+      "temperature_c": 27,
+      "vccd_v": 1.98,
+      "vddio_v": 2.97,
+      "status": "pass",
+      "v_od_state1_v": 0.2936781,
+      "v_od_state0_v": 0.2936801,
+      "v_os_state1_v": 1.255802,
+      "v_os_state0_v": 1.255802,
+      "delta_v_od_v": -2.05894e-06,
+      "delta_v_os_v": -7.60671e-08,
+      "ishunt_p1_a": 8.497291e-12,
+      "ishunt_n1_a": 6.901595e-12,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "tt/VVCCD=1.980_VVDDIO=2.970V/125C",
+      "process": "tt",
+      "temperature_c": 125,
+      "vccd_v": 1.98,
+      "vddio_v": 2.97,
+      "status": "pass",
+      "v_od_state1_v": 0.3143216,
+      "v_od_state0_v": 0.3143216,
+      "v_os_state1_v": 1.263714,
+      "v_os_state0_v": 1.263714,
+      "delta_v_od_v": -3.28796e-08,
+      "delta_v_os_v": -4.13233e-09,
+      "ishunt_p1_a": 1.351257e-09,
+      "ishunt_n1_a": 1.302879e-09,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "ff/VVCCD=1.620_VVDDIO=2.970V/-40C",
+      "process": "ff",
+      "temperature_c": -40,
+      "vccd_v": 1.62,
+      "vddio_v": 2.97,
+      "status": "pass",
+      "v_od_state1_v": 0.3207225,
+      "v_od_state0_v": 0.3207217,
+      "v_os_state1_v": 1.253525,
+      "v_os_state0_v": 1.253525,
+      "delta_v_od_v": 7.637931e-07,
+      "delta_v_os_v": 1.915421e-08,
+      "ishunt_p1_a": 7.15412e-12,
+      "ishunt_n1_a": 5.531605e-12,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "ff/VVCCD=1.620_VVDDIO=2.970V/27C",
+      "process": "ff",
+      "temperature_c": 27,
+      "vccd_v": 1.62,
+      "vddio_v": 2.97,
+      "status": "pass",
+      "v_od_state1_v": 0.3319015,
+      "v_od_state0_v": 0.3319014,
+      "v_os_state1_v": 1.257072,
+      "v_os_state0_v": 1.257072,
+      "delta_v_od_v": 9.529734e-08,
+      "delta_v_os_v": 5.700603e-09,
+      "ishunt_p1_a": 9.892341e-12,
+      "ishunt_n1_a": 7.953335e-12,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "ff/VVCCD=1.620_VVDDIO=2.970V/125C",
+      "process": "ff",
+      "temperature_c": 125,
+      "vccd_v": 1.62,
+      "vddio_v": 2.97,
+      "status": "pass",
+      "v_od_state1_v": 0.3240758,
+      "v_od_state0_v": 0.3240758,
+      "v_os_state1_v": 1.269659,
+      "v_os_state0_v": 1.269659,
+      "delta_v_od_v": -1.361e-09,
+      "delta_v_os_v": -1.23992e-09,
+      "ishunt_p1_a": 1.790215e-09,
+      "ishunt_n1_a": 1.699455e-09,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "ff/VVCCD=1.800_VVDDIO=3.300V/-40C",
+      "process": "ff",
+      "temperature_c": -40,
+      "vccd_v": 1.8,
+      "vddio_v": 3.3,
+      "status": "pass",
+      "v_od_state1_v": 0.3505949,
+      "v_od_state0_v": 0.3505949,
+      "v_os_state1_v": 1.250047,
+      "v_os_state0_v": 1.250047,
+      "delta_v_od_v": -1.66347e-10,
+      "delta_v_os_v": -5.15328e-11,
+      "ishunt_p1_a": 7.212086e-12,
+      "ishunt_n1_a": 5.438448e-12,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      },
+      "diagnostics": [
+        {
+          "severity": "warning",
+          "code": "nonconvergence",
+          "message": "Warning: Dynamic gmin stepping failed"
+        }
+      ]
+    },
+    {
+      "corner_id": "ff/VVCCD=1.800_VVDDIO=3.300V/27C",
+      "process": "ff",
+      "temperature_c": 27,
+      "vccd_v": 1.8,
+      "vddio_v": 3.3,
+      "status": "pass",
+      "v_od_state1_v": 0.3517402,
+      "v_od_state0_v": 0.3517402,
+      "v_os_state1_v": 1.251292,
+      "v_os_state0_v": 1.251292,
+      "delta_v_od_v": -2.12035e-10,
+      "delta_v_os_v": 3.087286e-11,
+      "ishunt_p1_a": 9.916423e-12,
+      "ishunt_n1_a": 7.861143e-12,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      },
+      "diagnostics": [
+        {
+          "severity": "warning",
+          "code": "nonconvergence",
+          "message": "Warning: Dynamic gmin stepping failed"
+        }
+      ]
+    },
+    {
+      "corner_id": "ff/VVCCD=1.800_VVDDIO=3.300V/125C",
+      "process": "ff",
+      "temperature_c": 125,
+      "vccd_v": 1.8,
+      "vddio_v": 3.3,
+      "status": "pass",
+      "v_od_state1_v": 0.3479542,
+      "v_od_state0_v": 0.3479542,
+      "v_os_state1_v": 1.255948,
+      "v_os_state0_v": 1.255948,
+      "delta_v_od_v": 1.986677e-11,
+      "delta_v_os_v": 1.426512e-10,
+      "ishunt_p1_a": 1.789745e-09,
+      "ishunt_n1_a": 1.6923e-09,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "ff/VVCCD=1.980_VVDDIO=3.630V/-40C",
+      "process": "ff",
+      "temperature_c": -40,
+      "vccd_v": 1.98,
+      "vddio_v": 3.63,
+      "status": "pass",
+      "v_od_state1_v": 0.363305,
+      "v_od_state0_v": 0.363305,
+      "v_os_state1_v": 1.247141,
+      "v_os_state0_v": 1.247141,
+      "delta_v_od_v": 5.594591e-11,
+      "delta_v_os_v": 2.531797e-11,
+      "ishunt_p1_a": 7.229533e-12,
+      "ishunt_n1_a": 5.391596e-12,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "ff/VVCCD=1.980_VVDDIO=3.630V/27C",
+      "process": "ff",
+      "temperature_c": 27,
+      "vccd_v": 1.98,
+      "vddio_v": 3.63,
+      "status": "pass",
+      "v_od_state1_v": 0.3660936,
+      "v_od_state0_v": 0.3660936,
+      "v_os_state1_v": 1.247292,
+      "v_os_state0_v": 1.247292,
+      "delta_v_od_v": 1.150946e-10,
+      "delta_v_os_v": -1.01652e-11,
+      "ishunt_p1_a": 9.934897e-12,
+      "ishunt_n1_a": 7.795482e-12,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "ff/VVCCD=1.980_VVDDIO=3.630V/125C",
+      "process": "ff",
+      "temperature_c": 125,
+      "vccd_v": 1.98,
+      "vddio_v": 3.63,
+      "status": "pass",
+      "v_od_state1_v": 0.3644258,
+      "v_od_state0_v": 0.3644258,
+      "v_os_state1_v": 1.248908,
+      "v_os_state0_v": 1.248908,
+      "delta_v_od_v": 5.234657e-11,
+      "delta_v_os_v": -1.47607e-10,
+      "ishunt_p1_a": 1.790062e-09,
+      "ishunt_n1_a": 1.68798e-09,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "ff/VVCCD=1.620_VVDDIO=3.630V/-40C",
+      "process": "ff",
+      "temperature_c": -40,
+      "vccd_v": 1.62,
+      "vddio_v": 3.63,
+      "status": "pass",
+      "v_od_state1_v": 0.3636533,
+      "v_od_state0_v": 0.3636533,
+      "v_os_state1_v": 1.247735,
+      "v_os_state0_v": 1.247735,
+      "delta_v_od_v": 3.394472e-09,
+      "delta_v_os_v": 1.590843e-10,
+      "ishunt_p1_a": 7.23342e-12,
+      "ishunt_n1_a": 5.39372e-12,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      },
+      "diagnostics": [
+        {
+          "severity": "warning",
+          "code": "nonconvergence",
+          "message": "Warning: Dynamic gmin stepping failed"
+        }
+      ]
+    },
+    {
+      "corner_id": "ff/VVCCD=1.620_VVDDIO=3.630V/27C",
+      "process": "ff",
+      "temperature_c": 27,
+      "vccd_v": 1.62,
+      "vddio_v": 3.63,
+      "status": "pass",
+      "v_od_state1_v": 0.366387,
+      "v_od_state0_v": 0.366387,
+      "v_os_state1_v": 1.24916,
+      "v_os_state0_v": 1.24916,
+      "delta_v_od_v": 9.251044e-11,
+      "delta_v_os_v": 5.716116e-11,
+      "ishunt_p1_a": 9.946613e-12,
+      "ishunt_n1_a": 7.805598e-12,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      },
+      "diagnostics": [
+        {
+          "severity": "warning",
+          "code": "nonconvergence",
+          "message": "Warning: Dynamic gmin stepping failed"
+        }
+      ]
+    },
+    {
+      "corner_id": "ff/VVCCD=1.620_VVDDIO=3.630V/125C",
+      "process": "ff",
+      "temperature_c": 125,
+      "vccd_v": 1.62,
+      "vddio_v": 3.63,
+      "status": "pass",
+      "v_od_state1_v": 0.3639577,
+      "v_od_state0_v": 0.3639577,
+      "v_os_state1_v": 1.256359,
+      "v_os_state0_v": 1.256359,
+      "delta_v_od_v": 5.910383e-11,
+      "delta_v_os_v": 1.166112e-10,
+      "ishunt_p1_a": 1.792141e-09,
+      "ishunt_n1_a": 1.690155e-09,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "ff/VVCCD=1.980_VVDDIO=2.970V/-40C",
+      "process": "ff",
+      "temperature_c": -40,
+      "vccd_v": 1.98,
+      "vddio_v": 2.97,
+      "status": "pass",
+      "v_od_state1_v": 0.3200245,
+      "v_od_state0_v": 0.3200259,
+      "v_os_state1_v": 1.252985,
+      "v_os_state0_v": 1.252985,
+      "delta_v_od_v": -1.38232e-06,
+      "delta_v_os_v": -2.69459e-08,
+      "ishunt_p1_a": 7.149623e-12,
+      "ishunt_n1_a": 5.530638e-12,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "ff/VVCCD=1.980_VVDDIO=2.970V/27C",
+      "process": "ff",
+      "temperature_c": 27,
+      "vccd_v": 1.98,
+      "vddio_v": 2.97,
+      "status": "pass",
+      "v_od_state1_v": 0.3314198,
+      "v_od_state0_v": 0.3314199,
+      "v_os_state1_v": 1.255136,
+      "v_os_state0_v": 1.255136,
+      "delta_v_od_v": -1.19224e-07,
+      "delta_v_os_v": -3.99102e-09,
+      "ishunt_p1_a": 9.879682e-12,
+      "ishunt_n1_a": 7.943383e-12,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "ff/VVCCD=1.980_VVDDIO=2.970V/125C",
+      "process": "ff",
+      "temperature_c": 125,
+      "vccd_v": 1.98,
+      "vddio_v": 2.97,
+      "status": "pass",
+      "v_od_state1_v": 0.3242529,
+      "v_od_state0_v": 0.3242529,
+      "v_os_state1_v": 1.259901,
+      "v_os_state0_v": 1.259901,
+      "delta_v_od_v": -3.41271e-10,
+      "delta_v_os_v": -3.10361e-11,
+      "ishunt_p1_a": 1.787565e-09,
+      "ishunt_n1_a": 1.69669e-09,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "ss/VVCCD=1.620_VVDDIO=2.970V/-40C",
+      "process": "ss",
+      "temperature_c": -40,
+      "vccd_v": 1.62,
+      "vddio_v": 2.97,
+      "status": "fail",
+      "v_od_state1_v": 0.1467837,
+      "v_od_state0_v": 0.1467865,
+      "v_os_state1_v": 1.251958,
+      "v_os_state0_v": 1.251958,
+      "delta_v_od_v": -2.82646e-06,
+      "delta_v_os_v": -7.49934e-08,
+      "ishunt_p1_a": 6.70536e-12,
+      "ishunt_n1_a": 5.962774e-12,
+      "pass": {
+        "E1": false,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "ss/VVCCD=1.620_VVDDIO=2.970V/27C",
+      "process": "ss",
+      "temperature_c": 27,
+      "vccd_v": 1.62,
+      "vddio_v": 2.97,
+      "status": "fail",
+      "v_od_state1_v": 0.2124128,
+      "v_od_state0_v": 0.2124064,
+      "v_os_state1_v": 1.256362,
+      "v_os_state0_v": 1.256361,
+      "delta_v_od_v": 6.333753e-06,
+      "delta_v_os_v": 4.268051e-07,
+      "ishunt_p1_a": 7.711528e-12,
+      "ishunt_n1_a": 6.590201e-12,
+      "pass": {
+        "E1": false,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "ss/VVCCD=1.620_VVDDIO=2.970V/125C",
+      "process": "ss",
+      "temperature_c": 125,
+      "vccd_v": 1.62,
+      "vddio_v": 2.97,
+      "status": "fail",
+      "v_od_state1_v": 0.2465226,
+      "v_od_state0_v": 0.2465229,
+      "v_os_state1_v": 1.77336,
+      "v_os_state0_v": 1.773347,
+      "delta_v_od_v": -3.36568e-07,
+      "delta_v_os_v": 1.296271e-05,
+      "ishunt_p1_a": 1.154467e-09,
+      "ishunt_n1_a": 1.132341e-09,
+      "pass": {
+        "E1": false,
+        "E2_window": false,
+        "E2_regulation_band": false,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "ss/VVCCD=1.800_VVDDIO=3.300V/-40C",
+      "process": "ss",
+      "temperature_c": -40,
+      "vccd_v": 1.8,
+      "vddio_v": 3.3,
+      "status": "pass",
+      "v_od_state1_v": 0.267455,
+      "v_od_state0_v": 0.2674479,
+      "v_os_state1_v": 1.251117,
+      "v_os_state0_v": 1.251117,
+      "delta_v_od_v": 7.168959e-06,
+      "delta_v_os_v": 1.527942e-07,
+      "ishunt_p1_a": 7.006346e-12,
+      "ishunt_n1_a": 5.653278e-12,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "ss/VVCCD=1.800_VVDDIO=3.300V/27C",
+      "process": "ss",
+      "temperature_c": 27,
+      "vccd_v": 1.8,
+      "vddio_v": 3.3,
+      "status": "pass",
+      "v_od_state1_v": 0.3241897,
+      "v_od_state0_v": 0.3241908,
+      "v_os_state1_v": 1.255704,
+      "v_os_state0_v": 1.255704,
+      "delta_v_od_v": -1.10299e-06,
+      "delta_v_os_v": -7.10192e-08,
+      "ishunt_p1_a": 8.002828e-12,
+      "ishunt_n1_a": 6.291387e-12,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "ss/VVCCD=1.800_VVDDIO=3.300V/125C",
+      "process": "ss",
+      "temperature_c": 125,
+      "vccd_v": 1.8,
+      "vddio_v": 3.3,
+      "status": "fail",
+      "v_od_state1_v": 0.3280356,
+      "v_od_state0_v": 0.3280355,
+      "v_os_state1_v": 1.538192,
+      "v_os_state0_v": 1.538192,
+      "delta_v_od_v": 3.880633e-08,
+      "delta_v_os_v": -8.04669e-07,
+      "ishunt_p1_a": 1.136987e-09,
+      "ishunt_n1_a": 1.107801e-09,
+      "pass": {
+        "E1": true,
+        "E2_window": false,
+        "E2_regulation_band": false,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "ss/VVCCD=1.980_VVDDIO=3.630V/-40C",
+      "process": "ss",
+      "temperature_c": -40,
+      "vccd_v": 1.98,
+      "vddio_v": 3.63,
+      "status": "pass",
+      "v_od_state1_v": 0.3667722,
+      "v_od_state0_v": 0.3667723,
+      "v_os_state1_v": 1.249707,
+      "v_os_state0_v": 1.249707,
+      "delta_v_od_v": -7.28943e-08,
+      "delta_v_os_v": -1.30018e-09,
+      "ishunt_p1_a": 7.250441e-12,
+      "ishunt_n1_a": 5.394923e-12,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "ss/VVCCD=1.980_VVDDIO=3.630V/27C",
+      "process": "ss",
+      "temperature_c": 27,
+      "vccd_v": 1.98,
+      "vddio_v": 3.63,
+      "status": "pass",
+      "v_od_state1_v": 0.3667732,
+      "v_od_state0_v": 0.3667732,
+      "v_os_state1_v": 1.251398,
+      "v_os_state0_v": 1.251398,
+      "delta_v_od_v": -1.56385e-08,
+      "delta_v_os_v": -5.67198e-10,
+      "ishunt_p1_a": 8.092385e-12,
+      "ishunt_n1_a": 6.156065e-12,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "ss/VVCCD=1.980_VVDDIO=3.630V/125C",
+      "process": "ss",
+      "temperature_c": 125,
+      "vccd_v": 1.98,
+      "vddio_v": 3.63,
+      "status": "pass",
+      "v_od_state1_v": 0.3609272,
+      "v_od_state0_v": 0.3609272,
+      "v_os_state1_v": 1.258723,
+      "v_os_state0_v": 1.258723,
+      "delta_v_od_v": -8.25562e-10,
+      "delta_v_os_v": 1.599068e-09,
+      "ishunt_p1_a": 1.113532e-09,
+      "ishunt_n1_a": 1.081416e-09,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "ss/VVCCD=1.620_VVDDIO=3.630V/-40C",
+      "process": "ss",
+      "temperature_c": -40,
+      "vccd_v": 1.62,
+      "vddio_v": 3.63,
+      "status": "pass",
+      "v_od_state1_v": 0.3685868,
+      "v_od_state0_v": 0.3685869,
+      "v_os_state1_v": 1.252974,
+      "v_os_state0_v": 1.252974,
+      "delta_v_od_v": -7.61132e-08,
+      "delta_v_os_v": -4.11699e-09,
+      "ishunt_p1_a": 7.271557e-12,
+      "ishunt_n1_a": 5.406858e-12,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "ss/VVCCD=1.620_VVDDIO=3.630V/27C",
+      "process": "ss",
+      "temperature_c": 27,
+      "vccd_v": 1.62,
+      "vddio_v": 3.63,
+      "status": "fail",
+      "v_od_state1_v": 0.3642702,
+      "v_od_state0_v": 0.3642688,
+      "v_os_state1_v": 1.433363,
+      "v_os_state0_v": 1.433422,
+      "delta_v_od_v": 1.336603e-06,
+      "delta_v_os_v": -5.8466e-05,
+      "ishunt_p1_a": 9.044722e-12,
+      "ishunt_n1_a": 7.123978e-12,
+      "pass": {
+        "E1": true,
+        "E2_window": false,
+        "E2_regulation_band": false,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "ss/VVCCD=1.620_VVDDIO=3.630V/125C",
+      "process": "ss",
+      "temperature_c": 125,
+      "vccd_v": 1.62,
+      "vddio_v": 3.63,
+      "status": "fail",
+      "v_od_state1_v": 0.2160511,
+      "v_od_state0_v": 0.2160514,
+      "v_os_state1_v": 2.338015,
+      "v_os_state0_v": 2.338014,
+      "delta_v_od_v": -3.35046e-07,
+      "delta_v_os_v": 1.284554e-06,
+      "ishunt_p1_a": 1.204326e-09,
+      "ishunt_n1_a": 1.184532e-09,
+      "pass": {
+        "E1": false,
+        "E2_window": false,
+        "E2_regulation_band": false,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "ss/VVCCD=1.980_VVDDIO=2.970V/-40C",
+      "process": "ss",
+      "temperature_c": -40,
+      "vccd_v": 1.98,
+      "vddio_v": 2.97,
+      "status": "fail",
+      "v_od_state1_v": 0.1461119,
+      "v_od_state0_v": 0.1461075,
+      "v_os_state1_v": 1.251717,
+      "v_os_state0_v": 1.251717,
+      "delta_v_od_v": 4.388031e-06,
+      "delta_v_os_v": 1.026744e-07,
+      "ishunt_p1_a": 6.702442e-12,
+      "ishunt_n1_a": 5.963255e-12,
+      "pass": {
+        "E1": false,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "ss/VVCCD=1.980_VVDDIO=2.970V/27C",
+      "process": "ss",
+      "temperature_c": 27,
+      "vccd_v": 1.98,
+      "vddio_v": 2.97,
+      "status": "fail",
+      "v_od_state1_v": 0.2115727,
+      "v_od_state0_v": 0.211581,
+      "v_os_state1_v": 1.254613,
+      "v_os_state0_v": 1.254614,
+      "delta_v_od_v": -8.30192e-06,
+      "delta_v_os_v": -3.06363e-07,
+      "ishunt_p1_a": 7.70009e-12,
+      "ishunt_n1_a": 6.583184e-12,
+      "pass": {
+        "E1": false,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "ss/VVCCD=1.980_VVDDIO=2.970V/125C",
+      "process": "ss",
+      "temperature_c": 125,
+      "vccd_v": 1.98,
+      "vddio_v": 2.97,
+      "status": "pass",
+      "v_od_state1_v": 0.2809559,
+      "v_od_state0_v": 0.2809543,
+      "v_os_state1_v": 1.265294,
+      "v_os_state0_v": 1.265293,
+      "delta_v_od_v": 1.634984e-06,
+      "delta_v_os_v": 2.676987e-07,
+      "ishunt_p1_a": 1.110593e-09,
+      "ishunt_n1_a": 1.085575e-09,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "sf/VVCCD=1.620_VVDDIO=2.970V/-40C",
+      "process": "sf",
+      "temperature_c": -40,
+      "vccd_v": 1.62,
+      "vddio_v": 2.97,
+      "status": "fail",
+      "v_od_state1_v": 0.1175745,
+      "v_od_state0_v": 0.1175809,
+      "v_os_state1_v": 1.251274,
+      "v_os_state0_v": 1.251274,
+      "delta_v_od_v": -6.37513e-06,
+      "delta_v_os_v": -1.64034e-07,
+      "ishunt_p1_a": 6.629453e-12,
+      "ishunt_n1_a": 6.034662e-12,
+      "pass": {
+        "E1": false,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "sf/VVCCD=1.620_VVDDIO=2.970V/27C",
+      "process": "sf",
+      "temperature_c": 27,
+      "vccd_v": 1.62,
+      "vddio_v": 2.97,
+      "status": "fail",
+      "v_od_state1_v": 0.1818091,
+      "v_od_state0_v": 0.1818064,
+      "v_os_state1_v": 1.25387,
+      "v_os_state0_v": 1.25387,
+      "delta_v_od_v": 2.655694e-06,
+      "delta_v_os_v": 9.795421e-08,
+      "ishunt_p1_a": 1.051616e-11,
+      "ishunt_n1_a": 9.323759e-12,
+      "pass": {
+        "E1": false,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "sf/VVCCD=1.620_VVDDIO=2.970V/125C",
+      "process": "sf",
+      "temperature_c": 125,
+      "vccd_v": 1.62,
+      "vddio_v": 2.97,
+      "status": "pass",
+      "v_od_state1_v": 0.2558288,
+      "v_od_state0_v": 0.2558313,
+      "v_os_state1_v": 1.262371,
+      "v_os_state0_v": 1.262371,
+      "delta_v_od_v": -2.52121e-06,
+      "delta_v_os_v": -2.73534e-07,
+      "ishunt_p1_a": 2.099318e-09,
+      "ishunt_n1_a": 2.002847e-09,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "sf/VVCCD=1.800_VVDDIO=3.300V/-40C",
+      "process": "sf",
+      "temperature_c": -40,
+      "vccd_v": 1.8,
+      "vddio_v": 3.3,
+      "status": "fail",
+      "v_od_state1_v": 0.2286881,
+      "v_od_state0_v": 0.2286876,
+      "v_os_state1_v": 1.250023,
+      "v_os_state0_v": 1.250023,
+      "delta_v_od_v": 5.187912e-07,
+      "delta_v_os_v": 9.088428e-09,
+      "ishunt_p1_a": 6.90418e-12,
+      "ishunt_n1_a": 5.747282e-12,
+      "pass": {
+        "E1": false,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "sf/VVCCD=1.800_VVDDIO=3.300V/27C",
+      "process": "sf",
+      "temperature_c": 27,
+      "vccd_v": 1.8,
+      "vddio_v": 3.3,
+      "status": "pass",
+      "v_od_state1_v": 0.2881239,
+      "v_od_state0_v": 0.2881171,
+      "v_os_state1_v": 1.252189,
+      "v_os_state0_v": 1.252189,
+      "delta_v_od_v": 6.828741e-06,
+      "delta_v_os_v": 1.985724e-07,
+      "ishunt_p1_a": 1.083356e-11,
+      "ishunt_n1_a": 8.985559e-12,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "sf/VVCCD=1.800_VVDDIO=3.300V/125C",
+      "process": "sf",
+      "temperature_c": 125,
+      "vccd_v": 1.8,
+      "vddio_v": 3.3,
+      "status": "pass",
+      "v_od_state1_v": 0.3325377,
+      "v_od_state0_v": 0.3325378,
+      "v_os_state1_v": 1.258631,
+      "v_os_state0_v": 1.258631,
+      "delta_v_od_v": -1.17056e-07,
+      "delta_v_os_v": -9.96064e-09,
+      "ishunt_p1_a": 2.112403e-09,
+      "ishunt_n1_a": 1.98702e-09,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "sf/VVCCD=1.980_VVDDIO=3.630V/-40C",
+      "process": "sf",
+      "temperature_c": -40,
+      "vccd_v": 1.98,
+      "vddio_v": 3.63,
+      "status": "pass",
+      "v_od_state1_v": 0.3559389,
+      "v_od_state0_v": 0.3559404,
+      "v_os_state1_v": 1.248957,
+      "v_os_state0_v": 1.248957,
+      "delta_v_od_v": -1.44453e-06,
+      "delta_v_os_v": -2.07596e-08,
+      "ishunt_p1_a": 7.220651e-12,
+      "ishunt_n1_a": 5.420011e-12,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "sf/VVCCD=1.980_VVDDIO=3.630V/27C",
+      "process": "sf",
+      "temperature_c": 27,
+      "vccd_v": 1.98,
+      "vddio_v": 3.63,
+      "status": "pass",
+      "v_od_state1_v": 0.3615898,
+      "v_od_state0_v": 0.3615897,
+      "v_os_state1_v": 1.249791,
+      "v_os_state0_v": 1.249791,
+      "delta_v_od_v": 1.014136e-07,
+      "delta_v_os_v": 2.394973e-09,
+      "ishunt_p1_a": 1.104491e-11,
+      "ishunt_n1_a": 8.743726e-12,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "sf/VVCCD=1.980_VVDDIO=3.630V/125C",
+      "process": "sf",
+      "temperature_c": 125,
+      "vccd_v": 1.98,
+      "vddio_v": 3.63,
+      "status": "pass",
+      "v_od_state1_v": 0.3564866,
+      "v_od_state0_v": 0.3564866,
+      "v_os_state1_v": 1.252292,
+      "v_os_state0_v": 1.252292,
+      "delta_v_od_v": -5.15539e-10,
+      "delta_v_os_v": -8.64153e-12,
+      "ishunt_p1_a": 2.11456e-09,
+      "ishunt_n1_a": 1.980142e-09,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "sf/VVCCD=1.620_VVDDIO=3.630V/-40C",
+      "process": "sf",
+      "temperature_c": -40,
+      "vccd_v": 1.62,
+      "vddio_v": 3.63,
+      "status": "pass",
+      "v_od_state1_v": 0.3576237,
+      "v_od_state0_v": 0.3576203,
+      "v_os_state1_v": 1.249468,
+      "v_os_state0_v": 1.249468,
+      "delta_v_od_v": 3.374505e-06,
+      "delta_v_os_v": 6.417757e-08,
+      "ishunt_p1_a": 7.227498e-12,
+      "ishunt_n1_a": 5.418335e-12,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "sf/VVCCD=1.620_VVDDIO=3.630V/27C",
+      "process": "sf",
+      "temperature_c": 27,
+      "vccd_v": 1.62,
+      "vddio_v": 3.63,
+      "status": "pass",
+      "v_od_state1_v": 0.3625438,
+      "v_od_state0_v": 0.3625436,
+      "v_os_state1_v": 1.251382,
+      "v_os_state0_v": 1.251382,
+      "delta_v_od_v": 1.301196e-07,
+      "delta_v_os_v": 5.44496e-09,
+      "ishunt_p1_a": 1.105765e-11,
+      "ishunt_n1_a": 8.750612e-12,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "sf/VVCCD=1.620_VVDDIO=3.630V/125C",
+      "process": "sf",
+      "temperature_c": 125,
+      "vccd_v": 1.62,
+      "vddio_v": 3.63,
+      "status": "pass",
+      "v_od_state1_v": 0.3570064,
+      "v_od_state0_v": 0.3570064,
+      "v_os_state1_v": 1.258328,
+      "v_os_state0_v": 1.258328,
+      "delta_v_od_v": 1.640236e-09,
+      "delta_v_os_v": 2.798062e-10,
+      "ishunt_p1_a": 2.116951e-09,
+      "ishunt_n1_a": 1.982315e-09,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "sf/VVCCD=1.980_VVDDIO=2.970V/-40C",
+      "process": "sf",
+      "temperature_c": -40,
+      "vccd_v": 1.98,
+      "vddio_v": 2.97,
+      "status": "fail",
+      "v_od_state1_v": 0.117134,
+      "v_od_state0_v": 0.1171331,
+      "v_os_state1_v": 1.251181,
+      "v_os_state0_v": 1.251181,
+      "delta_v_od_v": 9.357586e-07,
+      "delta_v_os_v": 2.298531e-08,
+      "ishunt_p1_a": 6.627869e-12,
+      "ishunt_n1_a": 6.035307e-12,
+      "pass": {
+        "E1": false,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "sf/VVCCD=1.980_VVDDIO=2.970V/27C",
+      "process": "sf",
+      "temperature_c": 27,
+      "vccd_v": 1.98,
+      "vddio_v": 2.97,
+      "status": "fail",
+      "v_od_state1_v": 0.1810976,
+      "v_od_state0_v": 0.1810944,
+      "v_os_state1_v": 1.253573,
+      "v_os_state0_v": 1.253573,
+      "delta_v_od_v": 3.138186e-06,
+      "delta_v_os_v": 1.062671e-07,
+      "ishunt_p1_a": 1.051213e-11,
+      "ishunt_n1_a": 9.324122e-12,
+      "pass": {
+        "E1": false,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "sf/VVCCD=1.980_VVDDIO=2.970V/125C",
+      "process": "sf",
+      "temperature_c": 125,
+      "vccd_v": 1.98,
+      "vddio_v": 2.97,
+      "status": "pass",
+      "v_od_state1_v": 0.254854,
+      "v_od_state0_v": 0.2548541,
+      "v_os_state1_v": 1.259812,
+      "v_os_state0_v": 1.259812,
+      "delta_v_od_v": -1.34066e-07,
+      "delta_v_os_v": -1.15347e-08,
+      "ishunt_p1_a": 2.098174e-09,
+      "ishunt_n1_a": 2.002075e-09,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "fs/VVCCD=1.620_VVDDIO=2.970V/-40C",
+      "process": "fs",
+      "temperature_c": -40,
+      "vccd_v": 1.62,
+      "vddio_v": 2.97,
+      "status": "fail",
+      "v_od_state1_v": 0.3087895,
+      "v_od_state0_v": 0.3087879,
+      "v_os_state1_v": 1.77497,
+      "v_os_state0_v": 1.774991,
+      "delta_v_od_v": 1.646944e-06,
+      "delta_v_os_v": -2.06412e-05,
+      "ishunt_p1_a": 9.761001e-12,
+      "ishunt_n1_a": 8.198822e-12,
+      "pass": {
+        "E1": true,
+        "E2_window": false,
+        "E2_regulation_band": false,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "fs/VVCCD=1.620_VVDDIO=2.970V/27C",
+      "process": "fs",
+      "temperature_c": 27,
+      "vccd_v": 1.62,
+      "vddio_v": 2.97,
+      "status": "fail",
+      "v_od_state1_v": 0.2626879,
+      "v_od_state0_v": 0.2626719,
+      "v_os_state1_v": 1.965488,
+      "v_os_state0_v": 1.965554,
+      "delta_v_od_v": 1.603219e-05,
+      "delta_v_os_v": -6.63243e-05,
+      "ishunt_p1_a": 1.134133e-11,
+      "ishunt_n1_a": 9.972501e-12,
+      "pass": {
+        "E1": true,
+        "E2_window": false,
+        "E2_regulation_band": false,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "fs/VVCCD=1.620_VVDDIO=2.970V/125C",
+      "process": "fs",
+      "temperature_c": 125,
+      "vccd_v": 1.62,
+      "vddio_v": 2.97,
+      "status": "fail",
+      "v_od_state1_v": 0.1651477,
+      "v_od_state0_v": 0.165148,
+      "v_os_state1_v": 2.158777,
+      "v_os_state0_v": 2.158776,
+      "delta_v_od_v": -3.3019e-07,
+      "delta_v_os_v": 1.134807e-06,
+      "ishunt_p1_a": 1.088675e-09,
+      "ishunt_n1_a": 1.077065e-09,
+      "pass": {
+        "E1": false,
+        "E2_window": false,
+        "E2_regulation_band": false,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "fs/VVCCD=1.800_VVDDIO=3.300V/-40C",
+      "process": "fs",
+      "temperature_c": -40,
+      "vccd_v": 1.8,
+      "vddio_v": 3.3,
+      "status": "pass",
+      "v_od_state1_v": 0.3491751,
+      "v_od_state0_v": 0.3491751,
+      "v_os_state1_v": 1.251559,
+      "v_os_state0_v": 1.251559,
+      "delta_v_od_v": 1.497136e-10,
+      "delta_v_os_v": 2.364509e-11,
+      "ishunt_p1_a": 7.215198e-12,
+      "ishunt_n1_a": 5.448701e-12,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      },
+      "diagnostics": [
+        {
+          "severity": "warning",
+          "code": "nonconvergence",
+          "message": "Warning: Dynamic gmin stepping failed"
+        }
+      ]
+    },
+    {
+      "corner_id": "fs/VVCCD=1.800_VVDDIO=3.300V/27C",
+      "process": "fs",
+      "temperature_c": 27,
+      "vccd_v": 1.8,
+      "vddio_v": 3.3,
+      "status": "pass",
+      "v_od_state1_v": 0.3502235,
+      "v_od_state0_v": 0.3502235,
+      "v_os_state1_v": 1.255884,
+      "v_os_state0_v": 1.255884,
+      "delta_v_od_v": -5.24296e-10,
+      "delta_v_os_v": 2.539587e-08,
+      "ishunt_p1_a": 7.869264e-12,
+      "ishunt_n1_a": 6.039081e-12,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "fs/VVCCD=1.800_VVDDIO=3.300V/125C",
+      "process": "fs",
+      "temperature_c": 125,
+      "vccd_v": 1.8,
+      "vddio_v": 3.3,
+      "status": "fail",
+      "v_od_state1_v": 0.3012329,
+      "v_od_state0_v": 0.301232,
+      "v_os_state1_v": 1.882009,
+      "v_os_state0_v": 1.882014,
+      "delta_v_od_v": 8.560211e-07,
+      "delta_v_os_v": -5.08295e-06,
+      "ishunt_p1_a": 1.074009e-09,
+      "ishunt_n1_a": 1.053207e-09,
+      "pass": {
+        "E1": true,
+        "E2_window": false,
+        "E2_regulation_band": false,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "fs/VVCCD=1.980_VVDDIO=3.630V/-40C",
+      "process": "fs",
+      "temperature_c": -40,
+      "vccd_v": 1.98,
+      "vddio_v": 3.63,
+      "status": "pass",
+      "v_od_state1_v": 0.3616576,
+      "v_od_state0_v": 0.3616576,
+      "v_os_state1_v": 1.248111,
+      "v_os_state0_v": 1.248111,
+      "delta_v_od_v": 2.691602e-11,
+      "delta_v_os_v": -2.02969e-11,
+      "ishunt_p1_a": 7.229326e-12,
+      "ishunt_n1_a": 5.39968e-12,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      },
+      "diagnostics": [
+        {
+          "severity": "warning",
+          "code": "nonconvergence",
+          "message": "Warning: Dynamic gmin stepping failed"
+        }
+      ]
+    },
+    {
+      "corner_id": "fs/VVCCD=1.980_VVDDIO=3.630V/27C",
+      "process": "fs",
+      "temperature_c": 27,
+      "vccd_v": 1.98,
+      "vddio_v": 3.63,
+      "status": "pass",
+      "v_od_state1_v": 0.364431,
+      "v_od_state0_v": 0.364431,
+      "v_os_state1_v": 1.249375,
+      "v_os_state0_v": 1.249375,
+      "delta_v_od_v": 9.127366e-12,
+      "delta_v_os_v": 1.612996e-10,
+      "ishunt_p1_a": 7.872366e-12,
+      "ishunt_n1_a": 5.967868e-12,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      },
+      "diagnostics": [
+        {
+          "severity": "warning",
+          "code": "nonconvergence",
+          "message": "Warning: Dynamic gmin stepping failed"
+        }
+      ]
+    },
+    {
+      "corner_id": "fs/VVCCD=1.980_VVDDIO=3.630V/125C",
+      "process": "fs",
+      "temperature_c": 125,
+      "vccd_v": 1.98,
+      "vddio_v": 3.63,
+      "status": "pass",
+      "v_od_state1_v": 0.3625578,
+      "v_od_state0_v": 0.3625578,
+      "v_os_state1_v": 1.25674,
+      "v_os_state0_v": 1.25674,
+      "delta_v_od_v": -2.92566e-11,
+      "delta_v_os_v": 8.600107e-10,
+      "ishunt_p1_a": 1.033026e-09,
+      "ishunt_n1_a": 1.008004e-09,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "fs/VVCCD=1.620_VVDDIO=3.630V/-40C",
+      "process": "fs",
+      "temperature_c": -40,
+      "vccd_v": 1.62,
+      "vddio_v": 3.63,
+      "status": "pass",
+      "v_od_state1_v": 0.36189,
+      "v_od_state0_v": 0.36189,
+      "v_os_state1_v": 1.251755,
+      "v_os_state0_v": 1.251757,
+      "delta_v_od_v": 2.780613e-08,
+      "delta_v_os_v": -1.76937e-06,
+      "ishunt_p1_a": 7.24835e-12,
+      "ishunt_n1_a": 5.417529e-12,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "fs/VVCCD=1.620_VVDDIO=3.630V/27C",
+      "process": "fs",
+      "temperature_c": 27,
+      "vccd_v": 1.62,
+      "vddio_v": 3.63,
+      "status": "fail",
+      "v_od_state1_v": 0.3395263,
+      "v_od_state0_v": 0.3395268,
+      "v_os_state1_v": 1.786916,
+      "v_os_state0_v": 1.786912,
+      "delta_v_od_v": -5.19922e-07,
+      "delta_v_os_v": 4.16014e-06,
+      "ishunt_p1_a": 1.06112e-11,
+      "ishunt_n1_a": 8.840872e-12,
+      "pass": {
+        "E1": true,
+        "E2_window": false,
+        "E2_regulation_band": false,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "fs/VVCCD=1.620_VVDDIO=3.630V/125C",
+      "process": "fs",
+      "temperature_c": 125,
+      "vccd_v": 1.62,
+      "vddio_v": 3.63,
+      "status": "fail",
+      "v_od_state1_v": 0.1404962,
+      "v_od_state0_v": 0.1404965,
+      "v_os_state1_v": 2.482242,
+      "v_os_state0_v": 2.48224,
+      "delta_v_od_v": -2.86653e-07,
+      "delta_v_os_v": 1.213511e-06,
+      "ishunt_p1_a": 1.110599e-09,
+      "ishunt_n1_a": 1.10061e-09,
+      "pass": {
+        "E1": false,
+        "E2_window": false,
+        "E2_regulation_band": false,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "fs/VVCCD=1.980_VVDDIO=2.970V/-40C",
+      "process": "fs",
+      "temperature_c": -40,
+      "vccd_v": 1.98,
+      "vddio_v": 2.97,
+      "status": "pass",
+      "v_od_state1_v": 0.3310052,
+      "v_od_state0_v": 0.3310054,
+      "v_os_state1_v": 1.253987,
+      "v_os_state0_v": 1.253987,
+      "delta_v_od_v": -2.30339e-07,
+      "delta_v_os_v": 2.030865e-09,
+      "ishunt_p1_a": 7.18152e-12,
+      "ishunt_n1_a": 5.506947e-12,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "fs/VVCCD=1.980_VVDDIO=2.970V/27C",
+      "process": "fs",
+      "temperature_c": 27,
+      "vccd_v": 1.98,
+      "vddio_v": 2.97,
+      "status": "pass",
+      "v_od_state1_v": 0.3304592,
+      "v_od_state0_v": 0.3304592,
+      "v_os_state1_v": 1.257331,
+      "v_os_state0_v": 1.257331,
+      "delta_v_od_v": 1.086592e-08,
+      "delta_v_os_v": -8.18373e-08,
+      "ishunt_p1_a": 7.825219e-12,
+      "ishunt_n1_a": 6.098338e-12,
+      "pass": {
+        "E1": true,
+        "E2_window": true,
+        "E2_regulation_band": true,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    },
+    {
+      "corner_id": "fs/VVCCD=1.980_VVDDIO=2.970V/125C",
+      "process": "fs",
+      "temperature_c": 125,
+      "vccd_v": 1.98,
+      "vddio_v": 2.97,
+      "status": "fail",
+      "v_od_state1_v": 0.315386,
+      "v_od_state0_v": 0.3153855,
+      "v_os_state1_v": 1.427078,
+      "v_os_state0_v": 1.427086,
+      "delta_v_od_v": 4.324119e-07,
+      "delta_v_os_v": -8.27452e-06,
+      "ishunt_p1_a": 1.043054e-09,
+      "ishunt_n1_a": 1.021427e-09,
+      "pass": {
+        "E1": true,
+        "E2_window": false,
+        "E2_regulation_band": false,
+        "E3": true,
+        "E4_dc_half": true
+      }
+    }
+  ]
+}
