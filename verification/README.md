@@ -280,7 +280,12 @@ inventoried files but does not re-run it.
 item-9 inventoried -- bench generators (`gen_bench.py`), analysis helpers
 (`summarize.py`, `eye_plot.py`, `compare_isolation.py`) and their unit tests
 (`test_*.py`) alike -- so an unlisted `.py` file there is a bug, not a scope
-call (issue #224). Check it with
+call (issue #224). The item-9 attest `--check` cannot see an unlisted file
+(it re-hashes only what the inventory lists), so the rule is enforced
+mechanically by item 10: `verification/signoff/check-hygiene.sh` runs the
+`comm -23` of `git ls-files 'sim/driver-tran/*.py'` against the inventory's
+`testbenches` and fails naming every unlisted file, which turns `signoff.yml`
+red (issue #226). The manual form of the same check, for reference:
 
     comm -23 <(git ls-files 'sim/driver-tran/*.py' | sort) \
              <(python3 -c "import json; [print(p) for p in json.load(open('verification/signoff/item-9-inventory.json'))['testbenches']]" | sort)
