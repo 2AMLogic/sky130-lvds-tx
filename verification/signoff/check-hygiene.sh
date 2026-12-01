@@ -152,7 +152,11 @@ fi
 # unlisted file there is invisible to it by construction; the README's own
 # `comm -23` of the tracked paths against the inventory is run here rather
 # than left to be run by hand (issue #226). `sh` is dash on the CI runner, so
-# the two sorted lists go through temp files, not process substitution.
+# the two sorted lists go through temp files, not process substitution. Each
+# list is captured before `sort` so that a failed `git ls-files` (not a
+# repository, `safe.directory` ownership) or an unreadable inventory fails the
+# check instead of leaving an empty list that `comm -23` reads as clean
+# (issue #231).
 item9_inventory=verification/signoff/item-9-inventory.json
 if [ ! -f "$item9_inventory" ]; then
   echo "$item9_inventory: missing (cannot verify that every sim/driver-tran .py file is inventoried)" >&2
@@ -160,14 +164,22 @@ if [ ! -f "$item9_inventory" ]; then
 else
   lists=$(mktemp -d)
   trap 'rm -rf "$lists"' EXIT
-  git ls-files 'sim/driver-tran/*.py' | sort > "$lists/tracked"
-  python3 -c "import json; [print(p) for p in json.load(open('$item9_inventory'))['testbenches']]" | sort > "$lists/inventoried"
-  unlisted=$(comm -23 "$lists/tracked" "$lists/inventoried")
-  if [ -n "$unlisted" ]; then
-    printf '%s\n' "$unlisted" | while IFS= read -r path; do
-      echo "$path: tracked under sim/driver-tran/ but not listed in $item9_inventory testbenches (item-9 scope rule, issue #224)" >&2
-    done
+  if ! git ls-files 'sim/driver-tran/*.py' > "$lists/tracked.raw"; then
+    echo "git ls-files failed: cannot verify that every sim/driver-tran .py file is inventoried" >&2
     fail=1
+  elif ! python3 -c 'import json, sys; [print(p) for p in json.load(open(sys.argv[1]))["testbenches"]]' "$item9_inventory" > "$lists/inventoried.raw"; then
+    echo "$item9_inventory: failed to read testbenches list" >&2
+    fail=1
+  else
+    sort "$lists/tracked.raw" > "$lists/tracked"
+    sort "$lists/inventoried.raw" > "$lists/inventoried"
+    unlisted=$(comm -23 "$lists/tracked" "$lists/inventoried")
+    if [ -n "$unlisted" ]; then
+      printf '%s\n' "$unlisted" | while IFS= read -r path; do
+        echo "$path: tracked under sim/driver-tran/ but not listed in $item9_inventory testbenches (item-9 scope rule, issue #224)" >&2
+      done
+      fail=1
+    fi
   fi
 fi
 
