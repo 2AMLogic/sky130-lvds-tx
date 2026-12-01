@@ -15,11 +15,11 @@
       "content_hash": "sha256:6e977bd44df5773b644d60bb48773579ed33bfac7248eb3d5245a94b28b682b2"
     },
     "9": {
-      "file": "verification/signoff/evidence/item-9-testbenches-r12.json",
-      "content_hash": "sha256:6d5aa148fa1c2557ebfa48736980faa6b96ea695b448d65b91e90fdcc9acd3b6"
+      "file": "verification/signoff/evidence/item-9-testbenches-r13.json",
+      "content_hash": "sha256:810993b4b0bdf67db7fc9a1d672af8183b8d39a842decb984ab71d20be92a064"
     },
     "10": {
-      "file": "verification/signoff/evidence/item-10-repo-hygiene-r26.json",
+      "file": "verification/signoff/evidence/item-10-repo-hygiene-r27.json",
       "content_hash": "sha256:b17a43aee8c8ebbe52d5ed1e076f1cf31a90bddf37189dcfed8b8b824a3788fd"
     },
     "2.analog": {
