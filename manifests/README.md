@@ -115,11 +115,13 @@ record**, produced by the regeneration command below. Never hand-edit it.
     declared (the DR-008 floating well and the pad-pair substrate are not
     claimed); see [`verification/README.md`](../verification/README.md#t1-item-11-power-delivery-klt-erc-supply-spec).
   - **Item 10 (repo hygiene)** is cited for both partitions. It cites
-    [`verification/signoff/evidence/item-10-repo-hygiene-r24.json`](../verification/signoff/evidence/item-10-repo-hygiene-r24.json),
+    [`verification/signoff/evidence/item-10-repo-hygiene-r25.json`](../verification/signoff/evidence/item-10-repo-hygiene-r25.json),
     produced by `klt signoff --attest 10` from
     [`verification/signoff/item-10-inventory.json`](../verification/signoff/item-10-inventory.json)
-    Revision 24 binds the workflow whose item 1 (analog) step checks the r6 envelope
-    and whose item 10 step checks r24 (issue #202). Earlier envelopes remain available.
+    Revision 25 binds the workflow whose item 9 step checks the r11 envelope
+    and whose item 10 step checks r25 (issue #214). Earlier envelopes remain available;
+    revision 24 bound the workflow whose item 1 (analog) step checks the r6 envelope
+    and whose item 10 step checks r24 (issue #202).
     The original r19 filename holds the version from #195 on main. The other
     r19 envelopes came from [#175](../verification/signoff/evidence/item-10-repo-hygiene-r19-issue-167.json)
     and [#187](../verification/signoff/evidence/item-10-repo-hygiene-r19-issue-178.json).
@@ -129,13 +131,14 @@ record**, produced by the regeneration command below. Never hand-edit it.
     The manifest's `content_hash` for item 10 is the sha256 of the inventory
     file (`item-10-inventory.json`), not of the envelope.
   - **Item 9 (testbenches shipped)** is the second cited item. It cites
-    [`verification/signoff/evidence/item-9-testbenches-r10.json`](../verification/signoff/evidence/item-9-testbenches-r10.json),
+    [`verification/signoff/evidence/item-9-testbenches-r11.json`](../verification/signoff/evidence/item-9-testbenches-r11.json),
     produced by `klt signoff --attest 9` from
     [`verification/signoff/item-9-inventory.json`](../verification/signoff/item-9-inventory.json)
     for the corrected transient measurements, stimulus metadata, grading
     regression test and nominal mux and pad waveform checks.
-    Revision 10 records the shared E9 eye-grading script. Revisions 2 through 9
-    remain available.
+    Revision 11 records the driver transient bench regenerated without the dead
+    VSW window gate and its saved vector (issue #214). Revision 10 records the
+    shared E9 eye-grading script. Revisions 2 through 10 remain available.
     Item 9 is kind-independent: the bare key `"9"` serves both partitions, so
     one inventory lists the analog and digital benches together. The
     `content_hash` is the sha256 of the inventory file. Its `cold_start` is
@@ -183,9 +186,9 @@ GDS's 237 cells, so it could not regenerate the artifact at all (issue #104).
 ```console
 KLT="uvx --from klayout-tools==0.9.1 klt"
 $KLT signoff --attest 9 --inventory verification/signoff/item-9-inventory.json \
-             -o verification/signoff/evidence/item-9-testbenches-r10.json   # runs the cold start using KLT_SIM_BACKEND
+             -o verification/signoff/evidence/item-9-testbenches-r11.json   # runs the cold start using KLT_SIM_BACKEND
 $KLT signoff --attest 10 --inventory verification/signoff/item-10-inventory.json \
-             -o verification/signoff/evidence/item-10-repo-hygiene-r24.json
+             -o verification/signoff/evidence/item-10-repo-hygiene-r25.json
 # if the inventory changed, copy its sha256 (provenance.input.content_hash) into the manifest
 $KLT signoff --attest 1 --inventory verification/signoff/item-1-analog-inventory.json \
              -o verification/signoff/evidence/item-1-analog-design-sources-r6.json
