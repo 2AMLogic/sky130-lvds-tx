@@ -267,6 +267,26 @@ The digital `r2` report was produced with
 
 The digital request names the LEF by absolute path; edit it for your `PDK_ROOT`.
 
+## T1 item 9: testbenches shipped (`klt signoff` attestation)
+
+Inventory: `verification/signoff/item-9-inventory.json`; envelopes
+`verification/signoff/evidence/item-9-testbenches-r*.json` (append-only; the
+manifest cites the latest), produced by `klt signoff --attest 9` at the pinned
+klt `0.9.1`. Its `cold_start`
+(`verification/signoff/cold-start.sh`) is `local_only`, so CI re-hashes the
+inventoried files but does not re-run it.
+
+**Scope rule for `sim/driver-tran/`:** every `.py` file in that directory is
+item-9 inventoried -- bench generators (`gen_bench.py`), analysis helpers
+(`summarize.py`, `eye_plot.py`, `compare_isolation.py`) and their unit tests
+(`test_*.py`) alike -- so an unlisted `.py` file there is a bug, not a scope
+call (issue #224). Check it with
+
+    comm -23 <(git ls-files 'sim/driver-tran/*.py' | sort) \
+             <(python3 -c "import json; [print(p) for p in json.load(open('verification/signoff/item-9-inventory.json'))['testbenches']]" | sort)
+
+which prints nothing while the inventory is complete.
+
 ## T1 item 11: power delivery (`klt erc` supply spec)
 
 Specs: `verification/signoff/erc/{analog,digital}.supply-spec.json`. Reports: `verification/signoff/evidence/item-11-erc-{analog,digital}*.json` (the analog `r2` report is the issue-#165 re-run on the met5-completed GDS with klt `0.9.1` under `.venv-pnr` — same verdict, same ten `erc.floating_gate` findings, hash-bound to the committed GDS; the first analog report and the earlier digital one were produced with `klayout-tools==0.8.0`, where `klt erc --check` passes; the digital `r2` report is the re-run on the issue-#98 netlist with klt `0.9.2.dev1029+g76f47afa48f1`; the cited digital `r3` report is the issue-#119 re-run on the re-closure GDS with klt `0.9.1` under `.venv-pnr`, same verdict and the same 7.3 % uncovered tap fraction).
