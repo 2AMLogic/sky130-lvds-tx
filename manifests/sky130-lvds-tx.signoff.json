@@ -231,17 +231,17 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "verification/signoff/evidence/item-1-design-sources-digital-r2.json",
+        "file": "verification/signoff/evidence/item-1-design-sources-digital-r3.json",
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:6e977bd44df5773b644d60bb48773579ed33bfac7248eb3d5245a94b28b682b2",
+        "content_hash": "sha256:94653ab3d75fd3d45df02e572dfa8024fe76812c29ea9cc89483dae91526a1bf",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
           "t1_item": 1,
           "path": null,
-          "content_hash": "sha256:6e977bd44df5773b644d60bb48773579ed33bfac7248eb3d5245a94b28b682b2",
+          "content_hash": "sha256:94653ab3d75fd3d45df02e572dfa8024fe76812c29ea9cc89483dae91526a1bf",
           "input_verified": true,
           "members": [
             {
@@ -273,7 +273,7 @@
                 "path": "verification/signoff/item-1-digital-inventory.json",
                 "scope": "repo"
               },
-              "content_hash": "sha256:29e0eaba85eafb918885c968d2cbb4ee81de6b3799467bc342ed8fe1a42c7243",
+              "content_hash": "sha256:a9dc4fd218896a69c436a2893c103c12389c8a04b372a769122f6e90e5933106",
               "status": "verified"
             }
           ],
@@ -865,7 +865,7 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "verification/signoff/evidence/item-10-repo-hygiene-r28.json",
+        "file": "verification/signoff/evidence/item-10-repo-hygiene-r29.json",
         "command": null,
         "kind": "generic",
         "check_status": "pass",
@@ -903,7 +903,7 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "verification/signoff/evidence/item-10-repo-hygiene-r28.json",
+        "file": "verification/signoff/evidence/item-10-repo-hygiene-r29.json",
         "command": null,
         "kind": "generic",
         "check_status": "pass",
