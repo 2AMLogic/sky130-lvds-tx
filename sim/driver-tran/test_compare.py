@@ -1,5 +1,7 @@
 """Regression cases for the pre/post-isolation pairing (issue #179)."""
 
+import contextlib
+import io
 import json
 from pathlib import Path
 import tempfile
@@ -11,8 +13,10 @@ from summarize import read_json
 
 HERE = Path(__file__).resolve().parent
 BEFORE = HERE / "results/r2/fleet-attempt/report-1g.json.gz"
+AFTER = HERE / "results/r3-isolation/report-1g.json.gz"
 REPHASE_DIR = HERE / "results/r3-isolation/rephase-409ps"
 NOMINAL = "tt/27C/1.80/3.30"
+RESERVED_LABELS = ("before", "condition", "height_delta_v", "width_delta_s")
 
 
 class PairingTests(unittest.TestCase):
@@ -246,6 +250,42 @@ class PairingTests(unittest.TestCase):
             mutated.write_text(json.dumps(report))
             with self.assertRaises(ValueError):
                 self.run_compare(mutated)
+
+    def test_reserved_after_labels_fail_with_usage_error_before_reading_or_writing(self):
+        for label in RESERVED_LABELS:
+            with self.subTest(label=label), tempfile.TemporaryDirectory() as tmp:
+                out_path = Path(tmp) / "out.json"
+                stderr = io.StringIO()
+                with (
+                    mock.patch("compare_isolation.read_json") as mock_read,
+                    contextlib.redirect_stderr(stderr),
+                    self.assertRaises(SystemExit) as cm,
+                ):
+                    compare_main([
+                        str(BEFORE),
+                        str(AFTER),
+                        str(out_path),
+                        "--after-label",
+                        label,
+                    ])
+                self.assertEqual(cm.exception.code, 2)
+                mock_read.assert_not_called()
+                self.assertFalse(out_path.exists())
+                err = stderr.getvalue()
+                self.assertIn("usage:", err.lower())
+                self.assertIn(label, err)
+                self.assertIn("collide", err.lower())
+
+    def test_custom_after_label_preserves_distinct_legs_and_condition_fields(self):
+        result = self.run_compare(AFTER, extra_args=["--after-label", "before_custom"])
+        self.assertEqual(set(result["pairing"]["legs"]), {"before", "before_custom"})
+        self.assertEqual(set(result["per_leg"]), {"before", "before_custom"})
+        self.assertEqual(set(result["nominal_eye_centre_ps"]), {"before", "before_custom"})
+        self.assertEqual(result["e5_edge_summary"]["new_misses"], 384)
+        self.assertEqual(
+            set(result["conditions"][0]),
+            {"condition", "before", "before_custom", "height_delta_v", "width_delta_s"},
+        )
 
 
 if __name__ == "__main__":

@@ -44,6 +44,12 @@ PS = 1e-12
 # The step grader calls absent evidence "missing"; the pairing keeps its
 # existing "inconclusive" label for it.
 ROW_STATUS = {"pass": "pass", "fail": "fail", "missing": "inconclusive"}
+RESERVED_AFTER_LABELS = (
+    "before",
+    "condition",
+    "height_delta_v",
+    "width_delta_s",
+)
 
 HERE = Path(__file__).resolve().parent
 R2_FLEET = HERE / "results/r2/fleet-attempt"
@@ -89,6 +95,15 @@ def eye_centre_ps(phase_ui, ui_s):
     return ((last + 1.0 + first) / 2.0 % 1.0) * (ui_s * 1e12)
 
 
+def parse_after_label(value):
+    if value in RESERVED_AFTER_LABELS:
+        raise argparse.ArgumentTypeError(
+            f"{value!r} collides with occupied JSON key {value!r}; "
+            f"reserved names: {', '.join(RESERVED_AFTER_LABELS)}"
+        )
+    return value
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("before_report")
@@ -111,7 +126,13 @@ def main(argv=None):
     ap.add_argument("--after-desc",
                     default="results/r3-isolation/report-1g.json.gz "
                             "(isolation commit 45ebd2d3)")
-    ap.add_argument("--after-label", default="after")
+    ap.add_argument(
+        "--after-label",
+        default="after",
+        type=parse_after_label,
+        help="JSON key for the after leg (reserved: "
+             + ", ".join(RESERVED_AFTER_LABELS) + ")",
+    )
     args = ap.parse_args(argv)
     before_path, after_path = args.before_report, args.after_report
     out_json = args.out_json
