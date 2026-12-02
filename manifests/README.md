@@ -119,16 +119,18 @@ record**, produced by the regeneration command below. Never hand-edit it.
     declared (the DR-008 floating well and the pad-pair substrate are not
     claimed); see [`verification/README.md`](../verification/README.md#t1-item-11-power-delivery-klt-erc-supply-spec).
   - **Item 10 (repo hygiene)** is cited for both partitions. It cites
-    [`verification/signoff/evidence/item-10-repo-hygiene-r29.json`](../verification/signoff/evidence/item-10-repo-hygiene-r29.json),
+    [`verification/signoff/evidence/item-10-repo-hygiene-r30.json`](../verification/signoff/evidence/item-10-repo-hygiene-r30.json),
     produced by `klt signoff --attest 10` from
     [`verification/signoff/item-10-inventory.json`](../verification/signoff/item-10-inventory.json)
-    Revision 29 binds the workflow whose item 10 step checks r29 and whose item 1
-    digital step checks the `r3` envelope (issue #236). Earlier envelopes remain
-    available; revision 28 bound the workflow whose item 10 step checks r28, with
-    the `check-hygiene.sh` that fails on any tracked `sim/driver-tran/*.py` file
-    missing from the item-9 inventory (issue #226); revision 27 bound the workflow
-    whose item 9 step checks the r13 envelope and whose item 10 step checks r27
-    (issue #224).
+    Revision 30 binds the workflow whose item 9 step checks the r14 envelope
+    and whose item 10 step checks r30 (issue #227). Earlier envelopes remain
+    available; revision 29 bound the workflow whose item 10 step checks r29 and
+    whose item 1 digital step checks the `r3` envelope (issue #236); revision 28
+    bound the workflow whose item 10 step checks r28, with the
+    `check-hygiene.sh` that fails on any tracked `sim/driver-tran/*.py` file
+    missing from the item-9 inventory (issue #226); revision 27 bound the
+    workflow whose item 9 step checks the r13 envelope and whose item 10 step
+    checks r27 (issue #224).
     The original r19 filename holds the version from #195 on main. The other
     r19 envelopes came from [#175](../verification/signoff/evidence/item-10-repo-hygiene-r19-issue-167.json)
     and [#187](../verification/signoff/evidence/item-10-repo-hygiene-r19-issue-178.json).
@@ -138,11 +140,15 @@ record**, produced by the regeneration command below. Never hand-edit it.
     The manifest's `content_hash` for item 10 is the sha256 of the inventory
     file (`item-10-inventory.json`), not of the envelope.
   - **Item 9 (testbenches shipped)** is the second cited item. It cites
-    [`verification/signoff/evidence/item-9-testbenches-r13.json`](../verification/signoff/evidence/item-9-testbenches-r13.json),
+    [`verification/signoff/evidence/item-9-testbenches-r14.json`](../verification/signoff/evidence/item-9-testbenches-r14.json),
     produced by `klt signoff --attest 9` from
     [`verification/signoff/item-9-inventory.json`](../verification/signoff/item-9-inventory.json)
     for the corrected transient measurements, stimulus metadata, grading
     regression test and nominal mux and pad waveform checks.
+    Revision 14 re-hashes `verification/serializer/runner.py` without its
+    `--good-only` / `--broken-only` flags, under which a leg was skipped and the
+    run still reported `OVERALL: PASS`; both legs now run unconditionally, and
+    the inventory is unchanged from revision 13 (issue #227).
     Revision 13 inventories the three `sim/driver-tran/*.py` files the list had
     skipped -- `compare_isolation.py`, `test_compare.py` and `test_gen_bench.py`
     -- settling the scope rule that every `.py` file in that directory is
@@ -152,7 +158,7 @@ record**, produced by the regeneration command below. Never hand-edit it.
     so the script's own bytes are hashed and an edit to it is evidence drift
     (issue #220). Revision 11 records the driver transient bench regenerated
     without the dead VSW window gate and its saved vector (issue #214).
-    Revisions 2 through 12 remain available.
+    Revisions 2 through 13 remain available.
     Item 9 is kind-independent: the bare key `"9"` serves both partitions, so
     one inventory lists the analog and digital benches together. The
     `content_hash` is the sha256 of the inventory file. Its `cold_start` is
@@ -201,9 +207,9 @@ GDS's 237 cells, so it could not regenerate the artifact at all (issue #104).
 ```console
 KLT="uvx --from klayout-tools==0.9.1 klt"
 $KLT signoff --attest 9 --inventory verification/signoff/item-9-inventory.json \
-             -o verification/signoff/evidence/item-9-testbenches-r13.json   # runs the cold start using KLT_SIM_BACKEND
+             -o verification/signoff/evidence/item-9-testbenches-r14.json   # runs the cold start using KLT_SIM_BACKEND
 $KLT signoff --attest 10 --inventory verification/signoff/item-10-inventory.json \
-             -o verification/signoff/evidence/item-10-repo-hygiene-r29.json
+             -o verification/signoff/evidence/item-10-repo-hygiene-r30.json
 # if the inventory changed, copy its sha256 (provenance.input.content_hash) into the manifest
 $KLT signoff --attest 1 --inventory verification/signoff/item-1-analog-inventory.json \
              -o verification/signoff/evidence/item-1-analog-design-sources-r6.json
