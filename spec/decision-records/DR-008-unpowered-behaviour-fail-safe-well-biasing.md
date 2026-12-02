@@ -95,7 +95,7 @@ datasheets by 5–20×.
 | Row | What | Limit | Conditions |
 |---|---|---|---|
 | P4 | Pad current, unpowered | ≤ ±20 µA per pad | VCCD = VDDIO = 0 V; both pads of a pair swept 0–2.4 V together and in the partner's differential pattern (one pad at 0.9–1.6 V, the other at its complement about 1.25 V); 125 °C and −40 °C; all five process corners; **driver and pad cell attached** |
-| P4a | No forward-biased junction | every p+/n-well and n-well/p-substrate junction of the pad-facing devices (switches, well-switch, gate-tracking, ESD diode) at ≤ 0.3 V forward, i.e. reverse-biased or below conduction, reported per device | same sweep |
+| P4a | No forward-biased junction | every p+/n-well, n-well/p-substrate and n+/p-substrate junction of the pad-facing devices (switches, well-switch, gate-tracking, ESD diode) at ≤ 0.3 V forward, i.e. reverse-biased or below conduction, reported per device (enumeration widened by operator ruling: amendment of 2026-12-01, Status notes below) | same sweep |
 | P4b | Well and gate tracking | the floating well within 0.3 V of max(VCCD, V_pad) over the sweep; every top-switch gate within 0.3 V of its well when VCCD = 0 V; every thin-oxide terminal pair ≤ 1.98 V in the unpowered state (gate-referenced and channel pairs only: see the amendment of 2026-11-23 below); a 1 ms ramp of VCCD and VDDIO from 0 to nominal and back, with the pad held at 1.25 V, shows no pad-current excursion above ±1 mA | same corners, DC sweep plus one ramp transient |
 
 These rows are measurable by DC and transient simulation of the driver with
@@ -140,6 +140,28 @@ PR. The mechanism is specified by behaviour (rows P4–P4b) and a reference
 implementation; the design records may substitute an equivalent that meets
 the same rows, with the body-bias justification above.
 
+**Amendment, operator ruling 2026-12-01 (rjwalters, attended `/fleet:decide`
+round 20261201-r23, question r23-lvds211; issue #211): row P4a's junction
+list is widened, in this record and in `target-spec.md`, to name the
+n+/p-substrate class, and `target-spec.md`'s device list is aligned to this
+record's "switches" so that it reaches the bottom NMOS switches.** The
+unpowered-pad bench already grades that class under row P4a: `ja_nsub_padp`
+and `ja_nsub_padn`, limit 0.3 V, `spec_row` P4a in
+`sim/unpowered-pad/request-sweep-a.json` and `request-sweep-b.json`, classed
+n+/p-substrate in `sim/unpowered-pad/RECORD.md` (the `XMSNA`/`XMSNB` drains,
+the pad cell's `XD1` anode and the `XMESD` drain, all n+ regions in the
+grounded p-substrate that the Decision section above describes). Before this
+amendment the row named only the p+/n-well and n-well/p-substrate classes,
+which the bench grades on their own nodes, and `target-spec.md` named only
+the top switches. The widening is non-relaxing: no limit (0.3 V, ±20 µA) and
+no verdict moves. The class was already graded at 0.3 V, and its recorded
+verdict is pass (0 V forward in Sweep A, −0.9 V in Sweep B, `RECORD.md`,
+row P4a); the verdicts recorded for the row's other junction classes are
+untouched, as is every bench, request and recorded result under `sim/`. Any
+change to a number or a verdict is outside the ruling and remains a new
+decision record (Consequences above). This amendment ratifies with the pull
+request that carries it, as the rest of the record does.
+
 ## Amendment: 2026-11-23 ruling (junction reading of P4b)
 
 **Operator ruling (rjwalters, 2026-11-23, attended `/fleet:decide` session,
@@ -163,13 +185,11 @@ above is left as written; this section says how to read it.
   above 1.98 V on such a pair is not a P4b miss. The unpowered-pad bench
   grades them as junction measurements at ≤ 0.3 V forward, classed
   p+/n-well, n-well/p-substrate or n+/p-substrate in
-  `sim/unpowered-pad/RECORD.md`. Row P4a's text names only the first two
-  classes, and its device list in `target-spec.md` names the top switches
-  but not the bottom NMOS switches, so the n+/p-substrate pairs (the
-  bottom NMOS switch's n+ drain-to-p-substrate junction, the ESD diode
-  anode, the ESD NMOS drain) are not yet named by P4a. Widening P4a's
-  enumeration is a change to ratified row text and is **remaining work,
-  not made here**.
+  `sim/unpowered-pad/RECORD.md`. At the time of the 2026-11-23 ruling, row
+  P4a named only the first two classes, and its device list in
+  `target-spec.md` named only the top switches. The 2026-12-01 amendment
+  in Status notes widened P4a to include the n+/p-substrate class and the
+  bottom NMOS switches.
 - **Why the reading matters.** The bottom switch's drain is the pad and
   its bulk is the substrate at VSSIO, so with a pad driven to 2.4 V that
   pair is 2.400 V by construction and no tracking arrangement can
