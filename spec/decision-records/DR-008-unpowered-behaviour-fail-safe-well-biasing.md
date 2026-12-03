@@ -96,7 +96,7 @@ datasheets by 5–20×.
 |---|---|---|---|
 | P4 | Pad current, unpowered | ≤ ±20 µA per pad | VCCD = VDDIO = 0 V; both pads of a pair swept 0–2.4 V together and in the partner's differential pattern (one pad at 0.9–1.6 V, the other at its complement about 1.25 V); 125 °C and −40 °C; all five process corners; **driver and pad cell attached** |
 | P4a | No forward-biased junction | every p+/n-well and n-well/p-substrate junction of the pad-facing devices (switches, well-switch, gate-tracking, ESD diode) at ≤ 0.3 V forward, i.e. reverse-biased or below conduction, reported per device | same sweep |
-| P4b | Well and gate tracking | the floating well within 0.3 V of max(VCCD, V_pad) over the sweep; every top-switch gate within 0.3 V of its well when VCCD = 0 V; every thin-oxide terminal pair ≤ 1.98 V in the unpowered state; a 1 ms ramp of VCCD and VDDIO from 0 to nominal and back, with the pad held at 1.25 V, shows no pad-current excursion above ±1 mA | same corners, DC sweep plus one ramp transient |
+| P4b | Well and gate tracking | the floating well within 0.3 V of max(VCCD, V_pad) over the sweep; every top-switch gate within 0.3 V of its well when VCCD = 0 V; every thin-oxide terminal pair ≤ 1.98 V in the unpowered state (gate-referenced and channel pairs only: see the amendment of 2026-11-23 below); a 1 ms ramp of VCCD and VDDIO from 0 to nominal and back, with the pad held at 1.25 V, shows no pad-current excursion above ±1 mA | same corners, DC sweep plus one ramp transient |
 
 These rows are measurable by DC and transient simulation of the driver with
 the pad cell, then post-layout; silicon confirms them in `measurements/`. They
@@ -139,3 +139,53 @@ Proposed; records the operator's ruling of 2026-10-20 and ratifies with the
 PR. The mechanism is specified by behaviour (rows P4–P4b) and a reference
 implementation; the design records may substitute an equivalent that meets
 the same rows, with the body-bias justification above.
+
+## Amendment: 2026-11-23 ruling (junction reading of P4b)
+
+**Operator ruling (rjwalters, 2026-11-23, attended `/fleet:decide` session,
+round 20261121-r19, r19-q315, slate r19-s29; issue #178,
+[comment 7110164522](https://github.com/2AMLogic/sky130-lvds-tx/issues/178#issuecomment-7110164522)):
+P4b covers gate-referenced and channel pairs only.** The ruling does not
+change the P4b limit "every thin-oxide terminal pair ≤ 1.98 V in the
+unpowered state"; it says which pairs that limit reads. It is recorded
+here (issue #203) because until now it lived only on #178, while this
+record and `target-spec.md` carried the unqualified text. The P4b row
+above is left as written; this section says how to read it.
+
+- **P4b quantities, graded at ≤ 1.98 V.** Of every thin-oxide device
+  (`pfet_01v8`, `nfet_01v8`) in the unpowered state: the
+  **gate-referenced pairs** (gate to source, gate to drain, gate to
+  bulk) and the **channel pair** (drain to source).
+- **Junction pairs, graded by forward bias only.** The **drain-bulk and
+  source-bulk pairs** of the same devices are junctions, not oxide
+  stress. They carry no magnitude limit under P4b: a reverse-biased
+  junction reports a negative forward bias and passes, and a magnitude
+  above 1.98 V on such a pair is not a P4b miss. The unpowered-pad bench
+  grades them as junction measurements at ≤ 0.3 V forward, classed
+  p+/n-well, n-well/p-substrate or n+/p-substrate in
+  `sim/unpowered-pad/RECORD.md`. Row P4a's text names only the first two
+  classes, and its device list in `target-spec.md` names the top switches
+  but not the bottom NMOS switches, so the n+/p-substrate pairs (the
+  bottom NMOS switch's n+ drain-to-p-substrate junction, the ESD diode
+  anode, the ESD NMOS drain) are not yet named by P4a. Widening P4a's
+  enumeration is a change to ratified row text and is **remaining work,
+  not made here**.
+- **Why the reading matters.** The bottom switch's drain is the pad and
+  its bulk is the substrate at VSSIO, so with a pad driven to 2.4 V that
+  pair is 2.400 V by construction and no tracking arrangement can
+  reduce it: under a literal reading P4b could never pass. The junction
+  is reverse-biased there (forward bias −2.4 V), which is what the
+  forward-bias junction grading reads.
+- **Unchanged.** The numeric limits (1.98 V, 0.3 V, ±1 mA), the
+  well-tracking and gate-tracking criteria of P4b, the wording of rows
+  P4 and P4a, and the powered-state statement of the 1.98 V terminal
+  rule (spec row E8, `DR-002` item 2) are not touched. This amendment
+  ratifies with the pull request that carries it, as the rest of the
+  record does.
+
+The reading is the one the unpowered-pad bench already draws in
+`sim/unpowered-pad/tb_unpowered.spice` (its row-P4b "worst thin-oxide
+terminal pair" comment): gate-referenced and drain-source pairs are the
+P4b stress readings, and drain-bulk and source-bulk pairs are reported as
+junction measurements. The amendment makes the spec say what
+the bench grades; it changes no bench, request or recorded result.
