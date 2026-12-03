@@ -1615,3 +1615,10 @@ no grid re-run was needed for this correction, because
 `verification/signoff/check-verdict-record.sh`), so this edit leaves the
 `r24` envelope and the verdict of record fresh: `pnpm check:signoff` under
 the pinned klt 0.9.1 reports "Committed signoff record is fresh."
+
+## Addendum 2026-12-03 — XD1 terminal in the base P4a table (issue #211)
+
+The n+/p-substrate row for `ja_nsub_padp` and `ja_nsub_padn` labels the
+pad diffusion “`XD1` anode”. In `XD1 VSSIO PAD`, the p-side anode is at
+VSSIO and the n+ cathode is at PAD. The probes read the signed forward
+bias from anode to cathode, `V(VSSIO) − V(PAD)`.

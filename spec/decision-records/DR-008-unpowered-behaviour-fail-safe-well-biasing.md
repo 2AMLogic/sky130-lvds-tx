@@ -95,7 +95,7 @@ datasheets by 5–20×.
 | Row | What | Limit | Conditions |
 |---|---|---|---|
 | P4 | Pad current, unpowered | ≤ ±20 µA per pad | VCCD = VDDIO = 0 V; both pads of a pair swept 0–2.4 V together and in the partner's differential pattern (one pad at 0.9–1.6 V, the other at its complement about 1.25 V); 125 °C and −40 °C; all five process corners; **driver and pad cell attached** |
-| P4a | No forward-biased junction | every p+/n-well, n-well/p-substrate and n+/p-substrate junction of the pad-facing devices (switches, well-switch, gate-tracking, ESD diode) at ≤ 0.3 V forward, i.e. reverse-biased or below conduction, reported per device (enumeration widened by operator ruling: amendment of 2026-12-01, Status notes below) | same sweep |
+| P4a | No forward-biased junction | every p+/n-well, n-well/p-substrate and n+/p-substrate junction of the pad-facing devices (switches, well-switch and gate-tracking devices, the `XD1` ESD diode, and the `XMESD` grounded-gate ESD NMOS) at ≤ 0.3 V forward, i.e. reverse-biased or below conduction, reported per device (enumeration widened by operator ruling: amendment of 2026-12-01, Status notes below) | same sweep |
 | P4b | Well and gate tracking | the floating well within 0.3 V of max(VCCD, V_pad) over the sweep; every top-switch gate within 0.3 V of its well when VCCD = 0 V; every thin-oxide terminal pair ≤ 1.98 V in the unpowered state (gate-referenced and channel pairs only: see the amendment of 2026-11-23 below); a 1 ms ramp of VCCD and VDDIO from 0 to nominal and back, with the pad held at 1.25 V, shows no pad-current excursion above ±1 mA | same corners, DC sweep plus one ramp transient |
 
 These rows are measurable by DC and transient simulation of the driver with
@@ -144,23 +144,31 @@ the same rows, with the body-bias justification above.
 round 20261201-r23, question r23-lvds211; issue #211): row P4a's junction
 list is widened, in this record and in `target-spec.md`, to name the
 n+/p-substrate class, and `target-spec.md`'s device list is aligned to this
-record's "switches" so that it reaches the bottom NMOS switches.** The
-unpowered-pad bench already grades that class under row P4a: `ja_nsub_padp`
-and `ja_nsub_padn`, limit 0.3 V, `spec_row` P4a in
-`sim/unpowered-pad/request-sweep-a.json` and `request-sweep-b.json`, classed
-n+/p-substrate in `sim/unpowered-pad/RECORD.md` (the `XMSNA`/`XMSNB` drains,
-the pad cell's `XD1` anode and the `XMESD` drain, all n+ regions in the
-grounded p-substrate that the Decision section above describes). Before this
-amendment the row named only the p+/n-well and n-well/p-substrate classes,
-which the bench grades on their own nodes, and `target-spec.md` named only
-the top switches. The widening is non-relaxing: no limit (0.3 V, ±20 µA) and
-no verdict moves. The class was already graded at 0.3 V, and its recorded
-verdict is pass (0 V forward in Sweep A, −0.9 V in Sweep B, `RECORD.md`,
-row P4a); the verdicts recorded for the row's other junction classes are
-untouched, as is every bench, request and recorded result under `sim/`. Any
-change to a number or a verdict is outside the ruling and remains a new
-decision record (Consequences above). This amendment ratifies with the pull
-request that carries it, as the rest of the record does.
+record's "switches" so that it reaches the bottom NMOS switches.**
+
+The unpowered-pad requests (`sim/unpowered-pad/request-sweep-a.json` and
+`request-sweep-b.json`) grade the n+/p-substrate junctions at ≤ 0.3 V
+forward under P4a. The pad probes `ja_nsub_padp` and `ja_nsub_padn`
+measure `V(VSSIO) − V(PAD)` on their respective pads. Each pad connects
+to a bottom-switch drain in every slice (`XMSNA` on PADP, `XMSNB` on
+PADN), the n+ cathode of the pad diode `XD1` (p-side anode at VSSIO),
+and the drain of the grounded-gate clamp `XMESD`. Both bottom-switch sources
+connect to their slice's BOT node and their bodies to VSSIO. The
+`ja_<slice>_mbn` probe therefore measures their source/body forward bias,
+`V(VSSIO) − V(BOT)`.
+
+The imposed pad minima of 0 V in Sweep A and 0.9 V in Sweep B, with VSSIO
+at 0 V, set the maximum signed bias at each pad. Both pad probes passed
+at 0 V in the four converged corners of Sweep A and at −0.9 V in the five
+converged corners of Sweep B. The other six A corners and five B corners
+were inconclusive. Each pad probe has an aggregate verdict of `inconclusive` in
+both issue #202 reports ([Sweep A](../../sim/unpowered-pad/results/issue-202/report-sweep-a.json.gz),
+[Sweep B](../../sim/unpowered-pad/results/issue-202/report-sweep-b.json.gz)).
+
+The widening preserves the P4a limit of 0.3 V, the P4 leakage limit of
+±20 µA per pad, and the recorded verdicts. Any change to a number or verdict
+requires a new decision record (Consequences above). This amendment
+ratifies with the pull request that carries it.
 
 ## Amendment: 2026-11-23 ruling (junction reading of P4b)
 
