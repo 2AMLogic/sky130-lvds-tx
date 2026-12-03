@@ -35,7 +35,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from summarize import corner_key, fmt_c, grade_step, measure_value, read_json
+from summarize import condition_grid, corner_key, fmt_c, grade_step, measure_value, read_json
 
 E5_CATS = ("pass", "fast", "slow", "missing")
 CAT_LABEL = {"pass": "in band", "fast": "below 100 ps", "slow": "above 400 ps",
@@ -76,11 +76,7 @@ def request_sha256(path):
 
 
 def request_grid(req):
-    grid = [(p, t, *pair)
-            for p in req["corners"]["process"]
-            for t in req["corners"]["temperature_c"]
-            for pair in zip(req["corners"]["supply_v"]["VVCCD"],
-                            req["corners"]["supply_v"]["VVDDIO"])]
+    grid, _ = condition_grid(req)
     if len(grid) != 75 or len(set(grid)) != 75:
         raise ValueError("request grid is not the 75-tuple G75 set")
     return grid
