@@ -12,13 +12,16 @@ power, so a missing supporting measurement grades that metric inconclusive
 instead of passing on the derived card and a step that did not run cleanly
 grades everything from absent evidence. The per-edge durations paired for
 the deltas are each E5 card's own value, which the grader leaves unmodified
-for every edge it does not call missing. By default both legs share
-request-1g.json and stim_meta_1g.json so only design/lvds_tx_analog.spice
-differs; a re-phased after leg passes its own --request and --meta while
---before-request and --before-meta stay on the before leg's inputs.
+for every edge it does not call missing. By default both legs share the
+archived r2 request, results/r2/fleet-attempt/request-1g.json (the bytes both
+legs' receipts hash); the before leg's metadata is pinned to the r2
+stim_meta_1g.json archived beside it while the after leg's is the live
+stim_meta_1g.json, so only design/lvds_tx_analog.spice differs; a re-phased
+after leg passes its own --request and --meta while --before-request and
+--before-meta stay on the before leg's archived inputs.
 
 Usage:
-  compare_isolation.py BEFORE_REPORT AFTER_REPORT OUTPUT_JSON [OUTPUT_MD]
+  compare_isolation.py BEFORE_REPORT AFTER_REPORT OUTPUT_JSON
 
 Reports are the graded summaries' underlying klt reports (.json.gz or
 .json). The legs are labelled by directory: the before leg is the #168
@@ -41,17 +44,28 @@ PS = 1e-12
 # The step grader calls absent evidence "missing"; the pairing keeps its
 # existing "inconclusive" label for it.
 ROW_STATUS = {"pass": "pass", "fail": "fail", "missing": "inconclusive"}
+RESERVED_AFTER_LABELS = (
+    "before",
+    "condition",
+    "height_delta_v",
+    "width_delta_s",
+)
+
+HERE = Path(__file__).resolve().parent
+R2_FLEET = HERE / "results/r2/fleet-attempt"
+R2_REQUEST = R2_FLEET / "request-1g.json"
+R2_META = R2_FLEET / "stim_meta_1g.json"
+LIVE_META = HERE / "stim_meta_1g.json"
 
 
 def load_report(path):
-    report = read_json(path)
     by_key = {}
-    for c in report["corners"]:
+    for c in read_json(path)["corners"]:
         k = corner_key(c)
         if k in by_key:
             raise ValueError(f"duplicate condition {fmt_c(k)} in {path}")
         by_key[k] = c
-    return report, by_key
+    return by_key
 
 
 def request_sha256(path):
@@ -81,30 +95,47 @@ def eye_centre_ps(phase_ui, ui_s):
     return ((last + 1.0 + first) / 2.0 % 1.0) * (ui_s * 1e12)
 
 
+def parse_after_label(value):
+    if value in RESERVED_AFTER_LABELS:
+        raise argparse.ArgumentTypeError(
+            f"{value!r} collides with occupied JSON key {value!r}; "
+            f"reserved names: {', '.join(RESERVED_AFTER_LABELS)}"
+        )
+    return value
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("before_report")
     ap.add_argument("after_report")
     ap.add_argument("out_json")
-    ap.add_argument("out_md", nargs="?")
-    here = Path(__file__).resolve().parent
-    ap.add_argument("--before-request", default=str(here / "request-1g.json"),
+    r2_request = str(R2_REQUEST)
+    ap.add_argument("--before-request", default=r2_request,
                     help="before-leg request (expected cards and canonical hash)")
-    ap.add_argument("--request", default=str(here / "request-1g.json"),
+    ap.add_argument("--request", default=r2_request,
                     help="after-leg request (expected cards and canonical hash); "
                          "pass the re-phased variant for a re-phased after leg")
-    ap.add_argument("--before-meta", default=str(here / "stim_meta_1g.json"))
-    ap.add_argument("--meta", default=str(here / "stim_meta_1g.json"))
+    ap.add_argument("--before-meta", default=str(R2_META),
+                    help="before-leg stimulus metadata; pinned to the archived "
+                         "r2 meta like --before-request")
+    ap.add_argument("--meta", default=str(LIVE_META),
+                    help="after-leg stimulus metadata (the live bench's)")
     ap.add_argument("--before-desc",
                     default="results/r2/fleet-attempt/report-1g.json.gz "
                             "(#168 fleet run, netlist e27999f)")
     ap.add_argument("--after-desc",
                     default="results/r3-isolation/report-1g.json.gz "
                             "(isolation commit 45ebd2d3)")
-    ap.add_argument("--after-label", default="after")
+    ap.add_argument(
+        "--after-label",
+        default="after",
+        type=parse_after_label,
+        help="JSON key for the after leg (reserved: "
+             + ", ".join(RESERVED_AFTER_LABELS) + ")",
+    )
     args = ap.parse_args(argv)
     before_path, after_path = args.before_report, args.after_report
-    out_json, out_md = args.out_json, args.out_md
+    out_json = args.out_json
     before_request = read_json(args.before_request)
     request = read_json(args.request)
     before_meta = read_json(args.before_meta)
@@ -123,12 +154,12 @@ def main(argv=None):
 
     legs = {}
     for label, path in (("before", before_path), (labels[1], after_path)):
-        report, by_key = load_report(path)
+        by_key = load_report(path)
         missing = [fmt_c(k) for k in grid if k not in by_key]
         extra = [fmt_c(k) for k in by_key if k not in set(grid)]
         if missing or extra:
             raise ValueError(f"{label} leg key mismatch: missing={missing} extra={extra}")
-        legs[label] = {"report": report, "by_key": by_key}
+        legs[label] = by_key
 
     conditions = []
     edge_transitions = Counter()
@@ -144,8 +175,9 @@ def main(argv=None):
     for key in grid:
         cond = fmt_c(key)
         entry = {"condition": cond}
+        leg_edges = {}
         for label in labels:
-            corner = legs[label]["by_key"][key]
+            corner = legs[label][key]
             leg_req = leg_requests[label]
             leg_meta = leg_metas[label]
             step = leg_req["analysis_steps"][0]
@@ -190,23 +222,19 @@ def main(argv=None):
                 "power_mw": graded["analog_subtotal_mw"],
             }
             cards = {m["name"]: m for m in corner.get("measurements", [])}
-            entry[label + "_edges"] = {
+            leg_edges[label] = {
                 name: (cat, None if cat == "missing"
                        else measure_value(cards.get(f"{step_name}.{name}", {})))
                 for name, cat in edges.items()}
         b, a = entry["before"], entry[labels[1]]
-        if set(entry["before_edges"]) != set(entry[labels[1] + "_edges"]):
+        if set(leg_edges["before"]) != set(leg_edges[labels[1]]):
             raise ValueError("before and after requests do not define the same E5 edges")
-        for name in entry["before_edges"]:
-            bc = entry["before_edges"][name][0]
-            ac = entry[labels[1] + "_edges"][name][0]
-            edge_transitions[f"{bc}->{ac}"] += 1
-            dv = None
-            bt = entry["before_edges"][name][1]
-            at = entry[labels[1] + "_edges"][name][1]
+        for name in leg_edges["before"]:
+            bc, bt = leg_edges["before"][name]
+            ac, at = leg_edges[labels[1]][name]
+            edge_transitions[(bc, ac)] += 1
             if bt is not None and at is not None:
-                dv = (at - bt) / PS
-                edge_deltas.append((dv, name, cond))
+                edge_deltas.append(((at - bt) / PS, name, cond))
         entry["height_delta_v"] = (None if b["eye_height_v"] is None
                                    or a["eye_height_v"] is None
                                    else a["eye_height_v"] - b["eye_height_v"])
@@ -217,28 +245,19 @@ def main(argv=None):
             height_deltas.append((entry["height_delta_v"], cond))
         if entry["width_delta_s"] is not None:
             width_deltas.append((entry["width_delta_s"], cond))
-        for label in labels:
-            entry.pop(label + "_edges")
         conditions.append(entry)
 
-    def binding(values, worst="min"):
-        finite = [v for v in values if v is not None]
-        if not finite:
-            return None
-        return (min(finite) if worst == "min" else max(finite))
-
-    new_edge_misses = sum(n for t, n in edge_transitions.items()
-                          if t.startswith("pass->") and not t.endswith("pass"))
-    recovered_edges = sum(n for t, n in edge_transitions.items()
-                          if t.endswith("->pass") and not t.startswith("pass"))
+    new_edge_misses = sum(n for (bc, ac), n in edge_transitions.items()
+                          if bc == "pass" and ac != "pass")
+    recovered_edges = sum(n for (bc, ac), n in edge_transitions.items()
+                          if ac == "pass" and bc != "pass")
     preexisting_edge_misses = sum(
-        n for t, n in edge_transitions.items()
-        if t.split("->")[0] in ("fast", "slow") and t.split("->")[1] in ("fast", "slow"))
-    became_unmeasurable = sum(n for t, n in edge_transitions.items()
-                              if t.split("->")[1] == "missing"
-                              and t.split("->")[0] != "missing")
-    newly_measurable = sum(n for t, n in edge_transitions.items()
-                           if t.split("->")[0] == "missing" and t.split("->")[1] != "missing")
+        n for (bc, ac), n in edge_transitions.items()
+        if bc in ("fast", "slow") and ac in ("fast", "slow"))
+    became_unmeasurable = sum(n for (bc, ac), n in edge_transitions.items()
+                              if ac == "missing" and bc != "missing")
+    newly_measurable = sum(n for (bc, ac), n in edge_transitions.items()
+                           if bc == "missing" and ac != "missing")
 
     def delta_stats(deltas):
         if not deltas:
@@ -256,6 +275,25 @@ def main(argv=None):
 
     def extreme(deltas, pick):
         return pick(deltas, key=lambda d: d[0]) if deltas else None
+
+    per_leg_summary = {}
+    for label in labels:
+        min_height, min_height_corner = min(
+            per_leg[label]["height_values"], default=(None, None))
+        min_width, min_width_corner = min(
+            per_leg[label]["width_values"], default=(None, None))
+        per_leg_summary[label] = {
+            "E5_row": dict(per_leg[label]["E5_row"]),
+            "E5_edges": {CAT_LABEL[c]: per_leg[label]["E5_edges"][c] for c in E5_CATS},
+            "E9_height": dict(per_leg[label]["E9_height"]),
+            "E9_width": dict(per_leg[label]["E9_width"]),
+            "E9_row": dict(per_leg[label]["E9_row"]),
+            "failed_steps": per_leg[label]["failed_steps"],
+            "min_eye_height_v": min_height,
+            "min_eye_height_corner": min_height_corner,
+            "min_eye_width_s": min_width,
+            "min_eye_width_corner": min_width_corner,
+        }
 
     summary = {
         "bench": "sim/driver-tran", "rate": "1g", "simulated": True,
@@ -275,25 +313,9 @@ def main(argv=None):
                 labels[1]: meta["sample_phase_s"],
             },
         },
-        "per_leg": {
-            label: {
-                "E5_row": dict(per_leg[label]["E5_row"]),
-                "E5_edges": {CAT_LABEL[c]: per_leg[label]["E5_edges"][c] for c in E5_CATS},
-                "E9_height": dict(per_leg[label]["E9_height"]),
-                "E9_width": dict(per_leg[label]["E9_width"]),
-                "E9_row": dict(per_leg[label]["E9_row"]),
-                "failed_steps": per_leg[label]["failed_steps"],
-                "min_eye_height_v": binding([v for v, _ in per_leg[label]["height_values"]]),
-                "min_eye_height_corner": binding(
-                    [(v, c) for v, c in per_leg[label]["height_values"]]
-                )[1] if per_leg[label]["height_values"] else None,
-                "min_eye_width_s": binding([v for v, _ in per_leg[label]["width_values"]]),
-                "min_eye_width_corner": binding(
-                    [(v, c) for v, c in per_leg[label]["width_values"]]
-                )[1] if per_leg[label]["width_values"] else None,
-            } for label in labels
-        },
-        "e5_edge_transitions": {t: n for t, n in sorted(edge_transitions.items())},
+        "per_leg": per_leg_summary,
+        "e5_edge_transitions": {
+            f"{bc}->{ac}": n for (bc, ac), n in sorted(edge_transitions.items())},
         "e5_edge_summary": {
             "new_misses": new_edge_misses,
             "recovered": recovered_edges,
@@ -326,36 +348,6 @@ def main(argv=None):
     with open(out_json, "w") as f:
         json.dump(summary, f, indent=1)
         f.write("\n")
-
-    if out_md:
-        p = summary["per_leg"]
-        lines = []
-        for label in labels:
-            lines.append(f"### {label} leg")
-            lines.append("")
-            lines.append(f"- E5 rows: {dict(p[label]['E5_row'])} of 75")
-            lines.append(f"- E5 edges: {p[label]['E5_edges']}")
-            lines.append(f"- E9 height: {dict(p[label]['E9_height'])} of 75; "
-                         f"min {p[label]['min_eye_height_v']*1e3:.2f} mV at "
-                         f"{p[label]['min_eye_height_corner']}")
-            lines.append(f"- E9 width: {dict(p[label]['E9_width'])} of 75; "
-                         f"min {p[label]['min_eye_width_s']*1e12:.1f} ps at "
-                         f"{p[label]['min_eye_width_corner']}")
-            lines.append("")
-        e = summary["e5_edge_summary"]
-        lines.append("### Edge transitions (before -> after)")
-        lines.append("")
-        lines.append(f"- new misses {e['new_misses']}, recovered {e['recovered']}, "
-                     f"pre-existing {e['preexisting_misses']}, "
-                     f"became unmeasurable {e['became_unmeasurable']}")
-        d = e["delta_ps"]
-        lines.append(f"- {e['measured_in_both']} edges measurable in both: "
-                     f"{e['slower_after']} slower, {e['faster_after']} faster; "
-                     f"median delta {d['median']:.1f} ps, "
-                     f"range [{d['min']:.1f}, {d['max']:.1f}] ps" if d else "- no common edges")
-        lines.append("")
-        Path(out_md).write_text("\n".join(lines) + "\n")
-        print("\n".join(lines))
 
 
 if __name__ == "__main__":

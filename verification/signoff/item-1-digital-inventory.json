@@ -14,8 +14,7 @@
       "check": {
         "argv": [
           "sh",
-          "-c",
-          "PATH=\"$HOME/.local/bin:$PATH\" sh verification/signoff/check-serializer-netlist.sh"
+          "verification/signoff/check-serializer-netlist.sh"
         ],
         "local_only": true
       }

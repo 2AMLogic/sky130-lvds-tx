@@ -113,7 +113,7 @@ VIA_COST = 6
 STUB_UM = 0.2
 RAIL_MIN_UM = PITCH_UM + 0.4
 # GDS layers (layer, datatype)
-L_LICON, L_MCON, L_MET1, L_VIA1 = (66, 44), (67, 44), (68, 20), (68, 44)
+L_MCON, L_MET1, L_VIA1 = (67, 44), (68, 20), (68, 44)
 L_MET2, L_VIA2, L_MET3, L_VIA3 = (69, 20), (69, 44), (70, 20), (70, 44)
 L_MET4, L_MET3_LBL = (71, 20), (70, 5)
 
@@ -541,8 +541,6 @@ def build_supplies(ly, top, bands, gateways, pair_w):
 # stays unmodified (DR-001), and one box per stripe joins nothing: stripes
 # that overlap in y are already one shape (one net), so extensions of
 # different-net stripes stay disjoint.
-MET5_MIN_W_UM = 1.6
-MET5_MIN_AREA_UM2 = 4.0
 EDGE_TARGET_W_UM = 1.8      # width rule + 0.2 um margin
 EDGE_TARGET_AREA_UM2 = 4.4  # area rule + 0.4 um^2 margin
 

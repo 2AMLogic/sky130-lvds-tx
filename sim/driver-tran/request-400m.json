@@ -7023,7 +7023,6 @@
    "v(vddio)",
    "v(s1)",
    "v(s0)",
-   "v(sw)",
    "i(vvccd)",
    "i(vvddio)"
   ]

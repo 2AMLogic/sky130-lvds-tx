@@ -1,17 +1,22 @@
 """Regression cases for the pre/post-isolation pairing (issue #179)."""
 
+import contextlib
+import io
 import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest import mock
 
 from compare_isolation import main as compare_main
 from summarize import read_json
 
 HERE = Path(__file__).resolve().parent
 BEFORE = HERE / "results/r2/fleet-attempt/report-1g.json.gz"
+AFTER = HERE / "results/r3-isolation/report-1g.json.gz"
 REPHASE_DIR = HERE / "results/r3-isolation/rephase-409ps"
 NOMINAL = "tt/27C/1.80/3.30"
+RESERVED_LABELS = ("before", "condition", "height_delta_v", "width_delta_s")
 
 
 class PairingTests(unittest.TestCase):
@@ -63,6 +68,23 @@ class PairingTests(unittest.TestCase):
         self.assertFalse(result["pairing"]["shared_request"])
         self.assertEqual(result["pairing"]["sample_phase_s"],
                          {"before": 3.6e-10, "after_409ps": 4.09e-10})
+
+    def test_before_leg_phase_is_pinned_to_the_archived_r2_meta(self):
+        # Stand in for a re-phased live bench (gen_bench.py --sample-phase-ps
+        # 409 run in sim/driver-tran/): the live default meta now says 409 ps.
+        # Self-paired on defaults, the before leg must keep reporting the
+        # archived r2 phase beside its pinned request hash, never the live one.
+        with tempfile.TemporaryDirectory() as tmp:
+            out_path = Path(tmp) / "out.json"
+            with mock.patch("compare_isolation.LIVE_META",
+                            REPHASE_DIR / "stim_meta_1g.json"):
+                compare_main([str(BEFORE), str(BEFORE), str(out_path)])
+            result = json.loads(out_path.read_text())
+        before_receipt = read_json(HERE / "results/r2/fleet-attempt/batch-receipt-1g.json")
+        self.assertEqual(result["pairing"]["request_sha256"]["before"],
+                         before_receipt["request_sha256"])
+        self.assertEqual(result["pairing"]["sample_phase_s"],
+                         {"before": 3.6e-10, "after": 4.09e-10})
 
     def test_synthetic_edge_and_height_changes_are_counted(self):
         report = read_json(BEFORE)
@@ -175,6 +197,26 @@ class PairingTests(unittest.TestCase):
         self.assertIsNone(after["power_mw"])
         self.assertEqual(result["per_leg"]["after"]["failed_steps"], 1)
 
+    def test_all_failed_leg_reports_null_eye_minima_and_corners(self):
+        report = read_json(BEFORE)
+        for corner in report["corners"]:
+            corner["steps"] = [{"name": "seq", "kind": "tran", "status": "failed"}]
+        with tempfile.TemporaryDirectory() as tmp:
+            mutated = Path(tmp) / "mutated.json"
+            mutated.write_text(json.dumps(report))
+            result = self.run_compare(mutated)
+        after = result["per_leg"]["after"]
+        self.assertEqual(after["failed_steps"], 75)
+        self.assertIsNone(after["min_eye_height_v"])
+        self.assertIsNone(after["min_eye_height_corner"])
+        self.assertIsNone(after["min_eye_width_s"])
+        self.assertIsNone(after["min_eye_width_corner"])
+        before = result["per_leg"]["before"]
+        self.assertEqual(before["min_eye_height_v"], 0.1011621)
+        self.assertEqual(before["min_eye_height_corner"], "sf/-40C/1.62/2.97")
+        self.assertEqual(before["min_eye_width_s"], 9.08285e-10)
+        self.assertEqual(before["min_eye_width_corner"], "sf/-40C/1.62/2.97")
+
     def test_renamed_step_grades_when_matched_and_fails_on_mismatch(self):
         req = read_json(HERE / "request-1g.json")
         req["analysis_steps"][0]["name"] = "tran_seq"
@@ -208,6 +250,42 @@ class PairingTests(unittest.TestCase):
             mutated.write_text(json.dumps(report))
             with self.assertRaises(ValueError):
                 self.run_compare(mutated)
+
+    def test_reserved_after_labels_fail_with_usage_error_before_reading_or_writing(self):
+        for label in RESERVED_LABELS:
+            with self.subTest(label=label), tempfile.TemporaryDirectory() as tmp:
+                out_path = Path(tmp) / "out.json"
+                stderr = io.StringIO()
+                with (
+                    mock.patch("compare_isolation.read_json") as mock_read,
+                    contextlib.redirect_stderr(stderr),
+                    self.assertRaises(SystemExit) as cm,
+                ):
+                    compare_main([
+                        str(BEFORE),
+                        str(AFTER),
+                        str(out_path),
+                        "--after-label",
+                        label,
+                    ])
+                self.assertEqual(cm.exception.code, 2)
+                mock_read.assert_not_called()
+                self.assertFalse(out_path.exists())
+                err = stderr.getvalue()
+                self.assertIn("usage:", err.lower())
+                self.assertIn(label, err)
+                self.assertIn("collide", err.lower())
+
+    def test_custom_after_label_preserves_distinct_legs_and_condition_fields(self):
+        result = self.run_compare(AFTER, extra_args=["--after-label", "before_custom"])
+        self.assertEqual(set(result["pairing"]["legs"]), {"before", "before_custom"})
+        self.assertEqual(set(result["per_leg"]), {"before", "before_custom"})
+        self.assertEqual(set(result["nominal_eye_centre_ps"]), {"before", "before_custom"})
+        self.assertEqual(result["e5_edge_summary"]["new_misses"], 384)
+        self.assertEqual(
+            set(result["conditions"][0]),
+            {"condition", "before", "before_custom", "height_delta_v", "width_delta_s"},
+        )
 
 
 if __name__ == "__main__":

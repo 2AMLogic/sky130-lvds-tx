@@ -1432,3 +1432,211 @@ unchanged. Each request goes from 88 to 84 `par()` cards against ngspice's
 The trimmed digests are re-bound by the next grid re-run, which the #202
 netlist change requires; this change does not launch one of its own. Until
 then the `gw_*_a` verdicts above carry unchanged.
+
+## Addendum 2026-11-30 — six `drv_slice` diffusion annotations rescaled to their `W` (issue #202)
+
+**Append-only.** Everything above stays as written. This section records the
+re-run of the three graded grids on the netlist after issue #202's
+correction. It changes no verdict, no limit and no `spec/` text.
+
+### What changed in the netlist (relative to `1ca8d7e`)
+
+`design/driver/drv_slice.sch`: six instances whose SPICE geometry
+annotations had been left at an earlier width when #187 widened them. xschem
+stores `ad`/`as`/`pd`/`ps`/`nrd`/`nrs` as instance literals, so they did not
+follow `W`. They now carry the scaling every other `nf=1` device in the
+driver and predriver netlists follows (`ad = as = 0.29·W`,
+`pd = ps = 2·W + 0.58`, `nrd = nrs = 0.29/W`):
+
+| Instance(s) | `W` | Was | Now |
+|---|---|---|---|
+| `MGTA`, `MGTB`, `MGT2A`, `MGT2B` | 4 | `ad=as=0.145 pd=ps=1.58 nrd=nrs=0.58` (the `W=0.5` set) or `0.58`/`4.58`/`0.145` (the `W=2` set) | `ad=as=1.16 pd=ps=8.58 nrd=nrs=0.0725` |
+| `MGNA`, `MGNB` | 2 | `ad=as=0.145 pd=ps=1.58 nrd=nrs=0.58` (the `W=0.5` set) | `ad=as=0.58 pd=ps=4.58 nrd=nrs=0.145` |
+
+No `W`, `L`, `nf`, `mult`, connectivity or model name moved. The annotation
+sweep from the issue (every `nf=1` instance in `driver.spice`,
+`lvds_tx_analog.spice` and `predriver.spice` against the formulas; relative
+error > 1e-3 is a real mismatch, four-significant-figure rounding is not)
+reports **12 real mismatches before, 0 after**; the 11 tolerated roundings
+(`XMNS`, `XMN_3*`, `XMESD`) are the same before and after. `driver.spice`
+and `lvds_tx_analog.spice` were regenerated with the pinned klt 0.9.1
+(`klt netlist --block --backend local`, `PDK=sky130A`, no `netN` nets); the
+other three netlists still `--check` `match`. Item 1 analog is re-attested
+as `r6` and item 10 as `r23` (the CI workflow's `--check` target moved to
+r6); the verdict of record was re-rendered with no verdict change.
+
+### Provenance
+
+| Field | Value |
+|---|---|
+| Repo base commit | `1ca8d7e` (merge of #187) plus the `drv_slice.sch` edit above; design sources bound by `verification/signoff/evidence/item-1-analog-design-sources-r6.json` |
+| Design netlist sha256 | `4acd14d642313a0e54a986801f776abf8617e2f8f8707a85ede738d54aa60c4f` (`design/lvds_tx_analog.spice`; previous record `68c53c0f…`) |
+| `design/driver/driver.spice` sha256 | `74661ac9a742a5d28620ee9c9f00796a91e5f7d34d88bbc3a6fd9a4620ce7ec2` |
+| `design/driver/drv_slice.sch` sha256 | `c01ce0ee3389a835c2cb0e97e116a20d64a86d650881583c011c6da4b1f47243` |
+| Testbench sha256s | unchanged: `tb_unpowered.spice` `77a0a0e7…`, `tb_sweep_a.spice` `f6c6e439…`, `tb_sweep_b.spice` `3dd141d7…`, `tb_ramp.spice` `8f45d4ac…` |
+| Requests sha256[:16] | unchanged: sweep-a `e6234c825af45fc0`, sweep-b `0e925608568e9d42`, ramp `29376173700c081a` |
+| PDK / models | sky130A open_pdks `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`; `sky130.lib.spice` `17c208a6…e075f64`; 319 staged model inputs |
+| Client | Sweep B submitted and collected by `klt 0.9.1` (the repo's attest pin); Sweep A and the ramp submitted and collected by `klt 0.9.3.dev6167+g368d3dedaf37` (the dispatch host's client). All three committed reports were collected by re-attaching to the finished jobs with the submitting client's own version, so each report's client fields name its submitter; the submission timestamps are in the per-request `batch-receipt.json`. See tool notes. |
+| Engine | ngspice-47 on the batch fleet, `c7i.4xlarge` spot, binary sha256 `e12148baf532d879…` — the same build as the November 25 and November 26 runs; runner klt 0.9.0, `runner_compatibility: match` |
+| Jobs | `klt-sim-b7aefbcbb16f` (Sweep A), `klt-sim-e648b74a6dc1` (Sweep B), `klt-sim-0a44e2cde446` (ramp); batch, 10 units each; fleet job state `failed` (the verdict exit code, not a crash); reports complete |
+| Completeness | every unit returned a value for every declared measurement; `node_voltage_bounds` (±3.63 V) never tripped |
+| Results | `results/issue-202/` — `report-{sweep-a,sweep-b,ramp}.json.gz` (collected by re-attach), per-request `batch-receipt.json`, `envelope-sweep-a-ramp.json.gz` (the resubmission's aggregate envelope; `status: error` only because both requests exited 4), `set-manifest.json` (Sweep A + ramp) and `set-manifest-initial.json` (the first submission) |
+
+Each report's `environment.netlist_closure` binds the DUT to
+`design/lvds_tx_analog.spice` `4acd14d6…`, the digest in the r6 envelope.
+
+### Single-corner local probe (host rule; run before the grid)
+
+Sweep A at `tt`/125 °C with `--backend local` (one corner; a throwaway
+request outside the repo). The unit grades `pass` and reproduces the "all
+six corrected" column of issue #202 to every printed digit:
+`gw_main_a` 0.173662, `wt_main` 0.0121478, `tox_main_ox` 1.64882,
+`tox_main_ds` 1.64883, `ja_mpx_t` 0.0343177, `ipadp_max` 3.72246 µA.
+
+### Verdicts (10 units each; previous record → this run)
+
+| Sweep | Pass | Fail | Inconclusive | Aggregate |
+|---|---|---|---|---|
+| A, pads together (November 26 → now) | 2 → **3** | 1 → 1 | 7 → **6** | `inconclusive` (unchanged) |
+| B, differential (November 26 → now) | 0 → 0 | 5 → 5 | 5 → 5 | `fail` on every converged unit; report status `inconclusive` (unchanged) |
+| ramp (November 25 → now) | 7 → **8** | 0 → 0 | 3 → **2** | `inconclusive` (unchanged) |
+
+Per-corner status is identical at 28 of 30 units. The two that moved are
+dynamic-gmin cold starts that **converged this time** (`ss`/125 °C in
+Sweep A and `ss`/−40 °C in the ramp), both in the direction of convergence
+and both passing every graded row; the record above already documents
+these corners flipping between runs (#176, #182). All five −40 °C Sweep A
+and Sweep B units and `sf`/125 °C in Sweep A still emit
+`nonconvergence: "Warning: Dynamic gmin stepping failed"` and are graded
+`inconclusive`; the ramp's `tt` and `sf` at −40 °C emit `singular_matrix`
+(`xtb.xdrv.vcms`, `xtb.xdrv.xrs1.ra`) plus the gmin warning and are graded
+`inconclusive`.
+
+- **Row P4 — FAIL, unchanged.** Sweep A's only graded miss at a converged
+  unit is still `fs`/125 °C: `ipadp_max` **31.09 µA** per pad against 20 µA
+  (November 26: 31.09 µA). `ff`/125 °C is 15.66 µA (15.66) and `tt`/125 °C
+  3.722 µA (3.722); the newly converged `ss`/125 °C reads 1.485 µA. Sweep
+  B fails `ipadp_*` at all five converged units, positive peaks
+  **166.21–286.10 µA** (November 26: 166.21–286.09 µA).
+- **Rows P4a / P4b — pass at every converged unit, unchanged.** The
+  eight previously converged DC units plus `ss`/125 °C Sweep A all pass
+  every graded `ja_*`, `gw_*`, `wt_*` and `tox_*` row.
+- **Ramp — passes on the excursion reading at every converged unit,
+  unchanged.** Converged `ipadp_max` 0.004–20.9 µA; no graded fail.
+
+### Converged-unit values, November 26 → this run (Sweep A)
+
+| Measurement | `tt`/125 °C | `ff`/125 °C | `fs`/125 °C | Limit |
+|---|---|---|---|---|
+| `gw_main_a` | 0.174223 → **0.173662** | 0.130847 → 0.130589 | 0.0756813 → 0.0753834 | 0.3 V |
+| `wt_main` | 0.0120437 → 0.0121478 | 0.0132882 → 0.0133324 | 0.00998734 → 0.0100559 | 0.3 V |
+| `tox_main_ox` | 1.64882 → 1.64882 | 1.59111 → 1.59111 | 1.56225 → 1.56226 | 1.98 V |
+| `tox_main_ds` | 1.64883 → 1.64883 | 1.59112 → 1.59112 | 1.55488 → 1.55488 | 1.98 V |
+| `ja_mpx_t` | 0.0343176 → 0.0343177 | 0.0173345 → 0.0173345 | 0.0146307 → 0.0146307 | 0.3 V |
+| `ipadp_max` | 3.72245 → 3.72246 µA | 15.6602 → 15.6602 µA | 31.0905 → 31.0905 µA | 20 µA |
+
+The largest move is the one the issue predicted from the same corner:
+−0.56 mV on `gw_main_a`, against a 126 mV margin. The quantities the DC
+bench grades on the pad side (`ipadp_max`, `tox_*`, `ja_mpx_t`) are
+unchanged to their printed digits, as expected — the annotations set
+junction capacitance, which a DC operating point does not exercise. The
+correction matters for the powered transient work, where the
+`GPA`/`GPB`/`GNA`/`GNB` junction capacitance now enters at its true 2–8×
+larger value.
+
+### Tool notes
+
+- **Fleet capacity.** The first `--batch-set` submission ran Sweep B, but
+  Sweep A's and the ramp's jobs were never started (`job.json` without a
+  `status.json`: "no instance has booted for it… its launch was probably
+  refused", with the fleet at 0 free vCPUs), and the client was torn down
+  during its `--capacity-retries` resubmission. `--attach` cannot recover a
+  never-started job — it waits on a `status.json` that never appears — so
+  Sweep A and the ramp were resubmitted unchanged (`--wait-for-capacity 600
+  --capacity-retries 4`); both then ran in 136 s and 55 s. The never-started
+  ids `klt-sim-5b6d4be25c72` and `klt-sim-7a85086d37a8` are recorded in
+  `set-manifest-initial.json`; the fleet has no cancel
+  (klayout-tools#4351, #8359), so if either ever boots it is an orphan
+  with no collector.
+- **`--attach` after `--batch-set` refuses the original request file.** The
+  receipt a `--batch-set` writes records the sha256 of the *materialized*
+  request, so `--attach` with the committed file fails the identity check
+  ("not the request this job was submitted from… pass the original request
+  file") whenever `-o` points at the set's output directory (observed with
+  klt 0.9.1; upstream klayout-tools#7088). Pointing `-o`
+  at an empty directory sidesteps the check; that is how all three
+  committed reports were collected.
+- **`batch_ngspice_init_unverified`.** The 0.9.3.dev client reports that the
+  worker does not confirm `options.ngspice_init` (`set wnflag=1`) was
+  applied; the 0.9.1 client does not perform the check. The setting is in
+  force: with a wrong `wnflag` this deck aborts in BSIM parameter checking
+  (finding F6), and every converged-unit value above reproduces the
+  November 26 local run, which applied it, to its digits.
+- **`engine_build_comparison`** on the 0.9.3.dev reports reads
+  `status: match, digest: mismatch`: the dispatch host's client ngspice has
+  the runner's version banner but not its binary digest. Only the runner
+  binary simulated anything, and it is the `e12148ba…` build of the
+  November records.
+- Reproduce: `PDK_ROOT=~/.ciel PDK=sky130A klt sim --batch-set
+  sim/unpowered-pad/request-sweep-a.json sim/unpowered-pad/request-sweep-b.json
+  sim/unpowered-pad/request-ramp.json --wait-for-capacity 600 --capacity-retries 4
+  -o <outdir> --report-out <path>`; exit 4 (`inconclusive`) is the expected
+  envelope code.
+
+## Addendum 2026-12-01 — correction: the November 30 addendum's item-10 envelope is `r24`, not `r23` (issue #215)
+
+**Append-only.** Everything above stays as written, including the sentence
+being corrected. This section changes no verdict, no measurement, no digest
+and no `spec/` text; it re-points one stale prose pointer, so an auditor
+following this record checks the envelope the tree actually binds.
+
+### What is superseded
+
+The November 30 addendum (issue #202), under "What changed in the netlist",
+says "Item 1 analog is re-attested as `r6` and item 10 as `r23` (the CI
+workflow's `--check` target moved to r6)". Two things in that sentence are
+corrected here:
+
+- **Item 10's envelope of record is `r24`, not `r23`.** The binding of record
+  is `verification/signoff/evidence/item-10-repo-hygiene-r24.json`, named by
+  both `manifests/sky130-lvds-tx.json` (`evidence["10"].file`) and the
+  item-10 `--check` line of `.github/workflows/signoff.yml`, and it is what
+  CI re-attests against. Re-derived at this addendum's base commit `462ee76`
+  (merge of #213): `klt signoff --attest 10 --inventory
+  verification/signoff/item-10-inventory.json --check
+  verification/signoff/evidence/item-10-repo-hygiene-r24.json` reports
+  `status: match`, `fresh_status: pass`. The same command against `r23`
+  reports `status: drifted`, on `attestation.checks.0.content_hash` for
+  `.github/workflows/signoff.yml` (committed `e84a9a48…`, fresh
+  `1aac8a1b…`), so the `r23` pointer resolves to a file, but to a
+  superseded envelope.
+- **The parenthetical covered item 1 only.** "The CI workflow's `--check`
+  target moved to r6" is true of item 1 analog and says nothing about item
+  10; the item-10 `--check` target moved as well, from `r22` to `r24`.
+
+### Why the pointer went stale
+
+`r23` was the fresh item-10 envelope when the sentence was written
+(`fb3d3ca`): the manifest already named it, while the workflow's `--check`
+line still named `r22`. The item-10 inventory
+(`verification/signoff/item-10-inventory.json`) covers
+`.github/workflows/signoff.yml` itself, so each edit of that file invalidates
+the envelope that names it, and it was edited twice more before #213 merged.
+`26f7556` pointed the workflow's `--check` at `r23` to match the manifest,
+which invalidated `r23`; `ce6116c` then re-attested item 10 as `r24` and
+bound both the manifest and the workflow to it. The sentence was not re-read
+after the second re-attestation.
+
+### What this does not change
+
+Item 1 analog is still `r6`
+(`verification/signoff/evidence/item-1-analog-design-sources-r6.json`), as
+the November 30 addendum says. The DUT closure, the verdicts and every digest
+in that addendum were re-derived against the committed reports and are
+unaffected: none of them names the item-10 envelope. No re-attestation and
+no grid re-run was needed for this correction, because
+`sim/unpowered-pad/RECORD.md` is in no signoff inventory (item 10 inventories
+`README.md`, `LICENSE`, `spec/README.md`, `.github/workflows/signoff.yml` and
+`verification/signoff/check-verdict-record.sh`), so this edit leaves the
+`r24` envelope and the verdict of record fresh: `pnpm check:signoff` under
+the pinned klt 0.9.1 reports "Committed signoff record is fresh."

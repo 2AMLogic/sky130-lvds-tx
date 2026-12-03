@@ -7,19 +7,19 @@
   },
   "evidence": {
     "1.analog": {
-      "file": "verification/signoff/evidence/item-1-analog-design-sources-r5.json",
-      "content_hash": "sha256:715b9c7c68a4b3471cba336169662eef6325c821be2f89cfb6dfabfeea5c45b0"
+      "file": "verification/signoff/evidence/item-1-analog-design-sources-r6.json",
+      "content_hash": "sha256:4b7bf4fd789a3487d3838e27215c73d80bdb87a7d547215ee87ab1dbb227a0be"
     },
     "1.digital": {
-      "file": "verification/signoff/evidence/item-1-design-sources-digital-r2.json",
-      "content_hash": "sha256:6e977bd44df5773b644d60bb48773579ed33bfac7248eb3d5245a94b28b682b2"
+      "file": "verification/signoff/evidence/item-1-design-sources-digital-r3.json",
+      "content_hash": "sha256:94653ab3d75fd3d45df02e572dfa8024fe76812c29ea9cc89483dae91526a1bf"
     },
     "9": {
-      "file": "verification/signoff/evidence/item-9-testbenches-r10.json",
-      "content_hash": "sha256:b4b2c3d0798f37fad149b5a22606b9485307f553ce5c73150257ed0132fcb906"
+      "file": "verification/signoff/evidence/item-9-testbenches-r15.json",
+      "content_hash": "sha256:810993b4b0bdf67db7fc9a1d672af8183b8d39a842decb984ab71d20be92a064"
     },
     "10": {
-      "file": "verification/signoff/evidence/item-10-repo-hygiene-r22.json",
+      "file": "verification/signoff/evidence/item-10-repo-hygiene-r31.json",
       "content_hash": "sha256:b17a43aee8c8ebbe52d5ed1e076f1cf31a90bddf37189dcfed8b8b824a3788fd"
     },
     "2.analog": {

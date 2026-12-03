@@ -69,12 +69,12 @@ C {lab_pin.sym} 880 300 0 0 {name=l37 lab=WELL}
 C {lab_pin.sym} 840 270 2 0 {name=l38 lab=VCCD}
 C {lab_pin.sym} 880 240 0 0 {name=l39 lab=OUTN}
 C {lab_pin.sym} 880 270 0 0 {name=l40 lab=WELL}
-C {pfet_g5v0d10v5.sym} 1080 270 0 0 {name=MGTA L=0.5 W=4 nf=1 mult=1 ad=0.145 as=0.145 pd=1.58 ps=1.58 nrd=0.58 nrs=0.58 sa=0 sb=0 sd=0 model=pfet_g5v0d10v5 spiceprefix=X}
+C {pfet_g5v0d10v5.sym} 1080 270 0 0 {name=MGTA L=0.5 W=4 nf=1 mult=1 ad=1.16 as=1.16 pd=8.58 ps=8.58 nrd=0.0725 nrs=0.0725 sa=0 sb=0 sd=0 model=pfet_g5v0d10v5 spiceprefix=X}
 C {lab_pin.sym} 1100 300 0 0 {name=l41 lab=GPA}
 C {lab_pin.sym} 1060 270 2 0 {name=l42 lab=VCCD}
 C {lab_pin.sym} 1100 240 0 0 {name=l43 lab=WELL}
 C {lab_pin.sym} 1100 270 0 0 {name=l44 lab=WELL}
-C {pfet_g5v0d10v5.sym} 1300 270 0 0 {name=MGTB L=0.5 W=4 nf=1 mult=1 ad=0.145 as=0.145 pd=1.58 ps=1.58 nrd=0.58 nrs=0.58 sa=0 sb=0 sd=0 model=pfet_g5v0d10v5 spiceprefix=X}
+C {pfet_g5v0d10v5.sym} 1300 270 0 0 {name=MGTB L=0.5 W=4 nf=1 mult=1 ad=1.16 as=1.16 pd=8.58 ps=8.58 nrd=0.0725 nrs=0.0725 sa=0 sb=0 sd=0 model=pfet_g5v0d10v5 spiceprefix=X}
 C {lab_pin.sym} 1320 300 0 0 {name=l45 lab=GPB}
 C {lab_pin.sym} 1280 270 2 0 {name=l46 lab=VCCD}
 C {lab_pin.sym} 1320 240 0 0 {name=l47 lab=WELL}
@@ -99,22 +99,22 @@ C {lab_pin.sym} 880 670 0 0 {name=l61 lab=NBR}
 C {lab_pin.sym} 840 700 2 0 {name=l62 lab=NBR}
 C {lab_pin.sym} 880 730 0 0 {name=l63 lab=VSSIO}
 C {lab_pin.sym} 880 700 0 0 {name=l64 lab=VSSIO}
-C {pfet_g5v0d10v5.sym} 1080 700 0 0 {name=MGNA L=0.5 W=2 nf=1 mult=1 ad=0.145 as=0.145 pd=1.58 ps=1.58 nrd=0.58 nrs=0.58 sa=0 sb=0 sd=0 model=pfet_g5v0d10v5 spiceprefix=X}
+C {pfet_g5v0d10v5.sym} 1080 700 0 0 {name=MGNA L=0.5 W=2 nf=1 mult=1 ad=0.58 as=0.58 pd=4.58 ps=4.58 nrd=0.145 nrs=0.145 sa=0 sb=0 sd=0 model=pfet_g5v0d10v5 spiceprefix=X}
 C {lab_pin.sym} 1100 730 0 0 {name=l65 lab=GNA}
 C {lab_pin.sym} 1060 700 2 0 {name=l66 lab=VCCD}
 C {lab_pin.sym} 1100 670 0 0 {name=l67 lab=BOT}
 C {lab_pin.sym} 1100 700 0 0 {name=l68 lab=WELL}
-C {pfet_g5v0d10v5.sym} 1300 700 0 0 {name=MGNB L=0.5 W=2 nf=1 mult=1 ad=0.145 as=0.145 pd=1.58 ps=1.58 nrd=0.58 nrs=0.58 sa=0 sb=0 sd=0 model=pfet_g5v0d10v5 spiceprefix=X}
+C {pfet_g5v0d10v5.sym} 1300 700 0 0 {name=MGNB L=0.5 W=2 nf=1 mult=1 ad=0.58 as=0.58 pd=4.58 ps=4.58 nrd=0.145 nrs=0.145 sa=0 sb=0 sd=0 model=pfet_g5v0d10v5 spiceprefix=X}
 C {lab_pin.sym} 1320 730 0 0 {name=l69 lab=GNB}
 C {lab_pin.sym} 1280 700 2 0 {name=l70 lab=VCCD}
 C {lab_pin.sym} 1320 670 0 0 {name=l71 lab=BOT}
 C {lab_pin.sym} 1320 700 0 0 {name=l72 lab=WELL}
-C {pfet_g5v0d10v5.sym} 200 580 0 0 {name=MGT2A L=0.5 W=4 nf=1 mult=1 ad=0.58 as=0.58 pd=4.58 ps=4.58 nrd=0.145 nrs=0.145 sa=0 sb=0 sd=0 model=pfet_g5v0d10v5 spiceprefix=X}
+C {pfet_g5v0d10v5.sym} 200 580 0 0 {name=MGT2A L=0.5 W=4 nf=1 mult=1 ad=1.16 as=1.16 pd=8.58 ps=8.58 nrd=0.0725 nrs=0.0725 sa=0 sb=0 sd=0 model=pfet_g5v0d10v5 spiceprefix=X}
 C {lab_pin.sym} 220 610 0 0 {name=l73 lab=GPA}
 C {lab_pin.sym} 180 580 2 0 {name=l74 lab=VCCD}
 C {lab_pin.sym} 220 550 0 0 {name=l75 lab=OUTP}
 C {lab_pin.sym} 220 580 0 0 {name=l76 lab=WELL}
-C {pfet_g5v0d10v5.sym} 420 580 0 0 {name=MGT2B L=0.5 W=4 nf=1 mult=1 ad=0.58 as=0.58 pd=4.58 ps=4.58 nrd=0.145 nrs=0.145 sa=0 sb=0 sd=0 model=pfet_g5v0d10v5 spiceprefix=X}
+C {pfet_g5v0d10v5.sym} 420 580 0 0 {name=MGT2B L=0.5 W=4 nf=1 mult=1 ad=1.16 as=1.16 pd=8.58 ps=8.58 nrd=0.0725 nrs=0.0725 sa=0 sb=0 sd=0 model=pfet_g5v0d10v5 spiceprefix=X}
 C {lab_pin.sym} 440 610 0 0 {name=l77 lab=GPB}
 C {lab_pin.sym} 400 580 2 0 {name=l78 lab=VCCD}
 C {lab_pin.sym} 440 550 0 0 {name=l79 lab=OUTN}
