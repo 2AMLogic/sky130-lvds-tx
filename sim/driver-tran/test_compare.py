@@ -251,6 +251,35 @@ class PairingTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.run_compare(mutated)
 
+    def test_extra_supply_value_on_either_rail_is_rejected_before_writing(self):
+        for rail in ("VVCCD", "VVDDIO"):
+            for flag in ("--request", "--before-request"):
+                with self.subTest(rail=rail, flag=flag), tempfile.TemporaryDirectory() as tmp:
+                    req = read_json(HERE / "request-1g.json")
+                    req["corners"]["supply_v"][rail].append(1.7)
+                    req_path = Path(tmp) / "req.json"
+                    out_path = Path(tmp) / "out.json"
+                    req_path.write_text(json.dumps(req))
+                    with self.assertRaises(ValueError):
+                        compare_main([str(BEFORE), str(BEFORE), str(out_path),
+                                      flag, str(req_path)])
+                    self.assertFalse(out_path.exists())
+
+    def test_request_grid_other_than_g75_is_rejected(self):
+        single = read_json(HERE / "request-nominal-1g.json")
+        repeated = read_json(HERE / "request-1g.json")
+        repeated["corners"]["supply_v"]["VVCCD"] = [1.8] * 5
+        repeated["corners"]["supply_v"]["VVDDIO"] = [3.3] * 5
+        for label, req in (("single tuple", single), ("repeated tuple", repeated)):
+            with self.subTest(label=label), tempfile.TemporaryDirectory() as tmp:
+                req_path = Path(tmp) / "req.json"
+                out_path = Path(tmp) / "out.json"
+                req_path.write_text(json.dumps(req))
+                with self.assertRaises(ValueError):
+                    compare_main([str(BEFORE), str(BEFORE), str(out_path),
+                                  "--request", str(req_path)])
+                self.assertFalse(out_path.exists())
+
     def test_reserved_after_labels_fail_with_usage_error_before_reading_or_writing(self):
         for label in RESERVED_LABELS:
             with self.subTest(label=label), tempfile.TemporaryDirectory() as tmp:
