@@ -68,8 +68,8 @@ def load_report(path):
     return by_key
 
 
-def request_sha256(path):
-    raw = dict(read_json(path))
+def request_sha256(req):
+    raw = dict(req)
     raw.pop("batch", None)
     canonical = json.dumps(raw, sort_keys=True, separators=(",", ":")).encode()
     return hashlib.sha256(canonical).hexdigest()
@@ -136,8 +136,8 @@ def main(argv=None):
     request = read_json(args.request)
     before_meta = read_json(args.before_meta)
     meta = read_json(args.meta)
-    before_req_sha256 = request_sha256(args.before_request)
-    after_req_sha256 = request_sha256(args.request)
+    before_req_sha256 = request_sha256(before_request)
+    after_req_sha256 = request_sha256(request)
     labels = ("before", args.after_label)
     if before_meta["ui_s"] != meta["ui_s"] or before_meta["limits"] != meta["limits"]:
         raise ValueError("before and after stimulus metadata UI/limits do not match")
