@@ -1623,3 +1623,9 @@ pad diffusion “`XD1` anode”. In `XD1 VSSIO PAD`, the p-side anode is at
 VSSIO and the n+ cathode is at PAD. The probes read the signed forward
 bias from anode to cathode, `V(VSSIO) − V(PAD)`.
 The device label in that table cell should read “`XD1` cathode”.
+
+The `pass` in that cell describes the base run at `d7da34a8` (seven
+trusted Sweep A corners and all ten Sweep B corners). In the issue #202
+rerun, both pad probes passed in the four converged A corners and the
+five converged B corners. Nonconvergence in the remaining corners gives
+each probe an aggregate verdict of `inconclusive` in both sweeps.

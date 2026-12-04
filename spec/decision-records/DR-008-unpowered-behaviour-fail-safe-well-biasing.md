@@ -163,8 +163,8 @@ output PMOS drains, and eight `ja_tg*` / `ja_ntg*` probes cover the P-side and
 N-side isolation gates and the output diffusions that share their nodes. The P-side isolation
 originated in [DR-010](DR-010-predriver-isolation-amends-dr008.md).
 Three driver probes, `ja_mpx_t`, `ja_mpx_v` and `ja_mpx_n`,
-read TOP, VDDIO and substrate junctions at the source switch's floating
-well (`XMPW`). All 19 use the same 0.3 V forward limit.
+read TOP, VDDIO and substrate junctions at `XMPW`, the floating well of
+the source switch `XMPS`. All 19 use the same 0.3 V forward limit.
 
 **Forward-bias evidence.** The table gives the largest signed forward bias
 over converged corners in the issue #202 reports. Both pads connect to
