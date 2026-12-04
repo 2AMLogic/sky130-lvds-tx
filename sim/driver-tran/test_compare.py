@@ -15,6 +15,7 @@ HERE = Path(__file__).resolve().parent
 BEFORE = HERE / "results/r2/fleet-attempt/report-1g.json.gz"
 AFTER = HERE / "results/r3-isolation/report-1g.json.gz"
 REPHASE_DIR = HERE / "results/r3-isolation/rephase-409ps"
+R2_REQUEST = HERE / "results/r2/fleet-attempt/request-1g.json"
 NOMINAL = "tt/27C/1.80/3.30"
 RESERVED_LABELS = ("before", "condition", "height_delta_v", "width_delta_s")
 
@@ -68,6 +69,31 @@ class PairingTests(unittest.TestCase):
         self.assertFalse(result["pairing"]["shared_request"])
         self.assertEqual(result["pairing"]["sample_phase_s"],
                          {"before": 3.6e-10, "after_409ps": 4.09e-10})
+
+    def test_request_regenerated_after_its_first_read_keeps_the_graded_digest(self):
+        before_receipt = read_json(HERE / "results/r2/fleet-attempt/batch-receipt-1g.json")
+        rephased_request = (REPHASE_DIR / "request-1g.json").read_bytes()
+        with tempfile.TemporaryDirectory() as tmp:
+            after_request = Path(tmp) / "request-1g.json"
+            after_request.write_bytes(R2_REQUEST.read_bytes())
+            regenerations = []
+            real_read_json = read_json
+
+            def read_then_regenerate(path):
+                parsed = real_read_json(path)
+                if Path(path) == after_request and not regenerations:
+                    after_request.write_bytes(rephased_request)
+                    regenerations.append(path)
+                return parsed
+
+            with mock.patch("compare_isolation.read_json", read_then_regenerate):
+                result = self.run_compare(BEFORE, extra_args=["--request", str(after_request)])
+            self.assertEqual(len(regenerations), 1)
+        self.assertEqual(result["pairing"]["request_sha256"], {
+            "before": before_receipt["request_sha256"],
+            "after": before_receipt["request_sha256"],
+        })
+        self.assertTrue(result["pairing"]["shared_request"])
 
     def test_before_leg_phase_is_pinned_to_the_archived_r2_meta(self):
         # Stand in for a re-phased live bench (gen_bench.py --sample-phase-ps
