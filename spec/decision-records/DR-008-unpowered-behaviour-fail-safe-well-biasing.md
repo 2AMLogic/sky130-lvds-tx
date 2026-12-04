@@ -83,12 +83,18 @@ any positive pad voltage, so they need no measure beyond a gate held low.
 The technique is the standard fail-safe / "floating-well" I/O method
 (Pelgrom and Dijkstra, "A 3/5 V compatible I/O buffer", IEEE J. Solid-State
 Circuits, vol. 30, no. 7, 1995, is the public reference the reviewer knows
-for it; cited from memory, not re-read for this record). The leakage limit's
-public anchor is the SN65LVDS31 datasheet (TI SLLS261N §7.5): I_O(OFF) ±1 µA
-(SN65) to ±4 µA (SN55) at VCC = 0 V, V_O = 2.4 V. Whether TIA/EIA-644 itself
-sets a power-off limit was **not verified** (the standard's text is
-licensed); the P4 figure of 20 µA is this repo's own, loose against the
-datasheets by 5–20×.
+for it; cited from memory, not re-read for this record).
+
+P4 sets a target of ±20 µA per pad. At VCC = 0 V and V_O = 2.4 V,
+TI specifies ±4 µA for SN55LVDS31 (−55 to +125 °C,
+§7.5) and ±1 µA for SN65LVDS31 (−40 to +85 °C, §7.6). P4 allows five
+times the SN55 limit at the shared 125 °C endpoint. TI specifies ±20 µA
+for DS90LV047A at V_OUT = 0 or 3.6 V, VCC = 0 V or open, over −40 to
++85 °C. P4 applies to both pads swept together and to a differential pair
+as specified below. Whether TIA/EIA-644 sets a power-off limit remains
+unverified.
+[TI SLLS261N, §§7.3, 7.5–7.6](https://www.ti.com/lit/ds/symlink/sn65lvds31.pdf)
+and [TI SNLS044D, §§6.3, 6.5](https://www.ti.com/lit/ds/symlink/ds90lv047a.pdf).
 
 ## Verification (rows added to `target-spec.md`)
 
@@ -158,19 +164,33 @@ connect to their slice's BOT node and their bodies to VSSIO. The
 `V(VSSIO) − V(BOT)`.
 
 **P4a probe coverage (2026-12-04 review).** Each DC request grades 69
-junction probes under P4a. Eight `ja_pre_*` probes read the predriver
-output PMOS drains, and eight `ja_tg*` / `ja_ntg*` probes cover the P-side and
-N-side isolation gates and the output diffusions that share their nodes. The P-side isolation
+junction probes against the 0.3 V forward limit. Eight `ja_pre_*` probes
+read the individual predriver output PMOS drains. Eight `ja_tg*` /
+`ja_ntg*` probes each report the worst forward bias across four diffusion
+nodes in their group (two outer nodes and two predriver outputs). The P-side isolation
 originated in [DR-010](DR-010-predriver-isolation-amends-dr008.md).
-Three driver probes, `ja_mpx_t`, `ja_mpx_v` and `ja_mpx_n`,
-read TOP, VDDIO and substrate junctions at `XMPW`, the floating well of
-the source switch `XMPS`. All 19 use the same 0.3 V forward limit.
+
+The three source-switch probes use the floating well `XMPW` of `XMPS`.
+`ja_mpx_t` measures V(TOP) − V(XMPW), `ja_mpx_v` measures V(VDDIO) −
+V(XMPW), and `ja_mpx_n` measures V(VSSIO) − V(XMPW). Each reports the
+maximum across the four distinct slice wells (main, e0, e1a, e1b). The
+report therefore cannot identify which slice produced the 0.642290 V
+`ja_mpx_t` reading at the inconclusive sf/−40 °C corner in Sweep B.
+
+In each slice the `XMBN1` source and `XMBN2` drain share NBR. Both DC
+requests omit their signed forward bias, V(VSSIO) − V(NBR). The four
+isolation wells (PWM, PWE, PWN, PWX) likewise lack a substrate-to-well
+reading, V(VSSIO) − V(well). The isolation gate drivers (GIM, GIE, GIN,
+GIX, respectively) also lack individual PMOS and NMOS drain readings,
+V(driver output) − V(well) and V(VSSIO) − V(driver output). These gaps
+and the pooled readings leave P4a's per-device verification incomplete.
 
 **Forward-bias evidence.** The table gives the largest signed forward bias
 over converged corners in the issue #202 reports. Both pads connect to
 ideal voltage sources through 0 V ammeters. With VSSIO at 0 V, the
-maximum forward bias equals the negative of the minimum pad voltage. Each pad
-returned exactly 0 V in all ten A units and −0.9 V in all ten B units.
+minimum voltage on each pad is 0 V in A and +0.9 V in B. Each pad's
+signed forward-bias probe, `V(VSSIO) − V(PAD)`, therefore returns a
+maximum of 0 V in all ten A units and −0.9 V in all ten B units.
 The four BOT readings depend on the solved circuit.
 
 | Junction probe | Sweep A maximum (V) | Sweep B maximum (V) |
@@ -194,19 +214,28 @@ and source-switch groups also returned values above 0.3 V at sf/−40 °C,
 including 0.438420 V on `ja_pre_xpa` in A and 0.642290 V on `ja_mpx_t`
 in B. Those corners likewise remain open.
 
-**Reverse standoff.** With VSSIO at 0 V, the required drain-to-body
-standoff for the pad-connected bottom NMOS extends to the P4 endpoint of
-2.4 V. The ungraded diagnostics `tox_nsub_padp` and `tox_nsub_padn`
-return 2.400 V in A and 1.600 V in B. P4 grades total pad current at
-±20 µA per pad over that range. Its current includes junction leakage
-from all attached devices, so it cannot establish a breakdown voltage
-for an individual drain. P4b grades gate and channel stress separately.
+**Reverse standoff and P4 current.** With VSSIO at 0 V, P4a requires
+the pad-connected junctions to withstand 2.4 V reverse while total
+current stays within ±20 µA per pad. The ungraded diagnostics
+`tox_nsub_padp` and `tox_nsub_padn` record the applied reverse bias,
+2.400 V in A and 1.600 V in B.
+
+**The P4 current condition fails at converged corners.** In the
+issue #202 reports, `ipadp_max` and `ipadn_max` each reach 31.09 µA at
+fs/125 °C in A. In B, positive peaks on each pad range from 166.21 to
+286.10 µA across all five converged corners, all at 125 °C. The
+historical P4a pass in [the simulation record](../../sim/unpowered-pad/RECORD.md)
+applies to the graded forward-bias probes. The combined standoff and
+current target is unmet. Total pad current includes all attached devices
+and cannot identify breakdown in an individual drain. P4b grades gate
+and channel stress separately.
 
 SkyWater lists lower breakdown limits of 10.7 V for the N+ diode test
 structure (BVN) and 9.5 V for the N+ peripheral test structure (BVNE).
 The 12.636 V breakdown parameter belongs to the separate `XD1` diode
-model. Qualifying the `nfet_01v8` switch drain across the P4 corners
-still requires device-specific standoff evidence. [SkyWater diode
+model. Device-specific reverse-standoff evidence across the P4 corners
+is still needed for both the `nfet_01v8` bottom-switch drains
+(`XMSNA` and `XMSNB`) and the `esd_nfet_g5v0d10v5` clamp drain (`XMESD`). [SkyWater diode
 e-test limits](https://github.com/google/skywater-pdk/blob/7198cf647113f56041e02abf3eb623692820c5e1/docs/rules/device-details/diodes/diodes-table0.rst)
 and [pad diode model](https://github.com/google/skywater-pdk-libs-sky130_fd_pr/blob/f62031a1be9aefe902d6d54cddd6f59b57627436/cells/diode_pw2nd_11v0/sky130_fd_pr__diode_pw2nd_11v0.model.spice).
 
