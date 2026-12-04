@@ -35,7 +35,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from summarize import corner_key, fmt_c, grade_step, measure_value, read_json
+from summarize import condition_grid, corner_key, fmt_c, grade_step, measure_value, read_json
 
 E5_CATS = ("pass", "fast", "slow", "missing")
 CAT_LABEL = {"pass": "in band", "fast": "below 100 ps", "slow": "above 400 ps",
@@ -68,19 +68,15 @@ def load_report(path):
     return by_key
 
 
-def request_sha256(path):
-    raw = dict(read_json(path))
+def request_sha256(req):
+    raw = dict(req)
     raw.pop("batch", None)
     canonical = json.dumps(raw, sort_keys=True, separators=(",", ":")).encode()
     return hashlib.sha256(canonical).hexdigest()
 
 
 def request_grid(req):
-    grid = [(p, t, *pair)
-            for p in req["corners"]["process"]
-            for t in req["corners"]["temperature_c"]
-            for pair in zip(req["corners"]["supply_v"]["VVCCD"],
-                            req["corners"]["supply_v"]["VVDDIO"])]
+    grid, _ = condition_grid(req)
     if len(grid) != 75 or len(set(grid)) != 75:
         raise ValueError("request grid is not the 75-tuple G75 set")
     return grid
@@ -140,8 +136,8 @@ def main(argv=None):
     request = read_json(args.request)
     before_meta = read_json(args.before_meta)
     meta = read_json(args.meta)
-    before_req_sha256 = request_sha256(args.before_request)
-    after_req_sha256 = request_sha256(args.request)
+    before_req_sha256 = request_sha256(before_request)
+    after_req_sha256 = request_sha256(request)
     labels = ("before", args.after_label)
     if before_meta["ui_s"] != meta["ui_s"] or before_meta["limits"] != meta["limits"]:
         raise ValueError("before and after stimulus metadata UI/limits do not match")

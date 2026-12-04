@@ -149,11 +149,17 @@ def grade_step(corner, step, key, meta, binding):
     }, edges
 
 
-def summarize(report, request, meta, rate):
+def condition_grid(request):
     corners = request["corners"]
-    rails = list(zip(corners["supply_v"]["VVCCD"], corners["supply_v"]["VVDDIO"], strict=True))
+    supply = corners["supply_v"]
+    rails = list(zip(supply["VVCCD"], supply["VVDDIO"], strict=True))
     grid = [(p, t, *pair) for p in corners["process"] for t in corners["temperature_c"]
             for pair in rails]
+    return grid, rails
+
+
+def summarize(report, request, meta, rate):
+    grid, rails = condition_grid(request)
     by_key = {corner_key(c): c for c in report["corners"]}
     if len(by_key) != len(report["corners"]) or set(by_key).difference(grid):
         raise ValueError("duplicate or unexpected condition in report")

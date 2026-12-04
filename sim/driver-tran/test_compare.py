@@ -15,6 +15,7 @@ HERE = Path(__file__).resolve().parent
 BEFORE = HERE / "results/r2/fleet-attempt/report-1g.json.gz"
 AFTER = HERE / "results/r3-isolation/report-1g.json.gz"
 REPHASE_DIR = HERE / "results/r3-isolation/rephase-409ps"
+R2_REQUEST = HERE / "results/r2/fleet-attempt/request-1g.json"
 NOMINAL = "tt/27C/1.80/3.30"
 RESERVED_LABELS = ("before", "condition", "height_delta_v", "width_delta_s")
 
@@ -68,6 +69,31 @@ class PairingTests(unittest.TestCase):
         self.assertFalse(result["pairing"]["shared_request"])
         self.assertEqual(result["pairing"]["sample_phase_s"],
                          {"before": 3.6e-10, "after_409ps": 4.09e-10})
+
+    def test_request_regenerated_after_its_first_read_keeps_the_graded_digest(self):
+        before_receipt = read_json(HERE / "results/r2/fleet-attempt/batch-receipt-1g.json")
+        rephased_request = (REPHASE_DIR / "request-1g.json").read_bytes()
+        with tempfile.TemporaryDirectory() as tmp:
+            after_request = Path(tmp) / "request-1g.json"
+            after_request.write_bytes(R2_REQUEST.read_bytes())
+            regenerations = []
+            real_read_json = read_json
+
+            def read_then_regenerate(path):
+                parsed = real_read_json(path)
+                if Path(path) == after_request and not regenerations:
+                    after_request.write_bytes(rephased_request)
+                    regenerations.append(path)
+                return parsed
+
+            with mock.patch("compare_isolation.read_json", read_then_regenerate):
+                result = self.run_compare(BEFORE, extra_args=["--request", str(after_request)])
+            self.assertEqual(len(regenerations), 1)
+        self.assertEqual(result["pairing"]["request_sha256"], {
+            "before": before_receipt["request_sha256"],
+            "after": before_receipt["request_sha256"],
+        })
+        self.assertTrue(result["pairing"]["shared_request"])
 
     def test_before_leg_phase_is_pinned_to_the_archived_r2_meta(self):
         # Stand in for a re-phased live bench (gen_bench.py --sample-phase-ps
@@ -250,6 +276,35 @@ class PairingTests(unittest.TestCase):
             mutated.write_text(json.dumps(report))
             with self.assertRaises(ValueError):
                 self.run_compare(mutated)
+
+    def test_extra_supply_value_on_either_rail_is_rejected_before_writing(self):
+        for rail in ("VVCCD", "VVDDIO"):
+            for flag in ("--request", "--before-request"):
+                with self.subTest(rail=rail, flag=flag), tempfile.TemporaryDirectory() as tmp:
+                    req = read_json(HERE / "request-1g.json")
+                    req["corners"]["supply_v"][rail].append(1.7)
+                    req_path = Path(tmp) / "req.json"
+                    out_path = Path(tmp) / "out.json"
+                    req_path.write_text(json.dumps(req))
+                    with self.assertRaises(ValueError):
+                        compare_main([str(BEFORE), str(BEFORE), str(out_path),
+                                      flag, str(req_path)])
+                    self.assertFalse(out_path.exists())
+
+    def test_request_grid_other_than_g75_is_rejected(self):
+        single = read_json(HERE / "request-nominal-1g.json")
+        repeated = read_json(HERE / "request-1g.json")
+        repeated["corners"]["supply_v"]["VVCCD"] = [1.8] * 5
+        repeated["corners"]["supply_v"]["VVDDIO"] = [3.3] * 5
+        for label, req in (("single tuple", single), ("repeated tuple", repeated)):
+            with self.subTest(label=label), tempfile.TemporaryDirectory() as tmp:
+                req_path = Path(tmp) / "req.json"
+                out_path = Path(tmp) / "out.json"
+                req_path.write_text(json.dumps(req))
+                with self.assertRaises(ValueError):
+                    compare_main([str(BEFORE), str(BEFORE), str(out_path),
+                                  "--request", str(req_path)])
+                self.assertFalse(out_path.exists())
 
     def test_reserved_after_labels_fail_with_usage_error_before_reading_or_writing(self):
         for label in RESERVED_LABELS:
