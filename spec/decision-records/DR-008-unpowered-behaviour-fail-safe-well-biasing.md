@@ -95,7 +95,7 @@ datasheets by 5–20×.
 | Row | What | Limit | Conditions |
 |---|---|---|---|
 | P4 | Pad current, unpowered | ≤ ±20 µA per pad | VCCD = VDDIO = 0 V; both pads of a pair swept 0–2.4 V together and in the partner's differential pattern (one pad at 0.9–1.6 V, the other at its complement about 1.25 V); 125 °C and −40 °C; all five process corners; **driver and pad cell attached** |
-| P4a | No forward-biased junction | every p+/n-well, n-well/p-substrate and n+/p-substrate junction of the pad-facing devices (switches, well-switch and gate-tracking devices, the `XD1` ESD diode, and the `XMESD` grounded-gate ESD NMOS) at ≤ 0.3 V forward, i.e. reverse-biased or below conduction, reported per device (enumeration widened by operator ruling: amendment of 2026-12-01, Status notes below) | same sweep |
+| P4a | No forward-biased junction | Every p+/n-well, n-well/p-substrate and n+/p-substrate junction reachable from the pads must stay at or below 0.3 V forward over the P4 sweep, reported per device. This covers the bridge switches, well-switch and gate-tracking devices, predriver output stages and isolation transmission gates, the source switch and its floating-well network, and the ESD diode and grounded-gate NMOS. Pad-connected n+/p-substrate junctions must withstand up to 2.4 V reverse while meeting the P4 total current limit per pad. | same sweep (see P4a evidence below) |
 | P4b | Well and gate tracking | the floating well within 0.3 V of max(VCCD, V_pad) over the sweep; every top-switch gate within 0.3 V of its well when VCCD = 0 V; every thin-oxide terminal pair ≤ 1.98 V in the unpowered state (gate-referenced and channel pairs only: see the amendment of 2026-11-23 below); a 1 ms ramp of VCCD and VDDIO from 0 to nominal and back, with the pad held at 1.25 V, shows no pad-current excursion above ±1 mA | same corners, DC sweep plus one ramp transient |
 
 These rows are measurable by DC and transient simulation of the driver with
@@ -157,13 +157,58 @@ connect to their slice's BOT node and their bodies to VSSIO. The
 `ja_<slice>_mbn` probe therefore measures their source/body forward bias,
 `V(VSSIO) − V(BOT)`.
 
-The imposed pad minima of 0 V in Sweep A and 0.9 V in Sweep B, with VSSIO
-at 0 V, set the maximum signed bias at each pad. Both pad probes passed
-at 0 V in the four converged corners of Sweep A and at −0.9 V in the five
-converged corners of Sweep B. The other six A corners and five B corners
-were inconclusive. Each pad probe has an aggregate verdict of `inconclusive` in
-both issue #202 reports ([Sweep A](../../sim/unpowered-pad/results/issue-202/report-sweep-a.json.gz),
-[Sweep B](../../sim/unpowered-pad/results/issue-202/report-sweep-b.json.gz)).
+**P4a probe coverage (2026-12-04 review).** Each DC request grades 69
+junction probes under P4a. Eight `ja_pre_*` probes read the predriver
+output PMOS drains, and eight `ja_tg*` / `ja_ntg*` probes cover the P-side and
+N-side isolation gates and the output diffusions that share their nodes. The P-side isolation
+originated in [DR-010](DR-010-predriver-isolation-amends-dr008.md).
+Three driver probes, `ja_mpx_t`, `ja_mpx_v` and `ja_mpx_n`,
+read TOP, VDDIO and substrate junctions at the source switch's floating
+well (`XMPW`). All 19 use the same 0.3 V forward limit.
+
+**Forward-bias evidence.** The table gives the largest signed forward bias
+over converged corners in the issue #202 reports. Both pads connect to
+ideal voltage sources through 0 V ammeters. With VSSIO at 0 V, the
+maximum forward bias equals the negative of the minimum pad voltage. Each pad
+returned exactly 0 V in all ten A units and −0.9 V in all ten B units.
+The four BOT readings depend on the solved circuit.
+
+| Junction probe | Sweep A maximum (V) | Sweep B maximum (V) |
+|---|---:|---:|
+| `ja_nsub_padp`, `ja_nsub_padn` | 0 | −0.900 |
+| `ja_main_mbn` | ≈ 0 | −0.393322 |
+| `ja_e0_mbn`, `ja_e1a_mbn`, `ja_e1b_mbn` (each) | ≈ 0 | −0.416166 |
+
+Each BOT maximum in Sweep A is within 10⁻¹⁶ V of zero. All four Sweep B
+maxima occurred at sf/125 °C. All six probes passed at every converged
+corner, four in A and five in B. Each probe's aggregate is
+`inconclusive` in both reports. All five −40 °C corners in each sweep
+and sf/125 °C in A reported nonconvergence and remain open.
+[Issue #202 Sweep A](../../sim/unpowered-pad/results/issue-202/report-sweep-a.json.gz)
+and [Sweep B](../../sim/unpowered-pad/results/issue-202/report-sweep-b.json.gz).
+
+Across the n+/p-substrate probes, the largest returned forward bias was
+0.284924 V on the N-side isolation NMOS probe `ja_ntgn_e` (B, tt/−40 °C).
+That value is 15 mV below the limit at an inconclusive corner. The predriver
+and source-switch groups also returned values above 0.3 V at sf/−40 °C,
+including 0.438420 V on `ja_pre_xpa` in A and 0.642290 V on `ja_mpx_t`
+in B. Those corners likewise remain open.
+
+**Reverse standoff.** With VSSIO at 0 V, the required drain-to-body
+standoff for the pad-connected bottom NMOS extends to the P4 endpoint of
+2.4 V. The ungraded diagnostics `tox_nsub_padp` and `tox_nsub_padn`
+return 2.400 V in A and 1.600 V in B. P4 grades total pad current at
+±20 µA per pad over that range. Its current includes junction leakage
+from all attached devices, so it cannot establish a breakdown voltage
+for an individual drain. P4b grades gate and channel stress separately.
+
+SkyWater lists lower breakdown limits of 10.7 V for the N+ diode test
+structure (BVN) and 9.5 V for the N+ peripheral test structure (BVNE).
+The 12.636 V breakdown parameter belongs to the separate `XD1` diode
+model. Qualifying the `nfet_01v8` switch drain across the P4 corners
+still requires device-specific standoff evidence. [SkyWater diode
+e-test limits](https://github.com/google/skywater-pdk/blob/7198cf647113f56041e02abf3eb623692820c5e1/docs/rules/device-details/diodes/diodes-table0.rst)
+and [pad diode model](https://github.com/google/skywater-pdk-libs-sky130_fd_pr/blob/f62031a1be9aefe902d6d54cddd6f59b57627436/cells/diode_pw2nd_11v0/sky130_fd_pr__diode_pw2nd_11v0.model.spice).
 
 The widening preserves the P4a limit of 0.3 V, the P4 leakage limit of
 ±20 µA per pad, and the recorded verdicts. Any change to a number or verdict

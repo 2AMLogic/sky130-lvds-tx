@@ -1622,3 +1622,4 @@ The n+/p-substrate row for `ja_nsub_padp` and `ja_nsub_padn` labels the
 pad diffusion “`XD1` anode”. In `XD1 VSSIO PAD`, the p-side anode is at
 VSSIO and the n+ cathode is at PAD. The probes read the signed forward
 bias from anode to cathode, `V(VSSIO) − V(PAD)`.
+The device label in that table cell should read “`XD1` cathode”.
