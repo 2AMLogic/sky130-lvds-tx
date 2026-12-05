@@ -1629,3 +1629,13 @@ trusted Sweep A corners and all ten Sweep B corners). In the issue #202
 rerun, both pad probes passed in the four converged A corners and the
 five converged B corners. Nonconvergence in the remaining corners gives
 each probe an aggregate verdict of `inconclusive` in both sweeps.
+
+Gap statement for the P4a rows of this record. Their grading is against the
+superseded two-class row text (p+/n-well and n-well/p-substrate). They are not
+re-graded against the widened three-class text, which adds probes the base
+run did not have, and the issue #202 reruns leave every P4a probe
+`inconclusive` (all five −40 °C corners nonconverged in both sweeps). The
+reruns also show the P4 current condition failing at converged corners:
+31.09 µA at A fs/125 °C, and 166–286 µA at all five converged B corners.
+The reverse-standoff clause is not part of P4a (split out in `DR-008`), so
+that FAIL is carried by row P4 alone.
