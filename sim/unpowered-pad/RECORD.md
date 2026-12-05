@@ -1640,3 +1640,27 @@ no grid re-run was needed for this correction, because
 `verification/signoff/check-verdict-record.sh`), so this edit leaves the
 `r24` envelope and the verdict of record fresh: `pnpm check:signoff` under
 the pinned klt 0.9.1 reports "Committed signoff record is fresh."
+
+## Addendum 2026-12-03 — XD1 terminal in the base P4a table (issue #211)
+
+The n+/p-substrate row for `ja_nsub_padp` and `ja_nsub_padn` labels the
+pad diffusion “`XD1` anode”. In `XD1 VSSIO PAD`, the p-side anode is at
+VSSIO and the n+ cathode is at PAD. The probes read the signed forward
+bias from anode to cathode, `V(VSSIO) − V(PAD)`.
+The device label in that table cell should read “`XD1` cathode”.
+
+The `pass` in that cell describes the base run at `d7da34a8` (seven
+trusted Sweep A corners and all ten Sweep B corners). In the issue #202
+rerun, both pad probes passed in the four converged A corners and the
+five converged B corners. Nonconvergence in the remaining corners gives
+each probe an aggregate verdict of `inconclusive` in both sweeps.
+
+Gap statement for the P4a rows of this record. Their grading is against the
+superseded two-class row text (p+/n-well and n-well/p-substrate). They are not
+re-graded against the widened three-class text, which adds probes the base
+run did not have, and the issue #202 reruns leave every P4a probe
+`inconclusive` (all five −40 °C corners nonconverged in both sweeps). The
+reruns also show the P4 current condition failing at converged corners:
+31.09 µA at A fs/125 °C, and 166–286 µA at all five converged B corners.
+The reverse-standoff clause is not part of P4a (split out in `DR-008`), so
+that FAIL is carried by row P4 alone.
