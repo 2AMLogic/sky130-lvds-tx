@@ -90,6 +90,12 @@ through `PDK_ROOT`, which is venv-independent.
   honours the host's batch default; no sim was run against the venv's `klt`
   for this bump. The PDK smoke sim was run with the host `klt`
   (`sim/pdk-smoke/RECORD.md`).
+- `klayout-tools==0.10.0` (PyPI, 2026-12-05) is not pinned yet. It carries the
+  two capabilities #181 needs, verified from two checkouts
+  (`flow/serializer/SDF.md`), but at 0.10.0 the item-9 cold start cannot pass
+  on the batch fleet: the fleet runner is klt 0.9.0 and refuses 0.10.x
+  clients, so `klt signoff --attest 9` has no passing envelope. The bump waits
+  on 2AMLogic/2am#9238.
 - A batch worker's image carries its own sky130A (`open_pdks c6d73a35…`,
   not this pin). A `klt sim` request that must run on the pinned models sets
   `options.stage_model_inputs: true` so the pinned library ships with the job.
