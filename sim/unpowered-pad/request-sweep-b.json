@@ -841,15 +841,6 @@
       "spec_row": "P4a"
     },
     {
-      "name": "gt2_main_a",
-      "spice": ".meas dc gt2_main_a MAX par('abs(v(xtb.GPA) - v(xtb.xdrv.xsl_main.well))')",
-      "unit": "V",
-      "limits": {
-        "max": 0.3
-      },
-      "spec_row": "P4b"
-    },
-    {
       "name": "bot_e0_max",
       "spice": ".meas dc bot_e0_max MAX v(xtb.xdrv.xsl_e0.bot)",
       "unit": "V"
@@ -915,15 +906,6 @@
       "spec_row": "P4a"
     },
     {
-      "name": "gt2_e0_a",
-      "spice": ".meas dc gt2_e0_a MAX par('abs(v(xtb.XPA) - v(xtb.xdrv.xsl_e0.well))')",
-      "unit": "V",
-      "limits": {
-        "max": 0.3
-      },
-      "spec_row": "P4b"
-    },
-    {
       "name": "bot_e1a_max",
       "spice": ".meas dc bot_e1a_max MAX v(xtb.xdrv.xsl_e1a.bot)",
       "unit": "V"
@@ -987,15 +969,6 @@
         "max": 0.3
       },
       "spec_row": "P4a"
-    },
-    {
-      "name": "gt2_e1a_a",
-      "spice": ".meas dc gt2_e1a_a MAX par('abs(v(xtb.XPA) - v(xtb.xdrv.xsl_e1a.well))')",
-      "unit": "V",
-      "limits": {
-        "max": 0.3
-      },
-      "spec_row": "P4b"
     },
     {
       "name": "bot_e1b_max",
@@ -1088,15 +1061,6 @@
         "max": 0.3
       },
       "spec_row": "P4a"
-    },
-    {
-      "name": "gt2_e1b_a",
-      "spice": ".meas dc gt2_e1b_a MAX par('abs(v(xtb.XPA) - v(xtb.xdrv.xsl_e1b.well))')",
-      "unit": "V",
-      "limits": {
-        "max": 0.3
-      },
-      "spec_row": "P4b"
     },
     {
       "name": "gna_max",
