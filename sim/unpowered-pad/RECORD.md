@@ -1664,3 +1664,12 @@ reruns also show the P4 current condition failing at converged corners:
 31.09 µA at A fs/125 °C, and 166–286 µA at all five converged B corners.
 The reverse-standoff clause is not part of P4a (split out in `DR-008`), so
 that FAIL is carried by row P4 alone.
+
+## Addendum 2026-12-06 — deeper-core coverage in the issue #202 DC reruns
+
+The conclusion under “Device scope of this check” applies to the base
+run at `d7da34a8`. In the #202 reruns, `core_max` reaches 0.660 V in
+Sweep A and 2.082 V in Sweep B, both at the inconclusive sf/−40 °C
+corner. This diagnostic pools absolute node voltages. The signed
+per-device junction biases in the deeper predriver and bias selectors
+remain unverified. See the [DR-008 open-corner disposition](../../spec/decision-records/DR-008-unpowered-behaviour-fail-safe-well-biasing.md#p4a-open-corner-disposition-2026-12-06).
