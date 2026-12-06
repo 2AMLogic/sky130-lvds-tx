@@ -5,19 +5,6 @@
 __pycache__/
 .DS_Store
 
-# sim/ harness: per-corner ngspice logs under corners/ are committed evidence
-# (append-only record trail), so they escape the *.log rule.
-!sim/*/corners/**/*.log
-sim/build/
-# flow/ synthesis: per-record Yosys logs are committed evidence (the same
-# append-only rationale as sim/*/corners above), so they escape *.log too.
-!flow/*/reports/**/*.log
-# sim/harness scratch: generated ngspice decks, disposable (sim/harness/README.md)
-sim/.work/
-# machine-local PDK override (sim/harness/pdk.py); never committed
-sim/pdk.local.json
-# synthesis / P&R scratch
-flow/build/
 # cocotb/Icarus build + result artifacts (verification/)
 sim_build/
 results.xml
@@ -91,6 +78,7 @@ results.xml
 .loom/api-keys-*/
 .loom/account-health.json
 .loom/account-health.lock
+.loom/account-ranking.codex
 .loom/CANARY
 .loom/*.log
 .loom/*.sock
@@ -99,6 +87,7 @@ results.xml
 .loom/.install.lock
 .loom/logs/
 .loom/.resync-in-progress
+.loom/.*-*-started
 .loom/gh-config/
 .loom/gh-config.*/
 .loom/gh-config-*/
@@ -106,6 +95,8 @@ results.xml
 .loom/gh-config-by-owner.*/
 .loom/gh-config-by-owner-*/
 /.loom-local/
+/node_modules/
+/pnpm-lock.yaml
 # <<< loom-managed <<<
 
 # Repo Skills machine-local install metadata (absolute source path + timestamp)

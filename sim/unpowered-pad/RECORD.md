@@ -893,18 +893,770 @@ eye impact is not assessed.
 are not in the layout, so items 2, 3, 4 and 11 analog evidence predates this
 schematic change and must not be cited as covering it.
 
+
+## Addendum 2026-11-21 — dynamic-gmin diagnosis across the unpowered bench (issue #176, item 4 of #174)
+
+**Diagnosis only.** No design change, no bench change: `request-*.json` and
+`tb_*.spice` are byte-identical to the 2026-11-20 addendum's pins
+(`tb_unpowered` `5a5923ef…`, `tb_sweep_a` `f6c6e439…`, `tb_sweep_b`
+`3dd141d7…`, `tb_ramp` `8f45d4ac…`; design `1885eec5…`), taken at base
+`45ebd2d3` (PR #175's branch). `options.fail_on_diagnostic` still lists
+`nonconvergence`; no electrical limit moved. New artifacts:
+`results/issue-176/` (the batch re-run below) and `repro-gmin/` (minimal
+reproducer decks + logs + README).
+
+### Verdict in one paragraph
+
+The `nonconvergence: "Warning: Dynamic gmin stepping failed"` diagnostic on
+this bench is a **cold-start operating-point condition on nodes that have no
+DC path in the unpowered state except zero-/reverse-biased junctions and
+off-state channels**. The isolation change added four such nodes
+(`PWM`, `PWE` and their gate ties `GIM`, `GIE` in `predriver`), which widened
+the failing units from 3/30 to 12/30; the three Sweep A `-40 C` units that
+already failed before isolation do so through the same mechanism on the
+pre-existing floating driver wells (`WELL` in `drv_slice`) — F7's cause,
+now identified. ngspice-47 never actually failed to solve: in every graded
+unit a later rung of its homotopy ladder (true gmin stepping, source
+stepping, or the pseudo-transient op) recovered, all sweep rows and all 96 /
+96 / 22 measurements were produced, and `fail_on_diagnostic` grades them
+`inconclusive` as configured. The fix direction is a DC path on the floating
+wells, which is a design change owned by #167 — nothing was landed here.
+
+### Reproduce (same model + request; one corner at a time, local)
+
+| Run | Corner | Isolation `45ebd2d3` | Pre-isolation `e27999f` (= `de214b2` pins) |
+|---|---|---|---|
+| Sweep A failing | `tt`/-40 C | **inconclusive** (gmin) — reproduced | **inconclusive** (gmin) — reproduced |
+| Sweep A failing | `sf`/125 C | **inconclusive** (gmin) — reproduced | converged (fail on limits) |
+| Sweep A failing | `ff`/-40 C | **inconclusive** (gmin) — reproduced | converged |
+| Sweep A control | `tt`/125 C | converged (fail on limits) | converged |
+| Sweep B failing | `tt`/-40 C | **inconclusive** (gmin) — reproduced | converged |
+| Sweep B control | `ff`/-40 C | converged | converged |
+| Ramp failing | `tt`/125 C | **inconclusive** (gmin) — reproduced | converged |
+| Ramp controls | `tt`/-40 C, `sf`/125 C | pass, pass | pass, pass |
+
+Command form (throwaway single-corner request outside the repo, corners
+restricted to one entry, everything else identical to the committed file):
+
+```sh
+PDK_ROOT=~/.ciel klt sim <one-corner-request.json> --backend local -o <outdir>
+```
+
+Every local unit matches its fleet baseline exactly, so the diagnosis below
+was made against the same behavior the graded runs see.
+
+### Provenance
+
+| Field | Value |
+|---|---|
+| Repo base commit | `45ebd2d3db8579d3f9ca1d825d7224bc2f4891d7` (open PR #175 branch) |
+| Client | `klt 0.9.3.dev2575+g6bd18bbc8637`; runner `klt 0.9.0` (compatibility `match`) |
+| Engine | ngspice-47 both sides; runner banner creation date `2026-11-13 23:19:32 UTC` — the same build as every recorded run of this bench; `engine_build_comparison: match` |
+| PDK | sky130A; runner stamp `open_pdks f6eeac7…`, sources-sha256 `4ca10280…`; client pinned `PDK_ROOT=~/.ciel` |
+| Batch jobs (re-run) | `klt-sim-3314e0641ede` (A), `klt-sim-279c031eccc7` (B), `klt-sim-ef4cba0e0bd5` (ramp); 10 units each, spot `m7i.4xlarge` |
+| Netlist closure | repo pins match the header table (per-report `environment.netlist_closure`) |
+| Reproduce (grid) | `PDK_ROOT=~/.ciel klt sim --batch-set sim/unpowered-pad/request-sweep-a.json sim/unpowered-pad/request-sweep-b.json sim/unpowered-pad/request-ramp.json --wait-for-capacity 600 --capacity-retries 2 -o <outdir> --report-out <path>` — exit 4 on each request (aggregate `inconclusive`), envelope exit 4, as at baseline |
+
+### What the diagnostic is, mechanically
+
+Reading the raw engine log of a failing unit (kept in `repro-gmin/`):
+
+```
+Note: Starting dynamic gmin stepping
+Warning: Dynamic gmin stepping failed
+Note: Starting true gmin stepping
+Note: True gmin stepping completed      <-- sweep B tt/-40C, ramp tt/125C stop here
+Note: Starting source stepping          \
+Warning: source stepping failed          |  sweep A cold starts fall this far
+Note: Transient op started               |  and recover on the pseudo-transient op
+Note: Transient op finished successfully /
+```
+
+Every failing unit's warning is emitted at a **cold start**: the first point
+of the DC sweep (`VPSRC` = 0 V on A, 0.9 V on B) or `t = 0` of the ramp —
+plus, on Sweep A only, a few mid-sweep points where the solver restarts the
+operating point from scratch. ngspice's dynamic-gmin homotopy is the first
+rung of its DC convergence ladder; the warning says that rung gave up, not
+that the solve failed. `fail_on_diagnostic: ["nonconvergence"]` then grades
+the unit `inconclusive` — correct evidence policy for a bench that must not
+trust an operating point the first-line algorithm could not find.
+
+**[Annotated 2026-11-30 (issue #201): "kept in `repro-gmin/`" was true of
+the top rungs only. The three decks committed with this addendum are Sweep B
+and their logs stop at `True gmin stepping completed`; the lower rungs quoted
+here are Sweep A's, from a single-corner probe that was not committed. They
+are now: `repro-gmin/deck-sweepa-tt-m40-full.cir` (Sweep A, `tt`/-40 C, the
+96-`.meas` deck as `klt sim` generates it) and its `.log.txt` print the full
+ladder four times — dynamic gmin failed, true gmin failed, source stepping
+failed, transient op finished — the base row's four failures in the
+shunt-probe table below, and its 96 measurements equal the `issue-176`
+`tt`/-40 C unit's to the printed digits. One line the quote compresses out:
+`Warning: True gmin stepping failed` sits between `Starting true gmin
+stepping` and `Starting source stepping`. The quote is kept as written;
+this annotation is the correction.]**
+
+### The node cause (floating wells), tested not assumed
+
+In the unpowered state (VCCD = VDDIO = 0 V), `PWM`/`PWE` connect to the
+circuit only through the TG PMOS bulks and the well-switch devices
+(`XMWV_*`, `XMWP_*`, `XMGI_P_*`, design lines 197–235): every path is an
+off-state channel or a zero-/reverse-biased junction, so at a cold start the
+nodes' only anchor is the solver's own gmin. Two observations tie the
+diagnostic to exactly these nodes:
+
+**Branch jumping.** With the wells printed through the sweep
+(`repro-gmin/` form), adjacent points at `VPSRC` 0.30 → 0.31 V (tt/-40 C)
+land on different DC solutions: `v(pwm)` 4.57e-2 → 2.27e-3 V,
+`v(pwe)` 5.88e-2 → 1.34e-3 V, `v(gim)` 2.20e-2 → 4.47e-4 V — a 20x collapse
+in one 10 mV step. The floating-well subcircuit has multiple DC solutions,
+and that fold is what the homotopy ladder trips over.
+
+**[Annotated 2026-11-30 (issue #201): these six figures came from an
+uncommitted single-corner Sweep A probe — the `repro-gmin/` decks committed
+with this addendum are Sweep B (`VPSRC` 0.9–1.6 V) and print no well node, so
+nothing committed produced them. They are now reproduced by
+`repro-gmin/deck-sweepa-tt-m40-pari.cir` and its `.log.txt`: Sweep A,
+`tt`/-40 C, `.meas` set reduced to the single `par('…i(…)…')` line (the
+committed minimal trigger), wells printed through the sweep. Its rows at
+`VPSRC` 0.30 → 0.31 V read `v(pwm)` 4.575e-2 → 2.268e-3, `v(pwe)`
+5.885e-2 → 1.344e-3, `v(gim)` 2.201e-2 → 4.473e-4 V — the figures above to
+three digits. Where the fold lands depends on the deck form, not whether it
+lands: with the full 96-`.meas` set
+(`repro-gmin/deck-sweepa-tt-m40-full.cir`) the sweep is already on the other
+solution from 0.07 V, its fold being at 0.06 → 0.07 V (`v(pwm)` 7.59e-3 →
+3.84e-4), and by 0.31 V both decks sit on the same solution, within 0.05 %
+on all three nodes. In the `pari` log the solver restarts the operating
+point from scratch at 0.30 V (dynamic gmin failed, true gmin completed) and
+the next point drops solution — a mid-sweep restart as described above,
+caught in the act. The multiple-DC-solutions reading is unchanged. The
+paragraph above is kept byte-stable; this annotation is the correction.]**
+
+**Shunt probes** (diagnostic only; one probe per run label; inserted in a
+throwaway design copy, never the bench):
+
+| Probe (Sweep A `tt`/-40 C unless noted) | dynamic-gmin failures |
+|---|---|
+| base, full `.meas` set | 4 |
+| `R PWM VSSIO 1e9` | 3 |
+| `R PWE VSSIO 1e9` | 3 |
+| `R PWM… + R PWE… 1e9` | 3 |
+| `R GIM… + R GIE… 1e9` | 1 |
+| all five (`PWM`,`PWE`,`GIM`,`GIE` + `drv_slice`'s `WELL`) @1e9 | 1 |
+| the same five @1e12 | 5 (gmin-scale anchors do not hold) |
+| `.options rshunt=1e12` (every node) | 1 |
+| **`.options rshunt=1e9` (every node)** | **0** |
+| Sweep B `tt`/-40 C with `PWM`+`PWE` @1e9 | **0** (was 1) |
+| Ramp `tt`/125 C with `PWM`+`PWE` @1e9 | **0** (was 1) |
+
+A 1 GOhm anchor on the two new floating wells removes the diagnostic
+outright on Sweep B and the ramp; on Sweep A it reduces but does not remove
+it, because Sweep A's cold start stresses the whole junction-only network
+(including the four pre-existing `WELL` nodes and the pad-side inner nodes) —
+only anchoring *every* node at 1e9 clears it. `.nodeset v(pwm)=0 …` did
+**not** clear it (wrong-branch initial guess; the fold is still there).
+Temperature confirms the anchor is junction leakage: on Sweep A `tt` the
+diagnostic is present at every temperature from -40 C to +27 C and vanishes
+at 125 C, where zero-bias junction conductance rises enough to hold the
+nodes — the graded grid only samples -40/125 C, so this reads as a
+"-40 C failure". Why `sf`/125 C fails on Sweep A while `tt`/125 C passes is
+the same anchor-strength question at a weaker corner; not separately
+derived here.
+
+**Isolation changed convergence** — locally, on the same corners: Sweep A
+went from 3 failing units (`tt`,`sf`,`ss`/-40 C) to 6 (+ `ff`,`fs`/-40 C, +
+`sf`/125 C), Sweep B from 0 to 2, the ramp from 0 to 4. The pre-isolation
+failures run through the same mechanism on the pre-existing floating wells;
+the *new* failures are the new floating nodes. (Methodological note: the
+pre-isolation A/B must use `e27999f`'s own `tb_unpowered.spice` and request
+files. Running the isolation *request* against the pre-isolation *design*
+aborts with `singular matrix: check node xtb.xpre.pwe` — the measurement
+references a node that circuit does not have — which is a mismatch artifact,
+not evidence.)
+
+### The deck condition (what tips a marginal cold start)
+
+The graded decks carry ~90 `.meas` lines each, among them
+`.meas dc idiff_max MAX par('(i(vamp) - i(vamn)) / 2')`. On Sweep B `tt`/-40 C
+this is measurable: with **no** `.meas` lines the cold start converges
+directly; with the single `par('…i(…)…')` line above it falls to dynamic
+gmin (recovered by true gmin). `par('v(PADP)')` and plain `v(PADP)`/`i(vamp)`
+forms do **not** tip it. The three committed decks in `repro-gmin/`
+(full / single-`par('i()')` / none) reproduce this triple exactly. The
+measurement set is identical across corners, so this condition explains *how*
+a marginal circuit manifests, not *which* corners fail — those are set by the
+node anchors above. No claim is made about ngspice's internal reason for the
+sensitivity; the observable is recorded because it is the difference between
+the graded deck and a hand-rolled `.dc`/`.print` probe.
+
+### Why no upstream tool issue
+
+ngspice-47 behaved as designed throughout: the ladder recovered on every
+unit, results are plausible and in family with converged neighbours, and the
+warning is honest. `klt sim`'s parsing and `fail_on_diagnostic` grading are
+likewise correct. The reproducer establishes a circuit condition, not a tool
+limitation, so per the friction protocol no `2AMLogic/klayout-tools` issue is
+filed for this.
+
+### Before/after status — all 30 units (batch re-run, job ids above)
+
+Aggregates identical to the `issue-167-f3` baseline: Sweep A `inconclusive`
+(0 pass / 4 fail / 6 inconclusive), Sweep B `inconclusive` (0/8/2), ramp
+`inconclusive` (6 pass / 0 fail / 4 inconclusive). Per-unit:
+
+| Unit | Baseline `issue-167-f3` | This re-run `issue-176` |
+|---|---|---|
+| Sweep A `tt`,`sf`,`ff`,`ss`,`fs` / -40 C | inconclusive (gmin) | inconclusive (gmin) — unchanged |
+| Sweep A `sf`/125 C | inconclusive (gmin) | inconclusive (gmin) — unchanged |
+| Sweep A `tt`,`ff`,`ss`,`fs` / 125 C | fail (limits) | fail (limits) — unchanged |
+| Sweep B `tt`,`sf` / -40 C | inconclusive (gmin) | inconclusive (gmin) — unchanged |
+| Sweep B other 8 units | fail (limits) | fail (limits) — unchanged |
+| Ramp `tt`/125 C, `sf`,`ff`,`ss`/-40 C | inconclusive (gmin) | inconclusive (gmin) — unchanged |
+| Ramp `tt`,`fs`/-40 C, `sf`,`ff`,`fs`/125 C | pass | pass — unchanged |
+
+**[Annotated 2026-11-30 (issue #201): the pass row above omits `ss`/125 C,
+so the table accounts for 29 of the 30 units. That unit is `pass` in both
+runs (`ss/novdd/125C` in `results/issue-167-f3/summary-ramp.json` and
+`results/issue-176/summary-ramp.json`), so "unchanged" holds for it too and
+the aggregate sentence above (6 pass / 0 fail / 4 inconclusive) was already
+right. The ramp block complete:
+
+| Unit | Baseline `issue-167-f3` | This re-run `issue-176` |
+|---|---|---|
+| Ramp `tt`/125 C, `sf`,`ff`,`ss`/-40 C | inconclusive (gmin) | inconclusive (gmin) — unchanged |
+| Ramp `tt`,`fs`/-40 C, `sf`,`ff`,`ss`,`fs`/125 C | pass | pass — unchanged |
+
+10 ramp units; the Sweep A and Sweep B rows above were complete. The rows
+above are kept byte-stable; this annotation is the correction.]**
+
+**All 12 gmin units remain unresolved**: nothing in this addendum changes
+the graded bench, by design. The disposition — a DC path (bleeder or
+otherwise) on `PWM`/`PWE`/`GIM`/`GIE` and/or the driver `WELL` nodes, or a
+ruling that unpowered cold starts need not solve on the first rung — belongs
+to #167 (design) with #174 (P4/P4a/P4b assessment) consuming this evidence.
+Per the curated guidance, no bleeder was added and the fail-on-diagnostic
+setting was not loosened to turn these units green.
+
+## Addendum 2026-11-21 — P4b gate tracking and N-side stress (issue #178)
+
+Items 2 and 3 of #174, on top of the #167 branch (`45ebd2d3`, PR #175 — not
+merged at the time of this run; this addendum's circuit sits on
+`f4aa96894ea`, two commits after `45ebd2d3`). Base-branch baseline: the
+`issue-167-f3` addendum above.
+
+### What changed in the netlist (relative to `45ebd2d3`)
+
+1. **BOT network** (`XMBTA`/`XMBTB` pfet diodes L=8 W=0.5 pad→BOT,
+   `XMBN1`/`XMBN2` nfet diode stack BOT→NBR→VSSIO): BOT is defined, not
+   floating, riding 1.03–1.56 V over both sweeps and all corners.
+2. **N-gate trackers** `XMGNA`/`XMGNB` (pfet_g5v0d10v5 W=2, gate VCCD,
+   source BOT): GNA/GNB/XNA/XNB ride BOT to within millivolts at converged
+   solutions, so the N-switch gate-referenced thin-oxide pairs
+   (|gate−pad| ≈ 0.84–1.38 V) are inside the 1.98 V ceiling. Their bulk is
+   WELL, not BOT: with bulk=BOT the powered state forward-biases the drain
+   (VCCD-level) into the tail well and shifts V_OS by 10 mV (46/75 driver-dc
+   units failed); the slice WELL is above both terminals in every state.
+3. **P-side helpers** `XMGT2A`/`XMGT2B` (pfet W=4, gate VCCD, source pad) in
+   parallel with the widened (`W=4`) well-referenced trackers
+   `XMGTA`/`XMGTB`: the gate nets charge to the pad, cancelling the threshold
+   deadband against the well pull-up `XMWPA` (both are gate-at-VCCD pass
+   devices with matched thresholds).
+4. **TOP definition** `XMQTA`/`XMQTB` (pfet diodes L=8 W=0.5, pad→TOP, bulk
+   WELL): TOP was otherwise floating (0–0.6 V by leakage), which put
+   |GPA−TOP| at 2.088 V (sf/125 °C) against the 1.98 V ceiling. With XMQT,
+   worst |GPA−TOP| = 1.900 V (ss/125 °C), see limiting bias below. Diode —
+   not gate-at-VCCD — on purpose: a pass device here would open a
+   pad-to-pad channel through TOP in Sweep B, the mechanism #177 traces on
+   the well pull-ups.
+5. **Source-switch floating well XMPW** (`XMPWA`/`XMPVA`, the DR-008 §1
+   well-switch pair): defining TOP forward-biased XMPS's p+ drain (TOP)
+   against the grounded VDDIO well by up to 0.72 V — an ungraded P4a
+   junction. XMPS's bulk now rides max(VDDIO, TOP): powered it rests at
+   VDDIO exactly as before (driver-dc failset unchanged, below), unpowered
+   it tracks TOP to ≤ 3 mV at converged solutions.
+6. Predriver N-side output stages behind thick-oxide transmission gates in
+   floating wells PWN/PWX, mirroring #167's P-side isolation (from the
+   earlier commits of this branch).
+
+Bench: `ja_*_mgna_d`/`mgnb_d` corrected to read the drain junction that
+exists since the bulk moved to WELL (gate net vs WELL, not vs BOT);
+`ja_*_mqt_d` (XMQT drain junctions) and `JAMPX_T/V/N` observers +
+`ja_mpx_t/v/n` (XMPW-referenced junctions) added; `top_*_max/min` added;
+per-unit timeout raised to 600 s (Sweep B tt/−40 °C errored on the 240 s
+cap; it now completes as a gmin-inconclusive like its peers).
+
+| Field | Value |
+|---|---|
+| Design netlist sha256 | `d131d45047b239d08f0af2b5dc000e42ca25039aa8cc52965d6c54aab76f4280` |
+| Testbench `tb_unpowered.spice` sha256 | `77a0a0e727569ce05d6fcb3d6b7216e510380d6620897c7fcce70f4253a2f90d` |
+| Requests sha256[:16] | sweep-a `7cace4b8053b8639`, sweep-b `76e7c43076843fc9`, ramp `29376173700c081a` |
+| Client | `klt 0.9.3.dev2575+g6bd18bbc8637`, klayout 0.30.12; runner `klt-sim` fleet, ngspice-47 |
+| Jobs | `klt-sim-c05c05a3e845` (A), `klt-sim-ad693c83a944` (B), `klt-sim-6fb375f7810e` (ramp); batch, 10 units each |
+| Results | `results/issue-178/{request-sweep-a,request-sweep-b,request-ramp}` |
+
+### Verdicts (10 units each, pass/fail/inconclusive)
+
+| Row | Sweep A | Sweep B | Ramp | Notes |
+|---|---|---|---|---|
+| P4 pad current | 0/3/7 | 0/5/5 | — | converged misses: ff/125 °C 21.9 µA, fs/125 °C 44 µA (A, the 125 °C leakage recorded untraced since #167); all converged B units 149–301 µA (sense path + residue, #177) |
+| P4a junctions | fail only at inconclusive −40 °C units | same | — | converged units pass everywhere incl. the new `ja_mpx_*`, `ja_*_mqt_d` |
+| P4b well tracking `wt_*` | pass at converged; partials 0.30–0.37 at inconclusive −40 °C | pass at converged | — | |
+| P4b gate-to-well `gw_*` | pass at converged (worst 0.174 graded, 0.24 local sf/125 °C); partials 0.31 at inconclusive −40 °C | pass at converged | — | the 0.38–0.41 V deadband of the issue is gone |
+| P4b thin-oxide | `tox_nsub` 2.400 V fails **every** unit (structural, below); all other pairs ≤ 1.90 V at converged units | ≤ 1.90 V at converged | — | |
+| P4b ramp | — | — | **7/0/3** | worst converged excursion 21.4 µA ≪ ±1 mA; fs/−40 °C now converges |
+
+Inconclusive units (7 of 10 in A, 5 of 10 in B, 3 of 10 ramp; all −40 °C plus
+sf/ss-125 °C in A) are the dynamic-gmin cold starts of #176/#182 — preserved
+as diagnostics, not dropped. Their partial-sweep maxima (up to 0.65 V,
+`ja_pre_gpa` ss/−40 °C Sweep B) do **not** reproduce at converged solutions
+of the same biases: local converged probes of the same deck at ss/sf-−40 °C
+give gate-to-well ≤ 0.17 V, `wt` ≤ 0.20 V, `ja_pre` ≤ 0.24 V, `ja_mpx_t`
+≤ 0.11 V (worst main-slice spread at 1.6/0.9 V pads). Grading them waits on
+#176.
+
+### Limiting bias (worst converged terminal pairs, `diag-p4b-178.spice`)
+
+- **Gate-to-well** (worst 0.169 V): ss/−40 °C, pads 0.50 V — GPA 0.2012 V,
+  WELL 0.3700 V, TOP 0.3408 V, BOT 0.0389 V, GNA 0.1233 V; `XMGTA` branch
+  current 1.8e-16 A, pad current 5.0e-12 A.
+- **Thin-oxide** (worst 1.900 V, the GPA–TOP gate-source pair of `XMSPA`):
+  ss/125 °C, pads 2.40 V — GPA 2.399998 V, WELL 2.399997 V, TOP 0.500254 V,
+  BOT 1.419795 V, GNA 1.419786 V; `XMQTA` branch current 6.4e-7 A, pad
+  current 2.4 µA. Margin to 1.98 V is 80 mV; the pair is bounded by the
+  XMQT diode's sub-threshold sag, which grows at cold corners (TOP =
+  pad − 1.7 V) where GPA also sags, keeping the difference ≤ 1.69 V.
+
+### Remaining misses and dispositions
+
+- **`tox_nsub_padp`/`tox_nsub_padn` = 2.400 V at every unit**: the pad-to-
+  VSSIO magnitude over the thin-oxide N-switch (`XMSNA`/`XMSNB`) drain-bulk
+  junction. No tracking arrangement changes it: the drain *is* the pad and
+  the bulk *is* the substrate. DR-008's own bench comment classes the
+  drain-bulk pairs as "reverse-biased junctions ... reported as the row P4a
+  junction measurements" for the P-side; `ja_nsub_pad*` (the forward
+  reading) passes at ≈ −2.4 V everywhere. Resolving the reading (junction
+  vs oxide) or changing the N-switch flavour (`nfet_g5v0d10v5`, a powered-
+  path change owned by #166/DR-002) needs an operator ruling; requested.
+- **P4 pad current** misses above: #177 (sense path and residual) and the
+  untraced 125 °C junction leakage recorded since #167.
+- **−40 °C inconclusive units**: #176/#182.
+
+Nothing here claims #174 items 1, 4, 5, 6, 7 (#177, #176, #179, #180).
+
+### Powered-mode regression check
+
+`sim/driver-dc` G75 (75 conditions, batch, `klt-sim-ae89befc54f3`): the
+24 any-miss conditions are the identical set as the `issue-167-regression`
+baseline (E1 60/75, E2 window 62/75, E3 75/75, E4 75/75) — the XMQT/XMPW
+additions are powered-neutral (XMQT reverse-biased, XMPW resting at VDDIO),
+as expected. Results: `sim/driver-dc/results/issue-178-regression/`. Layout
+is untouched (#180); items 2/3/4/11 analog evidence predates this change
+where it cites layout.
+
+## Addendum 2026-11-25 — `XMPS`'s bulk actually wired to `XMPW` (PR #187 review; issue #178)
+
+**Append-only.** The 2026-11-2x #178 addendum above stays as written. This
+section corrects it: its item 5 ("XMPS's bulk now rides max(VDDIO, TOP)") and
+its P4a verdict row did **not** describe the netlist it was measured on. In
+that netlist `XMPS` was `d g s b = TOP PG VDDIO VDDIO` (`design/driver/driver.spice`,
+`design/lvds_tx_analog.spice`); `XMPW` was generated by `XMPWA`/`XMPVA` and used
+by nothing else. The schematic's `MPS` bulk pin (`design/driver/drv_slice.sch`,
+label `l4`) still read `VDDIO`. Review of PR #187 found this.
+
+### What was wrong in the earlier addendum
+
+- **Item 5 was false for that netlist.** `XMPS`'s bulk stayed on `VDDIO`.
+- **`ja_mpx_t/v/n` did not grade `XMPS`.** They read `TOP − XMPW` etc.; the
+  pair forces `XMPW = max(VDDIO, TOP)`, so they were ~0 by construction
+  whatever `XMPS` was doing. The junction that existed was `TOP − VDDIO`, and
+  with `VDDIO` a 0 V source that is `top_main_max`: **0.50–0.73 V (A) and
+  0.41–0.63 V (B) at every unit, forward-biased** — an ungraded P4a miss. The
+  "converged units pass everywhere incl. the new `ja_mpx_*`" verdict is
+  withdrawn for `XMPS`.
+- "tracks TOP to ≤ 3 mV at converged solutions" did not hold even for the net
+  it described (sweep A `ja_mpx_t` 11.0/11.4/11.7 mV at tt/ff/fs 125 °C).
+
+### Change
+
+`design/driver/drv_slice.sch`: `MPS` bulk label `VDDIO` → `XMPW` (`l4`).
+`driver.spice` and `lvds_tx_analog.spice` regenerated with klt 0.9.1 (`klt
+netlist --block --backend local`; no `netN` nets); both now read
+`XMPS TOP PG VDDIO XMPW`. Bench and requests unchanged: with the bulk on
+`XMPW`, `ja_mpx_t` (`TOP − XMPW`, max over the four slices) **is** the
+`XMPS` drain-bulk junction and `ja_mpx_v` its source-bulk junction, so they now
+grade what their names say. A separate `v(top) − v(VDDIO)` gate was *not*
+added: after the fix that difference is no longer a junction (`XMPS`'s bulk is
+`XMPW`, not `VDDIO`), and it is the quantity this change moves to a floating
+well, so grading it against 0.3 V would grade a non-junction.
+
+| Field | Value |
+|---|---|
+| Design netlist sha256 | `68c53c0f80b2a1b48eb59d6526e2b721953068c3be7e668068d61cc5ae292eee` |
+| Testbench `tb_unpowered.spice` sha256 | `77a0a0e727569ce05d6fcb3d6b7216e510380d6620897c7fcce70f4253a2f90d` (unchanged) |
+| Requests sha256[:16] | sweep-a `7cace4b8053b8639`, sweep-b `76e7c43076843fc9`, ramp `29376173700c081a` (unchanged) |
+| Client | `klt 0.9.3.dev5517+g9fff520e45e2`; runner `klt-sim` fleet, ngspice-47 binary sha256 `e12148baf532d879…` (**differs** from the `39ca1adb…`/earlier builds recorded above; same creation date) |
+| Jobs | `klt-sim-482f711d4cb1` (A), `klt-sim-a4ae57318486` (B), `klt-sim-3fb5d251e14d` (ramp); batch, 10 units each; fleet job state `failed` (graded `inconclusive`, the expected exit), reports complete |
+| Results | `results/issue-187/` (gzipped reports + receipts) |
+
+### Result
+
+Verdict counts are unchanged: A 0 pass / 3 fail / 7 inconclusive, B 0/5/5,
+ramp 7/0/3. The converged set is the tt/ff/fs 125 °C units in A and the five
+125 °C units in B (the previous run's B fs/−40 °C no longer converges; ss/125 °C
+now does).
+
+Converged units, **`XMPS` drain-bulk (`ja_mpx_t`, limit 0.3 V)**:
+
+| | tt/125 °C | ff/125 °C | fs/125 °C | sf/125 °C | ss/125 °C |
+|---|---|---|---|---|---|
+| Sweep A | 0.034 | 0.017 | 0.015 | – | – |
+| Sweep B | 0.0001 | 0.0000 | 0.0000 | 0.0065 | 0.0016 |
+
+Against 0.50–0.73 V (A) / 0.41–0.63 V (B) before: the junction is closed at
+every converged unit. `ja_mpx_v`/`ja_mpx_n` are ≤ 0 everywhere. Every
+graded P4a/P4b measurement at converged units passes except the
+`tox_nsub_padp/padn` 2.400 V (A), which the #178 `junction-reading` ruling
+(2026-11-23) takes out of P4b, and the P4 current rows below. Inconclusive
+−40 °C and sf/ss-125 °C units (dynamic-gmin cold starts, #176/#182) remain
+ungradeable; their partial maxima are diagnostics, not verdicts
+(`ja_mpx_t` there reaches 0.25–0.39 V in A and sf/ss −40 °C B, at
+non-converged solutions).
+
+**P4 pad current moved, which supports the review's hypothesis** that the
+forward-biased `XMPS` drain-bulk junction was a pad→`XMQTA`→TOP→VDDIO leakage
+path. Sweep A converged units `ipadp_max`: ff/125 °C 21.9 → **15.7 µA (now
+inside the 20 µA limit)**, fs/125 °C 44 → **31.1 µA (still a miss)**, tt/125 °C
+3.7 µA. Sweep B converged units are still 166–286 µA (sense path + residue,
+#177): a miss, unchanged in kind. The residual fs/125 °C Sweep A miss is
+therefore not entirely this junction; its source is still untraced (#167).
+Ramp: 7 pass / 3 inconclusive, as before; converged `ipadp_max` ≈ 11 µA.
+
+Housekeeping: item 10 evidence revisions r18 (landed on `main` from another
+PR) and r19/r20 (this branch, before the `main` merge) were numbered
+independently. This branch's committed item 10 envelope is **r21**, attested
+after merging `main`; r18-r20 and earlier stay in
+`verification/signoff/evidence/` as history.
+
+## Addendum 2026-11-26 — P4b grading and limiting bias on the wired circuit (#178, PR #187)
+
+The operator assigned gate-referenced and drain–source pairs to P4b and
+signed junction forward bias to P4a. Both DC requests now retain the four
+`tox_*_db` and two `tox_nsub_pad*` magnitudes as diagnostics. The 1.98 V
+gate/channel limits, 0.3 V signed junction limits and ±20 µA pad-current
+limits still apply. [Operator ruling](https://github.com/2AMLogic/sky130-lvds-tx/issues/178#issuecomment-7110164522)
+
+### Sweep evidence
+
+The DUT is the netlist from `272f5ab`, reviewed at `9b498a5` (SHA-256
+`68c53c0f80b2a1b48eb59d6526e2b721953068c3be7e668068d61cc5ae292eee`).
+The sweep request SHA-256 prefixes are `e6234c825af45fc0` (A) and
+`0e925608568e9d42` (B). The shared bench and ramp request retain their
+November 25 hashes. The revised requests were run with klt 0.9.1,
+ngspice 47 and sky130A open_pdks `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`.
+The local ngspice executable has the same SHA-256 as the November 25 fleet
+binary (`e12148baf532d879…`). The reports hash the host's launcher script
+(`ac0358a190b4e734…`). The batch provisioner was unavailable on this host.
+The following commands reproduce the local runs from this directory.
+
+```sh
+for sweep in a b; do
+  klt sim "request-sweep-$sweep.json" --backend local-parallel --max-workers 5 \
+    --pdk-root "${PDK_ROOT:-$HOME/.ciel}" --report-out "report-sweep-$sweep.json.gz"
+done
+```
+
+Each local corner verdict matches the result of applying the ruling to the
+archived November 25 measurements. All ten units in each report retain their
+readings and convergence diagnostics. [Sweep A report](results/issue-187-junction-reading/report-sweep-a.json.gz) · [Sweep B report](results/issue-187-junction-reading/report-sweep-b.json.gz)
+
+| Sweep | Pass | Fail | Inconclusive |
+|---|---|---|---|
+| A, pads together | 2 (tt, ff at 125 °C) | 1 (fs at 125 °C) | 7 (all five at −40 °C, plus sf and ss at 125 °C) |
+| B, differential | 0 | 5 (all five at 125 °C) | 5 (all five at −40 °C) |
+
+All eight converged units meet P4a and P4b. Sweep A still measures
+31.09 µA into each pad at fs/125 °C against the P4 limit of 20 µA. Sweep B
+still exceeds ±20 µA on both pads at each converged unit (positive peaks
+166.2–286.1 µA). The inconclusive units all reported nonconvergence. The
+November 25 ramp report on this circuit remains the evidence for the ramp,
+with 7 passes and 3 inconclusive units (tt, sf and ss at −40 °C).
+[Ramp report](results/issue-187/report-ramp.json.gz)
+
+### Limiting bias across the converged DC units
+
+The largest gate-to-well error and the largest graded thin-oxide voltage
+both occur in Sweep A at tt/125 °C on the main slice. The probe uses the
+graded 0.01 V sweep step and saves device drain currents at each DC point.
+The two pads are driven together. The A and B switches on the main slice
+give equal maxima to report precision. Voltages below are in V.
+
+| Main-slice pair | PADP = PADN | GPA | WELL | TOP | BOT | GNA | Pair magnitude | Tracking branch current | Pad current |
+|---|---:|---:|---:|---:|---:|---:|---:|---|---:|
+| XMSPA gate–well (GPA–WELL) | 0.22 | 0.037839 | 0.212062 | 0.219980 | 0.005546 | 0.000048 | 0.174223 | XMGTA 91.5 pA, XMGT2A 111.9 pA | 2.756 nA |
+| XMSPA drain–source (PADP–TOP) | 2.40 | 2.399996 | 2.399996 | 0.751175 | 1.336929 | 1.336910 | 1.64883 | XMQTA 0.5332 µA | 3.722 µA |
+
+At 2.40 V the gate–source pair GPA–TOP reaches 1.64882 V. The channel
+pair is larger by about 4 µV, leaving 0.331 V to the 1.98 V limit.
+The gate-to-well margin at 0.22 V is 0.126 V. The probe invocation uses
+`PDK_ROOT` and sets `wnflag=1` before ngspice reads the models.
+[Diagnostic deck](diag-p4b-178.spice)
+
+For comparison with the November 21 entry, selecting the `ss` model
+section at 125 °C with both pads at 2.40 V gives GPA 2.399998 V,
+WELL 2.399997 V, TOP 0.723687 V, BOT 1.419795 V and GNA 1.419785 V.
+GPA–TOP is 1.676311 V and XMQTA carries 0.4177 µA. The ss/125 °C
+Sweep A grid unit emitted a nonconvergence diagnostic, so this point
+provides a comparison with the old revision and is excluded from the
+converged-unit maxima above.
+
+## Addendum 2026-11-30 — `gt2_*` retired as a duplicate of `gw_*_a` (issue #204)
+
+**Append-only; no run.** The `gt2_*` keys in `results/issue-178/` duplicate
+`gw_*_a` and are retired: `gt2_main_a`/`gt2_e0_a`/`gt2_e1a_a`/`gt2_e1b_a` are
+removed from both DC requests, and the committed results are left as they are.
+The two sets were one measurement under two names: `par()` expressions
+byte-identical, the same node pair (`gt2_*` read `XMGT2A`'s drain-to-bulk, `GPA`
+and `WELL` — `XPA` and `WELL` on the emphasis slices — which are `XMSPA`'s gate and bulk, the nodes `gw_*_a` read), and all 40 (`gt2_*`, `gw_*_a`) pairs
+per sweep bit-identical in every committed run — the #178 summaries and the
+`issue-187/` and `issue-187-junction-reading/` reports. `XMGT2A`/`XMGT2B` are
+`pfet_g5v0d10v5`, so P4b's thin-oxide gate does not reach them, and nothing
+P4b grades moved: the `gw_*` cards, their 0.3 V limits and `spec_row` are
+unchanged. Each request goes from 88 to 84 `par()` cards against ngspice's
+99-per-file cap (headroom 11 → 15).
+
+| Field | Value |
+|---|---|
+| Requests sha256[:16] | sweep-a `ebea37d81455f6bc`, sweep-b `ad84aea8a70477ed`, ramp `29376173700c081a` (unchanged) |
+| Requests last run | sweep-a `e6234c825af45fc0`, sweep-b `0e925608568e9d42` — the current requests plus exactly these four cards; evidence `results/issue-187-junction-reading/` |
+| Validation | `klt sim --dry-run` on both trimmed requests (klt 0.9.3.dev6168): `status: valid`, 10 units each, `warnings: []` |
+
+The trimmed digests are re-bound by the next grid re-run, which the #202
+netlist change requires; this change does not launch one of its own. Until
+then the `gw_*_a` verdicts above carry unchanged.
+
+## Addendum 2026-11-30 — six `drv_slice` diffusion annotations rescaled to their `W` (issue #202)
+
+**Append-only.** Everything above stays as written. This section records the
+re-run of the three graded grids on the netlist after issue #202's
+correction. It changes no verdict, no limit and no `spec/` text.
+
+### What changed in the netlist (relative to `1ca8d7e`)
+
+`design/driver/drv_slice.sch`: six instances whose SPICE geometry
+annotations had been left at an earlier width when #187 widened them. xschem
+stores `ad`/`as`/`pd`/`ps`/`nrd`/`nrs` as instance literals, so they did not
+follow `W`. They now carry the scaling every other `nf=1` device in the
+driver and predriver netlists follows (`ad = as = 0.29·W`,
+`pd = ps = 2·W + 0.58`, `nrd = nrs = 0.29/W`):
+
+| Instance(s) | `W` | Was | Now |
+|---|---|---|---|
+| `MGTA`, `MGTB`, `MGT2A`, `MGT2B` | 4 | `ad=as=0.145 pd=ps=1.58 nrd=nrs=0.58` (the `W=0.5` set) or `0.58`/`4.58`/`0.145` (the `W=2` set) | `ad=as=1.16 pd=ps=8.58 nrd=nrs=0.0725` |
+| `MGNA`, `MGNB` | 2 | `ad=as=0.145 pd=ps=1.58 nrd=nrs=0.58` (the `W=0.5` set) | `ad=as=0.58 pd=ps=4.58 nrd=nrs=0.145` |
+
+No `W`, `L`, `nf`, `mult`, connectivity or model name moved. The annotation
+sweep from the issue (every `nf=1` instance in `driver.spice`,
+`lvds_tx_analog.spice` and `predriver.spice` against the formulas; relative
+error > 1e-3 is a real mismatch, four-significant-figure rounding is not)
+reports **12 real mismatches before, 0 after**; the 11 tolerated roundings
+(`XMNS`, `XMN_3*`, `XMESD`) are the same before and after. `driver.spice`
+and `lvds_tx_analog.spice` were regenerated with the pinned klt 0.9.1
+(`klt netlist --block --backend local`, `PDK=sky130A`, no `netN` nets); the
+other three netlists still `--check` `match`. Item 1 analog is re-attested
+as `r6` and item 10 as `r23` (the CI workflow's `--check` target moved to
+r6); the verdict of record was re-rendered with no verdict change.
+
+### Provenance
+
+| Field | Value |
+|---|---|
+| Repo base commit | `1ca8d7e` (merge of #187) plus the `drv_slice.sch` edit above; design sources bound by `verification/signoff/evidence/item-1-analog-design-sources-r6.json` |
+| Design netlist sha256 | `4acd14d642313a0e54a986801f776abf8617e2f8f8707a85ede738d54aa60c4f` (`design/lvds_tx_analog.spice`; previous record `68c53c0f…`) |
+| `design/driver/driver.spice` sha256 | `74661ac9a742a5d28620ee9c9f00796a91e5f7d34d88bbc3a6fd9a4620ce7ec2` |
+| `design/driver/drv_slice.sch` sha256 | `c01ce0ee3389a835c2cb0e97e116a20d64a86d650881583c011c6da4b1f47243` |
+| Testbench sha256s | unchanged: `tb_unpowered.spice` `77a0a0e7…`, `tb_sweep_a.spice` `f6c6e439…`, `tb_sweep_b.spice` `3dd141d7…`, `tb_ramp.spice` `8f45d4ac…` |
+| Requests sha256[:16] | unchanged: sweep-a `e6234c825af45fc0`, sweep-b `0e925608568e9d42`, ramp `29376173700c081a` |
+| PDK / models | sky130A open_pdks `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`; `sky130.lib.spice` `17c208a6…e075f64`; 319 staged model inputs |
+| Client | Sweep B submitted and collected by `klt 0.9.1` (the repo's attest pin); Sweep A and the ramp submitted and collected by `klt 0.9.3.dev6167+g368d3dedaf37` (the dispatch host's client). All three committed reports were collected by re-attaching to the finished jobs with the submitting client's own version, so each report's client fields name its submitter; the submission timestamps are in the per-request `batch-receipt.json`. See tool notes. |
+| Engine | ngspice-47 on the batch fleet, `c7i.4xlarge` spot, binary sha256 `e12148baf532d879…` — the same build as the November 25 and November 26 runs; runner klt 0.9.0, `runner_compatibility: match` |
+| Jobs | `klt-sim-b7aefbcbb16f` (Sweep A), `klt-sim-e648b74a6dc1` (Sweep B), `klt-sim-0a44e2cde446` (ramp); batch, 10 units each; fleet job state `failed` (the verdict exit code, not a crash); reports complete |
+| Completeness | every unit returned a value for every declared measurement; `node_voltage_bounds` (±3.63 V) never tripped |
+| Results | `results/issue-202/` — `report-{sweep-a,sweep-b,ramp}.json.gz` (collected by re-attach), per-request `batch-receipt.json`, `envelope-sweep-a-ramp.json.gz` (the resubmission's aggregate envelope; `status: error` only because both requests exited 4), `set-manifest.json` (Sweep A + ramp) and `set-manifest-initial.json` (the first submission) |
+
+Each report's `environment.netlist_closure` binds the DUT to
+`design/lvds_tx_analog.spice` `4acd14d6…`, the digest in the r6 envelope.
+
+### Single-corner local probe (host rule; run before the grid)
+
+Sweep A at `tt`/125 °C with `--backend local` (one corner; a throwaway
+request outside the repo). The unit grades `pass` and reproduces the "all
+six corrected" column of issue #202 to every printed digit:
+`gw_main_a` 0.173662, `wt_main` 0.0121478, `tox_main_ox` 1.64882,
+`tox_main_ds` 1.64883, `ja_mpx_t` 0.0343177, `ipadp_max` 3.72246 µA.
+
+### Verdicts (10 units each; previous record → this run)
+
+| Sweep | Pass | Fail | Inconclusive | Aggregate |
+|---|---|---|---|---|
+| A, pads together (November 26 → now) | 2 → **3** | 1 → 1 | 7 → **6** | `inconclusive` (unchanged) |
+| B, differential (November 26 → now) | 0 → 0 | 5 → 5 | 5 → 5 | `fail` on every converged unit; report status `inconclusive` (unchanged) |
+| ramp (November 25 → now) | 7 → **8** | 0 → 0 | 3 → **2** | `inconclusive` (unchanged) |
+
+Per-corner status is identical at 28 of 30 units. The two that moved are
+dynamic-gmin cold starts that **converged this time** (`ss`/125 °C in
+Sweep A and `ss`/−40 °C in the ramp), both in the direction of convergence
+and both passing every graded row; the record above already documents
+these corners flipping between runs (#176, #182). All five −40 °C Sweep A
+and Sweep B units and `sf`/125 °C in Sweep A still emit
+`nonconvergence: "Warning: Dynamic gmin stepping failed"` and are graded
+`inconclusive`; the ramp's `tt` and `sf` at −40 °C emit `singular_matrix`
+(`xtb.xdrv.vcms`, `xtb.xdrv.xrs1.ra`) plus the gmin warning and are graded
+`inconclusive`.
+
+- **Row P4 — FAIL, unchanged.** Sweep A's only graded miss at a converged
+  unit is still `fs`/125 °C: `ipadp_max` **31.09 µA** per pad against 20 µA
+  (November 26: 31.09 µA). `ff`/125 °C is 15.66 µA (15.66) and `tt`/125 °C
+  3.722 µA (3.722); the newly converged `ss`/125 °C reads 1.485 µA. Sweep
+  B fails `ipadp_*` at all five converged units, positive peaks
+  **166.21–286.10 µA** (November 26: 166.21–286.09 µA).
+- **Rows P4a / P4b — pass at every converged unit, unchanged.** The
+  eight previously converged DC units plus `ss`/125 °C Sweep A all pass
+  every graded `ja_*`, `gw_*`, `wt_*` and `tox_*` row.
+- **Ramp — passes on the excursion reading at every converged unit,
+  unchanged.** Converged `ipadp_max` 0.004–20.9 µA; no graded fail.
+
+### Converged-unit values, November 26 → this run (Sweep A)
+
+| Measurement | `tt`/125 °C | `ff`/125 °C | `fs`/125 °C | Limit |
+|---|---|---|---|---|
+| `gw_main_a` | 0.174223 → **0.173662** | 0.130847 → 0.130589 | 0.0756813 → 0.0753834 | 0.3 V |
+| `wt_main` | 0.0120437 → 0.0121478 | 0.0132882 → 0.0133324 | 0.00998734 → 0.0100559 | 0.3 V |
+| `tox_main_ox` | 1.64882 → 1.64882 | 1.59111 → 1.59111 | 1.56225 → 1.56226 | 1.98 V |
+| `tox_main_ds` | 1.64883 → 1.64883 | 1.59112 → 1.59112 | 1.55488 → 1.55488 | 1.98 V |
+| `ja_mpx_t` | 0.0343176 → 0.0343177 | 0.0173345 → 0.0173345 | 0.0146307 → 0.0146307 | 0.3 V |
+| `ipadp_max` | 3.72245 → 3.72246 µA | 15.6602 → 15.6602 µA | 31.0905 → 31.0905 µA | 20 µA |
+
+The largest move is the one the issue predicted from the same corner:
+−0.56 mV on `gw_main_a`, against a 126 mV margin. The quantities the DC
+bench grades on the pad side (`ipadp_max`, `tox_*`, `ja_mpx_t`) are
+unchanged to their printed digits, as expected — the annotations set
+junction capacitance, which a DC operating point does not exercise. The
+correction matters for the powered transient work, where the
+`GPA`/`GPB`/`GNA`/`GNB` junction capacitance now enters at its true 2–8×
+larger value.
+
+### Tool notes
+
+- **Fleet capacity.** The first `--batch-set` submission ran Sweep B, but
+  Sweep A's and the ramp's jobs were never started (`job.json` without a
+  `status.json`: "no instance has booted for it… its launch was probably
+  refused", with the fleet at 0 free vCPUs), and the client was torn down
+  during its `--capacity-retries` resubmission. `--attach` cannot recover a
+  never-started job — it waits on a `status.json` that never appears — so
+  Sweep A and the ramp were resubmitted unchanged (`--wait-for-capacity 600
+  --capacity-retries 4`); both then ran in 136 s and 55 s. The never-started
+  ids `klt-sim-5b6d4be25c72` and `klt-sim-7a85086d37a8` are recorded in
+  `set-manifest-initial.json`; the fleet has no cancel
+  (klayout-tools#4351, #8359), so if either ever boots it is an orphan
+  with no collector.
+- **`--attach` after `--batch-set` refuses the original request file.** The
+  receipt a `--batch-set` writes records the sha256 of the *materialized*
+  request, so `--attach` with the committed file fails the identity check
+  ("not the request this job was submitted from… pass the original request
+  file") whenever `-o` points at the set's output directory (observed with
+  klt 0.9.1; upstream klayout-tools#7088). Pointing `-o`
+  at an empty directory sidesteps the check; that is how all three
+  committed reports were collected.
+- **`batch_ngspice_init_unverified`.** The 0.9.3.dev client reports that the
+  worker does not confirm `options.ngspice_init` (`set wnflag=1`) was
+  applied; the 0.9.1 client does not perform the check. The setting is in
+  force: with a wrong `wnflag` this deck aborts in BSIM parameter checking
+  (finding F6), and every converged-unit value above reproduces the
+  November 26 local run, which applied it, to its digits.
+- **`engine_build_comparison`** on the 0.9.3.dev reports reads
+  `status: match, digest: mismatch`: the dispatch host's client ngspice has
+  the runner's version banner but not its binary digest. Only the runner
+  binary simulated anything, and it is the `e12148ba…` build of the
+  November records.
+- Reproduce: `PDK_ROOT=~/.ciel PDK=sky130A klt sim --batch-set
+  sim/unpowered-pad/request-sweep-a.json sim/unpowered-pad/request-sweep-b.json
+  sim/unpowered-pad/request-ramp.json --wait-for-capacity 600 --capacity-retries 4
+  -o <outdir> --report-out <path>`; exit 4 (`inconclusive`) is the expected
+  envelope code.
+
+## Addendum 2026-12-01 — correction: the November 30 addendum's item-10 envelope is `r24`, not `r23` (issue #215)
+
+**Append-only.** Everything above stays as written, including the sentence
+being corrected. This section changes no verdict, no measurement, no digest
+and no `spec/` text; it re-points one stale prose pointer, so an auditor
+following this record checks the envelope the tree actually binds.
+
+### What is superseded
+
+The November 30 addendum (issue #202), under "What changed in the netlist",
+says "Item 1 analog is re-attested as `r6` and item 10 as `r23` (the CI
+workflow's `--check` target moved to r6)". Two things in that sentence are
+corrected here:
+
+- **Item 10's envelope of record is `r24`, not `r23`.** The binding of record
+  is `verification/signoff/evidence/item-10-repo-hygiene-r24.json`, named by
+  both `manifests/sky130-lvds-tx.json` (`evidence["10"].file`) and the
+  item-10 `--check` line of `.github/workflows/signoff.yml`, and it is what
+  CI re-attests against. Re-derived at this addendum's base commit `462ee76`
+  (merge of #213): `klt signoff --attest 10 --inventory
+  verification/signoff/item-10-inventory.json --check
+  verification/signoff/evidence/item-10-repo-hygiene-r24.json` reports
+  `status: match`, `fresh_status: pass`. The same command against `r23`
+  reports `status: drifted`, on `attestation.checks.0.content_hash` for
+  `.github/workflows/signoff.yml` (committed `e84a9a48…`, fresh
+  `1aac8a1b…`), so the `r23` pointer resolves to a file, but to a
+  superseded envelope.
+- **The parenthetical covered item 1 only.** "The CI workflow's `--check`
+  target moved to r6" is true of item 1 analog and says nothing about item
+  10; the item-10 `--check` target moved as well, from `r22` to `r24`.
+
+### Why the pointer went stale
+
+`r23` was the fresh item-10 envelope when the sentence was written
+(`fb3d3ca`): the manifest already named it, while the workflow's `--check`
+line still named `r22`. The item-10 inventory
+(`verification/signoff/item-10-inventory.json`) covers
+`.github/workflows/signoff.yml` itself, so each edit of that file invalidates
+the envelope that names it, and it was edited twice more before #213 merged.
+`26f7556` pointed the workflow's `--check` at `r23` to match the manifest,
+which invalidated `r23`; `ce6116c` then re-attested item 10 as `r24` and
+bound both the manifest and the workflow to it. The sentence was not re-read
+after the second re-attestation.
+
+### What this does not change
+
+Item 1 analog is still `r6`
+(`verification/signoff/evidence/item-1-analog-design-sources-r6.json`), as
+the November 30 addendum says. The DUT closure, the verdicts and every digest
+in that addendum were re-derived against the committed reports and are
+unaffected: none of them names the item-10 envelope. No re-attestation and
+no grid re-run was needed for this correction, because
+`sim/unpowered-pad/RECORD.md` is in no signoff inventory (item 10 inventories
+`README.md`, `LICENSE`, `spec/README.md`, `.github/workflows/signoff.yml` and
+`verification/signoff/check-verdict-record.sh`), so this edit leaves the
+`r24` envelope and the verdict of record fresh: `pnpm check:signoff` under
+the pinned klt 0.9.1 reports "Committed signoff record is fresh."
+
 ## Addendum 2026-11-21 — branch-current trace and 10× sense impedance (issue #177)
 
-**Simulated, not measured; graded against the PROPOSED rows.** Base commit
-`45ebd2d3` (the #175 / `feature/issue-167` F3 state) plus this change. Nothing
+**Simulated, not measured; graded against the PROPOSED rows.** The runs below compare the #175
+F3 baseline (`45ebd2d3`) with the sense-resistor change at `7797b6ac`.
+Use that revision to reproduce the benches, trace subcircuits and input hashes.
+The merged design also includes the later #178 and #202 changes documented above.
+The table values apply to the simulated revisions. Nothing
 in `spec/` or any DR was edited; the sense-resistor length is a design-source
 sizing the `design/README.md` left explicitly unsized ("the sense resistors …
 are unsized"), so this addendum needs no decision record.
 
 **What changed in the netlist.** Exactly two cards, `XRS1`/`XRS2`
 (`res_high_po_1p41`, `VCMS`–`OUTP`/`OUTN`): `L=15` → `L=150`, i.e. each sense
-resistor 3.96 kΩ → 34.97 kΩ nominal (rbody = l·rsheet + ends at 230.05 Ω/□) and
-the pad-to-pad sense path 7.9 kΩ → 70 kΩ. The joined-card diff of
+resistor is nominally 3.71 kΩ → 34.76 kΩ from the zero-variation model
+terms (`rbody = L × 230.05 Ω` plus one 254.77 Ω end term, before
+voltage and temperature corrections). The pair goes from 7.41 kΩ to 69.52 kΩ. The joined-card diff of
 `design/driver/driver.spice` and `design/lvds_tx_analog.spice` against `45ebd2d3`
 is those two cards and nothing else (the raw textual diff is xschem
 continuation-line reflow); netlists regenerated with the pinned
@@ -1061,7 +1813,7 @@ remaining miss is owned by the two mechanisms below.
 
 #### Sweep A — 3 pass, 1 fail, 6 inconclusive (baseline: identical; the change does not move Sweep A)
 
-| Unit | P4 verdict | worst \|i_pad\| | baseline | per pad at 2.395 V: XRS / XMSPA / XMWPA / ESD (µA) | dominant rail |
+| Unit | P4 verdict | worst \|i_pad\| | baseline (µA and whole-unit verdict) | per pad at 2.395 V: XRS / XMSPA / XMWPA / ESD (µA) | dominant rail |
 |---|---|---|---|---|---|
 | `tt/-40C` | INC (val ≤ 20) | 0.59 µA | 0.54 (inconclusive) | 0.000 / 0.00 / 0.000 / 0.0000 | VDDIO (0.00 µA) |
 | `tt/125C` | PASS | 2.29 µA | 2.29 (fail) | 0.000 / 2.27 / 0.003 / 0.0015 | VDDIO (4.54 µA) |
@@ -1099,14 +1851,19 @@ below), not the sense network, and is out of this change's reach.
   the same F7 pattern as #175) → **#176**. The two inconclusive Sweep B units'
   values are in family with their converged neighbours (32.16 and 20.90 µA,
   inside the converged −40 °C range 21–48 µA) but stay excluded and graded
-  inconclusive. The pre-change trace additionally showed a *fourth* corner
+  inconclusive. The 20.90 µA result uses the nominal resistor corner.
+  Resistor process variation was not swept at this near-limit point. The pre-change trace additionally showed a *fourth* corner
   (`ss/-40C` Sweep B) gmin-failing where the committed bench converged —
   node-splitting sensitivity, consistent with F7's floating-node cause and
   worth #176's attention.
 - **Powered timing/eye** (#179) and **layout** (#180): not re-run, not
-  refreshed. The 10× longer resistors add ~0.01 fF per pad of poly-to-substrate
-  capacitance (crpf_precision ≈ 1.06e-4 fF/µm², negligible against row P1's
-  budget), but they are not in any layout yet, exactly as #175 left it.
+  refreshed. In the pinned `res_typical__cap_typical.spice`, the area and
+  sidewall coefficients are 0.106 fF/µm² and 0.0583 fF/µm. The
+  `res_high_po_1p41` model divides both contributions equally between its
+  terminals. Increasing length by 135 µm at 1.41 µm width adds
+  (135 × 1.41 × 0.106 + 2 × 135 × 0.0583) / 2 ≈ **18.0 fF directly at
+  each pad**. The other half is at VCMS. P1 still needs extracted pad
+  capacitance including the routed resistors.
 
 ### Powered-mode regression: `sim/driver-dc`, 75 G75 conditions, batch
 
@@ -1122,6 +1879,9 @@ condition is unchanged: `fs`/VCCD 1.62 V/VDDIO 3.63 V/125 °C, `v_os_1`
 sizing miss, untouched by this change, as expected: a DC common-mode loop's
 regulation does not depend on the sense divider's impedance, only the pads'
 loading and the loop gain do, and both move it by ≤ 1.2 mV here.
+
+The powered DC sweep does not exercise common-mode settling or loop stability
+with the longer sense resistors. Those require a dynamic bench.
 
 **Coordination with #166** (open, driver V_OD/V_OS sizing): **this change lands
 first** — #166 was unclaimed when this addendum was written. The powered

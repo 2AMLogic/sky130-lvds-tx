@@ -2750,10 +2750,6 @@
       "provider": "aws-batch-fleet",
       "job_id": "klt-sim-8a92b777cd0e",
       "region": "us-east-1",
-      "instance_id": "i-08d24a031b29b9b08",
-      "instance_type": "m6i.4xlarge",
-      "availability_zone": "us-east-1d",
-      "ami_id": "ami-09c14f55df4958cbd",
       "lifecycle": "spot",
       "spot": true,
       "state": "failed",
@@ -2795,7 +2791,6 @@
           "models_staged": true,
           "stamp_scope": "image"
         },
-        "cpu_model": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
         "omp_num_threads": null,
         "image_manifest": null,
         "model_inputs": [
@@ -3399,7 +3394,6 @@
       }
     },
     "engine_host": "worker",
-    "client_ngspice_binary": "/home/ubuntu/.local/bin/ngspice",
     "client_engine_build": {
       "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Fri Nov 13 23:19:32 UTC 2026\n******",
       "binary_sha256": "39ca1adb826660324c3626f72bd946ec40704f0f3fc8e243c623f76e24b3eee2",

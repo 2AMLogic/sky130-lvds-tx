@@ -11,7 +11,7 @@ record**, produced by the regeneration command below. Never hand-edit it.
   the PROPOSED spec (`spec/target-spec.md`), used for both partitions; it moves
   at ratification (#2).
   - **Item 1, analog (`1.analog`)** cites
-    [`verification/signoff/evidence/item-1-analog-design-sources-r4.json`](../verification/signoff/evidence/item-1-analog-design-sources-r4.json),
+    [`verification/signoff/evidence/item-1-analog-design-sources-r7.json`](../verification/signoff/evidence/item-1-analog-design-sources-r7.json),
     produced by `klt signoff --attest 1` from
     [`verification/signoff/item-1-analog-inventory.json`](../verification/signoff/item-1-analog-inventory.json)
     (schematics, symbols, derived netlists; see [`design/README.md`](../design/README.md)).
@@ -20,13 +20,17 @@ record**, produced by the regeneration command below. Never hand-edit it.
     `--inventory` into `provenance.input.paths` and pins the set digest, no longer
     the inventory file's own sha256).
   - **Item 1, digital (`1.digital`)** cites
-    [`verification/signoff/evidence/item-1-design-sources-digital-r2.json`](../verification/signoff/evidence/item-1-design-sources-digital-r2.json),
+    [`verification/signoff/evidence/item-1-design-sources-digital-r3.json`](../verification/signoff/evidence/item-1-design-sources-digital-r3.json),
     produced by `klt signoff --attest 1` from
     [`verification/signoff/item-1-digital-inventory.json`](../verification/signoff/item-1-digital-inventory.json)
-    (serializer RTL, synthesis request, committed gate-level netlist; regenerated
-    under the pinned `yowasp-yosys` so the netlist freshness leg genuinely
-    passes -- the earlier `item-1-design-sources-digital.json` is kept as history,
-    bound to a host-yosys netlist build).
+    (serializer RTL, synthesis request, committed gate-level netlist) with the
+    direct freshness argv, under the pinned `yowasp-yosys` (#236; the
+    re-attestation recipe, and why it must not run as `.venv/bin/klt`, is in
+    [`verification/README.md`](../verification/README.md#re-running-the-local_only-checks)).
+    The earlier envelopes are kept as history: `r2`, the #115 pinned-toolchain
+    re-closure whose freshness leg ran through a `$HOME/.local/bin` `PATH`
+    wrapper, and `item-1-design-sources-digital.json`, bound to a host-yosys
+    netlist build.
   - **Item 2, digital (`2.digital`)** cites
     [`verification/signoff/evidence/item-2-layout-digital-r3.json`](../verification/signoff/evidence/item-2-layout-digital-r3.json),
     produced by `klt signoff --attest 2 --input flow/serializer/serializer_routed.gds`
@@ -115,27 +119,81 @@ record**, produced by the regeneration command below. Never hand-edit it.
     declared (the DR-008 floating well and the pad-pair substrate are not
     claimed); see [`verification/README.md`](../verification/README.md#t1-item-11-power-delivery-klt-erc-supply-spec).
   - **Item 10 (repo hygiene)** is cited for both partitions. It cites
-    [`verification/signoff/evidence/item-10-repo-hygiene-r17.json`](../verification/signoff/evidence/item-10-repo-hygiene-r17.json),
+    [`verification/signoff/evidence/item-10-repo-hygiene-r34.json`](../verification/signoff/evidence/item-10-repo-hygiene-r34.json),
     produced by `klt signoff --attest 10` from
     [`verification/signoff/item-10-inventory.json`](../verification/signoff/item-10-inventory.json)
-    (append-only; r2-r16 are kept as history, bound to earlier workflow and
-    spec revisions).
+    Revision 34 binds the workflow that checks analog design sources r7 and
+    repo hygiene r34 after the sense-resistor change (#177). The earlier
+    [analog r4](../verification/signoff/evidence/item-1-analog-design-sources-r4-issue-177.json)
+    and [hygiene r17](../verification/signoff/evidence/item-10-repo-hygiene-r17-issue-177.json)
+    from the #177 branch are archived under issue-specific names.
+    Revision 33 bound the workflow whose item 9 step checks the r17 envelope
+    and whose item 10 step checks r33 (issue #254). Earlier envelopes remain
+    available; revision 32 bound the workflow whose item 9 step checks the r16
+    envelope and whose item 10 step checks r32 (issue #251); revision 31 bound
+    the workflow whose item 9 step checks the r15 envelope and whose item 10
+    step checks r31 (issue #243); revision 30 bound the workflow whose item 9
+    step checks the r14 envelope and whose item 10 step checks r30 (issue
+    #227); revision 29 bound the workflow whose item 10 step checks r29 and
+    whose item 1 digital step checks the `r3` envelope (issue #236); revision
+    28 bound the workflow whose item 10 step checks r28, with the
+    `check-hygiene.sh` that fails on any tracked
+    `sim/driver-tran/*.py` file missing from the item-9 inventory (issue #226);
+    revision 27 bound the workflow whose item 9 step checks the r13 envelope
+    and whose item 10 step checks r27 (issue #224).
+    The original r19 filename holds the version from #195 on main. The other
+    r19 envelopes came from [#175](../verification/signoff/evidence/item-10-repo-hygiene-r19-issue-167.json)
+    and [#187](../verification/signoff/evidence/item-10-repo-hygiene-r19-issue-178.json).
+    The original r20 filename holds the version from #175. The
+    [r20 from #187](../verification/signoff/evidence/item-10-repo-hygiene-r20-issue-178.json)
+    preserves the five-check inventory used before the branches were reconciled.
     The manifest's `content_hash` for item 10 is the sha256 of the inventory
     file (`item-10-inventory.json`), not of the envelope.
   - **Item 9 (testbenches shipped)** is the second cited item. It cites
-    [`verification/signoff/evidence/item-9-testbenches-r9.json`](../verification/signoff/evidence/item-9-testbenches-r9.json),
+    [`verification/signoff/evidence/item-9-testbenches-r17.json`](../verification/signoff/evidence/item-9-testbenches-r17.json),
     produced by `klt signoff --attest 9` from
     [`verification/signoff/item-9-inventory.json`](../verification/signoff/item-9-inventory.json)
     for the corrected transient measurements, stimulus metadata, grading
     regression test and nominal mux and pad waveform checks.
-    Revisions 2 through 8 remain available.
+    Revision 17 re-hashes `sim/driver-tran/compare_isolation.py` and
+    `sim/driver-tran/test_compare.py` after making `request_sha256` hash the
+    request each leg was loaded for grading instead of re-reading the request
+    file, so a request regenerated between the two reads cannot put a digest in
+    the pairing that no leg was graded by; the inventory is unchanged from
+    revision 16 (issue #254).
+    Revision 16 re-hashes `sim/driver-tran/summarize.py`,
+    `sim/driver-tran/compare_isolation.py`, `sim/driver-tran/test_summarize.py`
+    and `sim/driver-tran/test_compare.py` after moving the strict VVCCD/VVDDIO
+    pairing and ordered grid expansion into one `condition_grid` function that
+    both graders use, so the isolation comparator rejects an unpaired supply
+    voltage instead of dropping it; the inventory is unchanged from revision 15
+    (issue #251).
+    Revision 15 re-hashes `sim/driver-tran/compare_isolation.py` and
+    `sim/driver-tran/test_compare.py` after reserving the four occupied JSON
+    keys (`before`, `condition`, `height_delta_v`, `width_delta_s`) in
+    `--after-label`; the inventory is unchanged from revision 14 (issue #243).
+    Revision 14 re-hashes `verification/serializer/runner.py` without its
+    `--good-only` / `--broken-only` flags, under which a leg was skipped and the
+    run still reported `OVERALL: PASS`; both legs now run unconditionally, and
+    the inventory is unchanged from revision 13 (issue #227).
+    Revision 13 inventories the three `sim/driver-tran/*.py` files the list had
+    skipped -- `compare_isolation.py`, `test_compare.py` and `test_gen_bench.py`
+    -- settling the scope rule that every `.py` file in that directory is
+    hashed (issue #224; the rule is stated in
+    [`verification/README.md`](../verification/README.md#t1-item-9-testbenches-shipped-klt-signoff-attestation)).
+    Revision 12 lists the cold-start wrapper `cold-start.sh` in `testbenches`,
+    so the script's own bytes are hashed and an edit to it is evidence drift
+    (issue #220). Revision 11 records the driver transient bench regenerated
+    without the dead VSW window gate and its saved vector (issue #214).
+    Revisions 2 through 16 remain available.
     Item 9 is kind-independent: the bare key `"9"` serves both partitions, so
     one inventory lists the analog and digital benches together. The
     `content_hash` is the sha256 of the inventory file. Its `cold_start` is
     [`verification/signoff/cold-start.sh`](../verification/signoff/cold-start.sh)
     (digital serializer bench with negative control, then the analog smoke through
     `klt sim`, which goes to the batch fleet on a dispatch worker).
-    The cold start is `local_only`, so CI re-hashes the inventory but does not re-run it.
+    The cold start is `local_only`, so CI re-hashes the inventory -- the
+    wrapper included, since revision 12 -- but does not re-run it.
   - **Item 5, digital (`5.digital`)** cites
     [`verification/serializer/rtl.report.json`](../verification/serializer/rtl.report.json),
     a `klt functional-verification` report of the serializer bit-exact suite
@@ -150,18 +208,13 @@ record**, produced by the regeneration command below. Never hand-edit it.
     pinned klt (portability gaps, `flow/serializer/SDF.md`).
   - Every other item is uncited and renders `unmet` / `no_evidence`; the
     evidence lands under #2, #3, #4 and the design issues, tracked in #6.
-- **`design-evidence-tiers.md`** — the T1-T4 checklist the grader parses.
-  Vendored from
-  [`2AMLogic/klayout-tools@267ea83a`](https://github.com/2AMLogic/klayout-tools/blob/267ea83a0510bcb61d2956058095201c0f481ff7/docs/design-evidence-tiers.md)
-  `docs/design-evidence-tiers.md` (MIT-licensed upstream; this repo's
-  Apache-2.0 `LICENSE` does not relicense the vendored copy), with two
-  repo-local disclosure notes appended (items 2 and 11: the digital
-  partition's netlist-binding state behind `2.digital`/`11.digital` above,
-  including the P&R backend's net-name sensitivity, recorded when #119
-  re-closed it) -- the
-  copy is otherwise byte-identical to that upstream commit. Re-vendor and
-  regenerate the record in the same PR when upstream moves, and re-apply
-  the two local notes.
+- **T1–T4 checklist (bundled in pinned `klayout-tools`)** — `klt signoff` reads
+  the T1–T4 checklist directly from the pinned `klayout-tools==0.9.1` wheel's
+  own package data (`docs/design-evidence-tiers.md`; upstream reference at tag
+  [`2AMLogic/klayout-tools@v0.9.1`](https://github.com/2AMLogic/klayout-tools/blob/v0.9.1/docs/design-evidence-tiers.md)).
+  The checklist is not vendored in-tree and `--tiers-doc` is not passed; the
+  pinned `klt` release alone selects the checklist
+  ([`spec/decisions/0006-unvendor-design-evidence-tiers.md`](../spec/decisions/0006-unvendor-design-evidence-tiers.md)).
 - **`sky130-lvds-tx.signoff.json`** — the verdict of record.
 
 ## klt pin
@@ -181,14 +234,19 @@ GDS's 237 cells, so it could not regenerate the artifact at all (issue #104).
 ```console
 KLT="uvx --from klayout-tools==0.9.1 klt"
 $KLT signoff --attest 9 --inventory verification/signoff/item-9-inventory.json \
-             -o verification/signoff/evidence/item-9-testbenches-r9.json   # runs the cold start using KLT_SIM_BACKEND
+             -o verification/signoff/evidence/item-9-testbenches-r17.json   # runs the cold start using KLT_SIM_BACKEND
 $KLT signoff --attest 10 --inventory verification/signoff/item-10-inventory.json \
-             -o verification/signoff/evidence/item-10-repo-hygiene-r17.json
+             -o verification/signoff/evidence/item-10-repo-hygiene-r34.json
 # if the inventory changed, copy its sha256 (provenance.input.content_hash) into the manifest
 $KLT signoff --attest 1 --inventory verification/signoff/item-1-analog-inventory.json \
-             -o verification/signoff/evidence/item-1-analog-design-sources-r4.json
-$KLT signoff --attest 1 --inventory verification/signoff/item-1-digital-inventory.json \
-             -o verification/signoff/evidence/item-1-design-sources-digital-r2.json
+             -o verification/signoff/evidence/item-1-analog-design-sources-r7.json
+# item 1 digital: the freshness leg runs `yosys` by name, and klt strips its own
+# venv's bin from the child PATH -- so the pinned .venv must be active and klt
+# must come from uvx, not from .venv (verification/README.md)
+source .venv/bin/activate
+TMPDIR=/tmp $KLT signoff --attest 1 --inventory verification/signoff/item-1-digital-inventory.json \
+             -o verification/signoff/evidence/item-1-design-sources-digital-r3.json
+deactivate
 # item 2 analog (producer from klayout-tools#4188; run it with the repo's pinned
 # .venv klt so the recorded versions are the pins -- the regeneration claim it
 # records is backed by the local_only gate below)
@@ -218,7 +276,6 @@ deactivate
     print(cell_geometry_digest("layout/sky130_lvds_tx_driver_pad.gds", \
                                "sky130_ef_io__simple_pad_and_busses"))'
 $KLT signoff --manifest manifests/sky130-lvds-tx.json \
-             --tiers-doc manifests/design-evidence-tiers.md \
              --format json > manifests/sky130-lvds-tx.signoff.json
 ```
 
@@ -238,6 +295,45 @@ analog regeneration claim is backed by the `local_only` PDK gate, and the
 digital one by the `local_only` PnP check; the producer itself exists since
 0.9.1 (klayout-tools#4188) and produced the analog r5 record. Both item 2
 envelopes are hash-bound by that full-record comparison.
+
+That comparison is `verification/signoff/check-verdict-record.sh`, shared by the CI
+step and the local `pnpm check:signoff`: it renders `klt signoff` and requires the
+bytes to equal the committed record (render exit 0 or 3 only). The local check is
+therefore as strict as CI; klt's semantic `--check` is no longer used, so even a
+whitespace or checklist-wording change needs a regenerated record.
+
+## Repo-local disclosure notes (items 2 and 11)
+
+Moved here when `manifests/design-evidence-tiers.md` was unvendored
+([`spec/decisions/0006-unvendor-design-evidence-tiers.md`](../spec/decisions/0006-unvendor-design-evidence-tiers.md)):
+
+- **Item 2 — Regeneration-freshness note (repo-local)**: a `regeneration`
+  claim on this item is only as fresh as the netlist its generator runs on.
+  The serializer digital partition was re-closed against the current
+  `serializer_synth.v` — the pinned-`yowasp-yosys` regeneration of
+  2AMLogic/sky130-lvds-tx#115 — by 2AMLogic/sky130-lvds-tx#119:
+  `item-2-layout-digital-r3.json` records `regenerated_hash: sha256:f5de0988…`,
+  reproduced byte-identically by `verification/signoff/check-serializer-pnr.sh`
+  at seed 1 (the r2 envelope, bound to the pre-regeneration netlist's
+  `sha256:1cecbc44…`, stays as history). The P&R backend is
+  net-name-sensitive: a future regeneration of the netlist changes the routed
+  GDS bytes even at identical connectivity, because OpenROAD's resizer and CTS
+  follow net and instance names. A byte-compare failure after a netlist
+  regeneration therefore means the digital evidence must be re-closed — as #119
+  did — not that the flow broke; the analog partition's driver-pad GDS is
+  unaffected.
+- **Item 11 — Citation-freshness note (repo-local)**: a `klt place-and-route`
+  response cited for this item pins its input netlist by content hash. The
+  serializer digital partition's response is current: it was re-run from the
+  regenerated netlist by 2AMLogic/sky130-lvds-tx#119, and its
+  `provenance.input.content_hash` names the committed `serializer_synth.v`
+  (`sha256:c9760e74…`, the pinned-`yowasp-yosys` regeneration of
+  2AMLogic/sky130-lvds-tx#115), so `klt place-and-route --check` reports
+  `match` and the `power.pdn`/tapcell facts it records describe the routed GDS
+  the digital envelopes bind. The backend is net-name-sensitive, so a future
+  netlist regeneration is expected to drift the response again; re-run P&R and
+  the digital envelopes that cite it — as #119 did — rather than suppressing
+  the check.
 
 ## Current verdict
 

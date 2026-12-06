@@ -4,8 +4,8 @@ name: klt signoff
 # report from the committed block manifest (manifests/sky130-lvds-tx.json)
 # and byte-compare it against the committed verdict of record
 # (manifests/sky130-lvds-tx.signoff.json). Whoever changes cited evidence,
-# the manifest or the vendored checklist must regenerate the record in the
-# same PR. See manifests/README.md.
+# the manifest or the klt pin must regenerate the record in the same PR.
+# See manifests/README.md.
 
 on:
   push:
@@ -56,7 +56,7 @@ jobs:
         run: |
           klt signoff --attest 10 \
               --inventory verification/signoff/item-10-inventory.json \
-              --check verification/signoff/evidence/item-10-repo-hygiene-r17.json
+              --check verification/signoff/evidence/item-10-repo-hygiene-r34.json
 
       # The netlist freshness checks are `local_only` (they need xschem and the
       # pinned PDK, which this runner lacks) and are skipped here, visibly; every
@@ -67,7 +67,7 @@ jobs:
         run: |
           klt signoff --attest 1 \
               --inventory verification/signoff/item-1-analog-inventory.json \
-              --check verification/signoff/evidence/item-1-analog-design-sources-r4.json
+              --check verification/signoff/evidence/item-1-analog-design-sources-r7.json
 
       # The item 9 cold start is `local_only` (it needs the sky130A PDK, iverilog
       # and the batch fleet), so it is skipped here, visibly; the inventoried
@@ -76,38 +76,20 @@ jobs:
         run: |
           klt signoff --attest 9 \
               --inventory verification/signoff/item-9-inventory.json \
-              --check verification/signoff/evidence/item-9-testbenches-r9.json
+              --check verification/signoff/evidence/item-9-testbenches-r17.json
 
       - name: Re-run klt signoff and compare against the committed record
-        run: |
-          set -uo pipefail
-          rc=0
-          klt signoff --manifest manifests/sky130-lvds-tx.json \
-                      --tiers-doc manifests/design-evidence-tiers.md \
-                      --format json > "$RUNNER_TEMP/fresh-signoff.json" || rc=$?
-          # 0 = every T1 item met; 3 = grader ran clean, some item unmet.
-          # Anything else is a hard error.
-          if [ "$rc" -ne 0 ] && [ "$rc" -ne 3 ]; then
-            echo "::error::klt signoff exited $rc (expected 0 or 3)"
-            exit 1
-          fi
-          if ! cmp -s "$RUNNER_TEMP/fresh-signoff.json" manifests/sky130-lvds-tx.signoff.json; then
-            echo "::error::Fresh klt signoff output differs from manifests/sky130-lvds-tx.signoff.json - the committed verdict is stale."
-            echo "Regenerate it in this PR (see manifests/README.md)."
-            diff <(python3 -m json.tool "$RUNNER_TEMP/fresh-signoff.json") \
-                 <(python3 -m json.tool manifests/sky130-lvds-tx.signoff.json) || true
-            exit 1
-          fi
-          echo "Committed signoff record is fresh."
+        run: sh verification/signoff/check-verdict-record.sh
 
-      # The committed item-1 digital envelope is the r2 re-closure under the
-      # pinned toolchain (#115): paths-shaped provenance produced by a real
-      # `klt synthesize` freshness run. It runs LAST so the attest steps above
-      # and the record comparison report independently.
+      # The committed item-1 digital envelope is the r3 re-attestation with the
+      # direct freshness argv (#236; r2 was the pinned-toolchain re-closure of
+      # #115): paths-shaped provenance produced by a real `klt synthesize`
+      # freshness run. It runs LAST so the attest steps above and the record
+      # comparison report independently.
       - name: Re-attest item 1 (digital) and check the committed envelope
         # The netlist freshness check is local_only (needs yosys + the PDK),
         # so this verifies file hashes and skips the re-synthesis.
         run: |
           klt signoff --attest 1 \
               --inventory verification/signoff/item-1-digital-inventory.json \
-              --check verification/signoff/evidence/item-1-design-sources-digital-r2.json
+              --check verification/signoff/evidence/item-1-design-sources-digital-r3.json

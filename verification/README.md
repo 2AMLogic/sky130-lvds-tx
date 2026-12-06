@@ -33,7 +33,7 @@ DUT passes every test **and** the negative control fails.
 ## Re-running the local_only checks
 
 Two toolchain frictions affect the checks marked `local_only` (run on a
-workstation, not in CI). Both were worked around in PR #111 and disclosed only
+workstation, not in CI). Both surfaced in PR #111 and were disclosed only
 in that PR's body; recorded here so the repo carries them.
 
 **`TMPDIR` must be a short path.** `klt synthesize`'s yosys → `yosys-abc`
@@ -57,28 +57,34 @@ that carries the traced cause: readline's wrapped echo of the
 sides block (adjacent:
 [#5773](https://github.com/2AMLogic/klayout-tools/issues/5773),
 the yosys watchdog, which did not fire on the multi-hour hangs observed).
-
-**Why `item-1-digital-inventory.json` prepends `$HOME/.local/bin` to `PATH`.**
-The inventory's freshness-check argv runs the check with the *host* toolchain
-from inside the pinned-klt attestation (`KLT_VERSION: "0.8.0"` in
-`signoff.yml`). Rationale as disclosed in PR #111: host klt `0.9.2.dev1029`
-emits attest provenance in a new `inputs[]` shape the pinned `0.8.0` grader
-cannot grade, and pinned-`0.8.0` `synthesize` maps a different netlist than
-the committed one (second half disclosed in PR #111, not independently
-re-measured here). So the attestation is graded under the pin while the
-freshness re-synthesis runs with the host tools, which makes local
-re-attestation silently host-dependent. The provenance-shape half was tracked
-upstream as
-[2AMLogic/klayout-tools#5767](https://github.com/2AMLogic/klayout-tools/issues/5767),
-closed as not planned on 2026-11-15;
-the cross-version `synthesize` mapping half is deferred to the
-netlist-reproducibility work in #115 rather than filed blind.
-
-Expect the `PATH` pin to change or disappear when #115 re-closes the digital
-flow under the pinned toolchain; if you are reading this after #115, re-derive
-the argv rather than preserving the workaround. The same `TMPDIR` warning is
-repeated at the call site in
+The same `TMPDIR` warning is repeated at the call site in
 `verification/signoff/check-serializer-netlist.sh`.
+
+**The item 1 digital freshness check runs under whatever `klt` and `yosys`
+`PATH` resolves, and `klt signoff --attest` strips its own venv from that
+`PATH`.** `verification/signoff/item-1-digital-inventory.json` runs
+`sh verification/signoff/check-serializer-netlist.sh` directly (its form at
+`e4167d4`). The `PATH="$HOME/.local/bin:$PATH"` wrapper that PR #111 added so a
+pinned-klt attestation could run the pre-#115 host-yosys netlist was removed in
+#236, as this section scheduled: since #115 the committed netlist is the pinned
+`yowasp-yosys` build, and `klt synthesize` shells out to `yosys` by name, so a
+host `yosys` re-synthesizes a different netlist and the check reports the
+committed one stale. klt 0.9.1's `signoff_attest._command_env` removes the
+`bin` directory of the venv klt itself runs in from every declared command's
+`PATH` (so a bare `python3` resolves to the repo's interpreter), and there is no
+knob to keep it. Running the attest as `.venv/bin/klt` therefore hides the
+pinned `yosys` beside it and the check falls through to the host tools. Run the
+attest through `uvx` with the pinned `.venv` active instead:
+
+    source .venv/bin/activate
+    TMPDIR=/tmp uvx --from klayout-tools==0.9.1 klt signoff --attest 1 \
+        --inventory verification/signoff/item-1-digital-inventory.json \
+        -o verification/signoff/evidence/item-1-design-sources-digital-rN.json
+
+Measured 2026-12-02 at `42bac7f` (klt `0.9.1`, `yowasp-yosys`
+`0.68.0.0.post1208`, host `yosys` `0.67+post`): `.venv/bin/klt` → `fail`, 3/4;
+`uvx` klt without `.venv` on `PATH` → `fail`, 3/4; `uvx` klt with `.venv`
+active → `pass`, 4/4, byte-identical across runs.
 
 ## Negative-control rule
 
@@ -267,6 +273,31 @@ The digital `r2` report was produced with
 
 The digital request names the LEF by absolute path; edit it for your `PDK_ROOT`.
 
+## T1 item 9: testbenches shipped (`klt signoff` attestation)
+
+Inventory: `verification/signoff/item-9-inventory.json`; envelopes
+`verification/signoff/evidence/item-9-testbenches-r*.json` (append-only; the
+manifest cites the latest), produced by `klt signoff --attest 9` at the pinned
+klt `0.9.1`. Its `cold_start`
+(`verification/signoff/cold-start.sh`) is `local_only`, so CI re-hashes the
+inventoried files but does not re-run it.
+
+**Scope rule for `sim/driver-tran/`:** every `.py` file in that directory is
+item-9 inventoried -- bench generators (`gen_bench.py`), analysis helpers
+(`summarize.py`, `eye_plot.py`, `compare_isolation.py`) and their unit tests
+(`test_*.py`) alike -- so an unlisted `.py` file there is a bug, not a scope
+call (issue #224). The item-9 attest `--check` cannot see an unlisted file
+(it re-hashes only what the inventory lists), so the rule is enforced
+mechanically by item 10: `verification/signoff/check-hygiene.sh` runs the
+`comm -23` of `git ls-files 'sim/driver-tran/*.py'` against the inventory's
+`testbenches` and fails naming every unlisted file, which turns `signoff.yml`
+red (issue #226). The manual form of the same check, for reference:
+
+    comm -23 <(git ls-files 'sim/driver-tran/*.py' | sort) \
+             <(python3 -c "import json; [print(p) for p in json.load(open('verification/signoff/item-9-inventory.json'))['testbenches']]" | sort)
+
+which prints nothing while the inventory is complete.
+
 ## T1 item 11: power delivery (`klt erc` supply spec)
 
 Specs: `verification/signoff/erc/{analog,digital}.supply-spec.json`. Reports: `verification/signoff/evidence/item-11-erc-{analog,digital}*.json` (the analog `r2` report is the issue-#165 re-run on the met5-completed GDS with klt `0.9.1` under `.venv-pnr` — same verdict, same ten `erc.floating_gate` findings, hash-bound to the committed GDS; the first analog report and the earlier digital one were produced with `klayout-tools==0.8.0`, where `klt erc --check` passes; the digital `r2` report is the re-run on the issue-#98 netlist with klt `0.9.2.dev1029+g76f47afa48f1`; the cited digital `r3` report is the issue-#119 re-run on the re-closure GDS with klt `0.9.1` under `.venv-pnr`, same verdict and the same 7.3 % uncovered tap fraction).
@@ -294,8 +325,8 @@ Specs: `verification/signoff/erc/{analog,digital}.supply-spec.json`. Reports: `v
 
 ### Item 11 spec coverage: layers in the stream without a declaration
 
-`erc_coverage.layers_in_stream_without_declaration` is non-empty in both reports, so it is stated here (the item 11 text in
-`manifests/design-evidence-tiers.md` requires it). Both reports have `provenance.deck: null`: no curated routing-stack deck was
+`erc_coverage.layers_in_stream_without_declaration` is non-empty in both reports, so it is stated here (the item 11 text in the
+pinned `klayout-tools==0.9.1` checklist, [`docs/design-evidence-tiers.md`](https://github.com/2AMLogic/klayout-tools/blob/v0.9.1/docs/design-evidence-tiers.md), requires it). Both reports have `provenance.deck: null`: no curated routing-stack deck was
 used. The stackup is the hand-written one in each spec (`poly`, `li1`, `met1`-`met5`, `licon1`..`via4`), not a narrowed deck.
 Layer names are from `sky130A.lyp` in the pinned PDK.
 

@@ -3,7 +3,7 @@
 from pathlib import Path
 import unittest
 
-from summarize import NOMINAL, grade_step, read_json, summarize
+from summarize import NOMINAL, condition_grid, grade_step, read_json, summarize
 
 HERE = Path(__file__).resolve().parent
 
@@ -51,6 +51,25 @@ class GradingTests(unittest.TestCase):
         self.assertEqual(ctl["measurement_counts"]["E5"]["missing"], 128)
         self.assertEqual(ctl["rows"]["E9"], "missing")
         self.assertFalse(result["negative_control"][0]["detected_on_both_pads"])
+
+    def test_extra_supply_value_on_either_rail_is_rejected(self):
+        for rail in ("VVCCD", "VVDDIO"):
+            with self.subTest(rail=rail):
+                request = read_json(HERE / "request-control.json")
+                request["corners"]["supply_v"][rail].append(1.7)
+                with self.assertRaises(ValueError):
+                    summarize(self.report, request, self.meta, "400m-control")
+
+    def test_condition_grid_expands_rail_pairs_in_request_order(self):
+        grid, rails = condition_grid(read_json(HERE / "request-1g.json"))
+        self.assertEqual(rails, [(1.62, 2.97), (1.8, 3.3), (1.98, 3.63),
+                                 (1.62, 3.63), (1.98, 2.97)])
+        self.assertEqual(len(grid), 75)
+        self.assertEqual(grid[:5], [("tt", -40, 1.62, 2.97), ("tt", -40, 1.8, 3.3),
+                                    ("tt", -40, 1.98, 3.63), ("tt", -40, 1.62, 3.63),
+                                    ("tt", -40, 1.98, 2.97)])
+        self.assertEqual(grid[74], ("fs", 125, 1.98, 2.97))
+        self.assertEqual(condition_grid(self.request), ([NOMINAL], [(1.8, 3.3)]))
 
 
 if __name__ == "__main__":

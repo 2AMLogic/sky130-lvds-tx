@@ -2,6 +2,124 @@
 
 Chronological record of merged PRs and closed issues. Maintained by the Guide role.
 
+### 2026-12-05
+
+- **PR #259**: docs: record klt 0.10.0 SDF portability probe and the pin hold
+- **PR #258**: chore(loom): resync installed Loom to v0.20.92
+- **PR #207**: chore(sim): drop gt2_* duplicates of gw_*_a in unpowered-pad sweeps
+- **Issue #204** (closed): Unpowered-pad sweeps: gt2_* duplicates gw_*_a, spending 4 of 11 remaining par() slots
+
+### 2026-12-04
+
+- **PR #257**: chore(loom): resync installed Loom to v0.20.87
+- **PR #256**: chore(loom): resync installed Loom to v0.20.86
+- **PR #255**: fix(driver-tran): hash the request already loaded for grading (item-9 r17)
+- **Issue #254** (closed): Hash the driver-tran request already loaded for grading
+- **PR #253**: chore(loom): resync installed Loom to v0.20.84
+
+### 2026-12-03
+
+- **PR #252**: fix(driver-tran): share strict supply-rail pairing (item-9 r16)
+- **Issue #251** (closed): Share strict supply-rail pairing between the driver transient graders
+- **PR #247**: chore(loom): resync installed Loom to v0.20.69
+- **PR #205**: docs(spec): record the 2026-11-23 P4b junction reading in DR-008
+- **Issue #203** (closed): spec: fold the 2026-11-23 P4b junction-reading ruling into DR-008 so the ratified text matches the graded benches
+
+### 2026-12-02
+
+- **PR #244**: fix(driver-tran): reject reserved --after-label keys (item-9 r15)
+- **Issue #243** (closed): Reserve occupied JSON keys in the isolation comparator after-label option
+- **PR #240**: fix: remove unused L_LICON, MET5_MIN_W_UM and MET5_MIN_AREA_UM2 constants from pad generator
+- **Issue #239** (closed): Remove unused L_LICON, MET5_MIN_W_UM, and MET5_MIN_AREA_UM2 constants from layout/gen_driver_pad.py
+- **PR #238**: fix(serializer): remove --good-only/--broken-only so both bench legs always run (item-9 r14)
+- **PR #237**: fix(signoff): restore the direct item-1 digital freshness argv and re-attest as r3
+- **Issue #236** (closed): Remove obsolete PATH override from verification/signoff/item-1-digital-inventory.json
+- **Issue #227** (closed): Remove the serializer runner's unused --good-only/--broken-only flags
+
+### 2026-12-01
+
+- **PR #232**: fix(signoff): fail check-hygiene.sh closed on a failed git ls-files or inventory read
+- **Issue #231** (closed): check-hygiene.sh: the item-9 completeness check silently passes when `git ls-files` cannot run
+- **PR #230**: fix(signoff): fail check-hygiene.sh on an unlisted sim/driver-tran .py (item-10 r28)
+- **PR #229**: chore: drop six .gitignore rules for paths that never existed
+- **Issue #228** (closed): Remove the initial-commit sim/harness block from .gitignore: six rules for paths that have never existed
+- **Issue #226** (closed): Nothing enforces the item-9 sim/driver-tran/*.py completeness rule
+- **PR #225**: fix(signoff): inventory every sim/driver-tran .py in item 9 (r13)
+- **Issue #224** (closed): Settle item-9 inventory scope for sim/driver-tran helper scripts and their tests
+- **PR #223**: fix(driver-tran): pin compare_isolation's before-leg meta to the archived r2 copy
+- **PR #222**: fix(signoff): hash cold-start.sh in the item-9 inventory (r12)
+- **Issue #221** (closed): compare_isolation.py pins the before leg's request to the r2 archive but its metadata to the live bench
+- **Issue #220** (closed): Item 9 inventory does not hash cold-start.sh, so the cold-start script can change without re-attestation
+- **PR #219**: refactor(driver-tran): drop the dead VSW window gate and v(sw) save from the bench
+- **PR #218**: fix(signoff): pin cold-start uv run to Python 3.12
+- **Issue #217** (closed): cold-start.sh: uv run has no Python pin and resolves 3.14 on dispatch workers, which cocotb 2.0.1 refuses
+- **PR #216**: docs(unpowered-pad): addendum corrects item-10 envelope to r24
+- **Issue #215** (closed): docs(record): unpowered-pad addendum for #202 names item-10 envelope r23, but the tree binds r24
+- **Issue #214** (closed): Remove dead VSW window-gate source and v(sw) vector capture in sim/driver-tran/gen_bench.py
+- **PR #213**: fix(driver): scale six drv_slice diffusion annotations to their W
+- **PR #212**: refactor(driver-tran): drop unused out_md dump and dead plumbing
+- **Issue #210** (closed): Remove unused out_md dump and dead binding/report plumbing in compare_isolation.py
+- **PR #209**: sim(driver-dc): re-record the G75 grid on the XMPW-bulk netlist
+- **PR #208**: docs(design): pin klt per cell in the netlist regeneration example
+- **Issue #202** (closed): design: six driver devices added by #178 carry SPICE diffusion/resistance annotations that do not match their W
+- **Issue #196** (closed): Correct the klt pins in the analog netlist regeneration example
+- **Issue #193** (closed): Re-run and record the powered driver-dc G75 grid on the XMPW revision
+
+### 2026-11-30
+
+- **PR #206**: docs(unpowered-pad): complete 30-unit table, add Sweep A gmin decks
+- **Issue #201** (closed): RECORD.md 2026-11-21 addendum: complete the 30-unit table and re-attribute the Sweep A gmin evidence
+- **PR #200**: chore(loom): resync installed Loom to v0.20.59
+- **PR #187**: fix: define TOP against the pads and float XMPS's bulk to close P4b gate tracking
+- **PR #182**: Diagnose unpowered-bench dynamic gmin failures to floating-well cold starts
+- **Issue #178** (closed): Resolve P-side gate tracking and N-side thin-oxide stress under P4b
+- **Issue #176** (closed): Diagnose dynamic gmin failures across both unpowered sweeps and the rail ramp
+- **PR #175**: feat: isolate predriver P-side outputs with floating-well transmission gates (proposed DR-010)
+- **Issue #167** (closed): design: fix the unpowered fail-safe path (findings F3 then F2, and F5) so spec rows P4, P4a, P4b pass on the unpowered-pad bench
+
+### 2026-11-29
+
+- **PR #199**: refactor(driver-tran): drive isolation leg grades from grade_step
+- **Issue #198** (closed): Consolidate compare_isolation.py per-corner grading onto summarize.grade_step
+- **PR #197**: chore: resync installed Loom surfaces
+
+### 2026-11-26
+
+- **PR #195**: fix(driver-tran): grade the isolation pairing's E9 eyes with the step grader
+- **Issue #194** (closed): Reuse the E9 eye grader in the isolation comparison
+
+### 2026-11-23
+
+- **PR #192**: refactor(driver-tran): import corner_key and fmt_c from summarize
+- **PR #191**: ci(signoff): share one byte-exact verdict-record check between CI and check:signoff
+- **Issue #190** (closed): Dedupe corner_key/fmt_c: compare_isolation.py re-defines helpers it can import from summarize.py
+- **PR #189**: Pair pre/post-isolation 1 Gb/s G75 pad-eye runs in driver-tran
+- **PR #188**: chore(signoff): unvendor design-evidence-tiers.md and use pinned klt checklist
+- **Issue #179** (closed): Measure the isolation gates’ effect on the 1 Gb/s pad eye across G75
+- **Issue #173** (closed): Share CI's verdict-record comparison with the local signoff check
+- **Issue #101** (closed): Remove manifests/design-evidence-tiers.md: a byte-identical copy of the pinned klt wheel's own package data
+
+### 2026-11-22
+
+- **PR #184**: sim: powered driver transient bench over G75 (E5/E9/E4-dynamic/W1)
+- **Issue #168** (closed): sim: driver transient bench over G75 for rows E5 (rise/fall), E9 (PRBS-7 eye), E4 dynamic V_OS(PP) and W1 (power per lane)
+
+### 2026-11-21
+
+- **PR #170**: feat: add serializer RTL functional-verification evidence and post-route SDFs; cite item 5 digital
+
+### 2026-11-20
+
+- **PR #171**: fix(layout): remove free-end met5 DRC findings and disclose the stock-cell met4 exception
+- **Issue #165** (closed): T1 item 3 (analog): apply the disclosed foundry-cell DRC exception to the stock pad frame (klayout-tools#4530 shipped in the pinned 0.9.1)
+- **PR #164**: fix: re-attest item 10 repo hygiene as r11 (stale r10 spec/README.md hash)
+- **Issue #163** (closed): signoff gate red on main: item-10 attestation r10 is stale after PR #117 edited spec/README.md
+
+### 2026-11-19
+
+- **PR #117**: docs(spec): state the decision-record placement rule semantically
+- **Issue #103** (closed): spec/ has two decision-record directories under a rule its README states wrongly
+
 ### 2026-11-18
 
 - **PR #160**: ci: add merge_group trigger to ci.yml and signoff.yml
