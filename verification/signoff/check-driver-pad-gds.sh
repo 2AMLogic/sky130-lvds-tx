@@ -120,12 +120,11 @@ SUB_TAGS = {"drv_sel": "drv_sel", "drv_slice": "drv_slice_s%(SCALE)d"}
 def subckts(path):
     """{subckt: (default params, [(device, model, params)])}, '+' continuations joined"""
     subs, cards, cur = {}, [], None
+    # A directive can own '+' lines too. Filter for devices after joining cards.
     for raw in open(path).read().splitlines():
         if raw.startswith("+") and cards:
             cards[-1] += " " + raw[1:]
-            continue
-        raw = raw.strip()
-        if raw[:1] in ("X", "x") or raw.lower().startswith((".subckt", ".ends")):
+        elif raw.strip() and not raw.startswith("*"):
             cards.append(raw)
     for ln in cards:
         tok = ln.split()
@@ -133,7 +132,7 @@ def subckts(path):
             cur = subs[tok[1]] = ({t.split("=")[0]: float(t.split("=")[1]) for t in tok[2:] if "=" in t}, [])
         elif tok[0].lower() == ".ends":
             cur = None
-        elif cur is not None:
+        elif cur is not None and tok[0][0] in "Xx":
             k = next((i for i, t in enumerate(tok) if "=" in t), len(tok))
             cur[1].append((tok[0], tok[k - 1], dict(t.split("=", 1) for t in tok[k:])))
     return subs
@@ -159,8 +158,11 @@ def driver_devices(path, top="driver"):
                 walk(model, senv, SUB_TAGS[model] % {k: int(v) for k, v in senv.items()})
                 continue
             leaf = "%s_%s" % (tag, name)
-            m = int(evaluate(par.get("m", "1"), env))
-            want[leaf] = None if "res_high_po" in model else want.get(leaf, 0) + m
+            if "res_high_po" in model:
+                want[leaf] = None
+            else:
+                m = int(evaluate(par.get("m", "1"), env))
+                want[leaf] = want.get(leaf, 0) + m
     walk(top, dict(subs[top][0]), "drv")
     return want
 drv = "sky130_lvds_tx_driver"
