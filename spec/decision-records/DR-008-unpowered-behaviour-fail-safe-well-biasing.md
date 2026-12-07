@@ -212,6 +212,18 @@ signed forward-bias probe, `V(VSSIO) − V(PAD)`, therefore returns a
 maximum of 0 V in all ten A units and −0.9 V in all ten B units.
 The four BOT readings depend on the solved circuit.
 
+**The two pad probes are satisfied by construction under the present P4
+stimulus.** `ja_nsub_padp` and `ja_nsub_padn` are `MAX par('v(VSSIO) −
+v(PAD)')` (`request-sweep-a.json`). VSSIO is an ideal 0 V source and each
+pad reaches its source through a 0 V ammeter, so V(PAD) equals the swept
+value (`.dc VPSRC 0 2.4` in A, `0.9 1.6` in B). The probe is therefore
+`−V(PAD) ≤ 0` for any circuit and cannot approach +0.3 V. Their 0 V and
+−0.9 V readings are unconditional passes, not evidence about the `XMSNA`/`XMSNB`
+drains, the `XD1` cathode or the `XMESD` drain. Under the present sweep they
+are coverage exceptions of the same kind as those listed above. Binding those
+pad-facing junctions would need a negative-pad leg on P4. This note changes
+no limit, verdict or ruling.
+
 | Junction probe | Sweep A maximum (V) | Sweep B maximum (V) |
 |---|---:|---:|
 | `ja_nsub_padp`, `ja_nsub_padn` | 0 | −0.900 |
@@ -227,8 +239,12 @@ and sf/125 °C in A reported nonconvergence and remain open.
 and [Sweep B](../../sim/unpowered-pad/results/issue-202/report-sweep-b.json.gz).
 
 Across the n+/p-substrate probes, the largest returned forward bias was
-0.284924 V on the N-side isolation NMOS probe `ja_ntgn_e` (B, tt/−40 °C).
-That value is 15 mV below the limit at an inconclusive corner. The predriver
+0.284924 V on the N-side isolation NMOS probe `ja_ntgn_e` (B, tt/−40 °C)
+in the #202 reports, a superseded-bench reading. In the pinned Sweep B
+(#271 and #262), the largest reading in this group that stays under the
+limit is 0.290008 V on `ja_tgn_e` (fs/−40 °C), 10 mV below it, at an
+inconclusive corner; `ja_ntg_e` reads 0.289613 V at tt/−40 °C and exceeds
+the limit at ss/−40 °C (0.336727 V). The predriver
 and source-switch groups also returned values above 0.3 V at sf/−40 °C,
 including 0.438420 V on `ja_pre_xpa` in A and 0.642290 V on `ja_mpx_t`
 in B. Those corners likewise remain open.
@@ -245,11 +261,13 @@ per-device reverse-standoff bench exists. The ungraded diagnostics
 `tox_nsub_padp` and `tox_nsub_padn` record the applied reverse bias,
 2.400 V in A and 1.600 V in B.
 
-**The P4 current condition fails at converged corners.** In the
-issue #202 reports, `ipadp_max` and `ipadn_max` each reach 31.09 µA at
-fs/125 °C in A (1.55× the limit). In B, positive peaks on each pad range
-from 166.21 to 286.10 µA (8.3–14.3×) across all five converged corners, all
-at 125 °C. The P4 leakage failure remains open. Its investigation and
+**The P4 current condition fails at converged corners.** In the pinned
+issue #271 and #262 runs (identical in both), `max |ipad*|` at the
+converged corners is 3.72, 15.66 and 31.09 µA in A (tt, ff, fs at 125 °C;
+fs is 1.55× the limit) and 207.15, 166.21, 258.71 and 286.10 µA in B (tt,
+sf, ff, fs at 125 °C; 8.3–14.3×). The #202 reports, retained as historical
+evidence, give the same A fs/125 °C peak and 166.21–286.10 µA across B's
+five converged corners. The P4 leakage failure remains open. Its investigation and
 verification are tracked separately. [Issue #177](https://github.com/2AMLogic/sky130-lvds-tx/issues/177).
 The base record's
 [Row P4a](../../sim/unpowered-pad/RECORD.md#row-p4a--junction-forward-bias-per-device-fail)
@@ -276,7 +294,11 @@ and [pad diode model](https://github.com/google/skywater-pdk-libs-sky130_fd_pr/b
 
 **Current evidence: the pinned issue #271 and #262 runs (added 2026-12-07).**
 The #271 candidate and the #262 baseline both use the checked-in bench
-(SHA-256 `80edfed1…`) under the pinned klt 0.9.1. The #202 reports below use
+(SHA-256 `80edfed1…`, read from `environment.netlist_closure` of the
+pinned reports; `provenance.input.content_hash` hashes only the
+`tb_sweep_a.spice`/`tb_sweep_b.spice` top file and is identical across the
+#202, #271 and #262 reports, so it does not distinguish the benches)
+under the pinned klt 0.9.1. The #202 reports below use
 an earlier bench (`77a0a0e7…`) and are retained as historical evidence only.
 In the pinned runs, [Sweep A](../../sim/unpowered-pad/results/issue-271/report-sweep-a.json.gz)
 converged at 3 of 10 corners and [Sweep B](../../sim/unpowered-pad/results/issue-271/report-sweep-b.json.gz)
