@@ -73,8 +73,9 @@ any positive pad voltage, so they need no measure beyond a gate held low.
    reviewed netlist, in which `XMQTA`/`XMQTB` connect the pads to TOP and
    `XMPWA`/`XMPVA` drive the floating well XMPW). Its drain is the
    switch source node, not the pad; with both switches off that node has no
-   DC path from the pad, and the device's own n-well is at VDDIO = 0 V with
-   its drain floating.
+   DC path from the pad. (The earlier clause that the device's own n-well is
+   at VDDIO = 0 V is struck: in the reviewed netlist `XMPS`'s bulk is the
+   floating well XMPW, its drain is TOP, and `ja_mpx_t` reads 0.642272 V.)
 5. **The ESD network** stays as `DR-001` decides: to VSSIO only. Its reverse
    leakage (diode) and off-state leakage (snapback NMOS) are inside the P4
    limit, together with the well-switch and gate-tracking devices'
@@ -116,7 +117,7 @@ and [ADN4661, Table 1](https://www.analog.com/media/en/technical-documentation/d
 | Row | What | Limit | Conditions |
 |---|---|---|---|
 | P4 | Pad current, unpowered | ≤ ±20 µA per pad | VCCD = VDDIO = 0 V; both pads of a pair swept 0–2.4 V together and in the partner's differential pattern (one pad at 0.9–1.6 V, the other at its complement about 1.25 V); 125 °C and −40 °C; all five process corners; **driver and pad cell attached** |
-| P4a | No forward-biased junction | Every p+/n-well, n-well/p-substrate and n+/p-substrate junction reachable from the pads (a DC path from either pad through device channels or junctions with every rail at 0 V; the list below is illustrative, not exhaustive) must stay at or below 0.3 V forward over the P4 sweep, reported per device. These junctions include those of the bridge switches, well-switch and gate-tracking devices, predriver output stages and isolation transmission gates, the source switch and its floating-well network, and the ESD diode and grounded-gate NMOS. | same sweep. Coverage exceptions, which do not relax the per-device requirement: probes that pool nodes (`ja_tg*`, `ja_ntg*`, `ja_mpx_*`) report only the pooled worst case, and the substrate-to-well junctions of the four isolation wells (PWM/PWE/PWN/PWX) and the isolation-gate-driver drains have no probe. This exception list is itself partial: the `XMBN1` source and `XMBN2` drain, which share NBR, also have no P4a measurement, and deeper diffusions remain open pending reachability analysis, tracked at [#277](https://github.com/2AMLogic/sky130-lvds-tx/issues/277); P4a binds to the enumerated list that analysis produces (see **P4a probe coverage** and the 2026-12-06 disposition below). Those junctions are open, not passed. For the current open corners see the [2026-12-06 open-corner disposition](#p4a-open-corner-disposition-2026-12-06). |
+| P4a | No forward-biased junction | Every p+/n-well, n-well/p-substrate and n+/p-substrate junction reachable from the pads (a junction that can conduct appreciably: its terminals are joined to a pad through a device channel or junction that can itself be on or forward biased with every rail at 0 V over the P4 sweep, not merely a junction with some diffusion path to a pad; the list below is illustrative, not exhaustive) must stay at or below 0.3 V forward over the P4 sweep, reported per device. These junctions include those of the bridge switches, well-switch and gate-tracking devices, predriver output stages and isolation transmission gates, the source switch and its floating-well network, and the ESD diode and grounded-gate NMOS. | same sweep. Coverage exceptions, which do not relax the per-device requirement: probes that pool nodes (`ja_tg*`, `ja_ntg*`, `ja_mpx_*`) report only the pooled worst case, and the substrate-to-well junctions of the four isolation wells (PWM/PWE/PWN/PWX) and the isolation-gate-driver drains have no probe. This exception list is itself partial: the `XMBN1` source and `XMBN2` drain, which share NBR, also have no P4a measurement, and deeper diffusions remain open pending reachability analysis, tracked at [#277](https://github.com/2AMLogic/sky130-lvds-tx/issues/277); the extent of P4a is its ratified text, the #277 list is evidence for it, and a change to that extent needs a new decision record (see **P4a probe coverage** and the 2026-12-06 disposition below). Those junctions are open, not passed. For the current open corners see the [2026-12-06 open-corner disposition](#p4a-open-corner-disposition-2026-12-06). |
 | P4b | Well and gate tracking | the floating well within 0.3 V of max(VCCD, V_pad) over the sweep; every top-switch gate within 0.3 V of its well when VCCD = 0 V; every thin-oxide terminal pair ≤ 1.98 V in the unpowered state (gate-referenced and channel pairs only: see the amendment of 2026-11-23 below); a 1 ms ramp of VCCD and VDDIO from 0 to nominal and back, with the pad held at 1.25 V, shows no pad-current excursion above ±1 mA | same corners, DC sweep plus one ramp transient |
 
 These rows are measurable by DC and transient simulation of the driver with
@@ -159,8 +160,8 @@ The cited transmitter datasheets provide no numerical limit for this ramp.
 
 ## Status notes
 
-Proposed; records the operator's ruling of 2026-10-20 and ratifies with the
-PR. The mechanism is specified by behaviour (rows P4–P4b) and a reference
+Proposed; records the operator's ruling of 2026-10-20 and is ratified, if at
+all, only on human merge approval of the PR. The mechanism is specified by behaviour (rows P4–P4b) and a reference
 implementation; the design records may substitute an equivalent that meets
 the same rows, with the body-bias justification above.
 
@@ -223,9 +224,11 @@ v(PAD)')` (`request-sweep-a.json`). VSSIO is an ideal 0 V source and each
 pad reaches its source through a 0 V ammeter, so V(PAD) equals the swept
 value (`.dc VPSRC 0 2.4` in A, `0.9 1.6` in B). The probe is therefore
 `−V(PAD) ≤ 0` for any circuit and cannot approach +0.3 V. Their 0 V and
-−0.9 V readings are unconditional passes, not evidence about the `XMSNA`/`XMSNB`
-drains, the `XD1` cathode or the `XMESD` drain. Under the present sweep they
-are coverage exceptions of the same kind as those listed above. Binding those
+−0.9 V readings are unconditional passes. With V_pad ≥ 0 and VSSIO = 0 the
+`XMSNA`/`XMSNB` drain-substrate, `XD1` cathode and `XMESD` drain junctions are
+reverse biased at every sweep point, so the 0.3 V forward limit holds for them
+by topology; what the sweep cannot show is their reverse standoff, which is
+open (below). Binding those
 pad-facing junctions would need a negative-pad leg on P4, or the
 reverse-standoff row and per-device bench tracked at
 [#278](https://github.com/2AMLogic/sky130-lvds-tx/issues/278). This note changes
@@ -266,7 +269,8 @@ diffusions that is not "below conduction", and the row does not claim an
 iso-current bound: 0.3 V is a screening threshold on signed forward
 bias, not a per-junction current limit, and it is not argued here to be
 consistent with P4's ±20 µA total. At 125 °C the pad-current limit of P4
-is the binding check on conduction; the junction-area-scaled (iso-current)
+is the binding check on conduction, and P4 currently fails there, so no
+passing check bounds junction conduction at 125 °C; the junction-area-scaled (iso-current)
 reading of 0.3 V is owed with the enumerated junction list at
 [#277](https://github.com/2AMLogic/sky130-lvds-tx/issues/277). This note
 changes no limit, verdict or ruling.
@@ -332,7 +336,7 @@ probes in every pinned report remain `inconclusive`. The #202 prose
 that follows is accurate for those reports; read its corner counts as
 historical.
 
-This disposition ratifies the P4a text with less corner coverage than the
+This disposition proposes the P4a text for ratification with less corner coverage than the
 nearest sibling precedent. `2AMLogic/gf180-io-ring@d733285`
 `spec/decisions/0008-core-rail-clamp-budget.md` checks `v_peak` at all 15
 PVT corners of its DR-0002 and names the binding corner (3.881 V at `ss`,
@@ -349,7 +353,7 @@ exceed 0.3 V. The largest is 0.642 V on `ja_mpx_t` in B. Per-device
 coverage also remains open for the missing and pooled probes described
 under **P4a probe coverage** above.
 
-**Reading of `core_max` 2.082 V (Sweep B, sf/−40 °C).** It occurs at a corner that did not converge, and the report cannot show whether it is a solver artifact or real thin-oxide overstress of the 1.8 V predriver/selector nodes with every rail at 0 V; it is ungraded: it is a maximum of absolute node voltages, and P4b's 1.98 V limit applies to terminal-pair differences, so 2.082 V is not by itself a P4b miss. It is a reason to check the individual terminal pairs. A pinned rerun at the same corner disagrees: #202 returned 2.08182 V, while both the #271 baseline and candidate (klt 0.9.1, [RECORD addendum](../../sim/unpowered-pad/RECORD.md)) returned 0.314092 V, and all three runs were inconclusive at that corner. Device stress there stays unresolved, not passed, until a converged −40 °C rerun with per-node attribution. The two sweeps also used different clients (A: klt `0.9.3.dev6167`, klayout 0.30.13; B: pinned `0.9.1`, klayout 0.28.17) and ngspice 47 binaries that differ by sha256, so nonconvergence may be solver-dependent; reruns should use one pinned client.
+**Reading of `core_max` 2.082 V (Sweep B, sf/−40 °C).** It occurs at a corner that did not converge, and the report cannot show whether it is a solver artifact or real thin-oxide overstress of the 1.8 V predriver/selector nodes with every rail at 0 V; it is ungraded: it is a maximum of absolute node voltages, and P4b's 1.98 V limit applies to terminal-pair differences, so 2.082 V is not by itself a P4b miss. It is a reason to check the individual terminal pairs. A pinned rerun at the same corner disagrees: #202 returned 2.08182 V, while both the #271 baseline and candidate (klt 0.9.1, [RECORD addendum](../../sim/unpowered-pad/RECORD.md)) returned 0.314092 V, and all three runs were inconclusive at that corner. Device stress there stays unresolved, not passed, until a converged −40 °C rerun with per-node attribution. The two sweeps also used different clients (A: klt `0.9.3.dev6167`, klayout 0.30.13; B: pinned `0.9.1`, klayout 0.28.17) and ngspice 47 binaries that differ by sha256, so nonconvergence in the #202 runs may be solver-dependent. That does not explain the pinned runs: #271 and #262 ran both sweeps on one client (klt 0.9.1, klayout 0.30.14, per the RECORD addenda) and all five −40 °C corners still did not converge in either sweep.
 
 The base run's near-zero `core_max` cannot establish that the deeper core
 is unstressed at those corners. In #202, `core_max` spans 0.427–0.660 V
@@ -370,8 +374,8 @@ per reachable device at converged P4 corners.
 The widening preserves the P4a limit of 0.3 V, the P4 leakage limit of
 ±20 µA per pad, and the recorded verdicts. Any change to a number or verdict
 requires a new decision record (Consequences above). This amendment
-ratifies the junction list and device scope only, with the pull request
-that carries it.
+proposes the junction list and device scope only; it is ratified, if at all,
+only on human merge approval of the pull request that carries it.
 
 ## Amendment: 2026-11-23 ruling (junction reading of P4b)
 
@@ -411,7 +415,7 @@ above is left as written; this section says how to read it.
   well-tracking and gate-tracking criteria of P4b, the wording of rows
   P4 and P4a, and the powered-state statement of the 1.98 V terminal
   rule (spec row E8, `DR-002` item 2) are not touched. This amendment
-  ratifies with the pull request that carries it, as the rest of the
+  is ratified, if at all, only on human merge approval of the pull request that carries it, as the rest of the
   record does.
 
 The reading is the one the unpowered-pad bench already draws in
