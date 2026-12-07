@@ -17,10 +17,6 @@ STALE = (
     "without regenerating. Edit Sweep A only, then run "
     "`python3 sim/unpowered-pad/gen_sweep_b.py` from the repo root"
 )
-IGNORED = (
-    "gen_sweep_b.py ignored an edit to request-sweep-a.json: its "
-    "Sweep B is still the committed one"
-)
 
 
 class GeneratedSweepBTests(unittest.TestCase):
@@ -39,21 +35,20 @@ class GeneratedSweepBTests(unittest.TestCase):
         generated["analysis"]["args"] = sweep_a["analysis"]["args"]
         self.assertEqual(generated, sweep_a)
 
-    def test_sweep_a_edit_reaches_sweep_b_only_by_regenerating(self):
-        text = SWEEP_A.read_text(encoding="utf-8")
-        first_par = next(
-            m["spice"] for m in json.loads(text)["measurements"] if "par(" in m["spice"]
-        )
-        card = json.dumps(first_par)[1:-1]
-        edited = json.dumps(first_par.replace("par('", "par('-", 1))[1:-1]
-        self.assertIn(card, text)
+    def test_render_reads_measurement_edits_from_its_source(self):
+        measurement = {"name": "pad_voltage", "unit": "V"}
+        request = {
+            "netlist": "tb_sweep_a.spice",
+            "analysis": {"args": "VPSRC 0 2.4 0.01"},
+            "measurements": [measurement],
+        }
         with tempfile.TemporaryDirectory() as tmp:
             scratch = Path(tmp) / "request-sweep-a.json"
-            scratch.write_text(text.replace(card, edited, 1), encoding="utf-8")
-            regenerated = gen_sweep_b.render(scratch)
-        self.assertNotEqual(regenerated, SWEEP_B.read_bytes(), IGNORED)
-        self.assertIn(edited.encode("utf-8"), regenerated)
-        self.assertNotIn(card.encode("utf-8"), regenerated)
+            for expr in ("v(PADP)", "v(PADN)"):
+                measurement["expr"] = expr
+                scratch.write_text(json.dumps(request), encoding="utf-8")
+                generated = json.loads(gen_sweep_b.render(scratch))
+                self.assertEqual(generated["measurements"], [measurement])
 
 
 if __name__ == "__main__":
