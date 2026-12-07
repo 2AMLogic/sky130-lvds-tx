@@ -301,7 +301,7 @@ class ProbeCoverageTests(unittest.TestCase):
             )
         self.assertEqual(sets[0], sets[1])
 
-    def test_pooled_probes_are_ungarded_diagnostics_not_grades(self):
+    def test_pooled_probes_are_ungraded_diagnostics_not_grades(self):
         for request in REQUESTS:
             measurements = {
                 m["name"]: m

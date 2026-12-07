@@ -162,7 +162,10 @@ def analyse(report_path=RESULTS / "report-isocurrent.json.gz"):
     unmodelled = 0
     for junction in dj.derive()["junctions"]:
         members = [f"{path} {terminal}" for path, terminal in junction["members"]]
-        indices = {geometry_of_member[m] for m in members if m in geometry_of_member}
+        # One entry per member diffusion, not per distinct geometry: diffusions
+        # sharing a geometry are separate junctions in parallel on the pair and
+        # each carries that geometry's current (DR-012 section 2).
+        indices = [geometry_of_member[m] for m in members if m in geometry_of_member]
         if not indices:
             unmodelled += 1
             continue
@@ -172,7 +175,7 @@ def analyse(report_path=RESULTS / "report-isocurrent.json.gz"):
                 ("cathode", junction["cathode"]),
                 ("class", junction["class"]),
                 ("probe", dj.probe_name(junction["anode"], junction["cathode"])),
-                ("geometries", sorted(f"j{i}" for i in indices)),
+                ("geometries", sorted({f"j{i}" for i in indices})),
             ]
         )
         for temperature in (HOT, COLD):

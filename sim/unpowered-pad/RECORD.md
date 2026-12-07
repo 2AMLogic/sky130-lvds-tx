@@ -2088,7 +2088,7 @@ recovered grade as they did.
 
 | Request | Measurement names | Units | Diagnostic codes | Values |
 |---|---|---|---|---|
-| Sweep A | 146 → 210, the 146 first and in order | 9 of 10 — `ss`/125 °C `inconclusive` → `pass` | 9 of 10 | 540 of 1460 bit-identical; at the 3 units converged on both, 199 of 438 readings differ, all by ≤ 2e-7 V (the sixth digit) or at numerical zero (≤ 1e-25 A); no graded reading changes status |
+| Sweep A | 146 → 210, the 146 first and in order | 9 of 10 — `ss`/125 °C `inconclusive` → `pass` | 9 of 10 | 540 of 1460 bit-identical; at the 3 units converged on both, 199 of 438 readings differ, all by ≤ 3e-7 V (the sixth digit) or at numerical zero (≤ 1e-25 A); no graded reading changes status |
 | Sweep B | 146 → 210, the 146 first and in order | 9 of 10 — `tt`/125 °C `fail` → `inconclusive` (a dynamic-gmin cold start) | 8 of 10 | 911 of 1460 bit-identical; at the 3 units converged on both, 25 of 438 differ, by ≤ 1e-5 V; no graded reading changes status |
 | ramp | 22 = 22 | 10 of 10 | 10 of 10 | **220 of 220 bit-identical** |
 | isocurrent | 78 | 10 `pass` | — | new deck, no baseline |
@@ -2178,9 +2178,9 @@ largest reading at an open unit, which is a diagnostic and not a verdict.
 ideality factor (1.077, 1.293, 1.363), so 0.3 V is 3.4e3 × I_S, 880 × I_S
 and 620 × I_S respectively, not the 6.3e3 × I_S of unit ideality. At the
 limit the current per diffusion runs from 107 pA to 2.19 µA (the ESD
-clamp's drain), per node pair to 2.67 µA (`VSSIO–PADx`), and over all 106
-modelled junctions to 11.1 µA: no junction and no pair reaches row P4's
-20 µA at the limit, and all together come to 0.56 × it. On each junction's
+clamp's drain), per node pair to 2.70 µA (`VSSIO–PADx`), and over all 106
+modelled junctions to 11.7 µA: no junction and no pair reaches row P4's
+20 µA at the limit, and all together come to 0.59 × it. On each junction's
 exponential 20 µA lies at 0.38–0.87 V and 1 µA at 0.27–0.73 V, so 0.3 V is
 tighter than a 20 µA-per-junction limit for every junction. `DR-012`
 concludes the limit is justified at 125 °C as an iso-current bound and stays
