@@ -70,12 +70,13 @@ any positive pad voltage, so they need no measure beyond a gate held low.
 4. **The current source needs no measure of its own** (historical
    topology; superseded for the source switch by the 2026-12-06 probe
    coverage below, where `ja_mpx_t` measures V(TOP) − V(XMPW) in the
-   reviewed netlist, in which `XMQTA`/`XMQTB` connect the pads to TOP and
-   `XMPWA`/`XMPVA` drive the floating well XMPW). Its drain is the
-   switch source node, not the pad; with both switches off that node has no
-   DC path from the pad. (The earlier clause that the device's own n-well is
-   at VDDIO = 0 V is struck: in the reviewed netlist `XMPS`'s bulk is the
-   floating well XMPW, its drain is TOP, and `ja_mpx_t` reads 0.642272 V.)
+   reviewed netlist). The original claim, that its drain is the switch source
+   node with no DC path from the pad while both switches are off, and that the
+   device's own n-well is at VDDIO = 0 V, is struck whole. In the reviewed
+   netlist `XMQTA`/`XMQTB` connect the pads to TOP independently of the
+   switches' state, `XMPWA`/`XMPVA` drive the floating well XMPW, `XMPS`'s
+   bulk is XMPW and its drain is TOP, so TOP is reachable from the pad and
+   `ja_mpx_t` reads 0.642272 V (at the inconclusive sf/−40 °C corner).
 5. **The ESD network** stays as `DR-001` decides: to VSSIO only. Its reverse
    leakage (diode) and off-state leakage (snapback NMOS) are inside the P4
    limit, together with the well-switch and gate-tracking devices'
@@ -392,8 +393,10 @@ These are written down so they are not raised again unanswered; none moves a
 number, limit or verdict.
 
 - *Ratified on topology, not measurement (corners).* No −40 °C corner has
-  converged in any pinned or historical sweep, so the widened row has no
-  −40 °C measurement. It is proposed on the topology argument above where it
+  converged in any current sweep (the pinned #271 and #262 runs and the #202
+  reruns), so the widened row has no current −40 °C measurement; the
+  superseded base run's converged −40 °C corners are on the superseded DUT
+  and bench and do not establish it. It is proposed on the topology argument above where it
   says so, and the unconverged corners are open, not passed. The row in
   `target-spec.md` states this without counts.
 - *Owed rows (#277, #278).* The reachability enumeration (#277) and the
