@@ -107,40 +107,19 @@ T1 checklist item 3, one `klt drc` report per partition, committed under
 
 ### Deck provenance
 
-Deck `sky130` for every report below; PDK `sky130A` at open_pdks
-`f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7` for all of them except
-`item-3-drc-analog-r2.json`, which records `gf180mcuA` (uncited by the manifest,
-kept append-only — not investigated here). The deck moves between klt releases,
-so verify against the cited envelope. The manifest cites the `r4` report of the
-analog partition (issue #165) and the `r3` report of the digital one; the
-base-revision reports are kept append-only. klt `0.8.0` for the
-analog `r3` report (the CI pin, `KLT_VERSION` in `signoff.yml`),
-`0.8.1.dev181+g70d73835514c` for the earlier analog and digital reports (the two
-base revisions, sharing one klt build), `0.8.1.dev55+g879d39bad82b` for the
-analog `r2` re-run on the placement-only stream,
-`0.9.2.dev1029+g76f47afa48f1` for the digital `r2` re-run on the issue-#98
-netlist, and `0.9.1` (`.venv-pnr`) for the digital `r3` re-run on the issue-#119
-re-closure GDS, and `0.9.1` (`.venv-pnr`) for the analog `r4` and `r4-bare`
-re-runs on the issue-#165 met5-completed GDS (the same deck hash as the
-digital `r3`).
+Each report carries its deck, klt and PDK provenance in its own `provenance`
+block; print it with:
 
-| Report | Deck `content_hash` | `released` |
-|---|---|---|
-| `item-3-drc-analog.json` (base revision) | `072b456a6c867ff7244bfc287908a960c265628b3c26a64db5506c4bb124d267` | `false` |
-| `item-3-drc-analog-r2.json` | `ba0f97887e3d231aec8b54f1f52f2941ded0228f0234b6759712bcaca0e942e6` | `true` |
-| `item-3-drc-analog-r3.json` | `ba0f97887e3d231aec8b54f1f52f2941ded0228f0234b6759712bcaca0e942e6` | `true` |
-| `item-3-drc-analog-r4.json` (manifest-cited) | `029ef177c1f4e872c13cc81093f94a02a9bbfe1f51939a88194a83532d60bf7c` | `true` |
-| `item-3-drc-analog-r4-bare.json` (the exception's bare-cell report) | `029ef177c1f4e872c13cc81093f94a02a9bbfe1f51939a88194a83532d60bf7c` | `true` |
-| `item-3-drc-digital.json` (base revision) | `072b456a6c867ff7244bfc287908a960c265628b3c26a64db5506c4bb124d267` | `false` |
-| `item-3-drc-digital-r2.json` | `36027b82e3b16075e72b8e21775cde47ba7d08b7636efa4b73e9c34732a28efd` | `true` |
-| `item-3-drc-digital-r3.json` (manifest-cited) | `029ef177c1f4e872c13cc81093f94a02a9bbfe1f51939a88194a83532d60bf7c` | `true` |
+    python3 - <<'EOF'
+    import glob, json, os
+    for f in sorted(glob.glob(os.path.join("verification/signoff/evidence", "item-3-drc-*.json"))):
+        p = json.load(open(f))["provenance"]
+        print(os.path.basename(f), p["klt_version"], p["deck"]["content_hash"], p["deck"]["released"], (p.get("pdk") or {}).get("name"))
+    EOF
 
-The binding is executed, not merely transcribed:
-`verification/signoff/check-hygiene.sh` re-reads every committed
-`item-3-drc-*.json` envelope and compares its `provenance.deck` hash and
-`released` flag against this table; it runs in CI as part of the T1 item 10
-attestation, so a drifted restatement fails the hygiene check instead of going
-stale silently.
+The manifest cites `item-3-drc-analog-r4.json` and `item-3-drc-digital-r3.json`;
+the base-revision reports are kept append-only. `item-3-drc-analog-r2.json`
+records `gf180mcuA` (uncited by the manifest, not investigated).
 
     export PDK_ROOT=~/.ciel PDK=sky130A
     klt drc --deck sky130 --pdk-root "$PDK_ROOT" --top sky130_lvds_tx_driver_pad --format json \
