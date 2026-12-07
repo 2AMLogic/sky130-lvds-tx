@@ -23,6 +23,8 @@ jobs:
           python-version: "3.12"
       - name: Driver transient grading regressions
         run: python3 -m unittest discover -s sim/driver-tran
+      - name: Unpowered-pad sweep request regressions
+        run: python3 -m unittest discover -s sim/unpowered-pad
       - name: Install simulators
         run: |
           sudo apt-get update
