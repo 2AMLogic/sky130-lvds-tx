@@ -2,6 +2,10 @@
 
 Chronological record of merged PRs and closed issues. Maintained by the Guide role.
 
+### 2026-12-07
+
+- **PR #263**: chore(loom): resync installed Loom to v0.20.101
+
 ### 2026-12-05
 
 - **PR #259**: docs: record klt 0.10.0 SDF portability probe and the pin hold
