@@ -108,7 +108,7 @@ and [ADN4661, Table 1](https://www.analog.com/media/en/technical-documentation/d
 | Row | What | Limit | Conditions |
 |---|---|---|---|
 | P4 | Pad current, unpowered | ≤ ±20 µA per pad | VCCD = VDDIO = 0 V; both pads of a pair swept 0–2.4 V together and in the partner's differential pattern (one pad at 0.9–1.6 V, the other at its complement about 1.25 V); 125 °C and −40 °C; all five process corners; **driver and pad cell attached** |
-| P4a | No forward-biased junction | Every p+/n-well, n-well/p-substrate and n+/p-substrate junction reachable from the pads must stay at or below 0.3 V forward over the P4 sweep, reported per device. These junctions include those of the bridge switches, well-switch and gate-tracking devices, predriver output stages and isolation transmission gates, the source switch and its floating-well network, and the ESD diode and grounded-gate NMOS. | same sweep. See the [2026-12-06 open-corner disposition](#p4a-open-corner-disposition-2026-12-06) for probe coverage. |
+| P4a | No forward-biased junction | Every p+/n-well, n-well/p-substrate and n+/p-substrate junction reachable from the pads (a DC path from either pad through device channels or junctions with every rail at 0 V; the list below is illustrative, not exhaustive) must stay at or below 0.3 V forward over the P4 sweep, reported per device where a probe resolves it (pooled probes report the pooled worst case; unprobed junctions are open, not passed). These junctions include those of the bridge switches, well-switch and gate-tracking devices, predriver output stages and isolation transmission gates, the source switch and its floating-well network, and the ESD diode and grounded-gate NMOS. | same sweep. See the [2026-12-06 open-corner disposition](#p4a-open-corner-disposition-2026-12-06) for probe coverage. |
 | P4b | Well and gate tracking | the floating well within 0.3 V of max(VCCD, V_pad) over the sweep; every top-switch gate within 0.3 V of its well when VCCD = 0 V; every thin-oxide terminal pair ≤ 1.98 V in the unpowered state (gate-referenced and channel pairs only: see the amendment of 2026-11-23 below); a 1 ms ramp of VCCD and VDDIO from 0 to nominal and back, with the pad held at 1.25 V, shows no pad-current excursion above ±1 mA | same corners, DC sweep plus one ramp transient |
 
 These rows are measurable by DC and transient simulation of the driver with
@@ -269,6 +269,8 @@ nonconverged −40 °C corners, 50 signed junction readings in A and six in B
 exceed 0.3 V. The largest is 0.642 V on `ja_mpx_t` in B. Per-device
 coverage also remains open for the missing and pooled probes described
 under **P4a probe coverage** above.
+
+**Reading of `core_max` 2.082 V (Sweep B, sf/−40 °C).** It occurs at a corner that did not converge, and the report cannot show whether it is a solver artifact or real thin-oxide overstress of the 1.8 V predriver/selector nodes with every rail at 0 V; it exceeds P4b's 1.98 V limit and is ungraded. It is carried as an unresolved possible overstress, not as a pass, until a converged −40 °C rerun with per-node attribution. The two sweeps also used different clients (A: klt `0.9.3.dev6167`, klayout 0.30.13; B: pinned `0.9.1`, klayout 0.28.17) and ngspice 47 binaries that differ by sha256, so nonconvergence may be solver-dependent; reruns should use one pinned client.
 
 The base run's near-zero `core_max` cannot establish that the deeper core
 is unstressed at those corners. In #202, `core_max` spans 0.427–0.660 V
