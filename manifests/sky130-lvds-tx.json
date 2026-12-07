@@ -7,8 +7,8 @@
   },
   "evidence": {
     "1.analog": {
-      "file": "verification/signoff/evidence/item-1-analog-design-sources-r6.json",
-      "content_hash": "sha256:4b7bf4fd789a3487d3838e27215c73d80bdb87a7d547215ee87ab1dbb227a0be"
+      "file": "verification/signoff/evidence/item-1-analog-design-sources-r7.json",
+      "content_hash": "sha256:740ec9bf114184a4873446b86b8864d4997f38189eef26efc5b0b323705b2f94"
     },
     "1.digital": {
       "file": "verification/signoff/evidence/item-1-design-sources-digital-r3.json",

@@ -34,17 +34,17 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "verification/signoff/evidence/item-1-analog-design-sources-r6.json",
+        "file": "verification/signoff/evidence/item-1-analog-design-sources-r7.json",
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:4b7bf4fd789a3487d3838e27215c73d80bdb87a7d547215ee87ab1dbb227a0be",
+        "content_hash": "sha256:740ec9bf114184a4873446b86b8864d4997f38189eef26efc5b0b323705b2f94",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
           "t1_item": 1,
           "path": null,
-          "content_hash": "sha256:4b7bf4fd789a3487d3838e27215c73d80bdb87a7d547215ee87ab1dbb227a0be",
+          "content_hash": "sha256:740ec9bf114184a4873446b86b8864d4997f38189eef26efc5b0b323705b2f94",
           "input_verified": true,
           "members": [
             {
@@ -76,7 +76,7 @@
                 "path": "design/driver/driver.sch",
                 "scope": "repo"
               },
-              "content_hash": "sha256:6468c5407839a05f20bd1448c044c05af2476dfee5948764ad81d28d43154716",
+              "content_hash": "sha256:bc85e90604cfda937e381c20d5bc15100bb919d5dc58fea3a6cdd4cf42cc748c",
               "status": "verified"
             },
             {
@@ -84,7 +84,7 @@
                 "path": "design/driver/driver.spice",
                 "scope": "repo"
               },
-              "content_hash": "sha256:74661ac9a742a5d28620ee9c9f00796a91e5f7d34d88bbc3a6fd9a4620ce7ec2",
+              "content_hash": "sha256:3adb16c4c04b6bef80de236ced8c4cafa47c7c5a41aa0892614c6e21673b96aa",
               "status": "verified"
             },
             {
@@ -140,7 +140,7 @@
                 "path": "design/lvds_tx_analog.spice",
                 "scope": "repo"
               },
-              "content_hash": "sha256:4acd14d642313a0e54a986801f776abf8617e2f8f8707a85ede738d54aa60c4f",
+              "content_hash": "sha256:57d2db973e4f67b9ff6a7c9fda1764e604d7ec6ac2db3bcbad02fd9829cdb0ff",
               "status": "verified"
             },
             {

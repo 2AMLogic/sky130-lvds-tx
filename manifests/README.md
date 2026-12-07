@@ -11,7 +11,7 @@ record**, produced by the regeneration command below. Never hand-edit it.
   the PROPOSED spec (`spec/target-spec.md`), used for both partitions; it moves
   at ratification (#2).
   - **Item 1, analog (`1.analog`)** cites
-    [`verification/signoff/evidence/item-1-analog-design-sources-r6.json`](../verification/signoff/evidence/item-1-analog-design-sources-r6.json),
+    [`verification/signoff/evidence/item-1-analog-design-sources-r7.json`](../verification/signoff/evidence/item-1-analog-design-sources-r7.json),
     produced by `klt signoff --attest 1` from
     [`verification/signoff/item-1-analog-inventory.json`](../verification/signoff/item-1-analog-inventory.json)
     (schematics, symbols, derived netlists; see [`design/README.md`](../design/README.md)).
@@ -126,7 +126,11 @@ record**, produced by the regeneration command below. Never hand-edit it.
     records the workflow edit whose attest steps take their `--check` envelope
     from this manifest (issue #269), so an item 1 or item 9 re-attestation no
     longer edits the workflow and no longer forces an item-10 re-attestation.
-    Earlier envelopes remain available.
+    The [earlier #177 hygiene r34](../verification/signoff/evidence/item-10-repo-hygiene-r34-issue-177.json)
+    binds the superseded workflow with fixed evidence paths. The historical
+    [analog r4](../verification/signoff/evidence/item-1-analog-design-sources-r4-issue-177.json)
+    and [hygiene r17](../verification/signoff/evidence/item-10-repo-hygiene-r17-issue-177.json)
+    are also archived under issue-specific names.
     The original r19 filename holds the version from #195 on main. The other
     r19 envelopes came from [#175](../verification/signoff/evidence/item-10-repo-hygiene-r19-issue-167.json)
     and [#187](../verification/signoff/evidence/item-10-repo-hygiene-r19-issue-178.json).
@@ -225,7 +229,7 @@ $KLT signoff --attest 10 --inventory verification/signoff/item-10-inventory.json
              -o verification/signoff/evidence/item-10-repo-hygiene-r34.json
 # if the inventory changed, copy its sha256 (provenance.input.content_hash) into the manifest
 $KLT signoff --attest 1 --inventory verification/signoff/item-1-analog-inventory.json \
-             -o verification/signoff/evidence/item-1-analog-design-sources-r6.json
+             -o verification/signoff/evidence/item-1-analog-design-sources-r7.json
 # item 1 digital: the freshness leg runs `yosys` by name, and klt strips its own
 # venv's bin from the child PATH -- so the pinned .venv must be active and klt
 # must come from uvx, not from .venv (verification/README.md)
