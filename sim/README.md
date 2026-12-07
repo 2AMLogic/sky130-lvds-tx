@@ -18,7 +18,9 @@ ngspice testbenches and PVT corner results.
   over five process corners at −40 and 125 °C. **All three rows fail at the
   bench's pinned base commit** (`d7da34a8`, which predates the ESD-diode
   sizing fix `cd0c89a`); the four findings and what each still owes are in
-  `unpowered-pad/RECORD.md`.
+  `unpowered-pad/RECORD.md`. Row P4c (`DR-013`, proposed, no operator ruling)
+  adds one operating point at 2.4 V on both pads that reads each pad-facing
+  junction's reverse current per device, over the same corners.
 - `driver-tran/` — powered transient bench: PRBS-7 through one
   `lvds_tx_analog` into the 100 Ω ‖ 1 pF-per-side pad load, at 1 Gb/s and
   the 400 Mb/s fallback, over G75 (spec rows E5 edges, E9 eye, E4 dynamic
