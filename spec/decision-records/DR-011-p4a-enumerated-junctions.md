@@ -1,9 +1,9 @@
-# DR-011: Row P4a binds to the enumerated pad-reachable junctions
+# DR-011: Proposed pad-reachable junction list for row P4a
 
 - **Status**: proposed. Agents do not ratify; row P4a's text, its 0.3 V limit, `DR-008` and every recorded verdict are **unchanged**.
 - **Date**: 2026-12-07
 - **Author**: builder agent (issue #277)
-- **Ratifies against / input to**: `spec/target-spec.md` row P4a; the operator ruling of 2026-12-01 on #211 (n+/p-substrate class, "switches" reaching the bottom NMOS) as PR #234 carries it; amends nothing in `DR-008`, whose P4a text says the row "binds to the enumerated junction list" a reachability analysis produces
+- **Basis**: The 2026-12-01 operator ruling on #211 calls for adding n+/p-substrate to P4a in both the target spec and DR-008. PR #234 carries those amendments. Adoption of the three-class list depends on that amendment landing and this record being ratified.
 - **Supersedes**: none
 - **Number**: `main` ends at `DR-010`; PR #79 proposes `DR-009`. `DR-012` (the 0.3 V limit at 125 °C) lands with this record.
 
@@ -46,7 +46,7 @@ rule is stated over elements regardless of how they are biased:
 - **Forward bias** is V(anode) − V(cathode): p+ drain or source to n-well
   for a pfet; p-substrate to n+ drain or source for an nfet; p-substrate
   to n-well for a pfet's well; p-anode to n-cathode for the pad diode,
-  which row P4a (#211) classes with the n+/p-substrate pairs.
+  which the proposed list groups with the n+/p-substrate pairs.
 
 Two kinds are reachable and still cannot be forward-biased, by
 construction rather than by measurement, and carry no probe: a diffusion
@@ -55,14 +55,16 @@ for example `XMWVA`'s drain and well, both `WELL`), and a junction whose
 two terminals are both anchors (174, for example `XMESD`'s source and
 bulk, both VSSIO).
 
-### 2. The list P4a binds to
+### 2. Proposed junction list
 
 `sim/unpowered-pad/derive_junctions.py` applies that rule to the committed
 netlist and prints the list; the appendix below is its output, and
 `test_p4a_junction_coverage.py` fails when the two disagree. As of
-`4acd14d6…` it is **118 junctions in the three classes of row P4a**: 30
-n+/p-substrate, 12 n-well/p-substrate and 76 p+/n-well, on 47 reachable
-nodes.
+`4acd14d6…` the list contains **118 junctions** on 47 reachable nodes.
+The ratified row names two classes, accounting for 12 n-well/p-substrate
+and 76 p+/n-well pairs. The bench also probes 30 n+/p-substrate pairs,
+the class that #234 proposes to add. DR-008's 2026-11-23 amendment
+explicitly leaves that widening open.
 
 The reachability argument, in the order the pads meet it:
 
@@ -97,7 +99,8 @@ The reachability argument, in the order the pads meet it:
 8. **Through the sense resistors to `VCMS`**: a DC path between the pads
    that carries no junction.
 
-The remaining 109 devices are unreachable: the two `ddr_mux` instances
+Of the 267 devices, 156 contribute junctions, two are the reachable sense
+resistors, and 109 are unreachable: the two `ddr_mux` instances
 (36), the three `drv_sel` instances and the driver's bias and current
 source (39), and the predriver's pre-output chain (34). Every path from
 them to a reachable node passes through a gate or a rail, so row P4a owes
@@ -144,15 +147,18 @@ that predates this record and was examined, not removed, by #262).
 The grid evidence for this list is the addendum of 2026-12-07 in
 `sim/unpowered-pad/RECORD.md`; the per-junction binding corners are
 `results/issue-277/p4a-binding.json`, rendered from the committed reports by
-`p4a_binding_corners.py`. On that run every one of the 122 graded probes
-passes at every converged unit of both sweeps. The binding corner is
+`p4a_binding_corners.py`. Only 125 °C units converged (4/10 in Sweep A,
+3/10 in Sweep B). The binding corners below are maxima over that measured
+subset. All 122 graded probes pass there. The binding corner is
 `ss`/125 °C for 41 of them in Sweep A and `sf`/125 °C for 66 in Sweep B; the
 largest converged forward bias is 0.0557 V (`ja_pre_xpa`, `ss`/125 °C,
 Sweep A) and 0.2472 V (`ja_main_mspa_d`, `fs`/125 °C, Sweep B) against the
 0.3 V limit, and the n+/p-substrate and n-well/p-substrate classes read
 zero to numerical noise at every converged unit. The open corners are all
 five −40 °C units of both sweeps, `sf`/125 °C in Sweep A and `tt`/125 °C and
-`ss`/125 °C in Sweep B; they count as open, not passed.
+`ss`/125 °C in Sweep B. At `sf`/−40 °C the solver returned readings up
+to 0.4246 V in A and 0.6423 V in B before failing to converge. Those
+diagnostics cannot establish a binding corner or a verdict.
 
 ## Alternatives considered
 
@@ -176,9 +182,10 @@ five −40 °C units of both sweeps, `sf`/125 °C in Sweep A and `tt`/125 °C an
   sim/unpowered-pad` fails if a netlist change adds, moves or removes a
   reachable junction without a probe, or if a request pools, drops or
   re-grades one.
-- The n+/p-substrate class and the bottom switches are named by #211's
-  ruling as PR #234 carries it; this record supplies the list that text
-  binds to and edits no row.
+- Closure of P4a still requires converged evidence at −40 °C and at the
+  missing hot process corners. That gap includes the 12 n-well/p-substrate
+  pairs, whose forward bias the DUT bench probes but whose current the
+  iso-current deck cannot model (DR-012 §4).
 - The limit, 0.3 V, is examined separately in `DR-012`; nothing here moves
   it.
 - The pad-facing `VSSIO–PADx` pairs pass by construction under the P4
@@ -191,8 +198,8 @@ five −40 °C units of both sweeps, `sf`/125 °C in Sweep A and `tt`/125 °C an
 ## Status notes
 
 Proposed. The bench already grades the list, append-only: every probe is
-new or un-pooled, and no limit or earlier verdict moved. P4a binds to this
-list when the operator ratifies with the pull request that carries it.
+new or un-pooled, and no limit or earlier verdict moved. Applying the full
+list to P4a requires both the #234 amendment and ratification of this record.
 
 ## Appendix: the enumerated list
 

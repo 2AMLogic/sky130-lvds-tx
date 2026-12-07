@@ -100,7 +100,7 @@ def analyse(report_path=RESULTS / "report-isocurrent.json.gz"):
         ]
     )
     # Per geometry: the current at the limit and the fits, per temperature, with the
-    # spread over the five process corners (the junction parameters do not bin on process).
+    # spread over the five process corners.
     rows = []
     for index, geo in enumerate(geos, 1):
         entry = OrderedDict(

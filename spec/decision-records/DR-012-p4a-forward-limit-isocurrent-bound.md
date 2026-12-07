@@ -1,4 +1,4 @@
-# DR-012: Row P4a's 0.3 V forward limit at 125 °C is an iso-current bound
+# DR-012: Current at P4a’s 0.3 V screen for the 106 modelled junction pairs at 125 °C
 
 - **Status**: proposed. Agents do not ratify; the 0.3 V limit, `DR-008` and every recorded verdict are **unchanged**, and the limit **stays a screening threshold** until the operator rules on this record.
 - **Date**: 2026-12-07
@@ -22,13 +22,12 @@ P4's ±20 µA total", and it owed the iso-current reading to #277.
 
 ### 1. The question, made precise
 
-"Below conduction" can only mean below conduction **relative to the row
-that binds current**: row P4's ±20 µA per pad. The 0.3 V limit is justified
-at 125 °C as an **iso-current bound** if the forward current of every
-pad-reachable junction at 0.3 V is below that budget. That is a question
-about the pinned models, so it is answered by simulation, not by a hand
-formula: `sim/unpowered-pad/gen_isocurrent.py` derives the 26 distinct
-junction geometries of `DR-011`'s list from the netlist and renders a deck
+How much forward current does a modelled junction carry at 0.3 V and
+125 °C? Row P4's ±20 µA per pad supplies the comparison. P4 itself
+measures current at each pin with the driver and pad connected, and fails
+on this run (§3). Of the 118 pad-reachable pairs, 106 have current models.
+`sim/unpowered-pad/gen_isocurrent.py` derives their 26 distinct
+junction geometries from the netlist and renders a deck
 that forward-biases each of them with its channel held off
 (`tb_isocurrent.spice`, `request-isocurrent.json`), run on the P4 corner
 grid (`results/issue-277/report-isocurrent.json.gz`, 10 of 10 units
@@ -44,17 +43,15 @@ report, and `test_p4a_evidence.py` holds this record to it.
   (1.2928); **1.363** for both pfet flavours (1.3632). So the issue's
   "0.3 V ≈ 6.3 × 10³ × I_S", which assumes n = 1, overstates: 0.3 V is
   **3.4 × 10³ × I_S** on the n+/p-substrate junctions of the thick-oxide
-  devices and the diode, **880 × I_S** on `nfet_01v8`'s, and **620 × I_S**
+  devices and the diode, **870 × I_S** on `nfet_01v8`'s, and **610 × I_S**
   on every p+/n-well junction.
-- **Current at the limit.** Per diffusion, 107 pA to **2.19 µA** (the ESD
-  clamp's drain, `m` = 4, at `tt`). Per node pair, summing the diffusions
-  that share it (they are forward-biased together) within each process
-  corner and taking the largest, up to **2.72 µA** at `fs` on
-  `VSSIO–PADx` (2.70 µA at `tt`): the ESD clamp, the pad diode and the four slices'
-  bottom-switch drains. Over all 106 modelled pairs at once,
-  **11.8 µA at `ss`, the binding corner (11.7 µA at `tt`), 0.59 × the
-  budget**. No single junction and no node pair
-  reaches 20 µA at the limit.
+- **Current at the limit.** Across the five process corners the modelled
+  diffusions draw 104 pA to **2.19 µA** (the ESD clamp's drain, `m` = 4,
+  at `fs`). The largest pair current is **2.72 µA** on `VSSIO–PADx` at
+  `fs` (2.70 µA at `tt`), summing the ESD clamp, the pad diode and the
+  four bottom-switch drains at the same process corner. Summing all 106
+  modelled pairs at the imposed bias gives **11.82 µA at `ss`**, the
+  largest total over the five corners (11.73 µA at `tt`).
 - **The iso-current voltages, per diffusion.** On each individual
   diffusion's own exponential, the bias at which it carries 20 µA is
   **0.38–0.87 V**, and the bias at which it carries 1 µA is
@@ -74,26 +71,34 @@ report, and `test_p4a_evidence.py` holds this record to it.
   bracketing the extrapolated crossing; those readings are not committed.
   Three pairs exceed 1 µA at 0.3 V: `VSSIO–PADp` and `VSSIO–PADn`
   (2.72 µA) and `VSSIO–xsl_main.bot` (1.68 µA).
-- **Process and temperature.** The junction parameters do not bin on
-  process (`jss`, `jsws` and `njs` are identical in the five corner files),
-  and the simulated spread at 125 °C is at most 1.5 ×. At −40 °C every
-  MOSFET junction reads 0.30 pA per instance, which is ngspice's gmin floor
+- **Process and temperature.** The five pinned `pfet_01v8` corner cards use
+  the same area and sidewall saturation-current densities (`jss` =
+  2.1483e−5 A/m², `jsws` = 8.04e−10 A/m) and ideality (`njs` = 1.3632).
+  Effective junction geometry varies with process. For example, the
+  width correction `dwc` ranges from −32.175 nm (`fs`) to +32.175 nm
+  (`sf`), affecting the sidewall perimeter in this model. The simulated
+  j26 current ranges from 2.23 to 3.33 nA at those corners. The largest
+  process spread for any measured geometry at 125 °C is below 1.5 ×.
+  At −40 °C every MOSFET junction reads 0.30 pA per instance, which is ngspice's gmin floor
   (gmin · 0.3 V), so the junction current there is below it; the pad diode
   reads 1.48 pA. The limit at −40 °C therefore bounds every diffusion to
-  about a picoampere, between 2.6 and 6.2 orders below the same junction's 125 °C reading
-  (358× at j12 to 1.8 × 10⁶× at the smallest diffusions),
-  and the iso-current question is a 125 °C one.
+  about a picoampere. At typical process, the hot/cold current ratio
+  ranges from 358 at j12 to 1.8 × 10⁶ at j4, the ESD clamp.
 
 ### 3. Conclusion
 
-**At 125 °C the 0.3 V limit is justified as an iso-current bound: it holds
-every modelled pad-reachable junction to at most 2.2 µA, 11 % of row P4's
-per-pad budget, and every junction node pair to at most 2.72 µA, 13.6 %, over the five
-process corners.** It
-is not "below conduction" in an absolute sense, since the largest diffusion
-carries microamperes at the limit, so the limit stays what `DR-008` and
-PR #234 call it: a **screening threshold on signed forward bias**, with
-row P4 the binding check on current at 125 °C. No replacement is proposed.
+**P4a retains its 0.3 V screening threshold on signed forward bias.**
+For the 106 modelled pairs at 125 °C, the maximum is 2.19 µA per
+diffusion or 2.72 µA per pair. The largest sum over all 106 pairs at
+the imposed bias is 11.82 µA (`ss`), 59 % of the 20 µA per-pad limit.
+
+**P4 fails** on the same run. At 125 °C the common-mode sweep measures
+31.09 µA per pad at `fs`, also the value at the 2.40 V endpoint. The
+differential sweep measures 166.21, 258.71
+and 286.10 µA at its three converged corners (`sf`, `ff`, `fs`). These
+pin readings include all current paths. P4a's isolated junction currents
+cannot establish compliance with P4. [Endpoint evidence and vendor test conditions](../../sim/unpowered-pad/RECORD.md#p4-pad-current-at-the-240-v-endpoint-issue-277-review)
+
 The iso-current voltages above are recorded so the operator can set a
 per-junction limit instead, if a tighter one is wanted: 0.27 V would make
 every individual diffusion an iso-current bound at 1 µA (the lowest is
@@ -110,11 +115,21 @@ every individual diffusion an iso-current bound at 1 µA (the lowest is
   6.5 × 10⁻¹⁸ V (Sweep A) and −3.4 × 10⁻⁴ V (Sweep B), so they are
   reverse-biased wherever the bench converged; at the open −40 °C units the
   largest reading is 0.361 V, at a solution the solver did not converge.
-  They stay open there, not passed.
+  The wells float. The reachability rule traces connections without solving
+  the multi-terminal MOS currents, so nonnegative applied pad voltages
+  alone do not prove a lower bound on these internal well voltages.
+  Their bias at the open units still needs converged evidence.
 - **The pad-facing `VSSIO–PADx` pairs cannot be forward-biased under the
   P4 stimulus** (V_pad ≥ 0 with VSSIO = 0), as PR #234 notes. Their 2.72 µA
   is the model's statement about the junctions, not a bench reading, and
   matters to #278's reverse standoff only as context.
+- **Gate-edge sidewall current.** The pinned ESD NFET card sets
+  `permod=1` and supplies no separate gate-edge saturation-current density
+  (`jswgs` or `jswgd`). BSIM4 removes the effective gate width from the
+  perimeter used for ordinary sidewall current. For j4, each of the four
+  instances has nominal width 21.5 µm and drain perimeter 43.58 µm.
+  The 2.19 µA result therefore cannot bound an unmodelled gate-edge
+  contribution in silicon.
 - **Channel-type currents are excluded by construction.** Subthreshold and
   gate-induced leakage are rows P4 and P4b's, and the method note below is
   about keeping them out of the reading.
@@ -141,11 +156,10 @@ the committed report is from the corrected deck (`klt-sim-458302f91cd7`).
 
 ## Alternatives considered
 
-- **Replace 0.3 V with per-junction iso-current limits.** Not proposed: the
-  evidence shows the single number already holds every junction below the
-  budget, a per-junction set would loosen the limit for every junction (to
-  0.37 V or more at 20 µA), add over a hundred limits to each request, and
-  make the row depend on the netlist's diffusion areas.
+- **Replace 0.3 V with per-junction iso-current limits.** At 125 °C,
+  0.3 V already holds all 106 modelled pairs below 20 µA. A 20 µA limit
+  per modelled pair would permit about 0.375 V or more, add 106 limits to each
+  request, and leave the 12 well/substrate pairs without a current criterion.
 - **Justify 0.3 V by hand from `js`, `jss` and `njs`.** Rejected: BSIM4's
   junction temperature equations and per-bin parameters are intricate, and
   the repo's rule is no claim without a testbench. The simulation reproduces

@@ -2175,23 +2175,22 @@ largest reading at an open unit, which is a diagnostic and not a verdict.
 
 `klt-sim-458302f91cd7`, 10 of 10 units converged, 78 readings each. At
 125 °C each junction geometry is a single exponential with its model card's
-ideality factor (1.077, 1.293, 1.363), so 0.3 V is 3.4e3 × I_S, 880 × I_S
-and 620 × I_S respectively, not the 6.3e3 × I_S of unit ideality. At the
-limit the current per diffusion runs from 107 pA to 2.19 µA (the ESD
-clamp's drain, `tt`), per node pair, summed within each process corner and
-maximised over the five, to 2.72 µA (`VSSIO–PADx`, `fs`; 2.70 µA at `tt`),
-and over all 106 modelled pairs to 11.8 µA (`ss`; 11.7 µA at `tt`): no
-diffusion and no pair reaches row P4's 20 µA at the limit, and all together
-come to 0.59 × it. On each individual diffusion's exponential 20 µA lies at
+ideality factor (1.077, 1.293, 1.363), so 0.3 V is 3.4e3 × I_S, 870 × I_S
+and 610 × I_S respectively, not the 6.3e3 × I_S of unit ideality. At the
+limit the current per diffusion runs from 104 pA to 2.19 µA over the five
+process corners (maximum on the ESD clamp's drain at `fs`). Summing within
+each process corner gives a maximum of 2.72 µA per pair (`VSSIO–PADx` at
+`fs`, 2.70 µA at `tt`). The total over all 106 modelled pairs peaks at
+11.82 µA at `ss`, 59 % of P4's 20 µA per-pad limit. On each individual diffusion's exponential 20 µA lies at
 0.38–0.87 V and 1 µA at 0.27–0.73 V; on each node pair's (members summed)
 20 µA lies at 0.375–0.866 V and 1 µA at 0.262–0.726 V. So 0.3 V is tighter
-than a 20 µA limit for every diffusion and every pair. `DR-012`
-concludes the limit is justified at 125 °C as an iso-current bound and stays
-a screening threshold. At −40 °C every MOSFET junction reads 0.30 pA per
-instance, ngspice's gmin floor (gmin · 0.3 V), so the current there is below
+than a 20 µA limit for every modelled diffusion and pair. `DR-012` retains
+the voltage screen. The 106 modelled pairs exclude other paths that
+contribute to P4's measured pad-current failure above. At −40 °C every
+MOSFET junction reads 0.30 pA per instance, ngspice's gmin floor (gmin · 0.3 V), so the current there is below
 it. The 12 n-well/p-substrate junctions are outside the deck (no model
-element, no well area in the netlist); for them the bound is the bench's own
-reading above.
+element, no well area in the netlist). Their voltage readings above cover
+only the converged DUT corners.
 
 ### Tool notes
 
@@ -2374,3 +2373,30 @@ keep the `ja_<slice>_msp_s` row.
 | `ja_gix_nsub` | n+/p-substrate | `fs`/125 °C | 3.08e-18 | 1.12118e-102 `ss`/−40 °C | `sf`/125 °C | -1.022e-06 | 0.19921 `ss`/−40 °C |
 | `ja_pwx_nwsub` | n-well/p-substrate | `fs`/125 °C | 2.733e-18 | 1.1999e-18 `ff`/−40 °C | `sf`/125 °C | -0.002181 | 0.111976 `ss`/−40 °C |
 <!-- p4a_binding_corners.py:end -->
+
+### P4 pad current at the 2.40 V endpoint (issue #277 review)
+
+At `fs`/125 °C with both supplies at 0 V and both pads driven to 2.40 V,
+PADP and PADN each draw **31.0905 µA**. This equals each pad's maximum over
+the 0–2.40 V common-mode sweep at this corner. The peak in the complementary
+sweep is a separate measurement, 286.10 µA at `fs`/125 °C.
+[Single-corner endpoint report](results/issue-277/report-sweep-a-fs-2v4.json.gz)
+
+The local ngspice 47 run used the committed Sweep A request restricted to
+`fs`/125 °C and the pinned sky130A models. It reproduced all 210 fleet
+readings and statuses. Three diagnostic cards select the final sample
+of the 10 mV grid and record its voltage and both pad currents.
+
+```spice
+.meas dc endpoint_v MIN v(psrc) FROM=2.395 TO=2.405
+.meas dc ipadp_at_2v4 MAX i(vamp) FROM=2.395 TO=2.405
+.meas dc ipadn_at_2v4 MAX i(vamn) FROM=2.395 TO=2.405
+```
+
+For comparison, TI specifies power-off output current at 2.4 V as ±1 µA
+for the SN65LVDS31 and ±4 µA for the SN55LVDS31, each over its rated
+temperature range. The DS90LV047A specifies ±20 µA at 0 or 3.6 V through
+85 °C. Neither test covers the complementary-pad sweep at 125 °C. Row P4
+continues to fail its own ±20 µA limit.
+[TI SN65LVDS31 / SN55LVDS31](https://www.ti.com/lit/ds/symlink/sn65lvds31.pdf) ·
+[TI DS90LV047A](https://www.ti.com/lit/ds/symlink/ds90lv047a.pdf)
