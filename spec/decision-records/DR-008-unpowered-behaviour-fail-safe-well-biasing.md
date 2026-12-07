@@ -227,7 +227,7 @@ value (`.dc VPSRC 0 2.4` in A, `0.9 1.6` in B). The probe is therefore
 `−V(PAD) ≤ 0` for any circuit and cannot approach +0.3 V. Their 0 V and
 −0.9 V readings are unconditional passes. With V_pad ≥ 0 and VSSIO = 0 the
 `XMSNA`/`XMSNB` drain-substrate, `XD1` cathode and `XMESD` drain junctions are
-reverse biased at every sweep point, so the 0.3 V forward limit holds for them
+reverse biased or at zero bias throughout the sweep, so the 0.3 V forward limit holds for them
 by topology; what the sweep cannot show is their reverse standoff, which is
 open (below). Binding those
 pad-facing junctions would need a negative-pad leg on P4, or the
@@ -252,10 +252,15 @@ and [Sweep B](../../sim/unpowered-pad/results/issue-202/report-sweep-b.json.gz).
 Across the n+/p-substrate probes, the largest returned forward bias was
 0.284924 V on the N-side isolation NMOS probe `ja_ntgn_e` (B, tt/−40 °C)
 in the #202 reports, a superseded-bench reading. In the pinned Sweep B
-(#271 and #262), the largest reading in this group that stays under the
-limit is 0.290008 V on `ja_tgn_e` (fs/−40 °C), 10 mV below it, at an
-inconclusive corner; `ja_ntg_e` reads 0.289613 V at tt/−40 °C and exceeds
-the limit at ss/−40 °C (0.336727 V). The predriver
+(#271 and #262), the largest reading over the n+/p-substrate probes
+(`ja_nsub_*`, `*_mbn`, `ja_tgn_*`, `ja_ntgn_*`) is 0.290008 V on `ja_tgn_e`
+(fs/−40 °C), 10 mV below the limit, at an inconclusive corner. The
+0.336727 V excursion at ss/−40 °C is not in this group: `ja_ntg_e` takes
+the maximum diffusion voltage minus the well voltage PWX, so it measures
+p+/n-well forward bias on the PMOS isolation gates (the N-side probe on
+the same nodes, `ja_ntgn_e`, reads −0.00422269 V at that corner). It
+reads 0.289613 V at tt/−40 °C and exceeds the limit at ss/−40 °C; that
+corner stays inconclusive. The predriver
 and source-switch groups also returned values above 0.3 V at sf/−40 °C,
 including 0.438366 V on `ja_pre_xpa` in A and 0.642272 V on `ja_mpx_t`
 in B (pinned #271 and #262; the superseded #202 bench reads 0.438420 V and
@@ -298,14 +303,17 @@ five converged corners. The P4 leakage failure remains open. Its investigation a
 verification are tracked separately. [Issue #177](https://github.com/2AMLogic/sky130-lvds-tx/issues/177).
 The base record's
 [Row P4a](../../sim/unpowered-pad/RECORD.md#row-p4a--junction-forward-bias-per-device-fail)
-is a **FAIL**, not a pass: at converged corners in its Sweep A,
+is a **FAIL**, not a pass, historical to the superseded DUT and bench
+(netlist closure `e4e96a1b` and `b1bb6c53`; the reviewed head's design and
+testbench hash to `4acd14d6` and `80edfed1`): at converged corners in its Sweep A,
 `ja_main_mspa_d` reached 0.503630 V and `ja_pre_xpa` 0.972861 V against the
 0.3 V limit. Both n+/p-substrate pad probes, `ja_nsub_padp` and
 `ja_nsub_padn`, passed at 0 V forward. Of that report's 38 P4a probes, 26
 passed at every one of its seven converged corners (for example
 `ja_main_msp_s`, peak 0.0508765 V); the measured failures above establish
-the row verdict. The later issue #202 reports
-give all 69 P4a probes an `inconclusive` aggregate in both sweeps. P4b
+the row verdict. The current P4a evidence is the pinned #271 reports, which
+give all 69 P4a probes an `inconclusive` aggregate in each sweep, with
+3/10 and 4/10 corners converged (the issue #202 reports likewise). P4b
 grades gate and channel stress separately.
 
 SkyWater lists lower breakdown limits of 10.7 V for the N+ diode test
