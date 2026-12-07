@@ -89,14 +89,18 @@ The technique is the standard fail-safe / "floating-well" I/O method
 Circuits, vol. 30, no. 7, 1995, is the public reference the reviewer knows
 for it; cited from memory, not re-read for this record).
 
-P4 sets a target of ±20 µA per pad. At VCC = 0 V and V_O = 2.4 V,
+P4 sets a target of ±20 µA per pad, claimed over −40 to 125 °C. At VCC = 0 V and V_O = 2.4 V,
 TI specifies ±4 µA for SN55LVDS31 (−55 to +125 °C,
 §7.5) and ±1 µA for SN65LVDS31 (−40 to +85 °C, §7.6). P4 allows five
 times the SN55 limit at the shared 125 °C endpoint. TI specifies ±20 µA
 for DS90LV047A at V_OUT = 0 or 3.6 V, VCC = 0 V or open, but only over −40
-to +85 °C. For scale, the silicon junction saturation-current model
+to +85 °C. TI DS90LV049Q-Q1 (AEC-Q100 Grade 1, −40 to +125 °C) specifies
+I_OFF ±20 µA (TI SNLS300D); that value was read from TI's indexed
+datasheet text by the market-key review of 2026-12-07 and the table was not
+re-read for this record. It makes the ±20 µA target defensible at 125 °C
+without resting on the saturation-current argument below. For scale, the silicon junction saturation-current model
 I_S ∝ T³·exp(−E_g/kT), with E_g fixed at 1.12 eV, gives
-I_S(398.15 K) / I_S(358.15 K) ≈ 53. The datasheet provides no 125 °C
+I_S(398.15 K) / I_S(358.15 K) ≈ 53. The DS90LV047A datasheet provides no 125 °C
 pad-current limit for that part. Analog Devices specifies ±10 µA for the
 ADN4661 through +85 °C with VCC = 0 V and VOUT at VCC or GND. The ±20 µA
 target is this repo's own, 5–20× looser than the SN55 and SN65 limits at
@@ -112,7 +116,7 @@ and [ADN4661, Table 1](https://www.analog.com/media/en/technical-documentation/d
 | Row | What | Limit | Conditions |
 |---|---|---|---|
 | P4 | Pad current, unpowered | ≤ ±20 µA per pad | VCCD = VDDIO = 0 V; both pads of a pair swept 0–2.4 V together and in the partner's differential pattern (one pad at 0.9–1.6 V, the other at its complement about 1.25 V); 125 °C and −40 °C; all five process corners; **driver and pad cell attached** |
-| P4a | No forward-biased junction | Every p+/n-well, n-well/p-substrate and n+/p-substrate junction reachable from the pads (a DC path from either pad through device channels or junctions with every rail at 0 V; the list below is illustrative, not exhaustive) must stay at or below 0.3 V forward over the P4 sweep, reported per device. These junctions include those of the bridge switches, well-switch and gate-tracking devices, predriver output stages and isolation transmission gates, the source switch and its floating-well network, and the ESD diode and grounded-gate NMOS. | same sweep. Coverage exceptions, which do not relax the per-device requirement: probes that pool nodes (`ja_tg*`, `ja_ntg*`, `ja_mpx_*`) report only the pooled worst case, and the substrate-to-well junctions of the four isolation wells (PWM/PWE/PWN/PWX) and the isolation-gate-driver drains have no probe. This exception list is itself partial: the `XMBN1` source and `XMBN2` drain, which share NBR, also have no P4a measurement, and deeper diffusions remain open pending reachability analysis (see **P4a probe coverage** and the 2026-12-06 disposition below). Those junctions are open, not passed. For the current open corners see the [2026-12-06 open-corner disposition](#p4a-open-corner-disposition-2026-12-06). |
+| P4a | No forward-biased junction | Every p+/n-well, n-well/p-substrate and n+/p-substrate junction reachable from the pads (a DC path from either pad through device channels or junctions with every rail at 0 V; the list below is illustrative, not exhaustive) must stay at or below 0.3 V forward over the P4 sweep, reported per device. These junctions include those of the bridge switches, well-switch and gate-tracking devices, predriver output stages and isolation transmission gates, the source switch and its floating-well network, and the ESD diode and grounded-gate NMOS. | same sweep. Coverage exceptions, which do not relax the per-device requirement: probes that pool nodes (`ja_tg*`, `ja_ntg*`, `ja_mpx_*`) report only the pooled worst case, and the substrate-to-well junctions of the four isolation wells (PWM/PWE/PWN/PWX) and the isolation-gate-driver drains have no probe. This exception list is itself partial: the `XMBN1` source and `XMBN2` drain, which share NBR, also have no P4a measurement, and deeper diffusions remain open pending reachability analysis, tracked at [#277](https://github.com/2AMLogic/sky130-lvds-tx/issues/277); P4a binds to the enumerated list that analysis produces (see **P4a probe coverage** and the 2026-12-06 disposition below). Those junctions are open, not passed. For the current open corners see the [2026-12-06 open-corner disposition](#p4a-open-corner-disposition-2026-12-06). |
 | P4b | Well and gate tracking | the floating well within 0.3 V of max(VCCD, V_pad) over the sweep; every top-switch gate within 0.3 V of its well when VCCD = 0 V; every thin-oxide terminal pair ≤ 1.98 V in the unpowered state (gate-referenced and channel pairs only: see the amendment of 2026-11-23 below); a 1 ms ramp of VCCD and VDDIO from 0 to nominal and back, with the pad held at 1.25 V, shows no pad-current excursion above ±1 mA | same corners, DC sweep plus one ramp transient |
 
 These rows are measurable by DC and transient simulation of the driver with
@@ -188,8 +192,9 @@ The three source-switch probes use the floating well `XMPW` of `XMPS`.
 `ja_mpx_t` measures V(TOP) − V(XMPW), `ja_mpx_v` measures V(VDDIO) −
 V(XMPW), and `ja_mpx_n` measures V(VSSIO) − V(XMPW). Each reports the
 maximum across the four distinct slice wells (main, e0, e1a, e1b). The
-report therefore cannot identify which slice produced the 0.642290 V
-`ja_mpx_t` reading at the inconclusive sf/−40 °C corner in Sweep B.
+report therefore cannot identify which slice produced the 0.642272 V
+`ja_mpx_t` reading at the inconclusive sf/−40 °C corner in Sweep B (pinned
+#271 and #262 runs; 0.642290 V in the historical #202 rerun).
 
 In each slice the `XMBN1` source and `XMBN2` drain share NBR. Both DC
 requests omit their signed forward bias, V(VSSIO) − V(NBR). The four
@@ -221,7 +226,9 @@ value (`.dc VPSRC 0 2.4` in A, `0.9 1.6` in B). The probe is therefore
 −0.9 V readings are unconditional passes, not evidence about the `XMSNA`/`XMSNB`
 drains, the `XD1` cathode or the `XMESD` drain. Under the present sweep they
 are coverage exceptions of the same kind as those listed above. Binding those
-pad-facing junctions would need a negative-pad leg on P4. This note changes
+pad-facing junctions would need a negative-pad leg on P4, or the
+reverse-standoff row and per-device bench tracked at
+[#278](https://github.com/2AMLogic/sky130-lvds-tx/issues/278). This note changes
 no limit, verdict or ruling.
 
 | Junction probe | Sweep A maximum (V) | Sweep B maximum (V) |
@@ -246,8 +253,23 @@ limit is 0.290008 V on `ja_tgn_e` (fs/−40 °C), 10 mV below it, at an
 inconclusive corner; `ja_ntg_e` reads 0.289613 V at tt/−40 °C and exceeds
 the limit at ss/−40 °C (0.336727 V). The predriver
 and source-switch groups also returned values above 0.3 V at sf/−40 °C,
-including 0.438420 V on `ja_pre_xpa` in A and 0.642290 V on `ja_mpx_t`
-in B. Those corners likewise remain open.
+including 0.438366 V on `ja_pre_xpa` in A and 0.642272 V on `ja_mpx_t`
+in B (pinned #271 and #262; the superseded #202 bench reads 0.438420 V and
+0.642290 V). Those corners likewise remain open.
+
+**The 0.3 V limit at 125 °C (reading, no limit change).** The 0.3 V forward
+bound is one number over the whole −40 to 125 °C range. At 125 °C
+kT/q = 34.3 mV, so a junction at 0.3 V forward carries about
+exp(0.3 / 0.0343) ≈ 6.3 × 10³ times its saturation current I_S, and I_S
+itself rises about 53× from 85 to 125 °C (above). For the larger
+diffusions that is not "below conduction", and the row does not claim an
+iso-current bound: 0.3 V is a screening threshold on signed forward
+bias, not a per-junction current limit, and it is not argued here to be
+consistent with P4's ±20 µA total. At 125 °C the pad-current limit of P4
+is the binding check on conduction; the junction-area-scaled (iso-current)
+reading of 0.3 V is owed with the enumerated junction list at
+[#277](https://github.com/2AMLogic/sky130-lvds-tx/issues/277). This note
+changes no limit, verdict or ruling.
 
 **Reverse standoff: split out of P4a, not ratified here.** An earlier
 revision added to P4a a clause that pad-connected n+/p-substrate junctions
