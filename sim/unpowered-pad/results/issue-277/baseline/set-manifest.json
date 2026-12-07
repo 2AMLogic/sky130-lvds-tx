@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "requests": [
+    {
+      "index": 0,
+      "request": "request-sweep-a.json",
+      "dir": "/tmp/p4a-277-baseline/out/request-sweep-a",
+      "status": "inconclusive",
+      "job_id": "klt-sim-6bb7083849f1",
+      "job_ids": [
+        "klt-sim-6bb7083849f1"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 1,
+      "request": "request-sweep-b.json",
+      "dir": "/tmp/p4a-277-baseline/out/request-sweep-b",
+      "status": "inconclusive",
+      "job_id": "klt-sim-77e2fe0aa0cc",
+      "job_ids": [
+        "klt-sim-77e2fe0aa0cc"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 2,
+      "request": "request-ramp.json",
+      "dir": "/tmp/p4a-277-baseline/out/request-ramp",
+      "status": "inconclusive",
+      "job_id": "klt-sim-c052491631ef",
+      "job_ids": [
+        "klt-sim-c052491631ef"
+      ],
+      "attempts": 1
+    }
+  ]
+}

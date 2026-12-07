@@ -11,14 +11,25 @@ with its channel hard off, so the reading is the junction current alone:
   python3 sim/unpowered-pad/gen_isocurrent.py
 
 One shared source VJ sweeps 0 -> 0.45 V and every instance hangs off it
-through its own 0 V ammeter, so one sweep reads all of them. A pfet has its
-drain and gate on the ammeter and its source and well at 0 V: the drain
-junction is forward-biased, Vgs is positive, so the channel is off harder
-than at Vgs = 0, and the gate-drain pair is at 0 V, so there is no GIDL.
-An nfet has its source and well on the ammeter and its drain and gate at
-0 V: the drain junction is forward-biased, Vgs is negative, and the drain
-and well are one node, so there is no GIDL path. The pad diode is driven
-at its anode.
+through its own 0 V ammeter, so one sweep reads all of them. A pfet has
+its drain on the ammeter, its gate at a fixed +0.9 V (GP) and its source
+and well at 0 V: the drain junction is forward-biased and the channel is
+off. An nfet has its source and well on the ammeter, its gate at a fixed
+-0.9 V (GN) and its drain at 0 V: the drain junction is forward-biased,
+the source junction is shorted, and the channel is off. The pad diode is
+driven at its anode.
+
+The fixed gate offset is what makes the reading the junction's. A MOSFET's
+physical source is its highest-potential terminal for a pfet and its
+lowest for an nfet, so a gate tied to the driven drain sits at Vgs = 0
+with Vds <> 0 and the device conducts at its subthreshold point: that
+reading scales with Vth (a 65x spread over the process corners for the
+thin-oxide pfets at 125 °C, 55x above the junction's own current at ff)
+and is not a junction current. Relative to the physical source, GP is
++0.9 V - V and GN is -0.9 V, both hard off, and no gate-drain or
+drain-bulk pair carries the bias GIDL needs. A Vds = 0 control on a driven
+device (both diffusions forward, the channel unable to conduct) reads
+twice the single-junction current at ad = as, which is the check.
 
 A junction's geometry is (model, L, W, nf, area, perimeter, m): the area and
 perimeter of the driven diffusion. Terminals of different devices that share
@@ -85,12 +96,12 @@ def instance(index, geo):
     if geo["flavour"] == "pfet":
         return [
             f"VJ{index} J P{index} 0",
-            f"XJ{index} P{index} P{index} 0 0 {geo['model']} {text}",
+            f"XJ{index} P{index} GP 0 0 {geo['model']} {text}",
         ]
     if geo["flavour"] == "nfet":
         return [
             f"VJ{index} J N{index} 0",
-            f"XJ{index} 0 0 N{index} N{index} {geo['model']} {text}",
+            f"XJ{index} 0 GN N{index} N{index} {geo['model']} {text}",
         ]
     if geo["flavour"] == "diode":
         return [
@@ -109,11 +120,14 @@ def render_tb(geos=None):
         "*",
         "* VJ is the swept forward bias shared by every instance; each instance hangs",
         "* off it through its own 0 V ammeter, so i(vj<n>) is that junction's forward",
-        "* current. Channel hard off in every instance (see gen_isocurrent.py).",
+        "* current. GP (+0.9 V) and GN (-0.9 V) hold the pfet and nfet gates off",
+        "* relative to each device's physical source (see gen_isocurrent.py).",
         "*",
         "* Members name the DUT device and diffusion each geometry serves.",
         "",
         "VJ J 0 DC 0",
+        "VGP GP 0 DC 0.9",
+        "VGN 0 GN DC 0.9",
         "",
     ]
     for index, geo in enumerate(geos, 1):
@@ -127,7 +141,7 @@ def render_request(geos=None):
     measurements = []
     for index in range(1, len(geos) + 1):
         for voltage in READINGS:
-            tag = f"{int(round(voltage * 100)):02d}"
+            tag = f"{round(voltage * 100):02d}"
             measurements.append(
                 {
                     "name": f"j{index}_i{tag}",

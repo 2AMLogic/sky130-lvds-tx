@@ -18,7 +18,10 @@ import derive_junctions as dj
 
 HERE = Path(__file__).resolve().parent
 REQUESTS = [HERE / "request-sweep-a.json", HERE / "request-sweep-b.json"]
-BENCH = HERE / "tb_unpowered.spice"
+SHARED_CORE = "tb_unpowered.spice"
+OBSERVER_FILE = "tb_p4a_junctions.spice"
+DC_BENCHES = ["tb_sweep_a.spice", "tb_sweep_b.spice"]
+RAMP_BENCH = "tb_ramp.spice"
 POOLED_DIAGNOSTICS = (
     "ja_tg_m",
     "ja_tgn_m",
@@ -38,12 +41,13 @@ OBSERVER = re.compile(r"^(B\S+)\s+(\S+)\s+0\s+V\s*=\s*(.+)$")
 
 
 def observers():
-    """{node: expression} for every behavioural voltage source in the bench core."""
+    """{node: expression} for every behavioural voltage source the DC benches see."""
     found = {}
-    for line in dj.logical_lines(BENCH.read_text(encoding="utf-8")):
-        match = OBSERVER.match(line)
-        if match:
-            found[match.group(2).lower()] = match.group(3).lower().replace(" ", "")
+    for name in (SHARED_CORE, OBSERVER_FILE):
+        for line in dj.logical_lines((HERE / name).read_text(encoding="utf-8")):
+            match = OBSERVER.match(line)
+            if match:
+                found[match.group(2).lower()] = match.group(3).lower().replace(" ", "")
     return found
 
 
@@ -196,6 +200,17 @@ class ReachableJunctionListTests(unittest.TestCase):
         self.assertEqual(dj.probe_name("vssio", "xtb.xpre.pwn"), "ja_pwn_nwsub")
 
 
+class DecisionRecordTests(unittest.TestCase):
+    DR011 = HERE.parent.parent / "spec" / "decision-records" / "DR-011-p4a-enumerated-junctions.md"
+
+    def test_dr011_appendix_is_the_derivation(self):
+        text = self.DR011.read_text(encoding="utf-8")
+        begin, end = "<!-- derive_junctions.py:begin -->\n", "<!-- derive_junctions.py:end -->"
+        self.assertEqual(text.count(begin), 1)
+        self.assertEqual(text.count(end), 1)
+        self.assertEqual(text.split(begin)[1].split(end)[0], dj.render_markdown(dj.derive()) + "\n")
+
+
 class ProbeCoverageTests(unittest.TestCase):
     def test_both_dc_requests_probe_every_reachable_junction_per_pair(self):
         derived = derived_pairs()
@@ -231,6 +246,18 @@ class ProbeCoverageTests(unittest.TestCase):
         for request in REQUESTS:
             cards = sum(1 for m in json.loads(request.read_text(encoding="utf-8"))["measurements"] if "par(" in m["spice"])
             self.assertLessEqual(cards, 99)
+
+    def test_only_the_dc_benches_include_the_junction_observers(self):
+        for name in DC_BENCHES:
+            text = (HERE / name).read_text(encoding="utf-8")
+            self.assertIn(f".include {SHARED_CORE}\n.include {OBSERVER_FILE}\n", text, name)
+        ramp = (HERE / RAMP_BENCH).read_text(encoding="utf-8")
+        self.assertIn(f".include {SHARED_CORE}\n", ramp)
+        self.assertNotIn(OBSERVER_FILE, ramp)
+        core = (HERE / SHARED_CORE).read_text(encoding="utf-8")
+        self.assertNotIn("BJA_", core)
+        per_junction = [line for line in dj.logical_lines((HERE / OBSERVER_FILE).read_text(encoding="utf-8")) if line.startswith("BJA_")]
+        self.assertEqual(len(per_junction), 64)
 
 
 if __name__ == "__main__":

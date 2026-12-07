@@ -38,15 +38,17 @@ class GeneratedIsoCurrentTests(unittest.TestCase):
         self.assertEqual(len(geos), 26)
 
     def test_each_instance_forward_biases_one_junction_with_its_channel_hard_off(self):
+        deck = gi.render_tb()
+        self.assertIn("VJ J 0 DC 0\nVGP GP 0 DC 0.9\nVGN 0 GN DC 0.9\n", deck)
         for index, geo in enumerate(gi.geometries(), 1):
             ammeter, device = gi.instance(index, geo)
             pins = device.split()[1:5]
             if geo["flavour"] == "pfet":
                 self.assertEqual(ammeter, f"VJ{index} J P{index} 0")
-                self.assertEqual(pins, [f"P{index}", f"P{index}", "0", "0"])
+                self.assertEqual(pins, [f"P{index}", "GP", "0", "0"])
             elif geo["flavour"] == "nfet":
                 self.assertEqual(ammeter, f"VJ{index} J N{index} 0")
-                self.assertEqual(pins, ["0", "0", f"N{index}", f"N{index}"])
+                self.assertEqual(pins, ["0", "GN", f"N{index}", f"N{index}"])
             else:
                 self.assertEqual(ammeter, f"VJ{index} J A{index} 0")
                 self.assertEqual(device.split()[1:3], [f"A{index}", "0"])

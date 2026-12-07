@@ -390,24 +390,24 @@ def probe_name(anode, cathode):
     if key in PRE_PROBES:
         return PRE_PROBES[key]
     for s, (ga, gb, gna, gnb) in SLICE_GATES.items():
-        sl = lambda net: f"xtb.xdrv.xsl_{s}.{net}"
-        well = sl("well")
+        prefix = f"xtb.xdrv.xsl_{s}."
+        well, top, bot, xmpw, nbr = (prefix + net for net in ("well", "top", "bot", "xmpw", "nbr"))
         table = {
             ("padp", well): f"ja_{s}_mspa_d",
             ("padn", well): f"ja_{s}_mspb_d",
-            (sl("top"), well): f"ja_{s}_msp_s",
+            (top, well): f"ja_{s}_msp_s",
             ("vccd", well): f"ja_{s}_mwv_s",
             (f"xtb.{ga}", well): f"ja_{s}_mgta_d",
             (f"xtb.{gb}", well): f"ja_{s}_mgtb_d",
             (f"xtb.{gna}", well): f"ja_{s}_mgna_d",
             (f"xtb.{gnb}", well): f"ja_{s}_mgnb_d",
-            (sl("bot"), well): f"ja_{s}_mbta_d",
+            (bot, well): f"ja_{s}_mbta_d",
             ("vssio", well): f"ja_{s}_nwsub",
-            ("vssio", sl("bot")): f"ja_{s}_mbn",
-            (sl("top"), sl("xmpw")): f"ja_mpx_t_{s}",
-            ("vddio", sl("xmpw")): f"ja_mpx_v_{s}",
-            ("vssio", sl("xmpw")): f"ja_mpx_n_{s}",
-            ("vssio", sl("nbr")): f"ja_{s}_nbr",
+            ("vssio", bot): f"ja_{s}_mbn",
+            (top, xmpw): f"ja_mpx_t_{s}",
+            ("vddio", xmpw): f"ja_mpx_v_{s}",
+            ("vssio", xmpw): f"ja_mpx_n_{s}",
+            ("vssio", nbr): f"ja_{s}_nbr",
         }
         if key in table:
             return table[key]
