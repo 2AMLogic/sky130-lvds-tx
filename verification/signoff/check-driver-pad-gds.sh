@@ -102,33 +102,78 @@ def mult(c):
             if sh.is_text() and re.search(r"\.U\d+_G$", sh.text_string):
                 n += 1
     return n
-def count(top, leaf_prefix):
-    """total multiplicity of leaf cells whose name starts with leaf_prefix, under top"""
-    return count_sub(cell(top), leaf_prefix)
-def count_sub(c, leaf_prefix):
+def count(top, leaf):
+    """total multiplicity (instances x m) of the leaf cell named leaf, under top"""
+    return count_sub(cell(top), leaf)
+def count_sub(c, leaf):
     tot = 0
     for inst in c.each_inst():
         ch = inst.cell
-        tot += mult(ch) if ch.name.startswith(leaf_prefix) else count_sub(ch, leaf_prefix)
+        tot += mult(ch) if ch.name == leaf else count_sub(ch, leaf)
     return tot
+# The expectation is walked out of driver.spice the way layout/gen_driver_pad.py
+# names its leaves (own reader; the generator is deliberately not imported): a
+# drv_sel / drv_slice instance contributes its subckt's devices under the tag
+# SUB_TAGS gives it (the slice tag carries the instance SCALE), instances that
+# share a leaf cell add their m, and a top-level device is one leaf drv_<device>.
+SUB_TAGS = {"drv_sel": "drv_sel", "drv_slice": "drv_slice_s%(SCALE)d"}
+def subckts(path):
+    """{subckt: (default params, [(device, model, params)])}, '+' continuations joined"""
+    subs, cards, cur = {}, [], None
+    # A directive can own '+' lines too. Filter for devices after joining cards.
+    for raw in open(path).read().splitlines():
+        if raw.startswith("+") and cards:
+            cards[-1] += " " + raw[1:]
+        elif raw.strip() and not raw.startswith("*"):
+            cards.append(raw)
+    for ln in cards:
+        tok = ln.split()
+        if tok[0].lower() == ".subckt":
+            cur = subs[tok[1]] = ({t.split("=")[0]: float(t.split("=")[1]) for t in tok[2:] if "=" in t}, [])
+        elif tok[0].lower() == ".ends":
+            cur = None
+        elif cur is not None and tok[0][0] in "Xx":
+            k = next((i for i, t in enumerate(tok) if "=" in t), len(tok))
+            cur[1].append((tok[0], tok[k - 1], dict(t.split("=", 1) for t in tok[k:])))
+    return subs
+def evaluate(expr, env):
+    """SPICE parameter value: {NAME} reads env, anything else is a literal"""
+    expr = expr.strip()
+    if expr.startswith("{") and expr.endswith("}"):
+        expr = env[expr[1:-1]]
+    return float(expr)
+def driver_devices(path, top="driver"):
+    """{leaf cell: total m} over every device under top; None = resistor, existence only"""
+    subs = subckts(path)
+    if top not in subs:
+        sys.exit("%s has no subckt %s" % (path, top))
+    want = {}
+    def walk(sub, env, tag):
+        for name, model, par in subs[sub][1]:
+            if model in subs:
+                if model not in SUB_TAGS:
+                    sys.exit("%s: subckt %s has no SUB_TAGS entry" % (path, model))
+                senv = dict(subs[model][0])
+                senv.update({k: evaluate(v, env) for k, v in par.items()})
+                walk(model, senv, SUB_TAGS[model] % {k: int(v) for k, v in senv.items()})
+                continue
+            leaf = "%s_%s" % (tag, name)
+            if "res_high_po" in model:
+                want[leaf] = None
+            else:
+                m = int(evaluate(par.get("m", "1"), env))
+                want[leaf] = want.get(leaf, 0) + m
+    walk(top, dict(subs[top][0]), "drv")
+    return want
 drv = "sky130_lvds_tx_driver"
 bad = []
-for d, m in [("XMPS", 14), ("XMSPA", 14), ("XMSPB", 14), ("XMSNA", 14), ("XMSNB", 14), ("XMNS", 14),
-             ("XMWVA", 4), ("XMWVB", 4), ("XMWPA", 4), ("XMWPB", 4), ("XMGTA", 4), ("XMGTB", 4)]:
-    got = sum(count(drv, "drv_slice_s%d_%s" % (sc, d)) for sc in (1, 11))
+for leaf, m in driver_devices("design/driver/driver.spice").items():
+    if m is None:
+        m, got = 1, int(any(c.name == leaf for c in ly.each_cell()))
+    else:
+        got = count(drv, leaf)
     if got != m:
-        bad.append("%s: %d != %d" % (d, got, m))
-for d in ["XMP_sb", "XMN_sb", "XMLN1", "XMLN2", "XMLP1", "XMLP2", "XMPU", "XMPP", "XMND", "XMNP"]:
-    got = count(drv, "drv_sel_" + d)
-    if got != 3:
-        bad.append("%s: %d != 3" % (d, got))
-for d in ["XMNB1", "XMNB2", "XMPB", "XMT", "XM1", "XM2", "XML1", "XML2", "XCC"]:
-    got = count(drv, "drv_" + d)
-    if got != 1:
-        bad.append("%s: %d != 1" % (d, got))
-for d in ["XRS1", "XRS2"]:
-    if not any(c.name == "drv_" + d for c in ly.each_cell()):
-        bad.append("missing resistor " + d)
+        bad.append("%s: %d != %d" % (leaf, got, m))
 if bad:
     sys.exit("driver device mismatch vs design/driver/driver.spice: " + "; ".join(bad))
 b = box(drv)
