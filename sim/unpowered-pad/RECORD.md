@@ -1947,19 +1947,28 @@ provenance. The local launcher pathname was removed for publication.
 | `sim/unpowered-pad/request-trace-b.json` | `bcd137318f46577446616e33403a071449e2ed8878e6dcabeddb6b22e02b3592` |
 | `sim/driver-dc/request.json` | `ae71cd45e25dc1a2f961b14dd62f2d0d737012e7707a2b377e67057bccbbfed3` |
 
-From the checkout root, with `PDK_ROOT` pointing at that PDK installation:
+To reproduce the grids, use the batch fleet from the checkout root with
+`PDK_ROOT` set to the pinned installation. Allow 1200 s per Sweep B
+corner as described below. Preserve each job receipt with its report.
 
 ```sh
 python3 sim/unpowered-pad/generate_trace.py --check
 for kind in sweep trace; do
-  klt sim "sim/unpowered-pad/request-${kind}-a.json" --backend local-parallel \
-    --max-workers 3 --report-out "report-${kind}-a.json.gz"
-  klt sim "sim/unpowered-pad/request-${kind}-b.json" --backend local-parallel \
-    --max-workers 5 --timeout-s 1200 --report-out "report-${kind}-b.json.gz"
+  klt sim "sim/unpowered-pad/request-$kind-a.json" --backend batch \
+    --wait-for-capacity 600 -o "batch-$kind-a" --report-out "report-$kind-a.json.gz"
+  klt sim "sim/unpowered-pad/request-$kind-b.json" --backend batch \
+    --timeout-s 1200 --wait-for-capacity 600 -o "batch-$kind-b" --report-out "report-$kind-b.json.gz"
 done
-klt sim sim/driver-dc/request.json --backend local-parallel \
-  --max-workers 4 --report-out report-g75.json.gz
+klt sim sim/driver-dc/request.json --backend batch --wait-for-capacity 600 \
+  -o batch-g75 --report-out report-g75.json.gz
 ```
+
+The five December reports used `local-parallel` during the outage.
+The seven November batch receipts identify the earlier circuits.
+The final production Sweep A and B fleet receipts required by #177 are
+outstanding. The December 7 submission of both requests stopped before
+job creation because the submit profile was unavailable.
+[Fleet access tracking](https://github.com/2AMLogic/2am/issues/9353).
 
 ### Endpoint current balance on the merged circuit
 
@@ -2080,3 +2089,70 @@ the 1.175–1.325 V regulation band. The corner misses remain with #166,
 which follows #177. Common-mode settling and the powered eye still require
 dynamic evidence. [Merged G75 report](../driver-dc/results/issue-177-final/report.json.gz)
 and [pre-resize floating-well G75 report](../driver-dc/results/issue-193-regression/report.json).
+
+## Addendum 2026-12-07 — exact endpoint branch currents on the #175 baseline
+
+Both single-corner traces use the #175 circuit at `45ebd2d3` with XRS1
+and XRS2 at L=15. All four netlist hashes in each local report match the
+corresponding November pre-change batch trace, including the instrumented
+copy (`f6e62673…`) and exported DUT (`1885eec5…`). The two reports contain
+every slice ammeter and the three rail currents.
+[Sweep A](results/issue-177-baseline-endpoints/report-trace-a.json.gz) and
+[Sweep B](results/issue-177-baseline-endpoints/report-trace-b.json.gz).
+
+At `fs`, 125 °C and zero rails, the table gives signed µA into each
+branch, summed over four slices for each MOS group. The pad column is the
+independent source ammeter. The last column is pad minus the sum in nA,
+computed before rounding the table entries.
+
+| PADP / PADN (V) | Pad | XRS | XMSP | XMSN | XMWP | XD1 | XMESD | Branch sum | Pad ammeter | Residual (nA) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2.400 / 2.400 | P | 0.0000 | 40.92171 | 0.00043 | 0.00391 | 0.00008 | 0.00102 | 40.927146 | 40.9272 | +0.0542 |
+| 2.400 / 2.400 | N | 0.0000 | 40.92171 | 0.00043 | 0.00391 | 0.00008 | 0.00102 | 40.927146 | 40.9272 | +0.0542 |
+| 0.900 / 1.600 | P | −89.2623 | 0.00122 | 0.00035 | −35.74362 | 0.00008 | 0.00091 | −125.003354 | −125.003 | +0.3538 |
+| 0.900 / 1.600 | N | 89.2623 | 162.76400 | 0.00038 | 35.91125 | 0.00008 | 0.00096 | 287.938976 | 287.939 | +0.0237 |
+| 1.600 / 0.900 | P | 89.2627 | 162.76400 | 0.00038 | 35.91125 | 0.00008 | 0.00096 | 287.939376 | 287.939 | −0.3763 |
+| 1.600 / 0.900 | N | −89.2627 | 0.00122 | 0.00035 | −35.74362 | 0.00008 | 0.00091 | −125.003754 | −125.004 | −0.2462 |
+
+The XMSPA/B path accounts for 40.92171 µA of the 40.9272 µA common-mode
+load per pad. VDDIO receives 81.8453 µA from the pair. Under differential
+drive the sense divider carries 89.2623–89.2627 µA and VDDIO receives
+162.739 µA at either polarity. Both trace runs completed without a
+convergence diagnostic. Each pad's minimum and maximum agree with the
+archived #175 production sweep to within 1 pA. The November sense readings
+of 87.99 µA at `fs`/125 °C and 95.60 µA at `ff`/−40 °C were taken at
+1.595/0.905 V (0.690 V differential).
+
+### Reproducing the two single-corner probes
+
+From the checkout root, prepare a scratch tree. Use the #175 export and
+restore L=15 on just the two metered sense cards in the historical trace.
+Keep the original sweep direction and step. For the endpoint branch
+measurements, a ±2 mV window contains exactly one solved grid point.
+The other measurements retain their original sampling locations.
+
+```sh
+stage=$(mktemp -d)
+bench=sim/unpowered-pad
+git init -q "$stage"
+mkdir -p "$stage/design" "$stage/$bench"
+git show 45ebd2d3:design/lvds_tx_analog.spice > "$stage/design/lvds_tx_analog.spice"
+for file in tb_unpowered_i.spice tb_trace_a.spice tb_trace_b.spice; do
+  git show "7797b6a:$bench/$file" > "$stage/$bench/$file"
+done
+git show "7797b6a:$bench/trace_i.spice" | sed '/^XRS[12] /s/L=150 /L=15 /' > "$stage/$bench/trace_i.spice"
+for s in a b; do
+  git show "7797b6a:$bench/request-trace-$s.json" | jq '
+    .corners = {process:["fs"], temperature_c:[125]} |
+    (.measurements[] | select(.name | test("_(hi|lo)$")).spice) |=
+      (sub(" find "; " MAX ") | sub(" at=2.395$"; " FROM=2.398 TO=2.402")
+       | sub(" at=0.905$"; " FROM=0.898 TO=0.902") | sub(" at=1.595$"; " FROM=1.598 TO=1.602"))
+  ' > "$stage/$bench/request-trace-$s.json"
+  (cd "$stage" && klt sim "$bench/request-trace-$s.json" --backend local --report-out "report-trace-$s.json.gz")
+done
+```
+
+The runs used the same klt revision, ngspice 47 executable and pinned
+sky130A model library as the December final-circuit runs. On the capture
+host ngspice's anonymous scratch files used the workspace disk. The
+published reports omit the local executable pathname.
