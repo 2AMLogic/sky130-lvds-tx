@@ -121,26 +121,16 @@ record**, produced by the regeneration command below. Never hand-edit it.
   - **Item 10 (repo hygiene)** is cited for both partitions. It cites
     [`verification/signoff/evidence/item-10-repo-hygiene-r34.json`](../verification/signoff/evidence/item-10-repo-hygiene-r34.json),
     produced by `klt signoff --attest 10` from
-    [`verification/signoff/item-10-inventory.json`](../verification/signoff/item-10-inventory.json)
-    Revision 34 binds the workflow that checks analog design sources r7 and
-    repo hygiene r34 after the sense-resistor change (#177). The earlier
+    [`verification/signoff/item-10-inventory.json`](../verification/signoff/item-10-inventory.json).
+    Item 10 is re-attested whenever a hygiene file changes; revision 34
+    records the workflow edit whose attest steps take their `--check` envelope
+    from this manifest (issue #269), so an item 1 or item 9 re-attestation no
+    longer edits the workflow and no longer forces an item-10 re-attestation.
+    The [earlier #177 hygiene r34](../verification/signoff/evidence/item-10-repo-hygiene-r34-issue-177.json)
+    binds the superseded workflow with fixed evidence paths. The historical
     [analog r4](../verification/signoff/evidence/item-1-analog-design-sources-r4-issue-177.json)
     and [hygiene r17](../verification/signoff/evidence/item-10-repo-hygiene-r17-issue-177.json)
-    from the #177 branch are archived under issue-specific names.
-    Revision 33 bound the workflow whose item 9 step checks the r17 envelope
-    and whose item 10 step checks r33 (issue #254). Earlier envelopes remain
-    available; revision 32 bound the workflow whose item 9 step checks the r16
-    envelope and whose item 10 step checks r32 (issue #251); revision 31 bound
-    the workflow whose item 9 step checks the r15 envelope and whose item 10
-    step checks r31 (issue #243); revision 30 bound the workflow whose item 9
-    step checks the r14 envelope and whose item 10 step checks r30 (issue
-    #227); revision 29 bound the workflow whose item 10 step checks r29 and
-    whose item 1 digital step checks the `r3` envelope (issue #236); revision
-    28 bound the workflow whose item 10 step checks r28, with the
-    `check-hygiene.sh` that fails on any tracked
-    `sim/driver-tran/*.py` file missing from the item-9 inventory (issue #226);
-    revision 27 bound the workflow whose item 9 step checks the r13 envelope
-    and whose item 10 step checks r27 (issue #224).
+    are also archived under issue-specific names.
     The original r19 filename holds the version from #195 on main. The other
     r19 envelopes came from [#175](../verification/signoff/evidence/item-10-repo-hygiene-r19-issue-167.json)
     and [#187](../verification/signoff/evidence/item-10-repo-hygiene-r19-issue-178.json).
@@ -289,7 +279,8 @@ change refreshes the item 2 / 3 / 4 / 11 analog evidence in the same PR
 ## Freshness is CI-enforced
 
 `.github/workflows/signoff.yml` re-attests item 1 (digital), item 10, item 1
-(analog) and item 9 with `--check` and re-renders the report, failing on any byte difference
+(analog) and item 9 with `--check` against the envelope the manifest cites for each
+item, and re-renders the report, failing on any byte difference
 from the committed record. Item 2 (digital and analog) is not re-attested: the
 analog regeneration claim is backed by the `local_only` PDK gate, and the
 digital one by the `local_only` PnP check; the producer itself exists since
