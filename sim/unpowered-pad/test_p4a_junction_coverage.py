@@ -178,16 +178,19 @@ XWELLTOP WELL WELL VCCD WELL sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=0.5
             self.result["unreachable_device_list"], ["u.xcore", "u.xmn0", "u.xmpu"]
         )
 
-    def test_pad_diode_anode_off_the_substrate_adds_its_well_junction(self):
-        netlist = self.NETLIST.replace("XD1 VSSIO PADP", "XD1 BOT PADP")
-        pairs = {
-            (j["anode"], j["cathode"])
-            for j in dj.derive(
-                self.write(netlist), top="top", dut="u", seeds=("padp",)
-            )["junctions"]
-        }
-        self.assertIn(("u.bot", "padp"), pairs)
-        self.assertIn(("vssio", "padp"), pairs)
+    def test_pad_diode_is_one_junction_whatever_its_anode_net(self):
+        # diode_pw2nd_11v0 is n+ in p-well (sky130A.tech): the junction is anode to
+        # cathode and nothing else, even when the anode is not the substrate.
+        for anode in ("vssio", "u.bot"):
+            device = dj.Device(
+                "u.xd1",
+                "sky130_fd_pr__diode_pw2nd_11v0",
+                {"a": anode, "c": "padp"},
+                {},
+            )
+            self.assertEqual(
+                [(a, c) for _, a, c, _ in dj.junctions_of(device)], [(anode, "padp")]
+            )
 
     def test_an_nfet_bulk_off_the_substrate_is_refused(self):
         netlist = self.NETLIST.replace(

@@ -38,7 +38,7 @@ report, and `test_p4a_evidence.py` holds this record to it.
 ### 2. What the models say at 125 °C
 
 - **Ideality factors.** Two-point fits on either side of 0.3 V agree to
-  three decimals, so each junction is a single exponential there, with the
+  within 0.003 (to 0.01 or better against the model card), so each junction is a single exponential there, with the
   ideality factor of its model card: **1.077** for `nfet_g5v0d10v5`, the
   ESD NFET and the pad diode (`njs`/`n` 1.0773); **1.293** for `nfet_01v8`
   (1.2928); **1.363** for both pfet flavours (1.3632). So the issue's
@@ -47,41 +47,58 @@ report, and `test_p4a_evidence.py` holds this record to it.
   devices and the diode, **880 × I_S** on `nfet_01v8`'s, and **620 × I_S**
   on every p+/n-well junction.
 - **Current at the limit.** Per diffusion, 107 pA to **2.19 µA** (the ESD
-  clamp's drain, `m` = 4). Per junction, summing the diffusions that share
-  a node pair because they are forward-biased together, up to **2.70 µA**
-  on `VSSIO–PADx`: the ESD clamp, the pad diode and the four slices'
-  bottom-switch drains. Over all 106 modelled junctions at once,
-  **11.7 µA, 0.59 × the budget**. No single junction and no node pair
+  clamp's drain, `m` = 4, at `tt`). Per node pair, summing the diffusions
+  that share it (they are forward-biased together) within each process
+  corner and taking the largest, up to **2.72 µA** at `fs` on
+  `VSSIO–PADx` (2.70 µA at `tt`): the ESD clamp, the pad diode and the four slices'
+  bottom-switch drains. Over all 106 modelled pairs at once,
+  **11.8 µA at `ss`, the binding corner (11.7 µA at `tt`), 0.59 × the
+  budget**. No single junction and no node pair
   reaches 20 µA at the limit.
-- **The iso-current voltages.** On each junction's own exponential, the
-  bias at which it carries 20 µA is **0.38–0.87 V**, and the bias at which
-  it carries 1 µA is **0.27–0.73 V**. So 0.3 V is **tighter than a
-  20 µA-per-junction limit for every junction**, by 82 mV (the ESD clamp)
-  to 568 mV (the smallest pfet diffusion), and looser than a
-  1 µA-per-junction limit for two: the ESD clamp's drain (2.19 µA at 0.3 V;
-  1 µA at 0.271 V) and the main slice's pull-down drain (1.26 µA; 1 µA at
-  0.292 V).
+- **The iso-current voltages, per diffusion.** On each individual
+  diffusion's own exponential, the bias at which it carries 20 µA is
+  **0.38–0.87 V**, and the bias at which it carries 1 µA is
+  **0.27–0.73 V**. So 0.3 V is **tighter than a 20 µA-per-diffusion limit
+  for every diffusion**, by 82 mV (the ESD clamp) to 568 mV (the smallest
+  pfet diffusion), and looser than a 1 µA-per-diffusion limit for two: the
+  ESD clamp's drain (2.19 µA at 0.3 V; 1 µA at 0.271 V) and the main
+  slice's pull-down drain (1.26 µA; 1 µA at 0.292 V).
+- **The iso-current voltages, per node pair.** A junction in `DR-011`'s
+  sense is a node pair, and the diffusions on it conduct in parallel, so
+  the pair's bounds come from the sum of its members' exponentials, the
+  lowest over the five process corners: 20 µA at **0.375–0.866 V**
+  (`VSSIO–PADx`, `fs`, lowest) and 1 µA at **0.262–0.726 V**. A local
+  `tt`/125 °C DC run of the iso-current deck with current readings added
+  at 0.27, 0.37 and 0.38 V on one `VSSIO–PADx` pair (the review at
+  `b7349a8`) reads 1.217, 17.50 and 22.85 µA, and 2.705 µA at 0.30 V,
+  bracketing the extrapolated crossing; those readings are not committed.
+  Three pairs exceed 1 µA at 0.3 V: `VSSIO–PADp` and `VSSIO–PADn`
+  (2.72 µA) and `VSSIO–xsl_main.bot` (1.68 µA).
 - **Process and temperature.** The junction parameters do not bin on
   process (`jss`, `jsws` and `njs` are identical in the five corner files),
   and the simulated spread at 125 °C is at most 1.5 ×. At −40 °C every
   MOSFET junction reads 0.30 pA per instance, which is ngspice's gmin floor
   (gmin · 0.3 V), so the junction current there is below it; the pad diode
   reads 1.48 pA. The limit at −40 °C therefore bounds every diffusion to
-  about a picoampere, five orders below the same junction's 125 °C reading,
+  about a picoampere, between 2.6 and 6.2 orders below the same junction's 125 °C reading
+  (358× at j12 to 1.8 × 10⁶× at the smallest diffusions),
   and the iso-current question is a 125 °C one.
 
 ### 3. Conclusion
 
 **At 125 °C the 0.3 V limit is justified as an iso-current bound: it holds
 every modelled pad-reachable junction to at most 2.2 µA, 11 % of row P4's
-per-pad budget, and every junction node pair to at most 2.7 µA, 13 %.** It
+per-pad budget, and every junction node pair to at most 2.72 µA, 13.6 %, over the five
+process corners.** It
 is not "below conduction" in an absolute sense, since the largest diffusion
 carries microamperes at the limit, so the limit stays what `DR-008` and
 PR #234 call it: a **screening threshold on signed forward bias**, with
 row P4 the binding check on current at 125 °C. No replacement is proposed.
 The iso-current voltages above are recorded so the operator can set a
 per-junction limit instead, if a tighter one is wanted: 0.27 V would make
-every junction an iso-current bound at 1 µA.
+every individual diffusion an iso-current bound at 1 µA (the lowest is
+0.271 V), but not every node pair: the `VSSIO–PADx` pairs reach 1 µA at
+0.262 V, so a per-pair 1 µA limit would sit at 0.26 V.
 
 ### 4. What this does not cover
 
@@ -95,7 +112,7 @@ every junction an iso-current bound at 1 µA.
   largest reading is 0.361 V, at a solution the solver did not converge.
   They stay open there, not passed.
 - **The pad-facing `VSSIO–PADx` pairs cannot be forward-biased under the
-  P4 stimulus** (V_pad ≥ 0 with VSSIO = 0), as PR #234 notes. Their 2.70 µA
+  P4 stimulus** (V_pad ≥ 0 with VSSIO = 0), as PR #234 notes. Their 2.72 µA
   is the model's statement about the junctions, not a bench reading, and
   matters to #278's reverse standoff only as context.
 - **Channel-type currents are excluded by construction.** Subthreshold and
@@ -127,7 +144,7 @@ the committed report is from the corrected deck (`klt-sim-458302f91cd7`).
 - **Replace 0.3 V with per-junction iso-current limits.** Not proposed: the
   evidence shows the single number already holds every junction below the
   budget, a per-junction set would loosen the limit for every junction (to
-  0.38 V or more at 20 µA), add over a hundred limits to each request, and
+  0.37 V or more at 20 µA), add over a hundred limits to each request, and
   make the row depend on the netlist's diffusion areas.
 - **Justify 0.3 V by hand from `js`, `jss` and `njs`.** Rejected: BSIM4's
   junction temperature equations and per-bin parameters are intricate, and
@@ -194,118 +211,120 @@ Report `report-isocurrent.json.gz`, status `pass`. V_T = 34.31 mV at 125 °C and
 
 Modelled junctions: 106; not modelled (n-well/p-substrate, no element in the sky130 subcircuits): 12.
 
-| Junction | Class | Probe | Geometries | I at 0.3 V, 125 °C (tt) | Share of the 20 µA budget |
-|---|---|---|---|---:|---:|
-| `vssio` – `padn` | n+/p-substrate | `ja_nsub_padn` | j1, j2, j3, j4 | 2.7 µA | 13.5% |
-| `vssio` – `padp` | n+/p-substrate | `ja_nsub_padp` | j1, j2, j3, j4 | 2.7 µA | 13.5% |
-| `vssio` – `xtb.xdrv.xsl_main.bot` | n+/p-substrate | `ja_main_mbn` | j2, j6, j8 | 1.65 µA | 8.27% |
-| `xtb.xdrv.xsl_main.top` – `xtb.xdrv.xsl_main.well` | p+/n-well | `ja_main_msp_s` | j12, j23 | 347 nA | 1.73% |
-| `vssio` – `xtb.xpre.in_3nma` | n+/p-substrate | `ja_ntgn_nm_nma` | j11, j5 | 240 nA | 1.2% |
-| `vssio` – `xtb.xpre.in_3nmb` | n+/p-substrate | `ja_ntgn_nm_nmb` | j11, j5 | 240 nA | 1.2% |
-| `vssio` – `xtb.xpre.in_3pma` | n+/p-substrate | `ja_tgn_m_pma` | j11, j5 | 240 nA | 1.2% |
-| `vssio` – `xtb.xpre.in_3pmb` | n+/p-substrate | `ja_tgn_m_pmb` | j11, j5 | 240 nA | 1.2% |
-| `vssio` – `xtb.xpre.in_3nea` | n+/p-substrate | `ja_ntgn_nx_nea` | j10, j5 | 195 nA | 0.974% |
-| `vssio` – `xtb.xpre.in_3neb` | n+/p-substrate | `ja_ntgn_nx_neb` | j10, j5 | 195 nA | 0.974% |
-| `vssio` – `xtb.xpre.in_3pea` | n+/p-substrate | `ja_tgn_e_pea` | j10, j5 | 195 nA | 0.974% |
-| `vssio` – `xtb.xpre.in_3peb` | n+/p-substrate | `ja_tgn_e_peb` | j10, j5 | 195 nA | 0.974% |
-| `vssio` – `xtb.gna` | n+/p-substrate | `ja_ntgn_nm_gna` | j5 | 188 nA | 0.94% |
-| `vssio` – `xtb.gnb` | n+/p-substrate | `ja_ntgn_nm_gnb` | j5 | 188 nA | 0.94% |
-| `vssio` – `xtb.gpa` | n+/p-substrate | `ja_tgn_m_gpa` | j5 | 188 nA | 0.94% |
-| `vssio` – `xtb.gpb` | n+/p-substrate | `ja_tgn_m_gpb` | j5 | 188 nA | 0.94% |
-| `vssio` – `xtb.xna` | n+/p-substrate | `ja_ntgn_nx_xna` | j5 | 188 nA | 0.94% |
-| `vssio` – `xtb.xnb` | n+/p-substrate | `ja_ntgn_nx_xnb` | j5 | 188 nA | 0.94% |
-| `vssio` – `xtb.xpa` | n+/p-substrate | `ja_tgn_e_xpa` | j5 | 188 nA | 0.94% |
-| `vssio` – `xtb.xpb` | n+/p-substrate | `ja_tgn_e_xpb` | j5 | 188 nA | 0.94% |
-| `vssio` – `xtb.xdrv.xsl_e0.bot` | n+/p-substrate | `ja_e0_mbn` | j1, j6, j7 | 162 nA | 0.811% |
-| `vssio` – `xtb.xdrv.xsl_e1a.bot` | n+/p-substrate | `ja_e1a_mbn` | j1, j6, j7 | 162 nA | 0.811% |
-| `vssio` – `xtb.xdrv.xsl_e1b.bot` | n+/p-substrate | `ja_e1b_mbn` | j1, j6, j7 | 162 nA | 0.811% |
-| `padn` – `xtb.xdrv.xsl_main.well` | p+/n-well | `ja_main_mspb_d` | j12, j13, j15, j16 | 58.1 nA | 0.291% |
-| `padp` – `xtb.xdrv.xsl_main.well` | p+/n-well | `ja_main_mspa_d` | j12, j13, j15, j16 | 58.1 nA | 0.291% |
-| `xtb.xdrv.xsl_e0.top` – `xtb.xdrv.xsl_e0.well` | p+/n-well | `ja_e0_msp_s` | j12, j21 | 31.7 nA | 0.159% |
-| `xtb.xdrv.xsl_e1a.top` – `xtb.xdrv.xsl_e1a.well` | p+/n-well | `ja_e1a_msp_s` | j12, j21 | 31.7 nA | 0.159% |
-| `xtb.xdrv.xsl_e1b.top` – `xtb.xdrv.xsl_e1b.well` | p+/n-well | `ja_e1b_msp_s` | j12, j21 | 31.7 nA | 0.159% |
-| `vssio` – `xtb.xdrv.xsl_e0.nbr` | n+/p-substrate | `ja_e0_nbr` | j6 | 25.9 nA | 0.129% |
-| `vssio` – `xtb.xdrv.xsl_e1a.nbr` | n+/p-substrate | `ja_e1a_nbr` | j6 | 25.9 nA | 0.129% |
-| `vssio` – `xtb.xdrv.xsl_e1b.nbr` | n+/p-substrate | `ja_e1b_nbr` | j6 | 25.9 nA | 0.129% |
-| `vssio` – `xtb.xdrv.xsl_main.nbr` | n+/p-substrate | `ja_main_nbr` | j6 | 25.9 nA | 0.129% |
-| `vssio` – `xtb.xpre.gie` | n+/p-substrate | `ja_gie_nsub` | j9 | 22.2 nA | 0.111% |
-| `vssio` – `xtb.xpre.gim` | n+/p-substrate | `ja_gim_nsub` | j9 | 22.2 nA | 0.111% |
-| `vssio` – `xtb.xpre.gin` | n+/p-substrate | `ja_gin_nsub` | j9 | 22.2 nA | 0.111% |
-| `vssio` – `xtb.xpre.gix` | n+/p-substrate | `ja_gix_nsub` | j9 | 22.2 nA | 0.111% |
-| `vddio` – `xtb.xdrv.xsl_main.xmpw` | p+/n-well | `ja_mpx_v_main` | j15, j18 | 21.6 nA | 0.108% |
-| `xtb.xpre.in_3nea` – `vccd` | p+/n-well | `ja_pre_xna` | j25 | 7.03 nA | 0.0351% |
-| `xtb.xpre.in_3neb` – `vccd` | p+/n-well | `ja_pre_xnb` | j25 | 7.03 nA | 0.0351% |
-| `xtb.xpre.in_3pea` – `vccd` | p+/n-well | `ja_pre_xpa` | j25 | 7.03 nA | 0.0351% |
-| `xtb.xpre.in_3peb` – `vccd` | p+/n-well | `ja_pre_xpb` | j25 | 7.03 nA | 0.0351% |
-| `xtb.xdrv.xsl_main.top` – `xtb.xdrv.xsl_main.xmpw` | p+/n-well | `ja_mpx_t_main` | j15, j24 | 6.78 nA | 0.0339% |
-| `padn` – `xtb.xdrv.xsl_e0.well` | p+/n-well | `ja_e0_mspb_d` | j12, j13, j14, j15 | 6.14 nA | 0.0307% |
-| `padn` – `xtb.xdrv.xsl_e1a.well` | p+/n-well | `ja_e1a_mspb_d` | j12, j13, j14, j15 | 6.14 nA | 0.0307% |
-| `padn` – `xtb.xdrv.xsl_e1b.well` | p+/n-well | `ja_e1b_mspb_d` | j12, j13, j14, j15 | 6.14 nA | 0.0307% |
-| `padp` – `xtb.xdrv.xsl_e0.well` | p+/n-well | `ja_e0_mspa_d` | j12, j13, j14, j15 | 6.14 nA | 0.0307% |
-| `padp` – `xtb.xdrv.xsl_e1a.well` | p+/n-well | `ja_e1a_mspa_d` | j12, j13, j14, j15 | 6.14 nA | 0.0307% |
-| `padp` – `xtb.xdrv.xsl_e1b.well` | p+/n-well | `ja_e1b_mspa_d` | j12, j13, j14, j15 | 6.14 nA | 0.0307% |
-| `xtb.gna` – `xtb.xpre.pwn` | p+/n-well | `ja_ntg_nm_gna` | j15, j20 | 3.09 nA | 0.0154% |
-| `xtb.gnb` – `xtb.xpre.pwn` | p+/n-well | `ja_ntg_nm_gnb` | j15, j20 | 3.09 nA | 0.0154% |
-| `xtb.gpa` – `xtb.xpre.pwm` | p+/n-well | `ja_tg_m_gpa` | j15, j20 | 3.09 nA | 0.0154% |
-| `xtb.gpb` – `xtb.xpre.pwm` | p+/n-well | `ja_tg_m_gpb` | j15, j20 | 3.09 nA | 0.0154% |
-| `xtb.xna` – `xtb.xpre.pwx` | p+/n-well | `ja_ntg_nx_xna` | j15, j20 | 3.09 nA | 0.0154% |
-| `xtb.xnb` – `xtb.xpre.pwx` | p+/n-well | `ja_ntg_nx_xnb` | j15, j20 | 3.09 nA | 0.0154% |
-| `xtb.xpa` – `xtb.xpre.pwe` | p+/n-well | `ja_tg_e_xpa` | j15, j20 | 3.09 nA | 0.0154% |
-| `xtb.xpb` – `xtb.xpre.pwe` | p+/n-well | `ja_tg_e_xpb` | j15, j20 | 3.09 nA | 0.0154% |
-| `xtb.xpre.in_3nea` – `xtb.xpre.pwx` | p+/n-well | `ja_ntg_nx_nea` | j20 | 2.98 nA | 0.0149% |
-| `xtb.xpre.in_3neb` – `xtb.xpre.pwx` | p+/n-well | `ja_ntg_nx_neb` | j20 | 2.98 nA | 0.0149% |
-| `xtb.xpre.in_3nma` – `xtb.xpre.pwn` | p+/n-well | `ja_ntg_nm_nma` | j20 | 2.98 nA | 0.0149% |
-| `xtb.xpre.in_3nmb` – `xtb.xpre.pwn` | p+/n-well | `ja_ntg_nm_nmb` | j20 | 2.98 nA | 0.0149% |
-| `xtb.xpre.in_3pea` – `xtb.xpre.pwe` | p+/n-well | `ja_tg_e_pea` | j20 | 2.98 nA | 0.0149% |
-| `xtb.xpre.in_3peb` – `xtb.xpre.pwe` | p+/n-well | `ja_tg_e_peb` | j20 | 2.98 nA | 0.0149% |
-| `xtb.xpre.in_3pma` – `xtb.xpre.pwm` | p+/n-well | `ja_tg_m_pma` | j20 | 2.98 nA | 0.0149% |
-| `xtb.xpre.in_3pmb` – `xtb.xpre.pwm` | p+/n-well | `ja_tg_m_pmb` | j20 | 2.98 nA | 0.0149% |
-| `xtb.xpre.in_3nma` – `vccd` | p+/n-well | `ja_pre_gna` | j26 | 2.76 nA | 0.0138% |
-| `xtb.xpre.in_3nmb` – `vccd` | p+/n-well | `ja_pre_gnb` | j26 | 2.76 nA | 0.0138% |
-| `xtb.xpre.in_3pma` – `vccd` | p+/n-well | `ja_pre_gpa` | j26 | 2.76 nA | 0.0138% |
-| `xtb.xpre.in_3pmb` – `vccd` | p+/n-well | `ja_pre_gpb` | j26 | 2.76 nA | 0.0138% |
-| `vddio` – `xtb.xdrv.xsl_e0.xmpw` | p+/n-well | `ja_mpx_v_e0` | j15, j17 | 2.06 nA | 0.0103% |
-| `vddio` – `xtb.xdrv.xsl_e1a.xmpw` | p+/n-well | `ja_mpx_v_e1a` | j15, j17 | 2.06 nA | 0.0103% |
-| `vddio` – `xtb.xdrv.xsl_e1b.xmpw` | p+/n-well | `ja_mpx_v_e1b` | j15, j17 | 2.06 nA | 0.0103% |
-| `xtb.gpa` – `xtb.xdrv.xsl_main.well` | p+/n-well | `ja_main_mgta_d` | j13 | 1.25 nA | 0.00623% |
-| `xtb.gpb` – `xtb.xdrv.xsl_main.well` | p+/n-well | `ja_main_mgtb_d` | j13 | 1.25 nA | 0.00623% |
-| `xtb.xpa` – `xtb.xdrv.xsl_e0.well` | p+/n-well | `ja_e0_mgta_d` | j13 | 1.25 nA | 0.00623% |
-| `xtb.xpa` – `xtb.xdrv.xsl_e1a.well` | p+/n-well | `ja_e1a_mgta_d` | j13 | 1.25 nA | 0.00623% |
-| `xtb.xpa` – `xtb.xdrv.xsl_e1b.well` | p+/n-well | `ja_e1b_mgta_d` | j13 | 1.25 nA | 0.00623% |
-| `xtb.xpb` – `xtb.xdrv.xsl_e0.well` | p+/n-well | `ja_e0_mgtb_d` | j13 | 1.25 nA | 0.00623% |
-| `xtb.xpb` – `xtb.xdrv.xsl_e1a.well` | p+/n-well | `ja_e1a_mgtb_d` | j13 | 1.25 nA | 0.00623% |
-| `xtb.xpb` – `xtb.xdrv.xsl_e1b.well` | p+/n-well | `ja_e1b_mgtb_d` | j13 | 1.25 nA | 0.00623% |
-| `xtb.xdrv.xsl_e0.bot` – `xtb.xdrv.xsl_e0.well` | p+/n-well | `ja_e0_mbta_d` | j12, j19 | 872 pA | 0.00436% |
-| `xtb.xdrv.xsl_e1a.bot` – `xtb.xdrv.xsl_e1a.well` | p+/n-well | `ja_e1a_mbta_d` | j12, j19 | 872 pA | 0.00436% |
-| `xtb.xdrv.xsl_e1b.bot` – `xtb.xdrv.xsl_e1b.well` | p+/n-well | `ja_e1b_mbta_d` | j12, j19 | 872 pA | 0.00436% |
-| `xtb.xdrv.xsl_main.bot` – `xtb.xdrv.xsl_main.well` | p+/n-well | `ja_main_mbta_d` | j12, j19 | 872 pA | 0.00436% |
-| `xtb.xdrv.xsl_e0.top` – `xtb.xdrv.xsl_e0.xmpw` | p+/n-well | `ja_mpx_t_e0` | j15, j22 | 714 pA | 0.00357% |
-| `xtb.xdrv.xsl_e1a.top` – `xtb.xdrv.xsl_e1a.xmpw` | p+/n-well | `ja_mpx_t_e1a` | j15, j22 | 714 pA | 0.00357% |
-| `xtb.xdrv.xsl_e1b.top` – `xtb.xdrv.xsl_e1b.xmpw` | p+/n-well | `ja_mpx_t_e1b` | j15, j22 | 714 pA | 0.00357% |
-| `xtb.gna` – `xtb.xdrv.xsl_main.well` | p+/n-well | `ja_main_mgna_d` | j19 | 328 pA | 0.00164% |
-| `xtb.gnb` – `xtb.xdrv.xsl_main.well` | p+/n-well | `ja_main_mgnb_d` | j19 | 328 pA | 0.00164% |
-| `xtb.xna` – `xtb.xdrv.xsl_e0.well` | p+/n-well | `ja_e0_mgna_d` | j19 | 328 pA | 0.00164% |
-| `xtb.xna` – `xtb.xdrv.xsl_e1a.well` | p+/n-well | `ja_e1a_mgna_d` | j19 | 328 pA | 0.00164% |
-| `xtb.xna` – `xtb.xdrv.xsl_e1b.well` | p+/n-well | `ja_e1b_mgna_d` | j19 | 328 pA | 0.00164% |
-| `xtb.xnb` – `xtb.xdrv.xsl_e0.well` | p+/n-well | `ja_e0_mgnb_d` | j19 | 328 pA | 0.00164% |
-| `xtb.xnb` – `xtb.xdrv.xsl_e1a.well` | p+/n-well | `ja_e1a_mgnb_d` | j19 | 328 pA | 0.00164% |
-| `xtb.xnb` – `xtb.xdrv.xsl_e1b.well` | p+/n-well | `ja_e1b_mgnb_d` | j19 | 328 pA | 0.00164% |
-| `vccd` – `xtb.xdrv.xsl_e0.well` | p+/n-well | `ja_e0_mwv_s` | j15 | 215 pA | 0.00107% |
-| `vccd` – `xtb.xdrv.xsl_e1a.well` | p+/n-well | `ja_e1a_mwv_s` | j15 | 215 pA | 0.00107% |
-| `vccd` – `xtb.xdrv.xsl_e1b.well` | p+/n-well | `ja_e1b_mwv_s` | j15 | 215 pA | 0.00107% |
-| `vccd` – `xtb.xdrv.xsl_main.well` | p+/n-well | `ja_main_mwv_s` | j15 | 215 pA | 0.00107% |
-| `vccd` – `xtb.xpre.pwe` | p+/n-well | `ja_pwe_vccd` | j15 | 215 pA | 0.00107% |
-| `vccd` – `xtb.xpre.pwm` | p+/n-well | `ja_pwm_vccd` | j15 | 215 pA | 0.00107% |
-| `vccd` – `xtb.xpre.pwn` | p+/n-well | `ja_pwn_vccd` | j15 | 215 pA | 0.00107% |
-| `vccd` – `xtb.xpre.pwx` | p+/n-well | `ja_pwx_vccd` | j15 | 215 pA | 0.00107% |
-| `xtb.xpre.gie` – `xtb.xpre.pwe` | p+/n-well | `ja_gie_pwe` | j15 | 107 pA | 0.000537% |
-| `xtb.xpre.gim` – `xtb.xpre.pwm` | p+/n-well | `ja_gim_pwm` | j15 | 107 pA | 0.000537% |
-| `xtb.xpre.gin` – `xtb.xpre.pwn` | p+/n-well | `ja_gin_pwn` | j15 | 107 pA | 0.000537% |
-| `xtb.xpre.gix` – `xtb.xpre.pwx` | p+/n-well | `ja_gix_pwx` | j15 | 107 pA | 0.000537% |
+| Junction | Class | Probe | Geometries | I at 0.3 V, 125 °C (max over process; corner) | Share of the 20 µA budget | Pair V at 20 µA | Pair V at 1 µA |
+|---|---|---|---|---:|---:|---:|---:|
+| `vssio` – `padn` | n+/p-substrate | `ja_nsub_padn` | j1, j2, j3, j4 | 2.72 µA (`fs`) | 13.6% | 0.375 V | 0.262 V |
+| `vssio` – `padp` | n+/p-substrate | `ja_nsub_padp` | j1, j2, j3, j4 | 2.72 µA (`fs`) | 13.6% | 0.375 V | 0.262 V |
+| `vssio` – `xtb.xdrv.xsl_main.bot` | n+/p-substrate | `ja_main_mbn` | j2, j6, j8 | 1.68 µA (`fs`) | 8.38% | 0.395 V | 0.280 V |
+| `xtb.xdrv.xsl_main.top` – `xtb.xdrv.xsl_main.well` | p+/n-well | `ja_main_msp_s` | j12, j23 | 372 nA (`sf`) | 1.86% | 0.486 V | 0.346 V |
+| `vssio` – `xtb.xpre.in_3nma` | n+/p-substrate | `ja_ntgn_nm_nma` | j11, j5 | 241 nA (`fs`) | 1.21% | 0.468 V | 0.354 V |
+| `vssio` – `xtb.xpre.in_3nmb` | n+/p-substrate | `ja_ntgn_nm_nmb` | j11, j5 | 241 nA (`fs`) | 1.21% | 0.468 V | 0.354 V |
+| `vssio` – `xtb.xpre.in_3pma` | n+/p-substrate | `ja_tgn_m_pma` | j11, j5 | 241 nA (`fs`) | 1.21% | 0.468 V | 0.354 V |
+| `vssio` – `xtb.xpre.in_3pmb` | n+/p-substrate | `ja_tgn_m_pmb` | j11, j5 | 241 nA (`fs`) | 1.21% | 0.468 V | 0.354 V |
+| `vssio` – `xtb.xpre.in_3nea` | n+/p-substrate | `ja_ntgn_nx_nea` | j10, j5 | 196 nA (`fs`) | 0.978% | 0.472 V | 0.361 V |
+| `vssio` – `xtb.xpre.in_3neb` | n+/p-substrate | `ja_ntgn_nx_neb` | j10, j5 | 196 nA (`fs`) | 0.978% | 0.472 V | 0.361 V |
+| `vssio` – `xtb.xpre.in_3pea` | n+/p-substrate | `ja_tgn_e_pea` | j10, j5 | 196 nA (`fs`) | 0.978% | 0.472 V | 0.361 V |
+| `vssio` – `xtb.xpre.in_3peb` | n+/p-substrate | `ja_tgn_e_peb` | j10, j5 | 196 nA (`fs`) | 0.978% | 0.472 V | 0.361 V |
+| `vssio` – `xtb.gna` | n+/p-substrate | `ja_ntgn_nm_gna` | j5 | 188 nA (`fs`) | 0.942% | 0.472 V | 0.362 V |
+| `vssio` – `xtb.gnb` | n+/p-substrate | `ja_ntgn_nm_gnb` | j5 | 188 nA (`fs`) | 0.942% | 0.472 V | 0.362 V |
+| `vssio` – `xtb.gpa` | n+/p-substrate | `ja_tgn_m_gpa` | j5 | 188 nA (`fs`) | 0.942% | 0.472 V | 0.362 V |
+| `vssio` – `xtb.gpb` | n+/p-substrate | `ja_tgn_m_gpb` | j5 | 188 nA (`fs`) | 0.942% | 0.472 V | 0.362 V |
+| `vssio` – `xtb.xna` | n+/p-substrate | `ja_ntgn_nx_xna` | j5 | 188 nA (`fs`) | 0.942% | 0.472 V | 0.362 V |
+| `vssio` – `xtb.xnb` | n+/p-substrate | `ja_ntgn_nx_xnb` | j5 | 188 nA (`fs`) | 0.942% | 0.472 V | 0.362 V |
+| `vssio` – `xtb.xpa` | n+/p-substrate | `ja_tgn_e_xpa` | j5 | 188 nA (`fs`) | 0.942% | 0.472 V | 0.362 V |
+| `vssio` – `xtb.xpb` | n+/p-substrate | `ja_tgn_e_xpb` | j5 | 188 nA (`fs`) | 0.942% | 0.472 V | 0.362 V |
+| `vssio` – `xtb.xdrv.xsl_e0.bot` | n+/p-substrate | `ja_e0_mbn` | j1, j6, j7 | 164 nA (`fs`) | 0.822% | 0.482 V | 0.369 V |
+| `vssio` – `xtb.xdrv.xsl_e1a.bot` | n+/p-substrate | `ja_e1a_mbn` | j1, j6, j7 | 164 nA (`fs`) | 0.822% | 0.482 V | 0.369 V |
+| `vssio` – `xtb.xdrv.xsl_e1b.bot` | n+/p-substrate | `ja_e1b_mbn` | j1, j6, j7 | 164 nA (`fs`) | 0.822% | 0.482 V | 0.369 V |
+| `padn` – `xtb.xdrv.xsl_main.well` | p+/n-well | `ja_main_mspb_d` | j12, j13, j15, j16 | 70.6 nA (`sf`) | 0.353% | 0.563 V | 0.424 V |
+| `padp` – `xtb.xdrv.xsl_main.well` | p+/n-well | `ja_main_mspa_d` | j12, j13, j15, j16 | 70.6 nA (`sf`) | 0.353% | 0.563 V | 0.424 V |
+| `xtb.xdrv.xsl_e0.top` – `xtb.xdrv.xsl_e0.well` | p+/n-well | `ja_e0_msp_s` | j12, j21 | 34 nA (`sf`) | 0.17% | 0.597 V | 0.458 V |
+| `xtb.xdrv.xsl_e1a.top` – `xtb.xdrv.xsl_e1a.well` | p+/n-well | `ja_e1a_msp_s` | j12, j21 | 34 nA (`sf`) | 0.17% | 0.597 V | 0.458 V |
+| `xtb.xdrv.xsl_e1b.top` – `xtb.xdrv.xsl_e1b.well` | p+/n-well | `ja_e1b_msp_s` | j12, j21 | 34 nA (`sf`) | 0.17% | 0.597 V | 0.458 V |
+| `vssio` – `xtb.xdrv.xsl_e0.nbr` | n+/p-substrate | `ja_e0_nbr` | j6 | 26.7 nA (`fs`) | 0.134% | 0.544 V | 0.434 V |
+| `vssio` – `xtb.xdrv.xsl_e1a.nbr` | n+/p-substrate | `ja_e1a_nbr` | j6 | 26.7 nA (`fs`) | 0.134% | 0.544 V | 0.434 V |
+| `vssio` – `xtb.xdrv.xsl_e1b.nbr` | n+/p-substrate | `ja_e1b_nbr` | j6 | 26.7 nA (`fs`) | 0.134% | 0.544 V | 0.434 V |
+| `vssio` – `xtb.xdrv.xsl_main.nbr` | n+/p-substrate | `ja_main_nbr` | j6 | 26.7 nA (`fs`) | 0.134% | 0.544 V | 0.434 V |
+| `vssio` – `xtb.xpre.gie` | n+/p-substrate | `ja_gie_nsub` | j9 | 22.6 nA (`fs`) | 0.113% | 0.551 V | 0.440 V |
+| `vssio` – `xtb.xpre.gim` | n+/p-substrate | `ja_gim_nsub` | j9 | 22.6 nA (`fs`) | 0.113% | 0.551 V | 0.440 V |
+| `vssio` – `xtb.xpre.gin` | n+/p-substrate | `ja_gin_nsub` | j9 | 22.6 nA (`fs`) | 0.113% | 0.551 V | 0.440 V |
+| `vssio` – `xtb.xpre.gix` | n+/p-substrate | `ja_gix_nsub` | j9 | 22.6 nA (`fs`) | 0.113% | 0.551 V | 0.440 V |
+| `vddio` – `xtb.xdrv.xsl_main.xmpw` | p+/n-well | `ja_mpx_v_main` | j15, j18 | 21.7 nA (`sf`) | 0.108% | 0.618 V | 0.479 V |
+| `xtb.xpre.in_3nea` – `vccd` | p+/n-well | `ja_pre_xna` | j25 | 7.31 nA (`sf`) | 0.0366% | 0.669 V | 0.529 V |
+| `xtb.xpre.in_3neb` – `vccd` | p+/n-well | `ja_pre_xnb` | j25 | 7.31 nA (`sf`) | 0.0366% | 0.669 V | 0.529 V |
+| `xtb.xpre.in_3pea` – `vccd` | p+/n-well | `ja_pre_xpa` | j25 | 7.31 nA (`sf`) | 0.0366% | 0.669 V | 0.529 V |
+| `xtb.xpre.in_3peb` – `vccd` | p+/n-well | `ja_pre_xpb` | j25 | 7.31 nA (`sf`) | 0.0366% | 0.669 V | 0.529 V |
+| `padn` – `xtb.xdrv.xsl_e0.well` | p+/n-well | `ja_e0_mspb_d` | j12, j13, j14, j15 | 7.29 nA (`sf`) | 0.0365% | 0.669 V | 0.530 V |
+| `padn` – `xtb.xdrv.xsl_e1a.well` | p+/n-well | `ja_e1a_mspb_d` | j12, j13, j14, j15 | 7.29 nA (`sf`) | 0.0365% | 0.669 V | 0.530 V |
+| `padn` – `xtb.xdrv.xsl_e1b.well` | p+/n-well | `ja_e1b_mspb_d` | j12, j13, j14, j15 | 7.29 nA (`sf`) | 0.0365% | 0.669 V | 0.530 V |
+| `padp` – `xtb.xdrv.xsl_e0.well` | p+/n-well | `ja_e0_mspa_d` | j12, j13, j14, j15 | 7.29 nA (`sf`) | 0.0365% | 0.669 V | 0.530 V |
+| `padp` – `xtb.xdrv.xsl_e1a.well` | p+/n-well | `ja_e1a_mspa_d` | j12, j13, j14, j15 | 7.29 nA (`sf`) | 0.0365% | 0.669 V | 0.530 V |
+| `padp` – `xtb.xdrv.xsl_e1b.well` | p+/n-well | `ja_e1b_mspa_d` | j12, j13, j14, j15 | 7.29 nA (`sf`) | 0.0365% | 0.669 V | 0.530 V |
+| `xtb.xdrv.xsl_main.top` – `xtb.xdrv.xsl_main.xmpw` | p+/n-well | `ja_mpx_t_main` | j15, j24 | 6.87 nA (`sf`) | 0.0343% | 0.672 V | 0.532 V |
+| `xtb.xpre.in_3nma` – `vccd` | p+/n-well | `ja_pre_gna` | j26 | 3.33 nA (`sf`) | 0.0166% | 0.706 V | 0.566 V |
+| `xtb.xpre.in_3nmb` – `vccd` | p+/n-well | `ja_pre_gnb` | j26 | 3.33 nA (`sf`) | 0.0166% | 0.706 V | 0.566 V |
+| `xtb.xpre.in_3pma` – `vccd` | p+/n-well | `ja_pre_gpa` | j26 | 3.33 nA (`sf`) | 0.0166% | 0.706 V | 0.566 V |
+| `xtb.xpre.in_3pmb` – `vccd` | p+/n-well | `ja_pre_gpb` | j26 | 3.33 nA (`sf`) | 0.0166% | 0.706 V | 0.566 V |
+| `xtb.gna` – `xtb.xpre.pwn` | p+/n-well | `ja_ntg_nm_gna` | j15, j20 | 3.1 nA (`sf`) | 0.0155% | 0.709 V | 0.570 V |
+| `xtb.gnb` – `xtb.xpre.pwn` | p+/n-well | `ja_ntg_nm_gnb` | j15, j20 | 3.1 nA (`sf`) | 0.0155% | 0.709 V | 0.570 V |
+| `xtb.gpa` – `xtb.xpre.pwm` | p+/n-well | `ja_tg_m_gpa` | j15, j20 | 3.1 nA (`sf`) | 0.0155% | 0.709 V | 0.570 V |
+| `xtb.gpb` – `xtb.xpre.pwm` | p+/n-well | `ja_tg_m_gpb` | j15, j20 | 3.1 nA (`sf`) | 0.0155% | 0.709 V | 0.570 V |
+| `xtb.xna` – `xtb.xpre.pwx` | p+/n-well | `ja_ntg_nx_xna` | j15, j20 | 3.1 nA (`sf`) | 0.0155% | 0.709 V | 0.570 V |
+| `xtb.xnb` – `xtb.xpre.pwx` | p+/n-well | `ja_ntg_nx_xnb` | j15, j20 | 3.1 nA (`sf`) | 0.0155% | 0.709 V | 0.570 V |
+| `xtb.xpa` – `xtb.xpre.pwe` | p+/n-well | `ja_tg_e_xpa` | j15, j20 | 3.1 nA (`sf`) | 0.0155% | 0.709 V | 0.570 V |
+| `xtb.xpb` – `xtb.xpre.pwe` | p+/n-well | `ja_tg_e_xpb` | j15, j20 | 3.1 nA (`sf`) | 0.0155% | 0.709 V | 0.570 V |
+| `xtb.xpre.in_3nea` – `xtb.xpre.pwx` | p+/n-well | `ja_ntg_nx_nea` | j20 | 2.98 nA (`sf`) | 0.0149% | 0.711 V | 0.571 V |
+| `xtb.xpre.in_3neb` – `xtb.xpre.pwx` | p+/n-well | `ja_ntg_nx_neb` | j20 | 2.98 nA (`sf`) | 0.0149% | 0.711 V | 0.571 V |
+| `xtb.xpre.in_3nma` – `xtb.xpre.pwn` | p+/n-well | `ja_ntg_nm_nma` | j20 | 2.98 nA (`sf`) | 0.0149% | 0.711 V | 0.571 V |
+| `xtb.xpre.in_3nmb` – `xtb.xpre.pwn` | p+/n-well | `ja_ntg_nm_nmb` | j20 | 2.98 nA (`sf`) | 0.0149% | 0.711 V | 0.571 V |
+| `xtb.xpre.in_3pea` – `xtb.xpre.pwe` | p+/n-well | `ja_tg_e_pea` | j20 | 2.98 nA (`sf`) | 0.0149% | 0.711 V | 0.571 V |
+| `xtb.xpre.in_3peb` – `xtb.xpre.pwe` | p+/n-well | `ja_tg_e_peb` | j20 | 2.98 nA (`sf`) | 0.0149% | 0.711 V | 0.571 V |
+| `xtb.xpre.in_3pma` – `xtb.xpre.pwm` | p+/n-well | `ja_tg_m_pma` | j20 | 2.98 nA (`sf`) | 0.0149% | 0.711 V | 0.571 V |
+| `xtb.xpre.in_3pmb` – `xtb.xpre.pwm` | p+/n-well | `ja_tg_m_pmb` | j20 | 2.98 nA (`sf`) | 0.0149% | 0.711 V | 0.571 V |
+| `vddio` – `xtb.xdrv.xsl_e0.xmpw` | p+/n-well | `ja_mpx_v_e0` | j15, j17 | 2.07 nA (`sf`) | 0.0104% | 0.728 V | 0.588 V |
+| `vddio` – `xtb.xdrv.xsl_e1a.xmpw` | p+/n-well | `ja_mpx_v_e1a` | j15, j17 | 2.07 nA (`sf`) | 0.0104% | 0.728 V | 0.588 V |
+| `vddio` – `xtb.xdrv.xsl_e1b.xmpw` | p+/n-well | `ja_mpx_v_e1b` | j15, j17 | 2.07 nA (`sf`) | 0.0104% | 0.728 V | 0.588 V |
+| `xtb.gpa` – `xtb.xdrv.xsl_main.well` | p+/n-well | `ja_main_mgta_d` | j13 | 1.25 nA (`sf`) | 0.00627% | 0.752 V | 0.612 V |
+| `xtb.gpb` – `xtb.xdrv.xsl_main.well` | p+/n-well | `ja_main_mgtb_d` | j13 | 1.25 nA (`sf`) | 0.00627% | 0.752 V | 0.612 V |
+| `xtb.xpa` – `xtb.xdrv.xsl_e0.well` | p+/n-well | `ja_e0_mgta_d` | j13 | 1.25 nA (`sf`) | 0.00627% | 0.752 V | 0.612 V |
+| `xtb.xpa` – `xtb.xdrv.xsl_e1a.well` | p+/n-well | `ja_e1a_mgta_d` | j13 | 1.25 nA (`sf`) | 0.00627% | 0.752 V | 0.612 V |
+| `xtb.xpa` – `xtb.xdrv.xsl_e1b.well` | p+/n-well | `ja_e1b_mgta_d` | j13 | 1.25 nA (`sf`) | 0.00627% | 0.752 V | 0.612 V |
+| `xtb.xpb` – `xtb.xdrv.xsl_e0.well` | p+/n-well | `ja_e0_mgtb_d` | j13 | 1.25 nA (`sf`) | 0.00627% | 0.752 V | 0.612 V |
+| `xtb.xpb` – `xtb.xdrv.xsl_e1a.well` | p+/n-well | `ja_e1a_mgtb_d` | j13 | 1.25 nA (`sf`) | 0.00627% | 0.752 V | 0.612 V |
+| `xtb.xpb` – `xtb.xdrv.xsl_e1b.well` | p+/n-well | `ja_e1b_mgtb_d` | j13 | 1.25 nA (`sf`) | 0.00627% | 0.752 V | 0.612 V |
+| `xtb.xdrv.xsl_e0.bot` – `xtb.xdrv.xsl_e0.well` | p+/n-well | `ja_e0_mbta_d` | j12, j19 | 887 pA (`sf`) | 0.00443% | 0.768 V | 0.628 V |
+| `xtb.xdrv.xsl_e1a.bot` – `xtb.xdrv.xsl_e1a.well` | p+/n-well | `ja_e1a_mbta_d` | j12, j19 | 887 pA (`sf`) | 0.00443% | 0.768 V | 0.628 V |
+| `xtb.xdrv.xsl_e1b.bot` – `xtb.xdrv.xsl_e1b.well` | p+/n-well | `ja_e1b_mbta_d` | j12, j19 | 887 pA (`sf`) | 0.00443% | 0.768 V | 0.628 V |
+| `xtb.xdrv.xsl_main.bot` – `xtb.xdrv.xsl_main.well` | p+/n-well | `ja_main_mbta_d` | j12, j19 | 887 pA (`sf`) | 0.00443% | 0.768 V | 0.628 V |
+| `xtb.xdrv.xsl_e0.top` – `xtb.xdrv.xsl_e0.xmpw` | p+/n-well | `ja_mpx_t_e0` | j15, j22 | 726 pA (`sf`) | 0.00363% | 0.777 V | 0.637 V |
+| `xtb.xdrv.xsl_e1a.top` – `xtb.xdrv.xsl_e1a.xmpw` | p+/n-well | `ja_mpx_t_e1a` | j15, j22 | 726 pA (`sf`) | 0.00363% | 0.777 V | 0.637 V |
+| `xtb.xdrv.xsl_e1b.top` – `xtb.xdrv.xsl_e1b.xmpw` | p+/n-well | `ja_mpx_t_e1b` | j15, j22 | 726 pA (`sf`) | 0.00363% | 0.777 V | 0.637 V |
+| `xtb.gna` – `xtb.xdrv.xsl_main.well` | p+/n-well | `ja_main_mgna_d` | j19 | 332 pA (`sf`) | 0.00166% | 0.814 V | 0.674 V |
+| `xtb.gnb` – `xtb.xdrv.xsl_main.well` | p+/n-well | `ja_main_mgnb_d` | j19 | 332 pA (`sf`) | 0.00166% | 0.814 V | 0.674 V |
+| `xtb.xna` – `xtb.xdrv.xsl_e0.well` | p+/n-well | `ja_e0_mgna_d` | j19 | 332 pA (`sf`) | 0.00166% | 0.814 V | 0.674 V |
+| `xtb.xna` – `xtb.xdrv.xsl_e1a.well` | p+/n-well | `ja_e1a_mgna_d` | j19 | 332 pA (`sf`) | 0.00166% | 0.814 V | 0.674 V |
+| `xtb.xna` – `xtb.xdrv.xsl_e1b.well` | p+/n-well | `ja_e1b_mgna_d` | j19 | 332 pA (`sf`) | 0.00166% | 0.814 V | 0.674 V |
+| `xtb.xnb` – `xtb.xdrv.xsl_e0.well` | p+/n-well | `ja_e0_mgnb_d` | j19 | 332 pA (`sf`) | 0.00166% | 0.814 V | 0.674 V |
+| `xtb.xnb` – `xtb.xdrv.xsl_e1a.well` | p+/n-well | `ja_e1a_mgnb_d` | j19 | 332 pA (`sf`) | 0.00166% | 0.814 V | 0.674 V |
+| `xtb.xnb` – `xtb.xdrv.xsl_e1b.well` | p+/n-well | `ja_e1b_mgnb_d` | j19 | 332 pA (`sf`) | 0.00166% | 0.814 V | 0.674 V |
+| `vccd` – `xtb.xdrv.xsl_e0.well` | p+/n-well | `ja_e0_mwv_s` | j15 | 222 pA (`sf`) | 0.00111% | 0.834 V | 0.694 V |
+| `vccd` – `xtb.xdrv.xsl_e1a.well` | p+/n-well | `ja_e1a_mwv_s` | j15 | 222 pA (`sf`) | 0.00111% | 0.834 V | 0.694 V |
+| `vccd` – `xtb.xdrv.xsl_e1b.well` | p+/n-well | `ja_e1b_mwv_s` | j15 | 222 pA (`sf`) | 0.00111% | 0.834 V | 0.694 V |
+| `vccd` – `xtb.xdrv.xsl_main.well` | p+/n-well | `ja_main_mwv_s` | j15 | 222 pA (`sf`) | 0.00111% | 0.834 V | 0.694 V |
+| `vccd` – `xtb.xpre.pwe` | p+/n-well | `ja_pwe_vccd` | j15 | 222 pA (`sf`) | 0.00111% | 0.834 V | 0.694 V |
+| `vccd` – `xtb.xpre.pwm` | p+/n-well | `ja_pwm_vccd` | j15 | 222 pA (`sf`) | 0.00111% | 0.834 V | 0.694 V |
+| `vccd` – `xtb.xpre.pwn` | p+/n-well | `ja_pwn_vccd` | j15 | 222 pA (`sf`) | 0.00111% | 0.834 V | 0.694 V |
+| `vccd` – `xtb.xpre.pwx` | p+/n-well | `ja_pwx_vccd` | j15 | 222 pA (`sf`) | 0.00111% | 0.834 V | 0.694 V |
+| `xtb.xpre.gie` – `xtb.xpre.pwe` | p+/n-well | `ja_gie_pwe` | j15 | 111 pA (`sf`) | 0.000556% | 0.866 V | 0.726 V |
+| `xtb.xpre.gim` – `xtb.xpre.pwm` | p+/n-well | `ja_gim_pwm` | j15 | 111 pA (`sf`) | 0.000556% | 0.866 V | 0.726 V |
+| `xtb.xpre.gin` – `xtb.xpre.pwn` | p+/n-well | `ja_gin_pwn` | j15 | 111 pA (`sf`) | 0.000556% | 0.866 V | 0.726 V |
+| `xtb.xpre.gix` – `xtb.xpre.pwx` | p+/n-well | `ja_gix_pwx` | j15 | 111 pA (`sf`) | 0.000556% | 0.866 V | 0.726 V |
+
+Node-pair currents sum the member diffusions within each process corner and take the largest over the five corners; the corner is the one named in the table. Pair biases sum the members' single exponentials (fitted through 0.25 and 0.30 V) and take the lowest bias over the corners.
 
 exp(0.3 V / (n V_T)) at 125 °C by ideality: n+/p-substrate, n = 1.077: 3.35e+03, nfet_01v8 drain/source, n = 1.293: 866, p+/n-well, n = 1.363: 610, n = 1: 6.27e+03.
 
-On the single exponential through each junction's 0.3 V reading, the bias at which it carries the 20 µA budget is 0.382–0.868 V and the bias at which it carries 1 µA is 0.271–0.728 V. Junctions above 1 µA at 0.3 V: j4, j8; above the budget at 0.3 V: none.
+Per individual diffusion (not per node pair), on the single exponential through its 0.3 V reading, the bias at which it carries the 20 µA budget is 0.382–0.868 V and the bias at which it carries 1 µA is 0.271–0.728 V. Junctions above 1 µA at 0.3 V: j4, j8; above the budget at 0.3 V: none. Per node pair, with its members in parallel, 20 µA lies at 0.375–0.866 V and 1 µA at 0.262–0.726 V.
 
-Largest single junction at the limit: 2.19 µA (11% of the budget); largest node pair 2.7 µA (13.5%); sum over every modelled pair 11.7 µA (0.59 × the budget); pairs above the budget on their own: 0.
+Largest single junction at the limit: 2.19 µA (11% of the budget); largest node pair 2.72 µA (13.6%, `fs`); sum over every modelled pair 11.8 µA (0.59 × the budget, `ss`; `tt` 11.7 µA); pairs above the budget on their own: 0.
 <!-- p4a_isocurrent.py:end -->

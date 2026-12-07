@@ -19,9 +19,10 @@ Model of a DC path (DR-011 section 2):
 * pfet: the bulk is an n-well. Its junction to the p-substrate is not an
   element of the sky130 subcircuit, but it is a physical junction the bench
   grades (ja_<slice>_nwsub), so it is derived. nfet bulks are the substrate.
-* diode: anode to cathode. The pad diode's cathode is an n-well in the
-  grounded substrate; with its anode on VSSIO that n-well/p-substrate
-  junction is the same node pair as the diode's own, so one entry covers both.
+* diode: anode to cathode, one junction. The pad diode (`diode_pw2nd_11v0`)
+  is n+ diffusion in a p-well (libs.tech/magic/sky130A.tech), so its cathode
+  is an n+ region and the anode is the p-well; no second junction to the
+  substrate is derived.
 * resistor (res_high_po): a DC path between its two terminals. Its body pin
   carries only capacitors in the sky130 subcircuit, so it is no junction.
 * Rails and the bench's 0 V inputs are anchors: the pad potential cannot
@@ -257,11 +258,9 @@ def junctions_of(device):
         yield "d", SUBSTRATE, p["d"], CLASS_NSUB
         yield "s", SUBSTRATE, p["s"], CLASS_NSUB
     elif flavour == "diode":
-        # Row P4a (#211) classes the pad diode's n-side with the n+/p-substrate
-        # pairs, so both of its junctions carry that class.
+        # diode_pw2nd_11v0 is n+ in p-well: one junction, classed with the
+        # n+/p-substrate pairs by row P4a (#211).
         yield "a", p["a"], p["c"], CLASS_NSUB
-        if p["a"] != SUBSTRATE:
-            yield "c", SUBSTRATE, p["c"], CLASS_NSUB
 
 
 def dc_edges(device):

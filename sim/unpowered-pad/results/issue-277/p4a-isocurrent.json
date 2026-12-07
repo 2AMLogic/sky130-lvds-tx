@@ -2481,8 +2481,16 @@
         "j3",
         "j4"
       ],
-      "i_at_limit_125c": 2.7047728000000004e-06,
-      "i_at_limit_-40c": 7.004565e-12
+      "i_at_limit_125c": 2.717632e-06,
+      "binding_process_125c": "fs",
+      "i_at_limit_125c_tt": 2.7047728000000004e-06,
+      "i_at_limit_-40c": 7.004595e-12,
+      "binding_process_-40c": "fs",
+      "i_at_limit_-40c_tt": 7.004565e-12,
+      "v_at_budget_125c": 0.37474176528839676,
+      "v_at_budget_process_125c": "fs",
+      "v_at_1ua_125c": 0.262433917637672,
+      "v_at_1ua_process_125c": "fs"
     },
     {
       "anode": "vssio",
@@ -2495,8 +2503,16 @@
         "j3",
         "j4"
       ],
-      "i_at_limit_125c": 2.7047728000000004e-06,
-      "i_at_limit_-40c": 7.004565e-12
+      "i_at_limit_125c": 2.717632e-06,
+      "binding_process_125c": "fs",
+      "i_at_limit_125c_tt": 2.7047728000000004e-06,
+      "i_at_limit_-40c": 7.004595e-12,
+      "binding_process_-40c": "fs",
+      "i_at_limit_-40c_tt": 7.004565e-12,
+      "v_at_budget_125c": 0.37474176528839676,
+      "v_at_budget_process_125c": "fs",
+      "v_at_1ua_125c": 0.262433917637672,
+      "v_at_1ua_process_125c": "fs"
     },
     {
       "anode": "vssio",
@@ -2508,8 +2524,16 @@
         "j6",
         "j8"
       ],
-      "i_at_limit_125c": 1.6540654e-06,
-      "i_at_limit_-40c": 1.0347395e-11
+      "i_at_limit_125c": 1.6756797e-06,
+      "binding_process_125c": "fs",
+      "i_at_limit_125c_tt": 1.6540654e-06,
+      "i_at_limit_-40c": 1.0347506e-11,
+      "binding_process_-40c": "fs",
+      "i_at_limit_-40c_tt": 1.0347395e-11,
+      "v_at_budget_125c": 0.3947793210326068,
+      "v_at_budget_process_125c": "fs",
+      "v_at_1ua_125c": 0.28011800926568764,
+      "v_at_1ua_process_125c": "fs"
     },
     {
       "anode": "xtb.xdrv.xsl_main.top",
@@ -2520,8 +2544,16 @@
         "j12",
         "j23"
       ],
-      "i_at_limit_125c": 3.46940946e-07,
-      "i_at_limit_-40c": 7.264864e-12
+      "i_at_limit_125c": 3.71958384e-07,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 3.46940946e-07,
+      "i_at_limit_-40c": 7.264864e-12,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 7.264864e-12,
+      "v_at_budget_125c": 0.48582442952357396,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.3461201958953469,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "vssio",
@@ -2532,8 +2564,16 @@
         "j11",
         "j5"
       ],
-      "i_at_limit_125c": 2.404649e-07,
-      "i_at_limit_-40c": 6.1937e-13
+      "i_at_limit_125c": 2.411311e-07,
+      "binding_process_125c": "fs",
+      "i_at_limit_125c_tt": 2.404649e-07,
+      "i_at_limit_-40c": 6.19372e-13,
+      "binding_process_-40c": "fs",
+      "i_at_limit_-40c_tt": 6.1937e-13,
+      "v_at_budget_125c": 0.4677425770933694,
+      "v_at_budget_process_125c": "fs",
+      "v_at_1ua_125c": 0.3543316787697032,
+      "v_at_1ua_process_125c": "fs"
     },
     {
       "anode": "vssio",
@@ -2544,8 +2584,16 @@
         "j11",
         "j5"
       ],
-      "i_at_limit_125c": 2.404649e-07,
-      "i_at_limit_-40c": 6.1937e-13
+      "i_at_limit_125c": 2.411311e-07,
+      "binding_process_125c": "fs",
+      "i_at_limit_125c_tt": 2.404649e-07,
+      "i_at_limit_-40c": 6.19372e-13,
+      "binding_process_-40c": "fs",
+      "i_at_limit_-40c_tt": 6.1937e-13,
+      "v_at_budget_125c": 0.4677425770933694,
+      "v_at_budget_process_125c": "fs",
+      "v_at_1ua_125c": 0.3543316787697032,
+      "v_at_1ua_process_125c": "fs"
     },
     {
       "anode": "vssio",
@@ -2556,8 +2604,16 @@
         "j11",
         "j5"
       ],
-      "i_at_limit_125c": 2.404649e-07,
-      "i_at_limit_-40c": 6.1937e-13
+      "i_at_limit_125c": 2.411311e-07,
+      "binding_process_125c": "fs",
+      "i_at_limit_125c_tt": 2.404649e-07,
+      "i_at_limit_-40c": 6.19372e-13,
+      "binding_process_-40c": "fs",
+      "i_at_limit_-40c_tt": 6.1937e-13,
+      "v_at_budget_125c": 0.4677425770933694,
+      "v_at_budget_process_125c": "fs",
+      "v_at_1ua_125c": 0.3543316787697032,
+      "v_at_1ua_process_125c": "fs"
     },
     {
       "anode": "vssio",
@@ -2568,8 +2624,16 @@
         "j11",
         "j5"
       ],
-      "i_at_limit_125c": 2.404649e-07,
-      "i_at_limit_-40c": 6.1937e-13
+      "i_at_limit_125c": 2.411311e-07,
+      "binding_process_125c": "fs",
+      "i_at_limit_125c_tt": 2.404649e-07,
+      "i_at_limit_-40c": 6.19372e-13,
+      "binding_process_-40c": "fs",
+      "i_at_limit_-40c_tt": 6.1937e-13,
+      "v_at_budget_125c": 0.4677425770933694,
+      "v_at_budget_process_125c": "fs",
+      "v_at_1ua_125c": 0.3543316787697032,
+      "v_at_1ua_process_125c": "fs"
     },
     {
       "anode": "vssio",
@@ -2580,8 +2644,16 @@
         "j10",
         "j5"
       ],
-      "i_at_limit_125c": 1.9483417999999997e-07,
-      "i_at_limit_-40c": 6.069040000000001e-13
+      "i_at_limit_125c": 1.9550033e-07,
+      "binding_process_125c": "fs",
+      "i_at_limit_125c_tt": 1.9483417999999997e-07,
+      "i_at_limit_-40c": 6.07027e-13,
+      "binding_process_-40c": "fs",
+      "i_at_limit_-40c_tt": 6.069040000000001e-13,
+      "v_at_budget_125c": 0.471685340387083,
+      "v_at_budget_process_125c": "fs",
+      "v_at_1ua_125c": 0.3606144606074083,
+      "v_at_1ua_process_125c": "fs"
     },
     {
       "anode": "vssio",
@@ -2592,8 +2664,16 @@
         "j10",
         "j5"
       ],
-      "i_at_limit_125c": 1.9483417999999997e-07,
-      "i_at_limit_-40c": 6.069040000000001e-13
+      "i_at_limit_125c": 1.9550033e-07,
+      "binding_process_125c": "fs",
+      "i_at_limit_125c_tt": 1.9483417999999997e-07,
+      "i_at_limit_-40c": 6.07027e-13,
+      "binding_process_-40c": "fs",
+      "i_at_limit_-40c_tt": 6.069040000000001e-13,
+      "v_at_budget_125c": 0.471685340387083,
+      "v_at_budget_process_125c": "fs",
+      "v_at_1ua_125c": 0.3606144606074083,
+      "v_at_1ua_process_125c": "fs"
     },
     {
       "anode": "vssio",
@@ -2604,8 +2684,16 @@
         "j10",
         "j5"
       ],
-      "i_at_limit_125c": 1.9483417999999997e-07,
-      "i_at_limit_-40c": 6.069040000000001e-13
+      "i_at_limit_125c": 1.9550033e-07,
+      "binding_process_125c": "fs",
+      "i_at_limit_125c_tt": 1.9483417999999997e-07,
+      "i_at_limit_-40c": 6.07027e-13,
+      "binding_process_-40c": "fs",
+      "i_at_limit_-40c_tt": 6.069040000000001e-13,
+      "v_at_budget_125c": 0.471685340387083,
+      "v_at_budget_process_125c": "fs",
+      "v_at_1ua_125c": 0.3606144606074083,
+      "v_at_1ua_process_125c": "fs"
     },
     {
       "anode": "vssio",
@@ -2616,8 +2704,16 @@
         "j10",
         "j5"
       ],
-      "i_at_limit_125c": 1.9483417999999997e-07,
-      "i_at_limit_-40c": 6.069040000000001e-13
+      "i_at_limit_125c": 1.9550033e-07,
+      "binding_process_125c": "fs",
+      "i_at_limit_125c_tt": 1.9483417999999997e-07,
+      "i_at_limit_-40c": 6.07027e-13,
+      "binding_process_-40c": "fs",
+      "i_at_limit_-40c_tt": 6.069040000000001e-13,
+      "v_at_budget_125c": 0.471685340387083,
+      "v_at_budget_process_125c": "fs",
+      "v_at_1ua_125c": 0.3606144606074083,
+      "v_at_1ua_process_125c": "fs"
     },
     {
       "anode": "vssio",
@@ -2627,8 +2723,16 @@
       "geometries": [
         "j5"
       ],
-      "i_at_limit_125c": 1.87998e-07,
-      "i_at_limit_-40c": 3.04955e-13
+      "i_at_limit_125c": 1.88412e-07,
+      "binding_process_125c": "fs",
+      "i_at_limit_125c_tt": 1.87998e-07,
+      "i_at_limit_-40c": 3.04957e-13,
+      "binding_process_-40c": "fs",
+      "i_at_limit_-40c_tt": 3.04955e-13,
+      "v_at_budget_125c": 0.4723240684662965,
+      "v_at_budget_process_125c": "fs",
+      "v_at_1ua_125c": 0.36165897649212375,
+      "v_at_1ua_process_125c": "fs"
     },
     {
       "anode": "vssio",
@@ -2638,8 +2742,16 @@
       "geometries": [
         "j5"
       ],
-      "i_at_limit_125c": 1.87998e-07,
-      "i_at_limit_-40c": 3.04955e-13
+      "i_at_limit_125c": 1.88412e-07,
+      "binding_process_125c": "fs",
+      "i_at_limit_125c_tt": 1.87998e-07,
+      "i_at_limit_-40c": 3.04957e-13,
+      "binding_process_-40c": "fs",
+      "i_at_limit_-40c_tt": 3.04955e-13,
+      "v_at_budget_125c": 0.4723240684662965,
+      "v_at_budget_process_125c": "fs",
+      "v_at_1ua_125c": 0.36165897649212375,
+      "v_at_1ua_process_125c": "fs"
     },
     {
       "anode": "vssio",
@@ -2649,8 +2761,16 @@
       "geometries": [
         "j5"
       ],
-      "i_at_limit_125c": 1.87998e-07,
-      "i_at_limit_-40c": 3.04955e-13
+      "i_at_limit_125c": 1.88412e-07,
+      "binding_process_125c": "fs",
+      "i_at_limit_125c_tt": 1.87998e-07,
+      "i_at_limit_-40c": 3.04957e-13,
+      "binding_process_-40c": "fs",
+      "i_at_limit_-40c_tt": 3.04955e-13,
+      "v_at_budget_125c": 0.4723240684662965,
+      "v_at_budget_process_125c": "fs",
+      "v_at_1ua_125c": 0.36165897649212375,
+      "v_at_1ua_process_125c": "fs"
     },
     {
       "anode": "vssio",
@@ -2660,8 +2780,16 @@
       "geometries": [
         "j5"
       ],
-      "i_at_limit_125c": 1.87998e-07,
-      "i_at_limit_-40c": 3.04955e-13
+      "i_at_limit_125c": 1.88412e-07,
+      "binding_process_125c": "fs",
+      "i_at_limit_125c_tt": 1.87998e-07,
+      "i_at_limit_-40c": 3.04957e-13,
+      "binding_process_-40c": "fs",
+      "i_at_limit_-40c_tt": 3.04955e-13,
+      "v_at_budget_125c": 0.4723240684662965,
+      "v_at_budget_process_125c": "fs",
+      "v_at_1ua_125c": 0.36165897649212375,
+      "v_at_1ua_process_125c": "fs"
     },
     {
       "anode": "vssio",
@@ -2671,8 +2799,16 @@
       "geometries": [
         "j5"
       ],
-      "i_at_limit_125c": 1.87998e-07,
-      "i_at_limit_-40c": 3.04955e-13
+      "i_at_limit_125c": 1.88412e-07,
+      "binding_process_125c": "fs",
+      "i_at_limit_125c_tt": 1.87998e-07,
+      "i_at_limit_-40c": 3.04957e-13,
+      "binding_process_-40c": "fs",
+      "i_at_limit_-40c_tt": 3.04955e-13,
+      "v_at_budget_125c": 0.4723240684662965,
+      "v_at_budget_process_125c": "fs",
+      "v_at_1ua_125c": 0.36165897649212375,
+      "v_at_1ua_process_125c": "fs"
     },
     {
       "anode": "vssio",
@@ -2682,8 +2818,16 @@
       "geometries": [
         "j5"
       ],
-      "i_at_limit_125c": 1.87998e-07,
-      "i_at_limit_-40c": 3.04955e-13
+      "i_at_limit_125c": 1.88412e-07,
+      "binding_process_125c": "fs",
+      "i_at_limit_125c_tt": 1.87998e-07,
+      "i_at_limit_-40c": 3.04957e-13,
+      "binding_process_-40c": "fs",
+      "i_at_limit_-40c_tt": 3.04955e-13,
+      "v_at_budget_125c": 0.4723240684662965,
+      "v_at_budget_process_125c": "fs",
+      "v_at_1ua_125c": 0.36165897649212375,
+      "v_at_1ua_process_125c": "fs"
     },
     {
       "anode": "vssio",
@@ -2693,8 +2837,16 @@
       "geometries": [
         "j5"
       ],
-      "i_at_limit_125c": 1.87998e-07,
-      "i_at_limit_-40c": 3.04955e-13
+      "i_at_limit_125c": 1.88412e-07,
+      "binding_process_125c": "fs",
+      "i_at_limit_125c_tt": 1.87998e-07,
+      "i_at_limit_-40c": 3.04957e-13,
+      "binding_process_-40c": "fs",
+      "i_at_limit_-40c_tt": 3.04955e-13,
+      "v_at_budget_125c": 0.4723240684662965,
+      "v_at_budget_process_125c": "fs",
+      "v_at_1ua_125c": 0.36165897649212375,
+      "v_at_1ua_process_125c": "fs"
     },
     {
       "anode": "vssio",
@@ -2704,8 +2856,16 @@
       "geometries": [
         "j5"
       ],
-      "i_at_limit_125c": 1.87998e-07,
-      "i_at_limit_-40c": 3.04955e-13
+      "i_at_limit_125c": 1.88412e-07,
+      "binding_process_125c": "fs",
+      "i_at_limit_125c_tt": 1.87998e-07,
+      "i_at_limit_-40c": 3.04957e-13,
+      "binding_process_-40c": "fs",
+      "i_at_limit_-40c_tt": 3.04955e-13,
+      "v_at_budget_125c": 0.4723240684662965,
+      "v_at_budget_process_125c": "fs",
+      "v_at_1ua_125c": 0.36165897649212375,
+      "v_at_1ua_process_125c": "fs"
     },
     {
       "anode": "vssio",
@@ -2717,8 +2877,16 @@
         "j6",
         "j7"
       ],
-      "i_at_limit_125c": 1.621416e-07,
-      "i_at_limit_-40c": 1.211586e-12
+      "i_at_limit_125c": 1.644837e-07,
+      "binding_process_125c": "fs",
+      "i_at_limit_125c_tt": 1.621416e-07,
+      "i_at_limit_-40c": 1.211697e-12,
+      "binding_process_-40c": "fs",
+      "i_at_limit_-40c_tt": 1.211586e-12,
+      "v_at_budget_125c": 0.4822022929187264,
+      "v_at_budget_process_125c": "fs",
+      "v_at_1ua_125c": 0.36891114067559283,
+      "v_at_1ua_process_125c": "fs"
     },
     {
       "anode": "vssio",
@@ -2730,8 +2898,16 @@
         "j6",
         "j7"
       ],
-      "i_at_limit_125c": 1.621416e-07,
-      "i_at_limit_-40c": 1.211586e-12
+      "i_at_limit_125c": 1.644837e-07,
+      "binding_process_125c": "fs",
+      "i_at_limit_125c_tt": 1.621416e-07,
+      "i_at_limit_-40c": 1.211697e-12,
+      "binding_process_-40c": "fs",
+      "i_at_limit_-40c_tt": 1.211586e-12,
+      "v_at_budget_125c": 0.4822022929187264,
+      "v_at_budget_process_125c": "fs",
+      "v_at_1ua_125c": 0.36891114067559283,
+      "v_at_1ua_process_125c": "fs"
     },
     {
       "anode": "vssio",
@@ -2743,8 +2919,16 @@
         "j6",
         "j7"
       ],
-      "i_at_limit_125c": 1.621416e-07,
-      "i_at_limit_-40c": 1.211586e-12
+      "i_at_limit_125c": 1.644837e-07,
+      "binding_process_125c": "fs",
+      "i_at_limit_125c_tt": 1.621416e-07,
+      "i_at_limit_-40c": 1.211697e-12,
+      "binding_process_-40c": "fs",
+      "i_at_limit_-40c_tt": 1.211586e-12,
+      "v_at_budget_125c": 0.4822022929187264,
+      "v_at_budget_process_125c": "fs",
+      "v_at_1ua_125c": 0.36891114067559283,
+      "v_at_1ua_process_125c": "fs"
     },
     {
       "anode": "padn",
@@ -2757,8 +2941,16 @@
         "j15",
         "j16"
       ],
-      "i_at_limit_125c": 5.8118035999999996e-08,
-      "i_at_limit_-40c": 4.50417e-12
+      "i_at_limit_125c": 7.0637999e-08,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 5.8118035999999996e-08,
+      "i_at_limit_-40c": 4.51128e-12,
+      "binding_process_-40c": "fs",
+      "i_at_limit_-40c_tt": 4.50417e-12,
+      "v_at_budget_125c": 0.5633089473377109,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.42359688225566416,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "padp",
@@ -2771,8 +2963,16 @@
         "j15",
         "j16"
       ],
-      "i_at_limit_125c": 5.8118035999999996e-08,
-      "i_at_limit_-40c": 4.50417e-12
+      "i_at_limit_125c": 7.0637999e-08,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 5.8118035999999996e-08,
+      "i_at_limit_-40c": 4.51128e-12,
+      "binding_process_-40c": "fs",
+      "i_at_limit_-40c_tt": 4.50417e-12,
+      "v_at_budget_125c": 0.5633089473377109,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.42359688225566416,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.xdrv.xsl_e0.top",
@@ -2783,8 +2983,16 @@
         "j12",
         "j21"
       ],
-      "i_at_limit_125c": 3.1735546e-08,
-      "i_at_limit_-40c": 1.2048139999999999e-12
+      "i_at_limit_125c": 3.4016584e-08,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 3.1735546e-08,
+      "i_at_limit_-40c": 1.20659e-12,
+      "binding_process_-40c": "fs",
+      "i_at_limit_-40c_tt": 1.2048139999999999e-12,
+      "v_at_budget_125c": 0.5973768223547955,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.45766981249758554,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.xdrv.xsl_e1a.top",
@@ -2795,8 +3003,16 @@
         "j12",
         "j21"
       ],
-      "i_at_limit_125c": 3.1735546e-08,
-      "i_at_limit_-40c": 1.2048139999999999e-12
+      "i_at_limit_125c": 3.4016584e-08,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 3.1735546e-08,
+      "i_at_limit_-40c": 1.20659e-12,
+      "binding_process_-40c": "fs",
+      "i_at_limit_-40c_tt": 1.2048139999999999e-12,
+      "v_at_budget_125c": 0.5973768223547955,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.45766981249758554,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.xdrv.xsl_e1b.top",
@@ -2807,8 +3023,16 @@
         "j12",
         "j21"
       ],
-      "i_at_limit_125c": 3.1735546e-08,
-      "i_at_limit_-40c": 1.2048139999999999e-12
+      "i_at_limit_125c": 3.4016584e-08,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 3.1735546e-08,
+      "i_at_limit_-40c": 1.20659e-12,
+      "binding_process_-40c": "fs",
+      "i_at_limit_-40c_tt": 1.2048139999999999e-12,
+      "v_at_budget_125c": 0.5973768223547955,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.45766981249758554,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "vssio",
@@ -2818,8 +3042,16 @@
       "geometries": [
         "j6"
       ],
-      "i_at_limit_125c": 2.58988e-08,
-      "i_at_limit_-40c": 6.0063e-13
+      "i_at_limit_125c": 2.67274e-08,
+      "binding_process_125c": "fs",
+      "i_at_limit_125c_tt": 2.58988e-08,
+      "i_at_limit_-40c": 6.00852e-13,
+      "binding_process_-40c": "fs",
+      "i_at_limit_-40c_tt": 6.0063e-13,
+      "v_at_budget_125c": 0.5444564975378294,
+      "v_at_budget_process_125c": "fs",
+      "v_at_1ua_125c": 0.433796397850996,
+      "v_at_1ua_process_125c": "fs"
     },
     {
       "anode": "vssio",
@@ -2829,8 +3061,16 @@
       "geometries": [
         "j6"
       ],
-      "i_at_limit_125c": 2.58988e-08,
-      "i_at_limit_-40c": 6.0063e-13
+      "i_at_limit_125c": 2.67274e-08,
+      "binding_process_125c": "fs",
+      "i_at_limit_125c_tt": 2.58988e-08,
+      "i_at_limit_-40c": 6.00852e-13,
+      "binding_process_-40c": "fs",
+      "i_at_limit_-40c_tt": 6.0063e-13,
+      "v_at_budget_125c": 0.5444564975378294,
+      "v_at_budget_process_125c": "fs",
+      "v_at_1ua_125c": 0.433796397850996,
+      "v_at_1ua_process_125c": "fs"
     },
     {
       "anode": "vssio",
@@ -2840,8 +3080,16 @@
       "geometries": [
         "j6"
       ],
-      "i_at_limit_125c": 2.58988e-08,
-      "i_at_limit_-40c": 6.0063e-13
+      "i_at_limit_125c": 2.67274e-08,
+      "binding_process_125c": "fs",
+      "i_at_limit_125c_tt": 2.58988e-08,
+      "i_at_limit_-40c": 6.00852e-13,
+      "binding_process_-40c": "fs",
+      "i_at_limit_-40c_tt": 6.0063e-13,
+      "v_at_budget_125c": 0.5444564975378294,
+      "v_at_budget_process_125c": "fs",
+      "v_at_1ua_125c": 0.433796397850996,
+      "v_at_1ua_process_125c": "fs"
     },
     {
       "anode": "vssio",
@@ -2851,8 +3099,16 @@
       "geometries": [
         "j6"
       ],
-      "i_at_limit_125c": 2.58988e-08,
-      "i_at_limit_-40c": 6.0063e-13
+      "i_at_limit_125c": 2.67274e-08,
+      "binding_process_125c": "fs",
+      "i_at_limit_125c_tt": 2.58988e-08,
+      "i_at_limit_-40c": 6.00852e-13,
+      "binding_process_-40c": "fs",
+      "i_at_limit_-40c_tt": 6.0063e-13,
+      "v_at_budget_125c": 0.5444564975378294,
+      "v_at_budget_process_125c": "fs",
+      "v_at_1ua_125c": 0.433796397850996,
+      "v_at_1ua_process_125c": "fs"
     },
     {
       "anode": "vssio",
@@ -2862,8 +3118,16 @@
       "geometries": [
         "j9"
       ],
-      "i_at_limit_125c": 2.21637e-08,
-      "i_at_limit_-40c": 3.00468e-13
+      "i_at_limit_125c": 2.2578e-08,
+      "binding_process_125c": "fs",
+      "i_at_limit_125c_tt": 2.21637e-08,
+      "i_at_limit_-40c": 3.00478e-13,
+      "binding_process_-40c": "fs",
+      "i_at_limit_-40c_tt": 3.00468e-13,
+      "v_at_budget_125c": 0.5506862281014675,
+      "v_at_budget_process_125c": "fs",
+      "v_at_1ua_125c": 0.44002719273032165,
+      "v_at_1ua_process_125c": "fs"
     },
     {
       "anode": "vssio",
@@ -2873,8 +3137,16 @@
       "geometries": [
         "j9"
       ],
-      "i_at_limit_125c": 2.21637e-08,
-      "i_at_limit_-40c": 3.00468e-13
+      "i_at_limit_125c": 2.2578e-08,
+      "binding_process_125c": "fs",
+      "i_at_limit_125c_tt": 2.21637e-08,
+      "i_at_limit_-40c": 3.00478e-13,
+      "binding_process_-40c": "fs",
+      "i_at_limit_-40c_tt": 3.00468e-13,
+      "v_at_budget_125c": 0.5506862281014675,
+      "v_at_budget_process_125c": "fs",
+      "v_at_1ua_125c": 0.44002719273032165,
+      "v_at_1ua_process_125c": "fs"
     },
     {
       "anode": "vssio",
@@ -2884,8 +3156,16 @@
       "geometries": [
         "j9"
       ],
-      "i_at_limit_125c": 2.21637e-08,
-      "i_at_limit_-40c": 3.00468e-13
+      "i_at_limit_125c": 2.2578e-08,
+      "binding_process_125c": "fs",
+      "i_at_limit_125c_tt": 2.21637e-08,
+      "i_at_limit_-40c": 3.00478e-13,
+      "binding_process_-40c": "fs",
+      "i_at_limit_-40c_tt": 3.00468e-13,
+      "v_at_budget_125c": 0.5506862281014675,
+      "v_at_budget_process_125c": "fs",
+      "v_at_1ua_125c": 0.44002719273032165,
+      "v_at_1ua_process_125c": "fs"
     },
     {
       "anode": "vssio",
@@ -2895,8 +3175,16 @@
       "geometries": [
         "j9"
       ],
-      "i_at_limit_125c": 2.21637e-08,
-      "i_at_limit_-40c": 3.00468e-13
+      "i_at_limit_125c": 2.2578e-08,
+      "binding_process_125c": "fs",
+      "i_at_limit_125c_tt": 2.21637e-08,
+      "i_at_limit_-40c": 3.00478e-13,
+      "binding_process_-40c": "fs",
+      "i_at_limit_-40c_tt": 3.00468e-13,
+      "v_at_budget_125c": 0.5506862281014675,
+      "v_at_budget_process_125c": "fs",
+      "v_at_1ua_125c": 0.44002719273032165,
+      "v_at_1ua_process_125c": "fs"
     },
     {
       "anode": "vddio",
@@ -2907,8 +3195,16 @@
         "j15",
         "j18"
       ],
-      "i_at_limit_125c": 2.1591185e-08,
-      "i_at_limit_-40c": 3.625322e-12
+      "i_at_limit_125c": 2.1676592e-08,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 2.1591185e-08,
+      "i_at_limit_-40c": 3.625322e-12,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 3.625322e-12,
+      "v_at_budget_125c": 0.6184462356291576,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.47871516985118867,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.xpre.in_3nea",
@@ -2918,8 +3214,16 @@
       "geometries": [
         "j25"
       ],
-      "i_at_limit_125c": 7.02709e-09,
-      "i_at_limit_-40c": 3.01092e-13
+      "i_at_limit_125c": 7.3112e-09,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 7.02709e-09,
+      "i_at_limit_-40c": 3.01092e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 3.01092e-13,
+      "v_at_budget_125c": 0.6690768953131059,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.5293694943197851,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.xpre.in_3neb",
@@ -2929,8 +3233,16 @@
       "geometries": [
         "j25"
       ],
-      "i_at_limit_125c": 7.02709e-09,
-      "i_at_limit_-40c": 3.01092e-13
+      "i_at_limit_125c": 7.3112e-09,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 7.02709e-09,
+      "i_at_limit_-40c": 3.01092e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 3.01092e-13,
+      "v_at_budget_125c": 0.6690768953131059,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.5293694943197851,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.xpre.in_3pea",
@@ -2940,8 +3252,16 @@
       "geometries": [
         "j25"
       ],
-      "i_at_limit_125c": 7.02709e-09,
-      "i_at_limit_-40c": 3.01092e-13
+      "i_at_limit_125c": 7.3112e-09,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 7.02709e-09,
+      "i_at_limit_-40c": 3.01092e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 3.01092e-13,
+      "v_at_budget_125c": 0.6690768953131059,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.5293694943197851,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.xpre.in_3peb",
@@ -2951,20 +3271,16 @@
       "geometries": [
         "j25"
       ],
-      "i_at_limit_125c": 7.02709e-09,
-      "i_at_limit_-40c": 3.01092e-13
-    },
-    {
-      "anode": "xtb.xdrv.xsl_main.top",
-      "cathode": "xtb.xdrv.xsl_main.xmpw",
-      "class": "p+/n-well",
-      "probe": "ja_mpx_t_main",
-      "geometries": [
-        "j15",
-        "j24"
-      ],
-      "i_at_limit_125c": 6.783315e-09,
-      "i_at_limit_-40c": 3.625322e-12
+      "i_at_limit_125c": 7.3112e-09,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 7.02709e-09,
+      "i_at_limit_-40c": 3.01092e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 3.01092e-13,
+      "v_at_budget_125c": 0.6690768953131059,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.5293694943197851,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "padn",
@@ -2977,8 +3293,16 @@
         "j14",
         "j15"
       ],
-      "i_at_limit_125c": 6.143036e-09,
-      "i_at_limit_-40c": 1.5007979999999999e-12
+      "i_at_limit_125c": 7.294729e-09,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 6.143036e-09,
+      "i_at_limit_-40c": 1.501242e-12,
+      "binding_process_-40c": "fs",
+      "i_at_limit_-40c_tt": 1.5007979999999999e-12,
+      "v_at_budget_125c": 0.6692632825824198,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.5295253393322275,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "padn",
@@ -2991,8 +3315,16 @@
         "j14",
         "j15"
       ],
-      "i_at_limit_125c": 6.143036e-09,
-      "i_at_limit_-40c": 1.5007979999999999e-12
+      "i_at_limit_125c": 7.294729e-09,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 6.143036e-09,
+      "i_at_limit_-40c": 1.501242e-12,
+      "binding_process_-40c": "fs",
+      "i_at_limit_-40c_tt": 1.5007979999999999e-12,
+      "v_at_budget_125c": 0.6692632825824198,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.5295253393322275,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "padn",
@@ -3005,8 +3337,16 @@
         "j14",
         "j15"
       ],
-      "i_at_limit_125c": 6.143036e-09,
-      "i_at_limit_-40c": 1.5007979999999999e-12
+      "i_at_limit_125c": 7.294729e-09,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 6.143036e-09,
+      "i_at_limit_-40c": 1.501242e-12,
+      "binding_process_-40c": "fs",
+      "i_at_limit_-40c_tt": 1.5007979999999999e-12,
+      "v_at_budget_125c": 0.6692632825824198,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.5295253393322275,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "padp",
@@ -3019,8 +3359,16 @@
         "j14",
         "j15"
       ],
-      "i_at_limit_125c": 6.143036e-09,
-      "i_at_limit_-40c": 1.5007979999999999e-12
+      "i_at_limit_125c": 7.294729e-09,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 6.143036e-09,
+      "i_at_limit_-40c": 1.501242e-12,
+      "binding_process_-40c": "fs",
+      "i_at_limit_-40c_tt": 1.5007979999999999e-12,
+      "v_at_budget_125c": 0.6692632825824198,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.5295253393322275,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "padp",
@@ -3033,8 +3381,16 @@
         "j14",
         "j15"
       ],
-      "i_at_limit_125c": 6.143036e-09,
-      "i_at_limit_-40c": 1.5007979999999999e-12
+      "i_at_limit_125c": 7.294729e-09,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 6.143036e-09,
+      "i_at_limit_-40c": 1.501242e-12,
+      "binding_process_-40c": "fs",
+      "i_at_limit_-40c_tt": 1.5007979999999999e-12,
+      "v_at_budget_125c": 0.6692632825824198,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.5295253393322275,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "padp",
@@ -3047,8 +3403,112 @@
         "j14",
         "j15"
       ],
-      "i_at_limit_125c": 6.143036e-09,
-      "i_at_limit_-40c": 1.5007979999999999e-12
+      "i_at_limit_125c": 7.294729e-09,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 6.143036e-09,
+      "i_at_limit_-40c": 1.501242e-12,
+      "binding_process_-40c": "fs",
+      "i_at_limit_-40c_tt": 1.5007979999999999e-12,
+      "v_at_budget_125c": 0.6692632825824198,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.5295253393322275,
+      "v_at_1ua_process_125c": "sf"
+    },
+    {
+      "anode": "xtb.xdrv.xsl_main.top",
+      "cathode": "xtb.xdrv.xsl_main.xmpw",
+      "class": "p+/n-well",
+      "probe": "ja_mpx_t_main",
+      "geometries": [
+        "j15",
+        "j24"
+      ],
+      "i_at_limit_125c": 6.868792e-09,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 6.783315e-09,
+      "i_at_limit_-40c": 3.625322e-12,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 3.625322e-12,
+      "v_at_budget_125c": 0.6722263938724802,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.532429448066057,
+      "v_at_1ua_process_125c": "sf"
+    },
+    {
+      "anode": "xtb.xpre.in_3nma",
+      "cathode": "vccd",
+      "class": "p+/n-well",
+      "probe": "ja_pre_gna",
+      "geometries": [
+        "j26"
+      ],
+      "i_at_limit_125c": 3.32506e-09,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 2.75699e-09,
+      "i_at_limit_-40c": 3.03757e-13,
+      "binding_process_-40c": "sf",
+      "i_at_limit_-40c_tt": 2.98428e-13,
+      "v_at_budget_125c": 0.7058485409975848,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.5661319705876675,
+      "v_at_1ua_process_125c": "sf"
+    },
+    {
+      "anode": "xtb.xpre.in_3nmb",
+      "cathode": "vccd",
+      "class": "p+/n-well",
+      "probe": "ja_pre_gnb",
+      "geometries": [
+        "j26"
+      ],
+      "i_at_limit_125c": 3.32506e-09,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 2.75699e-09,
+      "i_at_limit_-40c": 3.03757e-13,
+      "binding_process_-40c": "sf",
+      "i_at_limit_-40c_tt": 2.98428e-13,
+      "v_at_budget_125c": 0.7058485409975848,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.5661319705876675,
+      "v_at_1ua_process_125c": "sf"
+    },
+    {
+      "anode": "xtb.xpre.in_3pma",
+      "cathode": "vccd",
+      "class": "p+/n-well",
+      "probe": "ja_pre_gpa",
+      "geometries": [
+        "j26"
+      ],
+      "i_at_limit_125c": 3.32506e-09,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 2.75699e-09,
+      "i_at_limit_-40c": 3.03757e-13,
+      "binding_process_-40c": "sf",
+      "i_at_limit_-40c_tt": 2.98428e-13,
+      "v_at_budget_125c": 0.7058485409975848,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.5661319705876675,
+      "v_at_1ua_process_125c": "sf"
+    },
+    {
+      "anode": "xtb.xpre.in_3pmb",
+      "cathode": "vccd",
+      "class": "p+/n-well",
+      "probe": "ja_pre_gpb",
+      "geometries": [
+        "j26"
+      ],
+      "i_at_limit_125c": 3.32506e-09,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 2.75699e-09,
+      "i_at_limit_-40c": 3.03757e-13,
+      "binding_process_-40c": "sf",
+      "i_at_limit_-40c_tt": 2.98428e-13,
+      "v_at_budget_125c": 0.7058485409975848,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.5661319705876675,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.gna",
@@ -3059,8 +3519,16 @@
         "j15",
         "j20"
       ],
-      "i_at_limit_125c": 3.087775e-09,
-      "i_at_limit_-40c": 6.01963e-13
+      "i_at_limit_125c": 3.095172e-09,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 3.087775e-09,
+      "i_at_limit_-40c": 6.01963e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 6.01963e-13,
+      "v_at_budget_125c": 0.7092442513073174,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.5695092966241757,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.gnb",
@@ -3071,8 +3539,16 @@
         "j15",
         "j20"
       ],
-      "i_at_limit_125c": 3.087775e-09,
-      "i_at_limit_-40c": 6.01963e-13
+      "i_at_limit_125c": 3.095172e-09,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 3.087775e-09,
+      "i_at_limit_-40c": 6.01963e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 6.01963e-13,
+      "v_at_budget_125c": 0.7092442513073174,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.5695092966241757,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.gpa",
@@ -3083,8 +3559,16 @@
         "j15",
         "j20"
       ],
-      "i_at_limit_125c": 3.087775e-09,
-      "i_at_limit_-40c": 6.01963e-13
+      "i_at_limit_125c": 3.095172e-09,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 3.087775e-09,
+      "i_at_limit_-40c": 6.01963e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 6.01963e-13,
+      "v_at_budget_125c": 0.7092442513073174,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.5695092966241757,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.gpb",
@@ -3095,8 +3579,16 @@
         "j15",
         "j20"
       ],
-      "i_at_limit_125c": 3.087775e-09,
-      "i_at_limit_-40c": 6.01963e-13
+      "i_at_limit_125c": 3.095172e-09,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 3.087775e-09,
+      "i_at_limit_-40c": 6.01963e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 6.01963e-13,
+      "v_at_budget_125c": 0.7092442513073174,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.5695092966241757,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.xna",
@@ -3107,8 +3599,16 @@
         "j15",
         "j20"
       ],
-      "i_at_limit_125c": 3.087775e-09,
-      "i_at_limit_-40c": 6.01963e-13
+      "i_at_limit_125c": 3.095172e-09,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 3.087775e-09,
+      "i_at_limit_-40c": 6.01963e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 6.01963e-13,
+      "v_at_budget_125c": 0.7092442513073174,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.5695092966241757,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.xnb",
@@ -3119,8 +3619,16 @@
         "j15",
         "j20"
       ],
-      "i_at_limit_125c": 3.087775e-09,
-      "i_at_limit_-40c": 6.01963e-13
+      "i_at_limit_125c": 3.095172e-09,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 3.087775e-09,
+      "i_at_limit_-40c": 6.01963e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 6.01963e-13,
+      "v_at_budget_125c": 0.7092442513073174,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.5695092966241757,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.xpa",
@@ -3131,8 +3639,16 @@
         "j15",
         "j20"
       ],
-      "i_at_limit_125c": 3.087775e-09,
-      "i_at_limit_-40c": 6.01963e-13
+      "i_at_limit_125c": 3.095172e-09,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 3.087775e-09,
+      "i_at_limit_-40c": 6.01963e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 6.01963e-13,
+      "v_at_budget_125c": 0.7092442513073174,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.5695092966241757,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.xpb",
@@ -3143,8 +3659,16 @@
         "j15",
         "j20"
       ],
-      "i_at_limit_125c": 3.087775e-09,
-      "i_at_limit_-40c": 6.01963e-13
+      "i_at_limit_125c": 3.095172e-09,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 3.087775e-09,
+      "i_at_limit_-40c": 6.01963e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 6.01963e-13,
+      "v_at_budget_125c": 0.7092442513073174,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.5695092966241757,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.xpre.in_3nea",
@@ -3154,8 +3678,16 @@
       "geometries": [
         "j20"
       ],
-      "i_at_limit_125c": 2.98029e-09,
-      "i_at_limit_-40c": 3.01981e-13
+      "i_at_limit_125c": 2.98398e-09,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 2.98029e-09,
+      "i_at_limit_-40c": 3.01981e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 3.01981e-13,
+      "v_at_budget_125c": 0.7109002925993921,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.5711823366023241,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.xpre.in_3neb",
@@ -3165,8 +3697,16 @@
       "geometries": [
         "j20"
       ],
-      "i_at_limit_125c": 2.98029e-09,
-      "i_at_limit_-40c": 3.01981e-13
+      "i_at_limit_125c": 2.98398e-09,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 2.98029e-09,
+      "i_at_limit_-40c": 3.01981e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 3.01981e-13,
+      "v_at_budget_125c": 0.7109002925993921,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.5711823366023241,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.xpre.in_3nma",
@@ -3176,8 +3716,16 @@
       "geometries": [
         "j20"
       ],
-      "i_at_limit_125c": 2.98029e-09,
-      "i_at_limit_-40c": 3.01981e-13
+      "i_at_limit_125c": 2.98398e-09,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 2.98029e-09,
+      "i_at_limit_-40c": 3.01981e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 3.01981e-13,
+      "v_at_budget_125c": 0.7109002925993921,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.5711823366023241,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.xpre.in_3nmb",
@@ -3187,8 +3735,16 @@
       "geometries": [
         "j20"
       ],
-      "i_at_limit_125c": 2.98029e-09,
-      "i_at_limit_-40c": 3.01981e-13
+      "i_at_limit_125c": 2.98398e-09,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 2.98029e-09,
+      "i_at_limit_-40c": 3.01981e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 3.01981e-13,
+      "v_at_budget_125c": 0.7109002925993921,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.5711823366023241,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.xpre.in_3pea",
@@ -3198,8 +3754,16 @@
       "geometries": [
         "j20"
       ],
-      "i_at_limit_125c": 2.98029e-09,
-      "i_at_limit_-40c": 3.01981e-13
+      "i_at_limit_125c": 2.98398e-09,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 2.98029e-09,
+      "i_at_limit_-40c": 3.01981e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 3.01981e-13,
+      "v_at_budget_125c": 0.7109002925993921,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.5711823366023241,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.xpre.in_3peb",
@@ -3209,8 +3773,16 @@
       "geometries": [
         "j20"
       ],
-      "i_at_limit_125c": 2.98029e-09,
-      "i_at_limit_-40c": 3.01981e-13
+      "i_at_limit_125c": 2.98398e-09,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 2.98029e-09,
+      "i_at_limit_-40c": 3.01981e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 3.01981e-13,
+      "v_at_budget_125c": 0.7109002925993921,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.5711823366023241,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.xpre.in_3pma",
@@ -3220,8 +3792,16 @@
       "geometries": [
         "j20"
       ],
-      "i_at_limit_125c": 2.98029e-09,
-      "i_at_limit_-40c": 3.01981e-13
+      "i_at_limit_125c": 2.98398e-09,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 2.98029e-09,
+      "i_at_limit_-40c": 3.01981e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 3.01981e-13,
+      "v_at_budget_125c": 0.7109002925993921,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.5711823366023241,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.xpre.in_3pmb",
@@ -3231,52 +3811,16 @@
       "geometries": [
         "j20"
       ],
-      "i_at_limit_125c": 2.98029e-09,
-      "i_at_limit_-40c": 3.01981e-13
-    },
-    {
-      "anode": "xtb.xpre.in_3nma",
-      "cathode": "vccd",
-      "class": "p+/n-well",
-      "probe": "ja_pre_gna",
-      "geometries": [
-        "j26"
-      ],
-      "i_at_limit_125c": 2.75699e-09,
-      "i_at_limit_-40c": 2.98428e-13
-    },
-    {
-      "anode": "xtb.xpre.in_3nmb",
-      "cathode": "vccd",
-      "class": "p+/n-well",
-      "probe": "ja_pre_gnb",
-      "geometries": [
-        "j26"
-      ],
-      "i_at_limit_125c": 2.75699e-09,
-      "i_at_limit_-40c": 2.98428e-13
-    },
-    {
-      "anode": "xtb.xpre.in_3pma",
-      "cathode": "vccd",
-      "class": "p+/n-well",
-      "probe": "ja_pre_gpa",
-      "geometries": [
-        "j26"
-      ],
-      "i_at_limit_125c": 2.75699e-09,
-      "i_at_limit_-40c": 2.98428e-13
-    },
-    {
-      "anode": "xtb.xpre.in_3pmb",
-      "cathode": "vccd",
-      "class": "p+/n-well",
-      "probe": "ja_pre_gpb",
-      "geometries": [
-        "j26"
-      ],
-      "i_at_limit_125c": 2.75699e-09,
-      "i_at_limit_-40c": 2.98428e-13
+      "i_at_limit_125c": 2.98398e-09,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 2.98029e-09,
+      "i_at_limit_-40c": 3.01981e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 3.01981e-13,
+      "v_at_budget_125c": 0.7109002925993921,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.5711823366023241,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "vddio",
@@ -3287,8 +3831,16 @@
         "j15",
         "j17"
       ],
-      "i_at_limit_125c": 2.060545e-09,
-      "i_at_limit_-40c": 6.01963e-13
+      "i_at_limit_125c": 2.0716820000000002e-09,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 2.060545e-09,
+      "i_at_limit_-40c": 6.01963e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 6.01963e-13,
+      "v_at_budget_125c": 0.728028762748212,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.5882751290876254,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "vddio",
@@ -3299,8 +3851,16 @@
         "j15",
         "j17"
       ],
-      "i_at_limit_125c": 2.060545e-09,
-      "i_at_limit_-40c": 6.01963e-13
+      "i_at_limit_125c": 2.0716820000000002e-09,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 2.060545e-09,
+      "i_at_limit_-40c": 6.01963e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 6.01963e-13,
+      "v_at_budget_125c": 0.728028762748212,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.5882751290876254,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "vddio",
@@ -3311,8 +3871,16 @@
         "j15",
         "j17"
       ],
-      "i_at_limit_125c": 2.060545e-09,
-      "i_at_limit_-40c": 6.01963e-13
+      "i_at_limit_125c": 2.0716820000000002e-09,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 2.060545e-09,
+      "i_at_limit_-40c": 6.01963e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 6.01963e-13,
+      "v_at_budget_125c": 0.728028762748212,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.5882751290876254,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.gpa",
@@ -3322,8 +3890,16 @@
       "geometries": [
         "j13"
       ],
-      "i_at_limit_125c": 1.24621e-09,
-      "i_at_limit_-40c": 6.00408e-13
+      "i_at_limit_125c": 1.253646e-09,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 1.24621e-09,
+      "i_at_limit_-40c": 6.00408e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 6.00408e-13,
+      "v_at_budget_125c": 0.7515748004035119,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.611785930709609,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.gpb",
@@ -3333,8 +3909,16 @@
       "geometries": [
         "j13"
       ],
-      "i_at_limit_125c": 1.24621e-09,
-      "i_at_limit_-40c": 6.00408e-13
+      "i_at_limit_125c": 1.253646e-09,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 1.24621e-09,
+      "i_at_limit_-40c": 6.00408e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 6.00408e-13,
+      "v_at_budget_125c": 0.7515748004035119,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.611785930709609,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.xpa",
@@ -3344,8 +3928,16 @@
       "geometries": [
         "j13"
       ],
-      "i_at_limit_125c": 1.24621e-09,
-      "i_at_limit_-40c": 6.00408e-13
+      "i_at_limit_125c": 1.253646e-09,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 1.24621e-09,
+      "i_at_limit_-40c": 6.00408e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 6.00408e-13,
+      "v_at_budget_125c": 0.7515748004035119,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.611785930709609,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.xpa",
@@ -3355,8 +3947,16 @@
       "geometries": [
         "j13"
       ],
-      "i_at_limit_125c": 1.24621e-09,
-      "i_at_limit_-40c": 6.00408e-13
+      "i_at_limit_125c": 1.253646e-09,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 1.24621e-09,
+      "i_at_limit_-40c": 6.00408e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 6.00408e-13,
+      "v_at_budget_125c": 0.7515748004035119,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.611785930709609,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.xpa",
@@ -3366,8 +3966,16 @@
       "geometries": [
         "j13"
       ],
-      "i_at_limit_125c": 1.24621e-09,
-      "i_at_limit_-40c": 6.00408e-13
+      "i_at_limit_125c": 1.253646e-09,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 1.24621e-09,
+      "i_at_limit_-40c": 6.00408e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 6.00408e-13,
+      "v_at_budget_125c": 0.7515748004035119,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.611785930709609,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.xpb",
@@ -3377,8 +3985,16 @@
       "geometries": [
         "j13"
       ],
-      "i_at_limit_125c": 1.24621e-09,
-      "i_at_limit_-40c": 6.00408e-13
+      "i_at_limit_125c": 1.253646e-09,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 1.24621e-09,
+      "i_at_limit_-40c": 6.00408e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 6.00408e-13,
+      "v_at_budget_125c": 0.7515748004035119,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.611785930709609,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.xpb",
@@ -3388,8 +4004,16 @@
       "geometries": [
         "j13"
       ],
-      "i_at_limit_125c": 1.24621e-09,
-      "i_at_limit_-40c": 6.00408e-13
+      "i_at_limit_125c": 1.253646e-09,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 1.24621e-09,
+      "i_at_limit_-40c": 6.00408e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 6.00408e-13,
+      "v_at_budget_125c": 0.7515748004035119,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.611785930709609,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.xpb",
@@ -3399,8 +4023,16 @@
       "geometries": [
         "j13"
       ],
-      "i_at_limit_125c": 1.24621e-09,
-      "i_at_limit_-40c": 6.00408e-13
+      "i_at_limit_125c": 1.253646e-09,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 1.24621e-09,
+      "i_at_limit_-40c": 6.00408e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 6.00408e-13,
+      "v_at_budget_125c": 0.7515748004035119,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.611785930709609,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.xdrv.xsl_e0.bot",
@@ -3411,8 +4043,16 @@
         "j12",
         "j19"
       ],
-      "i_at_limit_125c": 8.71872e-10,
-      "i_at_limit_-40c": 1.200372e-12
+      "i_at_limit_125c": 8.867359999999999e-10,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 8.71872e-10,
+      "i_at_limit_-40c": 1.200372e-12,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 1.200372e-12,
+      "v_at_budget_125c": 0.7682758955948172,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.6283251245329085,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.xdrv.xsl_e1a.bot",
@@ -3423,8 +4063,16 @@
         "j12",
         "j19"
       ],
-      "i_at_limit_125c": 8.71872e-10,
-      "i_at_limit_-40c": 1.200372e-12
+      "i_at_limit_125c": 8.867359999999999e-10,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 8.71872e-10,
+      "i_at_limit_-40c": 1.200372e-12,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 1.200372e-12,
+      "v_at_budget_125c": 0.7682758955948172,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.6283251245329085,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.xdrv.xsl_e1b.bot",
@@ -3435,8 +4083,16 @@
         "j12",
         "j19"
       ],
-      "i_at_limit_125c": 8.71872e-10,
-      "i_at_limit_-40c": 1.200372e-12
+      "i_at_limit_125c": 8.867359999999999e-10,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 8.71872e-10,
+      "i_at_limit_-40c": 1.200372e-12,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 1.200372e-12,
+      "v_at_budget_125c": 0.7682758955948172,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.6283251245329085,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.xdrv.xsl_main.bot",
@@ -3447,8 +4103,16 @@
         "j12",
         "j19"
       ],
-      "i_at_limit_125c": 8.71872e-10,
-      "i_at_limit_-40c": 1.200372e-12
+      "i_at_limit_125c": 8.867359999999999e-10,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 8.71872e-10,
+      "i_at_limit_-40c": 1.200372e-12,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 1.200372e-12,
+      "v_at_budget_125c": 0.7682758955948172,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.6283251245329085,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.xdrv.xsl_e0.top",
@@ -3459,8 +4123,16 @@
         "j15",
         "j22"
       ],
-      "i_at_limit_125c": 7.14381e-10,
-      "i_at_limit_-40c": 6.01963e-13
+      "i_at_limit_125c": 7.2552e-10,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 7.14381e-10,
+      "i_at_limit_-40c": 6.01963e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 6.01963e-13,
+      "v_at_budget_125c": 0.7773176228393148,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.63746428547566,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.xdrv.xsl_e1a.top",
@@ -3471,8 +4143,16 @@
         "j15",
         "j22"
       ],
-      "i_at_limit_125c": 7.14381e-10,
-      "i_at_limit_-40c": 6.01963e-13
+      "i_at_limit_125c": 7.2552e-10,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 7.14381e-10,
+      "i_at_limit_-40c": 6.01963e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 6.01963e-13,
+      "v_at_budget_125c": 0.7773176228393148,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.63746428547566,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.xdrv.xsl_e1b.top",
@@ -3483,8 +4163,16 @@
         "j15",
         "j22"
       ],
-      "i_at_limit_125c": 7.14381e-10,
-      "i_at_limit_-40c": 6.01963e-13
+      "i_at_limit_125c": 7.2552e-10,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 7.14381e-10,
+      "i_at_limit_-40c": 6.01963e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 6.01963e-13,
+      "v_at_budget_125c": 0.7773176228393148,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.63746428547566,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.gna",
@@ -3494,8 +4182,16 @@
       "geometries": [
         "j19"
       ],
-      "i_at_limit_125c": 3.28463e-10,
-      "i_at_limit_-40c": 3.00204e-13
+      "i_at_limit_125c": 3.32176e-10,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 3.28463e-10,
+      "i_at_limit_-40c": 3.00204e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 3.00204e-13,
+      "v_at_budget_125c": 0.8138399747572311,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.6739720811995167,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.gnb",
@@ -3505,8 +4201,16 @@
       "geometries": [
         "j19"
       ],
-      "i_at_limit_125c": 3.28463e-10,
-      "i_at_limit_-40c": 3.00204e-13
+      "i_at_limit_125c": 3.32176e-10,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 3.28463e-10,
+      "i_at_limit_-40c": 3.00204e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 3.00204e-13,
+      "v_at_budget_125c": 0.8138399747572311,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.6739720811995167,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.xna",
@@ -3516,8 +4220,16 @@
       "geometries": [
         "j19"
       ],
-      "i_at_limit_125c": 3.28463e-10,
-      "i_at_limit_-40c": 3.00204e-13
+      "i_at_limit_125c": 3.32176e-10,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 3.28463e-10,
+      "i_at_limit_-40c": 3.00204e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 3.00204e-13,
+      "v_at_budget_125c": 0.8138399747572311,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.6739720811995167,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.xna",
@@ -3527,8 +4239,16 @@
       "geometries": [
         "j19"
       ],
-      "i_at_limit_125c": 3.28463e-10,
-      "i_at_limit_-40c": 3.00204e-13
+      "i_at_limit_125c": 3.32176e-10,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 3.28463e-10,
+      "i_at_limit_-40c": 3.00204e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 3.00204e-13,
+      "v_at_budget_125c": 0.8138399747572311,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.6739720811995167,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.xna",
@@ -3538,8 +4258,16 @@
       "geometries": [
         "j19"
       ],
-      "i_at_limit_125c": 3.28463e-10,
-      "i_at_limit_-40c": 3.00204e-13
+      "i_at_limit_125c": 3.32176e-10,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 3.28463e-10,
+      "i_at_limit_-40c": 3.00204e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 3.00204e-13,
+      "v_at_budget_125c": 0.8138399747572311,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.6739720811995167,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.xnb",
@@ -3549,8 +4277,16 @@
       "geometries": [
         "j19"
       ],
-      "i_at_limit_125c": 3.28463e-10,
-      "i_at_limit_-40c": 3.00204e-13
+      "i_at_limit_125c": 3.32176e-10,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 3.28463e-10,
+      "i_at_limit_-40c": 3.00204e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 3.00204e-13,
+      "v_at_budget_125c": 0.8138399747572311,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.6739720811995167,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.xnb",
@@ -3560,8 +4296,16 @@
       "geometries": [
         "j19"
       ],
-      "i_at_limit_125c": 3.28463e-10,
-      "i_at_limit_-40c": 3.00204e-13
+      "i_at_limit_125c": 3.32176e-10,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 3.28463e-10,
+      "i_at_limit_-40c": 3.00204e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 3.00204e-13,
+      "v_at_budget_125c": 0.8138399747572311,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.6739720811995167,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.xnb",
@@ -3571,8 +4315,16 @@
       "geometries": [
         "j19"
       ],
-      "i_at_limit_125c": 3.28463e-10,
-      "i_at_limit_-40c": 3.00204e-13
+      "i_at_limit_125c": 3.32176e-10,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 3.28463e-10,
+      "i_at_limit_-40c": 3.00204e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 3.00204e-13,
+      "v_at_budget_125c": 0.8138399747572311,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.6739720811995167,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "vccd",
@@ -3582,8 +4334,16 @@
       "geometries": [
         "j15"
       ],
-      "i_at_limit_125c": 2.1497e-10,
-      "i_at_limit_-40c": 5.99964e-13
+      "i_at_limit_125c": 2.22384e-10,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 2.1497e-10,
+      "i_at_limit_-40c": 5.99964e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 5.99964e-13,
+      "v_at_budget_125c": 0.8338558108497178,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.6936513832806703,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "vccd",
@@ -3593,8 +4353,16 @@
       "geometries": [
         "j15"
       ],
-      "i_at_limit_125c": 2.1497e-10,
-      "i_at_limit_-40c": 5.99964e-13
+      "i_at_limit_125c": 2.22384e-10,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 2.1497e-10,
+      "i_at_limit_-40c": 5.99964e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 5.99964e-13,
+      "v_at_budget_125c": 0.8338558108497178,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.6936513832806703,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "vccd",
@@ -3604,8 +4372,16 @@
       "geometries": [
         "j15"
       ],
-      "i_at_limit_125c": 2.1497e-10,
-      "i_at_limit_-40c": 5.99964e-13
+      "i_at_limit_125c": 2.22384e-10,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 2.1497e-10,
+      "i_at_limit_-40c": 5.99964e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 5.99964e-13,
+      "v_at_budget_125c": 0.8338558108497178,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.6936513832806703,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "vccd",
@@ -3615,8 +4391,16 @@
       "geometries": [
         "j15"
       ],
-      "i_at_limit_125c": 2.1497e-10,
-      "i_at_limit_-40c": 5.99964e-13
+      "i_at_limit_125c": 2.22384e-10,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 2.1497e-10,
+      "i_at_limit_-40c": 5.99964e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 5.99964e-13,
+      "v_at_budget_125c": 0.8338558108497178,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.6936513832806703,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "vccd",
@@ -3626,8 +4410,16 @@
       "geometries": [
         "j15"
       ],
-      "i_at_limit_125c": 2.1497e-10,
-      "i_at_limit_-40c": 5.99964e-13
+      "i_at_limit_125c": 2.22384e-10,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 2.1497e-10,
+      "i_at_limit_-40c": 5.99964e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 5.99964e-13,
+      "v_at_budget_125c": 0.8338558108497178,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.6936513832806703,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "vccd",
@@ -3637,8 +4429,16 @@
       "geometries": [
         "j15"
       ],
-      "i_at_limit_125c": 2.1497e-10,
-      "i_at_limit_-40c": 5.99964e-13
+      "i_at_limit_125c": 2.22384e-10,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 2.1497e-10,
+      "i_at_limit_-40c": 5.99964e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 5.99964e-13,
+      "v_at_budget_125c": 0.8338558108497178,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.6936513832806703,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "vccd",
@@ -3648,8 +4448,16 @@
       "geometries": [
         "j15"
       ],
-      "i_at_limit_125c": 2.1497e-10,
-      "i_at_limit_-40c": 5.99964e-13
+      "i_at_limit_125c": 2.22384e-10,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 2.1497e-10,
+      "i_at_limit_-40c": 5.99964e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 5.99964e-13,
+      "v_at_budget_125c": 0.8338558108497178,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.6936513832806703,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "vccd",
@@ -3659,8 +4467,16 @@
       "geometries": [
         "j15"
       ],
-      "i_at_limit_125c": 2.1497e-10,
-      "i_at_limit_-40c": 5.99964e-13
+      "i_at_limit_125c": 2.22384e-10,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 2.1497e-10,
+      "i_at_limit_-40c": 5.99964e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 5.99964e-13,
+      "v_at_budget_125c": 0.8338558108497178,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.6936513832806703,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.xpre.gie",
@@ -3670,8 +4486,16 @@
       "geometries": [
         "j15"
       ],
-      "i_at_limit_125c": 1.07485e-10,
-      "i_at_limit_-40c": 2.99982e-13
+      "i_at_limit_125c": 1.11192e-10,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 1.07485e-10,
+      "i_at_limit_-40c": 2.99982e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 2.99982e-13,
+      "v_at_budget_125c": 0.8662960607777308,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.7260916332086835,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.xpre.gim",
@@ -3681,8 +4505,16 @@
       "geometries": [
         "j15"
       ],
-      "i_at_limit_125c": 1.07485e-10,
-      "i_at_limit_-40c": 2.99982e-13
+      "i_at_limit_125c": 1.11192e-10,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 1.07485e-10,
+      "i_at_limit_-40c": 2.99982e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 2.99982e-13,
+      "v_at_budget_125c": 0.8662960607777308,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.7260916332086835,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.xpre.gin",
@@ -3692,8 +4524,16 @@
       "geometries": [
         "j15"
       ],
-      "i_at_limit_125c": 1.07485e-10,
-      "i_at_limit_-40c": 2.99982e-13
+      "i_at_limit_125c": 1.11192e-10,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 1.07485e-10,
+      "i_at_limit_-40c": 2.99982e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 2.99982e-13,
+      "v_at_budget_125c": 0.8662960607777308,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.7260916332086835,
+      "v_at_1ua_process_125c": "sf"
     },
     {
       "anode": "xtb.xpre.gix",
@@ -3703,16 +4543,38 @@
       "geometries": [
         "j15"
       ],
-      "i_at_limit_125c": 1.07485e-10,
-      "i_at_limit_-40c": 2.99982e-13
+      "i_at_limit_125c": 1.11192e-10,
+      "binding_process_125c": "sf",
+      "i_at_limit_125c_tt": 1.07485e-10,
+      "i_at_limit_-40c": 2.99982e-13,
+      "binding_process_-40c": "ff",
+      "i_at_limit_-40c_tt": 2.99982e-13,
+      "v_at_budget_125c": 0.8662960607777308,
+      "v_at_budget_process_125c": "sf",
+      "v_at_1ua_125c": 0.7260916332086835,
+      "v_at_1ua_process_125c": "sf"
     }
   ],
   "unmodelled_junctions": 12,
   "summary": {
     "largest_single_junction_a": 2.19078e-06,
-    "largest_pair_a": 2.7047728000000004e-06,
-    "smallest_pair_a": 1.07485e-10,
-    "sum_over_pairs_a": 1.1725322682e-05,
+    "largest_pair_a": 2.717632e-06,
+    "largest_pair_binding_process": "fs",
+    "smallest_pair_a": 1.11192e-10,
+    "sum_over_pairs_a": 1.1820281325e-05,
+    "sum_over_pairs_binding_process": "ss",
+    "sum_over_pairs_by_process_a": {
+      "ff": 1.1636494617e-05,
+      "fs": 1.1744938415e-05,
+      "sf": 1.1725116674e-05,
+      "ss": 1.1820281325e-05,
+      "tt": 1.1725322682e-05
+    },
+    "sum_over_pairs_tt_a": 1.1725322682e-05,
+    "pair_v_at_budget_125c_min": 0.37474176528839676,
+    "pair_v_at_budget_125c_max": 0.8662960607777308,
+    "pair_v_at_1ua_125c_min": 0.262433917637672,
+    "pair_v_at_1ua_125c_max": 0.7260916332086835,
     "pairs_over_budget": 0,
     "modelled_pairs": 106,
     "unmodelled_pairs": 12,

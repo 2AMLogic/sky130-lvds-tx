@@ -2178,11 +2178,14 @@ largest reading at an open unit, which is a diagnostic and not a verdict.
 ideality factor (1.077, 1.293, 1.363), so 0.3 V is 3.4e3 × I_S, 880 × I_S
 and 620 × I_S respectively, not the 6.3e3 × I_S of unit ideality. At the
 limit the current per diffusion runs from 107 pA to 2.19 µA (the ESD
-clamp's drain), per node pair to 2.70 µA (`VSSIO–PADx`), and over all 106
-modelled junctions to 11.7 µA: no junction and no pair reaches row P4's
-20 µA at the limit, and all together come to 0.59 × it. On each junction's
-exponential 20 µA lies at 0.38–0.87 V and 1 µA at 0.27–0.73 V, so 0.3 V is
-tighter than a 20 µA-per-junction limit for every junction. `DR-012`
+clamp's drain, `tt`), per node pair, summed within each process corner and
+maximised over the five, to 2.72 µA (`VSSIO–PADx`, `fs`; 2.70 µA at `tt`),
+and over all 106 modelled pairs to 11.8 µA (`ss`; 11.7 µA at `tt`): no
+diffusion and no pair reaches row P4's 20 µA at the limit, and all together
+come to 0.59 × it. On each individual diffusion's exponential 20 µA lies at
+0.38–0.87 V and 1 µA at 0.27–0.73 V; on each node pair's (members summed)
+20 µA lies at 0.375–0.866 V and 1 µA at 0.262–0.726 V. So 0.3 V is tighter
+than a 20 µA limit for every diffusion and every pair. `DR-012`
 concludes the limit is justified at 125 °C as an iso-current bound and stays
 a screening threshold. At −40 °C every MOSFET junction reads 0.30 pA per
 instance, ngspice's gmin floor (gmin · 0.3 V), so the current there is below

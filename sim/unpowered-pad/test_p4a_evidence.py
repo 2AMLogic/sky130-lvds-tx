@@ -239,6 +239,45 @@ class IsoCurrentEvidenceTests(unittest.TestCase):
         self.assertEqual(s["geometries_over_1ua_at_limit"], ["j4", "j8"])
         self.assertEqual((s["modelled_pairs"], s["unmodelled_pairs"]), (106, 12))
 
+    def test_pair_bounds_sum_members_within_a_process_corner_then_take_the_maximum(
+        self,
+    ):
+        s = self.data["summary"]
+        pair = next(
+            j
+            for j in self.data["junctions"]
+            if (j["anode"], j["cathode"]) == ("vssio", "padp")
+        )
+        # Three j1 diffusions and one each of j2, j3, j4 share this pair (review at b7349a8).
+        self.assertEqual(pair["geometries"], ["j1", "j2", "j3", "j4"])
+        by_process = {
+            process: 3
+            * self.data["geometries"][0]["125c"]["by_process"][process]["i_at_limit"]
+            + sum(
+                self.data["geometries"][k]["125c"]["by_process"][process]["i_at_limit"]
+                for k in (1, 2, 3)
+            )
+            for process in ("ff", "fs", "sf", "ss", "tt")
+        }
+        self.assertAlmostEqual(
+            pair["i_at_limit_125c"], max(by_process.values()), delta=1e-15
+        )
+        self.assertEqual(pair["binding_process_125c"], "fs")
+        self.assertAlmostEqual(pair["i_at_limit_125c_tt"], 2.7047728e-6, delta=1e-12)
+        self.assertAlmostEqual(s["largest_pair_a"], 2.717632e-6, delta=1e-12)
+        self.assertEqual(s["sum_over_pairs_binding_process"], "ss")
+        self.assertAlmostEqual(s["sum_over_pairs_a"], 11.820281325e-6, delta=1e-12)
+        self.assertAlmostEqual(s["sum_over_pairs_tt_a"], 11.725322682e-6, delta=1e-12)
+
+    def test_a_shared_pair_reaches_the_iso_current_bias_below_its_largest_member(self):
+        s = self.data["summary"]
+        # Per diffusion the 1 uA bias is 0.271 V; a pair of parallel diffusions is lower,
+        # and the 0.27 V proposal is a per-diffusion bound only (DR-012).
+        self.assertGreater(s["v_at_1ua_125c_min"], 0.27)
+        self.assertLess(s["pair_v_at_1ua_125c_min"], 0.27)
+        self.assertLess(s["pair_v_at_budget_125c_min"], s["v_at_budget_125c_min"])
+        self.assertGreater(s["pair_v_at_budget_125c_min"], pi.LIMIT)
+
 
 if __name__ == "__main__":
     unittest.main()
