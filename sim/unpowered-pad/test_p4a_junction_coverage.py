@@ -58,9 +58,16 @@ def graded_pairs(request):
     for measurement in json.loads(request.read_text(encoding="utf-8"))["measurements"]:
         if measurement.get("spec_row") != "P4a":
             continue
-        if measurement.get("limits") != {"max": LIMIT} or measurement.get("unit") != "V":
-            raise AssertionError(f"{measurement['name']}: P4a cards grade a signed voltage at {LIMIT} V")
-        expression = re.search(r"\bMAX\s+(.*)$", measurement["spice"]).group(1).strip().lower()
+        if (
+            measurement.get("limits") != {"max": LIMIT}
+            or measurement.get("unit") != "V"
+        ):
+            raise AssertionError(
+                f"{measurement['name']}: P4a cards grade a signed voltage at {LIMIT} V"
+            )
+        expression = (
+            re.search(r"\bMAX\s+(.*)$", measurement["spice"]).group(1).strip().lower()
+        )
         expression = expression.replace(" ", "")
         if expression.startswith("par('"):
             expression = expression[5:-2]
@@ -68,7 +75,9 @@ def graded_pairs(request):
             expression = nodes[expression[2:-1]]
         match = DIFFERENCE.match(expression)
         if not match:
-            raise AssertionError(f"{measurement['name']}: {expression!r} is not one anode minus one cathode")
+            raise AssertionError(
+                f"{measurement['name']}: {expression!r} is not one anode minus one cathode"
+            )
         pairs.append((measurement["name"], match.group(1), match.group(2)))
     return pairs
 
@@ -95,7 +104,9 @@ XWELLTOP WELL WELL VCCD WELL sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=0.5
 """
 
     def setUp(self):
-        self.result = dj.derive(self.write(self.NETLIST), top="top", dut="u", seeds=("padp",))
+        self.result = dj.derive(
+            self.write(self.NETLIST), top="top", dut="u", seeds=("padp",)
+        )
 
     @staticmethod
     def write(text):
@@ -110,8 +121,14 @@ XWELLTOP WELL WELL VCCD WELL sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=0.5
         self.assertEqual(subckts["top"].instances[0].params["as"], "0.522")
 
     def test_flatten_names_nodes_as_the_bench_does(self):
-        devices = {d.path: d for d in dj.flatten(dj.parse_netlist(self.NETLIST), top="top", dut="u")}
-        self.assertEqual(devices["u.xmsna"].pins, {"d": "padp", "g": "u.gna", "s": "u.bot", "b": "vssio"})
+        devices = {
+            d.path: d
+            for d in dj.flatten(dj.parse_netlist(self.NETLIST), top="top", dut="u")
+        }
+        self.assertEqual(
+            devices["u.xmsna"].pins,
+            {"d": "padp", "g": "u.gna", "s": "u.bot", "b": "vssio"},
+        )
         self.assertEqual(devices["u.xd1"].pins, {"a": "vssio", "c": "padp"})
         self.assertEqual(devices["u.xwelltop"].flavour, "pfet")
 
@@ -119,11 +136,16 @@ XWELLTOP WELL WELL VCCD WELL sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=0.5
         # PADP -> XMSNA channel -> BOT; PADP -> XMSPA channel -> TOP; PADP -> XRS1 -> VCMS;
         # WELL -> XWELLTOP channel -> VCCD. VCCD and VSSIO are reached but not crossed, so
         # DEEPA/DEEPB/DEEP and everything behind them stay unreachable.
-        self.assertEqual(self.result["reachable_nodes"], ["padp", "u.bot", "u.top", "u.vcms", "u.well"])
+        self.assertEqual(
+            self.result["reachable_nodes"],
+            ["padp", "u.bot", "u.top", "u.vcms", "u.well"],
+        )
         self.assertEqual(self.result["reached_anchors"], ["vccd", "vssio"])
 
     def test_junction_classes_and_the_zero_by_construction_kinds(self):
-        pairs = {(j["anode"], j["cathode"]): j["class"] for j in self.result["junctions"]}
+        pairs = {
+            (j["anode"], j["cathode"]): j["class"] for j in self.result["junctions"]
+        }
         self.assertEqual(
             pairs,
             {
@@ -136,7 +158,9 @@ XWELLTOP WELL WELL VCCD WELL sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=0.5
             },
         )
         # XWELLTOP has its drain on its own well: reachable, zero by construction, no probe.
-        self.assertEqual(self.result["degenerate_junctions"], [("u.xwelltop", "d", "u.well")])
+        self.assertEqual(
+            self.result["degenerate_junctions"], [("u.xwelltop", "d", "u.well")]
+        )
         # XMPU's source, XMPU's well, XMN0 and XCORE's source sit between two anchors.
         self.assertEqual(
             sorted(self.result["anchored_junctions"]),
@@ -150,16 +174,25 @@ XWELLTOP WELL WELL VCCD WELL sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=0.5
                 ]
             ),
         )
-        self.assertEqual(self.result["unreachable_device_list"], ["u.xcore", "u.xmn0", "u.xmpu"])
+        self.assertEqual(
+            self.result["unreachable_device_list"], ["u.xcore", "u.xmn0", "u.xmpu"]
+        )
 
     def test_pad_diode_anode_off_the_substrate_adds_its_well_junction(self):
         netlist = self.NETLIST.replace("XD1 VSSIO PADP", "XD1 BOT PADP")
-        pairs = {(j["anode"], j["cathode"]) for j in dj.derive(self.write(netlist), top="top", dut="u", seeds=("padp",))["junctions"]}
+        pairs = {
+            (j["anode"], j["cathode"])
+            for j in dj.derive(
+                self.write(netlist), top="top", dut="u", seeds=("padp",)
+            )["junctions"]
+        }
         self.assertIn(("u.bot", "padp"), pairs)
         self.assertIn(("vssio", "padp"), pairs)
 
     def test_an_nfet_bulk_off_the_substrate_is_refused(self):
-        netlist = self.NETLIST.replace("XCORE DEEP CLK VSSIO VSSIO", "XCORE VSSIO CLK DEEP U.BOT")
+        netlist = self.NETLIST.replace(
+            "XCORE DEEP CLK VSSIO VSSIO", "XCORE VSSIO CLK DEEP U.BOT"
+        )
         with self.assertRaisesRegex(ValueError, "not the substrate"):
             dj.derive(self.write(netlist), top="top", dut="u", seeds=("padp",))
 
@@ -186,13 +219,20 @@ class ReachableJunctionListTests(unittest.TestCase):
         self.assertEqual(len(result["anchored_junctions"]), 174)
 
     def test_every_junction_has_a_unique_probe_name(self):
-        names = [dj.probe_name(j["anode"], j["cathode"]) for j in dj.derive()["junctions"]]
+        names = [
+            dj.probe_name(j["anode"], j["cathode"]) for j in dj.derive()["junctions"]
+        ]
         self.assertEqual(len(names), len(set(names)))
 
     def test_probe_names_follow_one_scheme(self):
-        self.assertEqual(dj.probe_name("xtb.xpre.in_3pma", "xtb.xpre.pwm"), "ja_tg_m_pma")
+        self.assertEqual(
+            dj.probe_name("xtb.xpre.in_3pma", "xtb.xpre.pwm"), "ja_tg_m_pma"
+        )
         self.assertEqual(dj.probe_name("vssio", "xtb.xpre.in_3nma"), "ja_ntgn_nm_nma")
-        self.assertEqual(dj.probe_name("xtb.xdrv.xsl_e1b.top", "xtb.xdrv.xsl_e1b.xmpw"), "ja_mpx_t_e1b")
+        self.assertEqual(
+            dj.probe_name("xtb.xdrv.xsl_e1b.top", "xtb.xdrv.xsl_e1b.xmpw"),
+            "ja_mpx_t_e1b",
+        )
         self.assertEqual(dj.probe_name("vssio", "xtb.xdrv.xsl_main.nbr"), "ja_main_nbr")
         self.assertEqual(dj.probe_name("vccd", "xtb.xpre.pwx"), "ja_pwx_vccd")
         self.assertEqual(dj.probe_name("xtb.xpre.gie", "xtb.xpre.pwe"), "ja_gie_pwe")
@@ -201,14 +241,24 @@ class ReachableJunctionListTests(unittest.TestCase):
 
 
 class DecisionRecordTests(unittest.TestCase):
-    DR011 = HERE.parent.parent / "spec" / "decision-records" / "DR-011-p4a-enumerated-junctions.md"
+    DR011 = (
+        HERE.parent.parent
+        / "spec"
+        / "decision-records"
+        / "DR-011-p4a-enumerated-junctions.md"
+    )
 
     def test_dr011_appendix_is_the_derivation(self):
         text = self.DR011.read_text(encoding="utf-8")
-        begin, end = "<!-- derive_junctions.py:begin -->\n", "<!-- derive_junctions.py:end -->"
+        begin, end = (
+            "<!-- derive_junctions.py:begin -->\n",
+            "<!-- derive_junctions.py:end -->",
+        )
         self.assertEqual(text.count(begin), 1)
         self.assertEqual(text.count(end), 1)
-        self.assertEqual(text.split(begin)[1].split(end)[0], dj.render_markdown(dj.derive()) + "\n")
+        self.assertEqual(
+            text.split(begin)[1].split(end)[0], dj.render_markdown(dj.derive()) + "\n"
+        )
 
 
 class ProbeCoverageTests(unittest.TestCase):
@@ -218,45 +268,81 @@ class ProbeCoverageTests(unittest.TestCase):
             with self.subTest(request=request.name):
                 pairs = graded_pairs(request)
                 probed = {(anode, cathode) for _, anode, cathode in pairs}
-                self.assertEqual(probed - derived, set(), "graded P4a cards on junctions that are not reachable")
-                self.assertEqual(derived - probed, set(), "reachable junctions without a per-pair graded probe")
+                self.assertEqual(
+                    probed - derived,
+                    set(),
+                    "graded P4a cards on junctions that are not reachable",
+                )
+                self.assertEqual(
+                    derived - probed,
+                    set(),
+                    "reachable junctions without a per-pair graded probe",
+                )
 
     def test_the_scheme_name_of_every_junction_is_its_graded_card(self):
         for request in REQUESTS:
-            cards = {name: (anode, cathode) for name, anode, cathode in graded_pairs(request)}
+            cards = {
+                name: (anode, cathode) for name, anode, cathode in graded_pairs(request)
+            }
             for junction in dj.derive()["junctions"]:
                 pair = (junction["anode"], junction["cathode"])
-                self.assertEqual(cards.get(dj.probe_name(*pair)), pair, f"{request.name}: {pair}")
+                self.assertEqual(
+                    cards.get(dj.probe_name(*pair)), pair, f"{request.name}: {pair}"
+                )
 
     def test_both_requests_grade_the_same_p4a_set(self):
         sets = []
         for request in REQUESTS:
-            sets.append({(name, anode, cathode) for name, anode, cathode in graded_pairs(request)})
+            sets.append(
+                {
+                    (name, anode, cathode)
+                    for name, anode, cathode in graded_pairs(request)
+                }
+            )
         self.assertEqual(sets[0], sets[1])
 
     def test_pooled_probes_are_ungarded_diagnostics_not_grades(self):
         for request in REQUESTS:
-            measurements = {m["name"]: m for m in json.loads(request.read_text(encoding="utf-8"))["measurements"]}
+            measurements = {
+                m["name"]: m
+                for m in json.loads(request.read_text(encoding="utf-8"))["measurements"]
+            }
             for name in POOLED_DIAGNOSTICS:
-                self.assertIn(name, measurements, f"{request.name}: {name} should stay as a diagnostic")
+                self.assertIn(
+                    name,
+                    measurements,
+                    f"{request.name}: {name} should stay as a diagnostic",
+                )
                 self.assertNotIn("limits", measurements[name])
                 self.assertNotIn("spec_row", measurements[name])
 
     def test_par_cards_stay_under_ngspice_s_per_file_cap(self):
         for request in REQUESTS:
-            cards = sum(1 for m in json.loads(request.read_text(encoding="utf-8"))["measurements"] if "par(" in m["spice"])
+            cards = sum(
+                1
+                for m in json.loads(request.read_text(encoding="utf-8"))["measurements"]
+                if "par(" in m["spice"]
+            )
             self.assertLessEqual(cards, 99)
 
     def test_only_the_dc_benches_include_the_junction_observers(self):
         for name in DC_BENCHES:
             text = (HERE / name).read_text(encoding="utf-8")
-            self.assertIn(f".include {SHARED_CORE}\n.include {OBSERVER_FILE}\n", text, name)
+            self.assertIn(
+                f".include {SHARED_CORE}\n.include {OBSERVER_FILE}\n", text, name
+            )
         ramp = (HERE / RAMP_BENCH).read_text(encoding="utf-8")
         self.assertIn(f".include {SHARED_CORE}\n", ramp)
         self.assertNotIn(OBSERVER_FILE, ramp)
         core = (HERE / SHARED_CORE).read_text(encoding="utf-8")
         self.assertNotIn("BJA_", core)
-        per_junction = [line for line in dj.logical_lines((HERE / OBSERVER_FILE).read_text(encoding="utf-8")) if line.startswith("BJA_")]
+        per_junction = [
+            line
+            for line in dj.logical_lines(
+                (HERE / OBSERVER_FILE).read_text(encoding="utf-8")
+            )
+            if line.startswith("BJA_")
+        ]
         self.assertEqual(len(per_junction), 64)
 
 

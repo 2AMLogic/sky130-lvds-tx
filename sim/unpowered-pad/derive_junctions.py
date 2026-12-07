@@ -146,7 +146,9 @@ class Device:
 def parse_netlist(text):
     """Return {name: Subckt} for every .subckt in the netlist text."""
     lines = logical_lines(text)
-    defined = {line.split()[1].lower() for line in lines if line.lower().startswith(".subckt")}
+    defined = {
+        line.split()[1].lower() for line in lines if line.lower().startswith(".subckt")
+    }
     subckts = {}
     current = None
     for line in lines:
@@ -164,8 +166,13 @@ def parse_netlist(text):
         elif current is not None and head.startswith("x"):
             # A PDK model token wins over a subcircuit name: nets and subcircuit
             # names are separate namespaces, so a net may be named like one.
-            pdk_at = next((i for i, t in enumerate(tokens[1:], 1) if PDK_MODEL.match(t.lower())), None)
-            sub_at = next((i for i, t in enumerate(tokens[1:], 1) if t.lower() in defined), None)
+            pdk_at = next(
+                (i for i, t in enumerate(tokens[1:], 1) if PDK_MODEL.match(t.lower())),
+                None,
+            )
+            sub_at = next(
+                (i for i, t in enumerate(tokens[1:], 1) if t.lower() in defined), None
+            )
             model_at = pdk_at if pdk_at is not None else sub_at
             if model_at is None:
                 raise ValueError(f"{tokens[0]}: no subcircuit or PDK model name")
@@ -182,7 +189,9 @@ def parse_netlist(text):
 
 def substitute(value, scope):
     """Resolve {NAME} references in an instance parameter against the scope."""
-    return PARAM_REF.sub(lambda m: str(scope.get(m.group(1).lower(), m.group(0))), value)
+    return PARAM_REF.sub(
+        lambda m: str(scope.get(m.group(1).lower(), m.group(0))), value
+    )
 
 
 def flatten(subckts, top=TOP, dut=DUT):
@@ -198,20 +207,34 @@ def flatten(subckts, top=TOP, dut=DUT):
         for inst in sub.instances:
             if inst.model in subckts:
                 child = subckts[inst.model]
-                child_node_map = {port: node_map.get(node, prefix + node) for port, node in zip(child.ports, inst.nodes)}
+                child_node_map = {
+                    port: node_map.get(node, prefix + node)
+                    for port, node in zip(child.ports, inst.nodes)
+                }
                 child_scope = {k: substitute(v, scope) for k, v in child.params.items()}
-                child_scope.update({k: substitute(v, scope) for k, v in inst.params.items()})
+                child_scope.update(
+                    {k: substitute(v, scope) for k, v in inst.params.items()}
+                )
                 expand(child, child_node_map, child_scope, prefix + inst.name + ".")
             else:
                 pins = PIN_ORDER[flavour_of(inst.model)]
                 if len(inst.nodes) != len(pins):
-                    raise ValueError(f"{prefix}{inst.name}: {len(inst.nodes)} nodes for a {inst.model}")
-                pins_map = {pin: node_map.get(node, prefix + node) for pin, node in zip(pins, inst.nodes)}
-                params = OrderedDict((k, substitute(v, scope)) for k, v in inst.params.items())
+                    raise ValueError(
+                        f"{prefix}{inst.name}: {len(inst.nodes)} nodes for a {inst.model}"
+                    )
+                pins_map = {
+                    pin: node_map.get(node, prefix + node)
+                    for pin, node in zip(pins, inst.nodes)
+                }
+                params = OrderedDict(
+                    (k, substitute(v, scope)) for k, v in inst.params.items()
+                )
                 devices.append(Device(prefix + inst.name, inst.model, pins_map, params))
 
     top_sub = subckts[top]
-    expand(top_sub, {port: port for port in top_sub.ports}, dict(top_sub.params), dut + ".")
+    expand(
+        top_sub, {port: port for port in top_sub.ports}, dict(top_sub.params), dut + "."
+    )
     return devices
 
 
@@ -307,7 +330,10 @@ def derive(netlist=NETLIST, top=TOP, dut=DUT, seeds=PADS, anchors=ANCHORS):
             if anode not in movable and cathode not in movable:
                 continue
             key = (anode, cathode)
-            entry = junctions.setdefault(key, {"anode": anode, "cathode": cathode, "class": jclass, "members": []})
+            entry = junctions.setdefault(
+                key,
+                {"anode": anode, "cathode": cathode, "class": jclass, "members": []},
+            )
             if entry["class"] != jclass:
                 raise ValueError(f"{key}: class {jclass} differs from {entry['class']}")
             entry["members"].append([device.path, terminal])
@@ -335,7 +361,11 @@ def derive(netlist=NETLIST, top=TOP, dut=DUT, seeds=PADS, anchors=ANCHORS):
                 "junctions",
                 sorted(
                     junctions.values(),
-                    key=lambda j: (j["class"], node_order(j["anode"]), node_order(j["cathode"])),
+                    key=lambda j: (
+                        j["class"],
+                        node_order(j["anode"]),
+                        node_order(j["cathode"]),
+                    ),
                 ),
             ),
             ("degenerate_junctions", sorted(degenerate)),
@@ -373,13 +403,45 @@ SLICE_GATES = {
 # The predriver's four isolation groups: outer gate nets, inner nodes, the
 # floating well, the gate-driver output, and the probe-name tag of each node.
 TG_GROUPS = {
-    "m": {"gates": ("gpa", "gpb"), "inner": ("in_3pma", "in_3pmb"), "well": "pwm", "gate": "gim", "prefix": "tg"},
-    "e": {"gates": ("xpa", "xpb"), "inner": ("in_3pea", "in_3peb"), "well": "pwe", "gate": "gie", "prefix": "tg"},
-    "nm": {"gates": ("gna", "gnb"), "inner": ("in_3nma", "in_3nmb"), "well": "pwn", "gate": "gin", "prefix": "ntg"},
-    "nx": {"gates": ("xna", "xnb"), "inner": ("in_3nea", "in_3neb"), "well": "pwx", "gate": "gix", "prefix": "ntg"},
+    "m": {
+        "gates": ("gpa", "gpb"),
+        "inner": ("in_3pma", "in_3pmb"),
+        "well": "pwm",
+        "gate": "gim",
+        "prefix": "tg",
+    },
+    "e": {
+        "gates": ("xpa", "xpb"),
+        "inner": ("in_3pea", "in_3peb"),
+        "well": "pwe",
+        "gate": "gie",
+        "prefix": "tg",
+    },
+    "nm": {
+        "gates": ("gna", "gnb"),
+        "inner": ("in_3nma", "in_3nmb"),
+        "well": "pwn",
+        "gate": "gin",
+        "prefix": "ntg",
+    },
+    "nx": {
+        "gates": ("xna", "xnb"),
+        "inner": ("in_3nea", "in_3neb"),
+        "well": "pwx",
+        "gate": "gix",
+        "prefix": "ntg",
+    },
 }
-TG_TAG = {"in_3pma": "pma", "in_3pmb": "pmb", "in_3pea": "pea", "in_3peb": "peb",
-          "in_3nma": "nma", "in_3nmb": "nmb", "in_3nea": "nea", "in_3neb": "neb"}
+TG_TAG = {
+    "in_3pma": "pma",
+    "in_3pmb": "pmb",
+    "in_3pea": "pea",
+    "in_3peb": "peb",
+    "in_3nma": "nma",
+    "in_3nmb": "nmb",
+    "in_3nea": "nea",
+    "in_3neb": "neb",
+}
 
 
 def probe_name(anode, cathode):
@@ -391,7 +453,9 @@ def probe_name(anode, cathode):
         return PRE_PROBES[key]
     for s, (ga, gb, gna, gnb) in SLICE_GATES.items():
         prefix = f"xtb.xdrv.xsl_{s}."
-        well, top, bot, xmpw, nbr = (prefix + net for net in ("well", "top", "bot", "xmpw", "nbr"))
+        well, top, bot, xmpw, nbr = (
+            prefix + net for net in ("well", "top", "bot", "xmpw", "nbr")
+        )
         table = {
             ("padp", well): f"ja_{s}_mspa_d",
             ("padn", well): f"ja_{s}_mspb_d",
@@ -452,7 +516,9 @@ def render_markdown(result):
         + "): "
         + ", ".join(f"`{n}`" for n in result["reachable_nodes"]),
         "",
-        "Anchors reached: " + ", ".join(f"`{n}`" for n in result["reached_anchors"]) + ".",
+        "Anchors reached: "
+        + ", ".join(f"`{n}`" for n in result["reached_anchors"])
+        + ".",
         "",
         "| # | Class | Anode | Cathode | Probe | Members (device, diffusion) |",
         "|---|---|---|---|---|---|",
@@ -474,7 +540,9 @@ def render_markdown(result):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("netlist", nargs="?", default=str(NETLIST))
-    parser.add_argument("--json", action="store_true", help="print JSON instead of Markdown")
+    parser.add_argument(
+        "--json", action="store_true", help="print JSON instead of Markdown"
+    )
     args = parser.parse_args(argv)
     result = derive(args.netlist)
     if args.json:

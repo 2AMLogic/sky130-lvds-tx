@@ -14,10 +14,18 @@ STALE = "{} is not what gen_isocurrent.py renders from the netlist: it was edite
 
 class GeneratedIsoCurrentTests(unittest.TestCase):
     def test_committed_deck_is_the_generator_output(self):
-        self.assertEqual((HERE / gi.NETLIST_TB).read_bytes(), gi.render_tb().encode("utf-8"), STALE.format(gi.NETLIST_TB))
+        self.assertEqual(
+            (HERE / gi.NETLIST_TB).read_bytes(),
+            gi.render_tb().encode("utf-8"),
+            STALE.format(gi.NETLIST_TB),
+        )
 
     def test_committed_request_is_the_generator_output(self):
-        self.assertEqual((HERE / gi.REQUEST).read_bytes(), gi.render_request(), STALE.format(gi.REQUEST))
+        self.assertEqual(
+            (HERE / gi.REQUEST).read_bytes(),
+            gi.render_request(),
+            STALE.format(gi.REQUEST),
+        )
 
     def test_every_modelled_reachable_junction_maps_to_one_instance(self):
         result = dj.derive()
@@ -58,7 +66,10 @@ class GeneratedIsoCurrentTests(unittest.TestCase):
         measurements = request["measurements"]
         self.assertEqual(len(measurements), 3 * len(gi.geometries()))
         self.assertEqual(request["analysis"], {"kind": "dc", "args": "VJ 0 0.45 0.005"})
-        self.assertEqual(request["corners"], {"process": ["tt", "sf", "ff", "ss", "fs"], "temperature_c": [-40, 125]})
+        self.assertEqual(
+            request["corners"],
+            {"process": ["tt", "sf", "ff", "ss", "fs"], "temperature_c": [-40, 125]},
+        )
         self.assertIn("set wnflag=1", request["options"]["ngspice_init"])
         self.assertFalse(any("par(" in m["spice"] for m in measurements))
 

@@ -60,7 +60,12 @@ GEOMETRY_KEYS = ("l", "w", "nf", "area", "perimeter", "m")
 def geometries(result=None):
     """Ordered list of {key, model, params, area, perimeter, members} for every modelled junction."""
     result = result or dj.derive()
-    devices = {d.path: d for d in dj.flatten(dj.parse_netlist(Path(dj.NETLIST).read_text(encoding="utf-8")))}
+    devices = {
+        d.path: d
+        for d in dj.flatten(
+            dj.parse_netlist(Path(dj.NETLIST).read_text(encoding="utf-8"))
+        )
+    }
     found = OrderedDict()
     for junction in result["junctions"]:
         for path, terminal in junction["members"]:
@@ -72,9 +77,22 @@ def geometries(result=None):
                 area, perimeter = params["a" + terminal], params["p" + terminal]
             else:
                 continue  # the well-to-substrate junction: no model element, no area in the netlist
-            key = (device.model,) + tuple(params.get(k, "") for k in GEOMETRY_KEYS[:3]) + (area, perimeter, params.get("m", "1"))
-            entry = found.setdefault(key, {"model": device.model, "params": OrderedDict(params), "area": area,
-                                           "perimeter": perimeter, "flavour": device.flavour, "members": []})
+            key = (
+                (device.model,)
+                + tuple(params.get(k, "") for k in GEOMETRY_KEYS[:3])
+                + (area, perimeter, params.get("m", "1"))
+            )
+            entry = found.setdefault(
+                key,
+                {
+                    "model": device.model,
+                    "params": OrderedDict(params),
+                    "area": area,
+                    "perimeter": perimeter,
+                    "flavour": device.flavour,
+                    "members": [],
+                },
+            )
             entry["members"].append(f"{path} {terminal}")
     for entry in found.values():
         entry["members"].sort()
@@ -131,7 +149,9 @@ def render_tb(geos=None):
         "",
     ]
     for index, geo in enumerate(geos, 1):
-        lines.append(f"* j{index}: {geo['model']} area={geo['area']} perim={geo['perimeter']} m={geo['params'].get('m', '1')}")
+        lines.append(
+            f"* j{index}: {geo['model']} area={geo['area']} perim={geo['perimeter']} m={geo['params'].get('m', '1')}"
+        )
         lines.extend(instance(index, geo))
     return "\n".join(lines) + "\n"
 
@@ -154,7 +174,13 @@ def render_request(geos=None):
             ("netlist", NETLIST_TB),
             ("netlist_source", "schematic"),
             ("models", {"pdk": "sky130A", "lib": "libs.tech/ngspice/sky130.lib.spice"}),
-            ("corners", {"process": ["tt", "sf", "ff", "ss", "fs"], "temperature_c": [-40, 125]}),
+            (
+                "corners",
+                {
+                    "process": ["tt", "sf", "ff", "ss", "fs"],
+                    "temperature_c": [-40, 125],
+                },
+            ),
             ("analysis", {"kind": "dc", "args": SWEEP}),
             ("measurements", measurements),
             (
@@ -176,7 +202,9 @@ def main():
     geos = geometries()
     (HERE / NETLIST_TB).write_text(render_tb(geos), encoding="utf-8")
     (HERE / REQUEST).write_bytes(render_request(geos))
-    print(f"wrote {NETLIST_TB} and {REQUEST}: {len(geos)} junction geometries, {3 * len(geos)} readings per unit")
+    print(
+        f"wrote {NETLIST_TB} and {REQUEST}: {len(geos)} junction geometries, {3 * len(geos)} readings per unit"
+    )
 
 
 if __name__ == "__main__":

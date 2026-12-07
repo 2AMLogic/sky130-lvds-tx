@@ -32,7 +32,14 @@ HERE = Path(__file__).resolve().parent
 RESULTS = HERE / "results" / "issue-277"
 OUTPUT = RESULTS / "p4a-isocurrent.json"
 K_OVER_Q = 8.617333262e-5  # V/K
-FITS = OrderedDict([("n+/p-substrate, n = 1.077", 1.0773), ("nfet_01v8 drain/source, n = 1.293", 1.2928), ("p+/n-well, n = 1.363", 1.3632), ("n = 1", 1.0)])
+FITS = OrderedDict(
+    [
+        ("n+/p-substrate, n = 1.077", 1.0773),
+        ("nfet_01v8 drain/source, n = 1.293", 1.2928),
+        ("p+/n-well, n = 1.363", 1.3632),
+        ("n = 1", 1.0),
+    ]
+)
 LIMIT = 0.30
 BUDGET = 20e-6  # A, row P4 per pad
 HOT, COLD = 125, -40
@@ -56,9 +63,13 @@ def corner_values(report):
     out = {}
     for corner in report["corners"]:
         if corner["status"] not in ("pass", "fail"):
-            raise SystemExit(f"{corner['corner_id']}: {corner['status']}; the iso-current evidence must be converged")
+            raise SystemExit(
+                f"{corner['corner_id']}: {corner['status']}; the iso-current evidence must be converged"
+            )
         table = out.setdefault(corner["temperature_c"], {})
-        table[corner["process"]] = {m["name"]: m["value"] for m in corner["measurements"]}
+        table[corner["process"]] = {
+            m["name"]: m["value"] for m in corner["measurements"]
+        }
     return out
 
 
@@ -66,7 +77,14 @@ def analyse(report_path=RESULTS / "report-isocurrent.json.gz"):
     report = load_report(report_path)
     values = corner_values(report)
     geos = gi.geometries()
-    result = OrderedDict([("report", Path(report_path).name), ("status", report["status"]), ("limit", LIMIT), ("budget_a", BUDGET)])
+    result = OrderedDict(
+        [
+            ("report", Path(report_path).name),
+            ("status", report["status"]),
+            ("limit", LIMIT),
+            ("budget_a", BUDGET),
+        ]
+    )
     # Per geometry: the current at the limit and the fits, per temperature, with the
     # spread over the five process corners (the junction parameters do not bin on process).
     rows = []
@@ -83,7 +101,10 @@ def analyse(report_path=RESULTS / "report-isocurrent.json.gz"):
                     else f"{geo['params'].get('l', '?')} × {geo['params'].get('w', '?')}, nf {geo['params'].get('nf', '?')}",
                 ),
                 ("area_um2", float(geo["area"]) * float(geo["params"].get("m", "1"))),
-                ("perimeter_um", float(geo["perimeter"]) * float(geo["params"].get("m", "1"))),
+                (
+                    "perimeter_um",
+                    float(geo["perimeter"]) * float(geo["params"].get("m", "1")),
+                ),
                 ("members", geo["members"]),
             ]
         )
@@ -91,7 +112,10 @@ def analyse(report_path=RESULTS / "report-isocurrent.json.gz"):
             per_process = OrderedDict()
             for process, table in sorted(values[temperature].items()):
                 i25, i30, i35 = (table[f"j{index}_i{v}"] for v in ("25", "30", "35"))
-                n_low, n_high = fit(i25, 0.25, i30, 0.30, temperature), fit(i30, 0.30, i35, 0.35, temperature)
+                n_low, n_high = (
+                    fit(i25, 0.25, i30, 0.30, temperature),
+                    fit(i30, 0.30, i35, 0.35, temperature),
+                )
                 per_process[process] = OrderedDict(
                     [
                         ("i_at_limit", i30),
@@ -109,8 +133,22 @@ def analyse(report_path=RESULTS / "report-isocurrent.json.gz"):
                     ("i_at_limit_max", max(currents)),
                     # The forward bias at which this junction carries the budget, on the
                     # single exponential through its 0.3 V reading: V_f = n V_T ln(I_f / I_S).
-                    ("v_at_budget", None if tt["i_s"] is None else tt["n_below"] * thermal_voltage(temperature) * math.log(BUDGET / tt["i_s"])),
-                    ("v_at_1ua", None if tt["i_s"] is None else tt["n_below"] * thermal_voltage(temperature) * math.log(1e-6 / tt["i_s"])),
+                    (
+                        "v_at_budget",
+                        None
+                        if tt["i_s"] is None
+                        else tt["n_below"]
+                        * thermal_voltage(temperature)
+                        * math.log(BUDGET / tt["i_s"]),
+                    ),
+                    (
+                        "v_at_1ua",
+                        None
+                        if tt["i_s"] is None
+                        else tt["n_below"]
+                        * thermal_voltage(temperature)
+                        * math.log(1e-6 / tt["i_s"]),
+                    ),
                 ]
             )
         rows.append(entry)
@@ -138,7 +176,10 @@ def analyse(report_path=RESULTS / "report-isocurrent.json.gz"):
             ]
         )
         for temperature in (HOT, COLD):
-            total = sum(rows[i - 1][f"{temperature}c"]["by_process"]["tt"]["i_at_limit"] for i in indices)
+            total = sum(
+                rows[i - 1][f"{temperature}c"]["by_process"]["tt"]["i_at_limit"]
+                for i in indices
+            )
             entry[f"i_at_limit_{temperature}c"] = total
         junctions.append(entry)
     junctions.sort(key=lambda j: -j[f"i_at_limit_{HOT}c"])
@@ -147,7 +188,10 @@ def analyse(report_path=RESULTS / "report-isocurrent.json.gz"):
     hot = [j[f"i_at_limit_{HOT}c"] for j in junctions]
     result["summary"] = OrderedDict(
         [
-            ("largest_single_junction_a", max(r[f"{HOT}c"]["i_at_limit_max"] for r in rows)),
+            (
+                "largest_single_junction_a",
+                max(r[f"{HOT}c"]["i_at_limit_max"] for r in rows),
+            ),
             ("largest_pair_a", max(hot)),
             ("smallest_pair_a", min(hot)),
             ("sum_over_pairs_a", sum(hot)),
@@ -158,14 +202,40 @@ def analyse(report_path=RESULTS / "report-isocurrent.json.gz"):
             ("thermal_voltage_m40c", thermal_voltage(COLD)),
             ("limit_over_vt_125c", LIMIT / thermal_voltage(HOT)),
             ("exp_limit_over_vt_125c", math.exp(LIMIT / thermal_voltage(HOT))),
-            ("exp_limit_over_vt_by_class_125c", OrderedDict((name, math.exp(LIMIT / (n * thermal_voltage(HOT)))) for name, n in FITS.items())),
+            (
+                "exp_limit_over_vt_by_class_125c",
+                OrderedDict(
+                    (name, math.exp(LIMIT / (n * thermal_voltage(HOT))))
+                    for name, n in FITS.items()
+                ),
+            ),
             ("v_at_budget_125c_min", min(r["125c"]["v_at_budget"] for r in rows)),
             ("v_at_budget_125c_max", max(r["125c"]["v_at_budget"] for r in rows)),
             ("v_at_1ua_125c_min", min(r["125c"]["v_at_1ua"] for r in rows)),
             ("v_at_1ua_125c_max", max(r["125c"]["v_at_1ua"] for r in rows)),
-            ("geometries_over_1ua_at_limit", [r["instance"] for r in rows if r["125c"]["by_process"]["tt"]["i_at_limit"] > 1e-6]),
-            ("geometries_over_budget_at_limit", [r["instance"] for r in rows if r["125c"]["i_at_limit_max"] > BUDGET]),
-            ("current_ratio_125c_over_m40c", OrderedDict((r["instance"], r["125c"]["by_process"]["tt"]["i_at_limit"] / r["-40c"]["by_process"]["tt"]["i_at_limit"]) for r in rows)),
+            (
+                "geometries_over_1ua_at_limit",
+                [
+                    r["instance"]
+                    for r in rows
+                    if r["125c"]["by_process"]["tt"]["i_at_limit"] > 1e-6
+                ],
+            ),
+            (
+                "geometries_over_budget_at_limit",
+                [r["instance"] for r in rows if r["125c"]["i_at_limit_max"] > BUDGET],
+            ),
+            (
+                "current_ratio_125c_over_m40c",
+                OrderedDict(
+                    (
+                        r["instance"],
+                        r["125c"]["by_process"]["tt"]["i_at_limit"]
+                        / r["-40c"]["by_process"]["tt"]["i_at_limit"],
+                    )
+                    for r in rows
+                ),
+            ),
         ]
     )
     return result
@@ -174,7 +244,15 @@ def analyse(report_path=RESULTS / "report-isocurrent.json.gz"):
 def si(value):
     if value == 0:
         return "0"
-    for prefix, scale in (("a", 1e-18), ("f", 1e-15), ("p", 1e-12), ("n", 1e-9), ("µ", 1e-6), ("m", 1e-3), ("", 1)):
+    for prefix, scale in (
+        ("a", 1e-18),
+        ("f", 1e-15),
+        ("p", 1e-12),
+        ("n", 1e-9),
+        ("µ", 1e-6),
+        ("m", 1e-3),
+        ("", 1),
+    ):
         if abs(value) < 1000 * scale:
             return f"{value / scale:.3g} {prefix}"
     return f"{value:.3g}"
@@ -199,7 +277,11 @@ def render_markdown(result):
         hot, cold = row["125c"], row["-40c"]
         tt = hot["by_process"]["tt"]
         nb, na = tt["n_below"], tt["n_above"]
-        ratio = "—" if nb is None else f"{math.exp(LIMIT / (nb * thermal_voltage(HOT))):.3g}"
+        ratio = (
+            "—"
+            if nb is None
+            else f"{math.exp(LIMIT / (nb * thermal_voltage(HOT))):.3g}"
+        )
         fits = "—" if nb is None else f"{nb:.3f} / {na:.3f}"
         lines.append(
             f"| {row['instance']} | `{row['model'].replace('sky130_fd_pr__', '')}` {row['l_w_nf']} | {row['area_um2']:g} | {row['perimeter_um']:g} | "
@@ -222,7 +304,9 @@ def render_markdown(result):
             f"| `{j['anode']}` – `{j['cathode']}` | {j['class']} | `{j['probe']}` | {', '.join(j['geometries'])} | "
             f"{si(i_hot)}A | {100 * i_hot / BUDGET:.3g}% |"
         )
-    by_class = ", ".join(f"{k}: {v:.3g}" for k, v in s["exp_limit_over_vt_by_class_125c"].items())
+    by_class = ", ".join(
+        f"{k}: {v:.3g}" for k, v in s["exp_limit_over_vt_by_class_125c"].items()
+    )
     over_1ua = ", ".join(s["geometries_over_1ua_at_limit"]) or "none"
     over_budget = ", ".join(s["geometries_over_budget_at_limit"]) or "none"
     lines += [
@@ -250,11 +334,17 @@ def render_markdown(result):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--json", action="store_true")
-    parser.add_argument("--write", action="store_true", help="write results/issue-277/p4a-isocurrent.json")
+    parser.add_argument(
+        "--write",
+        action="store_true",
+        help="write results/issue-277/p4a-isocurrent.json",
+    )
     args = parser.parse_args(argv)
     result = analyse()
     if args.write:
-        OUTPUT.write_bytes((json.dumps(result, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
+        OUTPUT.write_bytes(
+            (json.dumps(result, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+        )
         print(f"wrote {OUTPUT.relative_to(HERE)}")
     print(json.dumps(result, indent=2) if args.json else render_markdown(result))
     return 0

@@ -64,17 +64,31 @@ def probe_pairs(request_path):
     request = json.loads(Path(request_path).read_text(encoding="utf-8"))
     pairs = OrderedDict()
     for measurement in request["measurements"]:
-        if measurement.get("spec_row") != "P4a" or measurement.get("limits") != {"max": LIMIT}:
+        if measurement.get("spec_row") != "P4a" or measurement.get("limits") != {
+            "max": LIMIT
+        }:
             continue
-        expression = re.search(r"\bMAX\s+(.*)$", measurement["spice"]).group(1).strip().lower().replace(" ", "")
+        expression = (
+            re.search(r"\bMAX\s+(.*)$", measurement["spice"])
+            .group(1)
+            .strip()
+            .lower()
+            .replace(" ", "")
+        )
         if expression.startswith("par('"):
             expression = expression[5:-2]
         elif expression.startswith("v("):
             expression = observer_expressions()[expression[2:-1]]
         match = DIFFERENCE.match(expression)
         if not match:
-            raise ValueError(f"{measurement['name']}: {expression!r} is not one anode minus one cathode")
-        pairs[measurement["name"]] = (match.group(1), match.group(2), class_by_pair()[(match.group(1), match.group(2))])
+            raise ValueError(
+                f"{measurement['name']}: {expression!r} is not one anode minus one cathode"
+            )
+        pairs[measurement["name"]] = (
+            match.group(1),
+            match.group(2),
+            class_by_pair()[(match.group(1), match.group(2))],
+        )
     return pairs
 
 
@@ -90,7 +104,11 @@ def worst(name, units):
     if not read:
         return None
     unit = max(read, key=lambda u: u["values"][name]["value"])
-    return {"corner": unit["corner"], "value": unit["values"][name]["value"], "status": unit["values"][name]["status"]}
+    return {
+        "corner": unit["corner"],
+        "value": unit["values"][name]["value"],
+        "status": unit["values"][name]["status"],
+    }
 
 
 def binding(report_path, request_path):
@@ -100,7 +118,9 @@ def binding(report_path, request_path):
         {
             "corner": corner["corner_id"],
             "status": corner["status"],
-            "diagnostics": sorted({d.get("code", "") for d in corner.get("diagnostics") or []}),
+            "diagnostics": sorted(
+                {d.get("code", "") for d in corner.get("diagnostics") or []}
+            ),
             "values": {m["name"]: m for m in corner["measurements"]},
         }
         for corner in report["corners"]
@@ -120,14 +140,32 @@ def binding(report_path, request_path):
                         "binding",
                         None
                         if bound is None
-                        else OrderedDict([("corner", bound["corner"]), ("value", bound["value"]), ("status", bound["status"])]),
+                        else OrderedDict(
+                            [
+                                ("corner", bound["corner"]),
+                                ("value", bound["value"]),
+                                ("status", bound["status"]),
+                            ]
+                        ),
                     ),
-                    ("failing", sorted(u["corner"] for u in converged if u["values"][name]["status"] == "fail")),
+                    (
+                        "failing",
+                        sorted(
+                            u["corner"]
+                            for u in converged
+                            if u["values"][name]["status"] == "fail"
+                        ),
+                    ),
                     ("open_max", worst(name, open_units)),
                 ]
             )
         )
-    valueless = sum(1 for u in units for name in probes if u["values"].get(name, {}).get("value") is None)
+    valueless = sum(
+        1
+        for u in units
+        for name in probes
+        if u["values"].get(name, {}).get("value") is None
+    )
     return OrderedDict(
         [
             ("report", Path(report_path).name),
@@ -135,7 +173,15 @@ def binding(report_path, request_path):
             ("limit", LIMIT),
             ("unit_count", len(units)),
             ("converged", [u["corner"] for u in converged]),
-            ("open", [OrderedDict([("corner", u["corner"]), ("diagnostics", u["diagnostics"])]) for u in open_units]),
+            (
+                "open",
+                [
+                    OrderedDict(
+                        [("corner", u["corner"]), ("diagnostics", u["diagnostics"])]
+                    )
+                    for u in open_units
+                ],
+            ),
             ("valueless", valueless),
             ("probes", rows),
         ]
@@ -143,7 +189,15 @@ def binding(report_path, request_path):
 
 
 def render(results=RESULTS):
-    return OrderedDict((sweep, binding(results / f"report-{sweep}.json.gz", HERE / f"request-{sweep}.json")) for sweep in SWEEPS)
+    return OrderedDict(
+        (
+            sweep,
+            binding(
+                results / f"report-{sweep}.json.gz", HERE / f"request-{sweep}.json"
+            ),
+        )
+        for sweep in SWEEPS
+    )
 
 
 def render_bytes(data):
@@ -156,7 +210,9 @@ def label(corner_id):
 
 
 def fmt_open(opened):
-    return "—" if opened is None else f"{opened['value']:.6g} at {label(opened['corner'])}"
+    return (
+        "—" if opened is None else f"{opened['value']:.6g} at {label(opened['corner'])}"
+    )
 
 
 def render_markdown(data):
@@ -168,7 +224,9 @@ def render_markdown(data):
             f"{s['valueless']} valueless readings."
         )
         lines.append("")
-        lines.append("| Probe | Class | Binding corner | Value (V) | Verdict | Open units | Largest open-unit reading (V) |")
+        lines.append(
+            "| Probe | Class | Binding corner | Value (V) | Verdict | Open units | Largest open-unit reading (V) |"
+        )
         lines.append("|---|---|---|---:|---|---:|---|")
         for row in s["probes"]:
             lines.append(render_row(row, len(s["open"])))
@@ -189,7 +247,9 @@ def render_row(row, open_count):
 
 def render_markdown_joined(data):
     """One row per junction, both sweeps side by side; the four pairs read under two names keep one row."""
-    by_probe = {sweep: {row["probe"]: row for row in data[sweep]["probes"]} for sweep in SWEEPS}
+    by_probe = {
+        sweep: {row["probe"]: row for row in data[sweep]["probes"]} for sweep in SWEEPS
+    }
     keep = [name for name in by_probe["sweep-a"] if not name.endswith("_mqt_d")]
     lines = []
     for sweep in SWEEPS:
@@ -200,7 +260,9 @@ def render_markdown_joined(data):
             f"{s['valueless']} valueless readings."
         )
         lines.append("")
-    lines.append("| Probe | Class | A: binding corner | A: V | A: open max | B: binding corner | B: V | B: open max |")
+    lines.append(
+        "| Probe | Class | A: binding corner | A: V | A: open max | B: binding corner | B: V | B: open max |"
+    )
     lines.append("|---|---|---|---:|---:|---|---:|---:|")
     for name in keep:
         a, b = by_probe["sweep-a"][name], by_probe["sweep-b"][name]
@@ -219,8 +281,14 @@ def render_markdown_joined(data):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--json", action="store_true")
-    parser.add_argument("--joined", action="store_true", help="one row per junction, both sweeps side by side")
-    parser.add_argument("--write", action="store_true", help="write results/issue-277/p4a-binding.json")
+    parser.add_argument(
+        "--joined",
+        action="store_true",
+        help="one row per junction, both sweeps side by side",
+    )
+    parser.add_argument(
+        "--write", action="store_true", help="write results/issue-277/p4a-binding.json"
+    )
     args = parser.parse_args(argv)
     data = render()
     if args.write:
