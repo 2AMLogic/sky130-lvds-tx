@@ -313,7 +313,8 @@ passed at every one of its seven converged corners (for example
 `ja_main_msp_s`, peak 0.0508765 V); the measured failures above establish
 the row verdict. The current P4a evidence is the pinned #271 reports, which
 give all 69 P4a probes an `inconclusive` aggregate in each sweep, with
-3/10 and 4/10 corners converged (the issue #202 reports likewise). P4b
+3/10 and 4/10 corners converged (the issue #202 reports likewise give every
+P4a probe an `inconclusive` aggregate, with 4/10 and 5/10 corners converged). P4b
 grades gate and channel stress separately.
 
 SkyWater lists lower breakdown limits of 10.7 V for the N+ diode test
@@ -385,6 +386,29 @@ The widening preserves the P4a limit of 0.3 V, the P4 leakage limit of
 requires a new decision record (Consequences above). This amendment
 proposes the junction list and device scope only; it is ratified, if at all,
 only on human merge approval of the pull request that carries it.
+
+**Dispositions of ratification-review findings on the P4a widening.**
+These are written down so they are not raised again unanswered; none moves a
+number, limit or verdict.
+
+- *Ratified on topology, not measurement (corners).* No −40 °C corner has
+  converged in any pinned or historical sweep, so the widened row has no
+  −40 °C measurement. It is proposed on the topology argument above where it
+  says so, and the unconverged corners are open, not passed. The row in
+  `target-spec.md` states this without counts.
+- *Owed rows (#277, #278).* The reachability enumeration (#277) and the
+  per-device reverse-standoff row and bench (#278) are owed deliverables, each
+  to arrive with its own decision record. Neither is part of P4a.
+- *Volatile evidence kept out of the ratified cell.* Corner counts, probe
+  inventories and run pointers live in this record and in
+  `sim/unpowered-pad/RECORD.md`; the `target-spec.md` row carries only the
+  stable statements and the #277/#278 pointers.
+- *Extent of "reachable" (disputed as an edit to this PR).* Issue #211's
+  ruling placed the enumeration at #277. The row's extent therefore stays the
+  ratified text, with the enumeration as its evidence, and a change to that
+  extent needs a new decision record (Consequences). Whether to restate
+  "reachable" structurally rather than by what can be on or forward biased is
+  a ruling for the ratification review or the operator, not a Doctor edit.
 
 ## Amendment: 2026-11-23 ruling (junction reading of P4b)
 
