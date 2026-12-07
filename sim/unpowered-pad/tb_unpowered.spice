@@ -89,82 +89,60 @@ BVREFMAX VREFMAX 0 V = max(v(VCCD), max(v(PADP), v(PADN)))
 * source-bulk -- are reverse-biased junctions and are reported as the row
 * P4a junction measurements instead, so both readings of the criterion the
 * record discusses are legible without double-counting.
+*
+* Each reduction is defined once below against that device list, and every
+* slice's observer calls it with its own nets: the four switch gates, then
+* the slice's local TOP, BOT and WELL. Every slice's OUTP/OUTN are PADP/PADN
+* and every N-side bulk is VSSIO, so those are named in the bodies. The
+* arguments are voltages, v(...) at each call: ngspice binds v(<parameter>)
+* in a .func body to a literal node of that name instead of substituting
+* the argument, which adds stray TOP/BOT/WELL nodes and leaves the
+* operating point singular.
+
+.func tox_ox(gpa, gpb, gna, gnb, top, bot, well) {
++ max(max(max(abs(gpa - top), abs(gpa - v(PADP))),
++         max(abs(gpa - well), abs(gpb - top))),
++     max(max(abs(gpb - v(PADN)), abs(gpb - well)),
++         max(max(abs(gna - bot), abs(gna - v(PADP))),
++             max(max(abs(gna - v(VSSIO)), abs(gnb - bot)),
++                 max(abs(gnb - v(PADN)), abs(gnb - v(VSSIO)))))))
++ }
+.func tox_ds(top, bot) {
++ max(max(abs(v(PADP) - top), abs(v(PADN) - top)),
++     max(abs(v(PADP) - bot), abs(v(PADN) - bot)))
++ }
+.func tox_db(top, bot, well) {
++ max(max(abs(v(PADP) - well), abs(v(PADN) - well)),
++     max(abs(top - well), abs(bot - v(VSSIO))))
++ }
 
 BTOXMAINOX TOX_MAIN_OX 0 V =
-+ max(max(max(abs(v(xtb.GPA) - v(xtb.xdrv.xsl_main.top)),
-+              abs(v(xtb.GPA) - v(PADP))),
-+          max(abs(v(xtb.GPA) - v(xtb.xdrv.xsl_main.well)),
-+              abs(v(xtb.GPB) - v(xtb.xdrv.xsl_main.top)))),
-+      max(max(abs(v(xtb.GPB) - v(PADN)),
-+              abs(v(xtb.GPB) - v(xtb.xdrv.xsl_main.well))),
-+          max(max(abs(v(xtb.GNA) - v(xtb.xdrv.xsl_main.bot)),
-+                  abs(v(xtb.GNA) - v(PADP))),
-+              max(max(abs(v(xtb.GNA) - v(VSSIO)),
-+                      abs(v(xtb.GNB) - v(xtb.xdrv.xsl_main.bot))),
-+                  max(abs(v(xtb.GNB) - v(PADN)),
-+                      abs(v(xtb.GNB) - v(VSSIO)))))))
++ tox_ox(v(xtb.GPA), v(xtb.GPB), v(xtb.GNA), v(xtb.GNB),
++        v(xtb.xdrv.xsl_main.top), v(xtb.xdrv.xsl_main.bot),
++        v(xtb.xdrv.xsl_main.well))
 BTOXMAINDS TOX_MAIN_DS 0 V =
-+ max(max(abs(v(PADP) - v(xtb.xdrv.xsl_main.top)),
-+          abs(v(PADN) - v(xtb.xdrv.xsl_main.top))),
-+      max(abs(v(PADP) - v(xtb.xdrv.xsl_main.bot)),
-+          abs(v(PADN) - v(xtb.xdrv.xsl_main.bot))))
++ tox_ds(v(xtb.xdrv.xsl_main.top), v(xtb.xdrv.xsl_main.bot))
 
 BTOXE0OX TOX_E0_OX 0 V =
-+ max(max(max(abs(v(xtb.XPA) - v(xtb.xdrv.xsl_e0.top)),
-+              abs(v(xtb.XPA) - v(PADP))),
-+          max(abs(v(xtb.XPA) - v(xtb.xdrv.xsl_e0.well)),
-+              abs(v(xtb.XPB) - v(xtb.xdrv.xsl_e0.top)))),
-+      max(max(abs(v(xtb.XPB) - v(PADN)),
-+              abs(v(xtb.XPB) - v(xtb.xdrv.xsl_e0.well))),
-+          max(max(abs(v(xtb.XNA) - v(xtb.xdrv.xsl_e0.bot)),
-+                  abs(v(xtb.XNA) - v(PADP))),
-+              max(max(abs(v(xtb.XNA) - v(VSSIO)),
-+                      abs(v(xtb.XNB) - v(xtb.xdrv.xsl_e0.bot))),
-+                  max(abs(v(xtb.XNB) - v(PADN)),
-+                      abs(v(xtb.XNB) - v(VSSIO)))))))
++ tox_ox(v(xtb.XPA), v(xtb.XPB), v(xtb.XNA), v(xtb.XNB),
++        v(xtb.xdrv.xsl_e0.top), v(xtb.xdrv.xsl_e0.bot),
++        v(xtb.xdrv.xsl_e0.well))
 BTOXE0DS TOX_E0_DS 0 V =
-+ max(max(abs(v(PADP) - v(xtb.xdrv.xsl_e0.top)),
-+          abs(v(PADN) - v(xtb.xdrv.xsl_e0.top))),
-+      max(abs(v(PADP) - v(xtb.xdrv.xsl_e0.bot)),
-+          abs(v(PADN) - v(xtb.xdrv.xsl_e0.bot))))
++ tox_ds(v(xtb.xdrv.xsl_e0.top), v(xtb.xdrv.xsl_e0.bot))
 
 BTOXE1AOX TOX_E1A_OX 0 V =
-+ max(max(max(abs(v(xtb.XPA) - v(xtb.xdrv.xsl_e1a.top)),
-+              abs(v(xtb.XPA) - v(PADP))),
-+          max(abs(v(xtb.XPA) - v(xtb.xdrv.xsl_e1a.well)),
-+              abs(v(xtb.XPB) - v(xtb.xdrv.xsl_e1a.top)))),
-+      max(max(abs(v(xtb.XPB) - v(PADN)),
-+              abs(v(xtb.XPB) - v(xtb.xdrv.xsl_e1a.well))),
-+          max(max(abs(v(xtb.XNA) - v(xtb.xdrv.xsl_e1a.bot)),
-+                  abs(v(xtb.XNA) - v(PADP))),
-+              max(max(abs(v(xtb.XNA) - v(VSSIO)),
-+                      abs(v(xtb.XNB) - v(xtb.xdrv.xsl_e1a.bot))),
-+                  max(abs(v(xtb.XNB) - v(PADN)),
-+                      abs(v(xtb.XNB) - v(VSSIO)))))))
++ tox_ox(v(xtb.XPA), v(xtb.XPB), v(xtb.XNA), v(xtb.XNB),
++        v(xtb.xdrv.xsl_e1a.top), v(xtb.xdrv.xsl_e1a.bot),
++        v(xtb.xdrv.xsl_e1a.well))
 BTOXE1ADS TOX_E1A_DS 0 V =
-+ max(max(abs(v(PADP) - v(xtb.xdrv.xsl_e1a.top)),
-+          abs(v(PADN) - v(xtb.xdrv.xsl_e1a.top))),
-+      max(abs(v(PADP) - v(xtb.xdrv.xsl_e1a.bot)),
-+          abs(v(PADN) - v(xtb.xdrv.xsl_e1a.bot))))
++ tox_ds(v(xtb.xdrv.xsl_e1a.top), v(xtb.xdrv.xsl_e1a.bot))
 
 BTOXE1BOX TOX_E1B_OX 0 V =
-+ max(max(max(abs(v(xtb.XPA) - v(xtb.xdrv.xsl_e1b.top)),
-+              abs(v(xtb.XPA) - v(PADP))),
-+          max(abs(v(xtb.XPA) - v(xtb.xdrv.xsl_e1b.well)),
-+              abs(v(xtb.XPB) - v(xtb.xdrv.xsl_e1b.top)))),
-+      max(max(abs(v(xtb.XPB) - v(PADN)),
-+              abs(v(xtb.XPB) - v(xtb.xdrv.xsl_e1b.well))),
-+          max(max(abs(v(xtb.XNA) - v(xtb.xdrv.xsl_e1b.bot)),
-+                  abs(v(xtb.XNA) - v(PADP))),
-+              max(max(abs(v(xtb.XNA) - v(VSSIO)),
-+                      abs(v(xtb.XNB) - v(xtb.xdrv.xsl_e1b.bot))),
-+                  max(abs(v(xtb.XNB) - v(PADN)),
-+                      abs(v(xtb.XNB) - v(VSSIO)))))))
++ tox_ox(v(xtb.XPA), v(xtb.XPB), v(xtb.XNA), v(xtb.XNB),
++        v(xtb.xdrv.xsl_e1b.top), v(xtb.xdrv.xsl_e1b.bot),
++        v(xtb.xdrv.xsl_e1b.well))
 BTOXE1BDS TOX_E1B_DS 0 V =
-+ max(max(abs(v(PADP) - v(xtb.xdrv.xsl_e1b.top)),
-+          abs(v(PADN) - v(xtb.xdrv.xsl_e1b.top))),
-+      max(abs(v(PADP) - v(xtb.xdrv.xsl_e1b.bot)),
-+          abs(v(PADN) - v(xtb.xdrv.xsl_e1b.bot))))
++ tox_ds(v(xtb.xdrv.xsl_e1b.top), v(xtb.xdrv.xsl_e1b.bot))
 
 * --- row P4b: the predriver's own thin-oxide output stage ----------------
 * The four N-side switch-gate nets are the DRAINS of thin-oxide predriver
@@ -211,26 +189,20 @@ BTOXPREDS TOX_PRE_DS 0 V =
 * record can state both readings of the P4b criterion as numbers instead of
 * settling the ambiguity by argument. Per slice: XMSPA/XMSPB drain-bulk and
 * source-bulk against WELL, and XMSNA/XMSNB source-bulk against VSSIO.
+* The reduction is tox_db, defined with the others under the per-slice
+* device list above.
 BTOXMAINDB TOX_MAIN_DB 0 V =
-+ max(max(abs(v(PADP) - v(xtb.xdrv.xsl_main.well)),
-+          abs(v(PADN) - v(xtb.xdrv.xsl_main.well))),
-+      max(abs(v(xtb.xdrv.xsl_main.top) - v(xtb.xdrv.xsl_main.well)),
-+          abs(v(xtb.xdrv.xsl_main.bot) - v(VSSIO))))
++ tox_db(v(xtb.xdrv.xsl_main.top), v(xtb.xdrv.xsl_main.bot),
++        v(xtb.xdrv.xsl_main.well))
 BTOXE0DB TOX_E0_DB 0 V =
-+ max(max(abs(v(PADP) - v(xtb.xdrv.xsl_e0.well)),
-+          abs(v(PADN) - v(xtb.xdrv.xsl_e0.well))),
-+      max(abs(v(xtb.xdrv.xsl_e0.top) - v(xtb.xdrv.xsl_e0.well)),
-+          abs(v(xtb.xdrv.xsl_e0.bot) - v(VSSIO))))
++ tox_db(v(xtb.xdrv.xsl_e0.top), v(xtb.xdrv.xsl_e0.bot),
++        v(xtb.xdrv.xsl_e0.well))
 BTOXE1ADB TOX_E1A_DB 0 V =
-+ max(max(abs(v(PADP) - v(xtb.xdrv.xsl_e1a.well)),
-+          abs(v(PADN) - v(xtb.xdrv.xsl_e1a.well))),
-+      max(abs(v(xtb.xdrv.xsl_e1a.top) - v(xtb.xdrv.xsl_e1a.well)),
-+          abs(v(xtb.xdrv.xsl_e1a.bot) - v(VSSIO))))
++ tox_db(v(xtb.xdrv.xsl_e1a.top), v(xtb.xdrv.xsl_e1a.bot),
++        v(xtb.xdrv.xsl_e1a.well))
 BTOXE1BDB TOX_E1B_DB 0 V =
-+ max(max(abs(v(PADP) - v(xtb.xdrv.xsl_e1b.well)),
-+          abs(v(PADN) - v(xtb.xdrv.xsl_e1b.well))),
-+      max(abs(v(xtb.xdrv.xsl_e1b.top) - v(xtb.xdrv.xsl_e1b.well)),
-+          abs(v(xtb.xdrv.xsl_e1b.bot) - v(VSSIO))))
++ tox_db(v(xtb.xdrv.xsl_e1b.top), v(xtb.xdrv.xsl_e1b.bot),
++        v(xtb.xdrv.xsl_e1b.well))
 
 * --- row P4a: the source switch's floating well XMPW (issue #178) --------
 * XMPS's p+ drain (TOP) sat in the grounded VDDIO well, so defining TOP

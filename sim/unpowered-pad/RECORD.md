@@ -1640,3 +1640,190 @@ no grid re-run was needed for this correction, because
 `verification/signoff/check-verdict-record.sh`), so this edit leaves the
 `r24` envelope and the verdict of record fresh: `pnpm check:signoff` under
 the pinned klt 0.9.1 reports "Committed signoff record is fresh."
+
+## Addendum 2026-12-07 — the slice terminal-pair reductions shared as `.func` (issue #271)
+
+**Append-only.** Everything above stays as written. This section records a
+behaviour-preserving change to the shared bench core,
+`sim/unpowered-pad/tb_unpowered.spice`, and the baseline-versus-candidate
+grid comparison that adopted it. It changes no verdict, no limit, no
+request and no `spec/` text.
+
+### What changed in the bench (relative to `b94fc60`)
+
+The four driver slices' twelve observer sources spelled out three
+reductions four times each: the gate-referenced oxide pairs
+(`TOX_<slice>_OX`, twelve pairs), the drain-source channel pairs
+(`TOX_<slice>_DS`, four) and the bulk-referenced magnitudes used for
+diagnostics (`TOX_<slice>_DB`, four). That was 80 `abs()` pair terms and
+160 node references in nested `max()` expressions, and a change to which
+terminal pairs a reduction covered meant four edits. Each reduction is now
+one `.func` — `tox_ox`, `tox_ds`, `tox_db` — defined once under the
+per-slice device list, with 20 `abs()` pair terms; each slice's B source
+calls it with its own nets, the four switch gates first (GPA/GPB/GNA/GNB
+on `xsl_main`, XPA/XPB/XNA/XNB on the three emphasis slices) and then the
+slice's local TOP, BOT and WELL. The twelve observer nodes keep their
+names, the three request files are byte-unchanged (each DC request still
+carries all 12 slice cards: the eight `tox_<slice>_{ox,ds}` grades at
+1.98 V under `spec_row` P4b and the four ungraded `tox_<slice>_db`
+readings), and `tb_ramp.spice` includes the same core and grades its own
+22 measurements.
+
+**Form of the arguments (measured, ngspice-47).** The calls pass voltages,
+`v(...)` at each call site, and the bodies use the bare parameter names.
+The alternative — passing node names and writing `v(<parameter>)` in the
+body — does not work in ngspice: `v(top)` in a `.func` body is bound to a
+literal node named `top` instead of the substituted argument. On a
+PDK-free probe deck that added stray `top`/`bot`/`well` nodes, left the
+operating point singular, and, with the stray nodes anchored, read them
+(a 1.8 V reduction came back 2.0 V). The deck's comment says so, so the
+`v()` calls are not "simplified" into the bodies later.
+
+### Provenance
+
+| Field | Value |
+|---|---|
+| Repo base commit | `b94fc60` (merge of #263). Baseline: that tree unmodified, a `git archive` scratch copy. Candidate: that tree plus the `tb_unpowered.spice` edit above. Main then moved to `d3d15ff` (#267, #268) and was merged in before the PR; neither touches the bench, the requests or the DUT, whose digests below are unchanged |
+| Design netlist sha256 | `4acd14d642313a0e54a986801f776abf8617e2f8f8707a85ede738d54aa60c4f` (`design/lvds_tx_analog.spice`; unchanged from the November 30 record) |
+| `tb_unpowered.spice` sha256 | candidate `80edfed141424de8ce5dde1538191ccbffe599a8a432d407c22d5feb991d0974`; baseline `77a0a0e7…` (the previous record's). It is the only file of the include closure that differs |
+| Other testbench sha256s | unchanged: `tb_sweep_a.spice` `f6c6e439…`, `tb_sweep_b.spice` `3dd141d7…`, `tb_ramp.spice` `8f45d4ac…` |
+| Requests sha256[:16] | sweep-a `ebea37d81455f6bc`, sweep-b `ad84aea8a70477ed`, ramp `29376173700c081a` — the trimmed requests of the #204 addendum, run on the grid here for the first time (the November 30 run predated the trim) |
+| PDK / models | sky130A open_pdks `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`; `sky130.lib.spice` `17c208a6…e075f64`; 319 staged model inputs (`models_staged: true`) |
+| Client | both sets submitted and collected by `klt 0.9.1` (PyPI, the repo's attest pin, run as `uvx --from "klayout-tools==0.9.1" klt …`; klayout module 0.30.14). See tool notes |
+| Engine | ngspice-47 on the batch fleet, binary sha256 `39ca1adb826660324c3626f72bd946ec40704f0f3fc8e243c623f76e24b3eee2` on all six jobs — the same digest as this host's `~/.local/bin/ngspice`. The November 30 record's Sweep A and ramp ran `e12148ba…`, its Sweep B this `39ca1adb…`. Runner klt 0.9.0, `runner_compatibility: match`, `engine_build_comparison: match` |
+| Jobs | candidate `klt-sim-23beffc9229e` (Sweep A, 145 s), `klt-sim-47a42a16de21` (Sweep B, 234 s), `klt-sim-fea52860a54a` (ramp, 37 s); baseline `klt-sim-0b383ffaae99` (145 s), `klt-sim-bb81c98ceba2` (231 s), `klt-sim-92f03ff42e75` (43 s). Two `--batch-set` invocations run concurrently, submitted 2026-12-07 06:14–06:24 UTC; batch, 10 units each; fleet job state `failed` (the verdict exit code, not a crash). The candidate jobs ran on `c7i.4xlarge`, the baseline's Sweep A and ramp on `m7i.4xlarge` and its Sweep B on `c7i.4xlarge` |
+| Completeness | every unit of both sets returned a value for every declared measurement (3140 of 3140 per set); `node_voltage_bounds` (±3.63 V) never tripped |
+| Results | `results/issue-271/` — candidate `report-{sweep-a,sweep-b,ramp}.json.gz`, per-request `batch-receipt.json`, `set-manifest.json` and `envelope.json.gz` (the aggregate envelope); `results/issue-271/baseline/` the same six files for the baseline |
+
+### Local equivalence checks (host rule; run before the grid)
+
+- **Expanded deck.** `listing e` on the Sweep A bench of each tree: the 12
+  slice observers are the only top-level B sources whose expanded text
+  differs, and they differ only by the parentheses ngspice puts around each
+  substituted argument — with whitespace and parentheses dropped, all 12
+  strings are identical to the baseline's, and the two decks reference the
+  same set of `v()` node names.
+- **Operating point.** `tb_sweep_a.spice` at `tt`/125 °C on this host's
+  ngspice-47 (`39ca1adb…`): both decks expose the same 966 node and
+  branch vectors in the same order — no stray nodes — and all 966 values
+  are bit-identical.
+- **Single-corner probe.** Sweep A at `fs`/125 °C with `--backend local`
+  (klt 0.9.1; a throwaway request outside the repo): all 146 measurement
+  names and statuses equal the November 30 unit; 90 of 146 values are
+  bit-equal to it and the rest differ by at most 3.8e-10 V (on 3.6 µV
+  junction readings) and 1.4e-14 A, which is the cross-build noise between
+  this host and that unit's `e12148ba…` fleet binary. The 12 slice
+  observers are bit-equal: `tox_main_ox` 1.56226, `tox_main_ds` 1.55488,
+  `tox_e0_ox` 1.56573, `tox_e0_ds` 1.53772.
+
+### Baseline versus candidate (the comparison that adopted the change)
+
+Both sets re-read from the committed evidence (`results/issue-271/` and
+its `baseline/`), engine binary equal on every pair:
+
+| Request | Measurement names | Units | Unit verdicts | Diagnostic codes | Values |
+|---|---|---|---|---|---|
+| Sweep A | 146 = 146, same order | 10 | 10 of 10 identical | 10 of 10 identical | 1460 of 1460 bit-identical |
+| Sweep B | 146 = 146, same order | 10 | 10 of 10 identical | 10 of 10 identical | 1460 of 1460 bit-identical |
+| ramp | 22 = 22, same order | 10 | 10 of 10 identical | 10 of 10 identical | 220 of 220 bit-identical |
+
+No measurement's own status differs (0 of 3140) and no grid rollup status
+differs. "Within simulator precision" was not needed as a tolerance: on the
+same fleet binary every value is bit-identical, including at the
+inconclusive units, whose cold starts emitted the same
+`nonconvergence` (and, on the ramp, `singular_matrix`) codes and returned
+the same numbers on both sides. The comparison was made before the change
+was adopted and subsumes the issue's own single-corner spot checks.
+
+### Verdicts (10 units each; previous record → this run)
+
+| Sweep | Pass | Fail | Inconclusive | Aggregate |
+|---|---|---|---|---|
+| A, pads together (November 30 → now) | 3 → **2** | 1 → 1 | 6 → **7** | `inconclusive` (unchanged) |
+| B, differential (November 30 → now) | 0 → 0 | 5 → **4** | 5 → **6** | `fail` on every converged unit; report status `inconclusive` (unchanged) |
+| ramp (November 30 → now) | 8 → 8 | 0 → 0 | 2 → 2 | `inconclusive` (unchanged) |
+
+Per-corner status is identical at 28 of 30 units. The two that moved are
+`ss`/125 °C in Sweep A (pass → inconclusive) and in Sweep B (fail →
+inconclusive): dynamic-gmin cold starts that converged on November 30 and
+did not this time, the corners the record already documents flipping
+between runs (#176, #182, #202). The baseline moved identically, so the
+drift is between runs, not between decks. All five −40 °C Sweep A and
+Sweep B units and `sf`/125 °C in Sweep A still emit `nonconvergence:
+"Warning: Dynamic gmin stepping failed"`; the ramp's `tt` and `sf` at
+−40 °C emit `singular_matrix` plus the gmin warning.
+
+- **Row P4 — FAIL, unchanged.** Sweep A's only graded miss at a converged
+  unit is still `fs`/125 °C: `ipadp_max` **31.09 µA** per pad against
+  20 µA (November 30: 31.09 µA). `ff`/125 °C is 15.66 µA (15.66) and
+  `tt`/125 °C 3.722 µA (3.722). Sweep B fails `ipadp_*` at all four
+  converged units, positive peaks **166.21–286.10 µA** (November 30: the
+  same peaks over five converged units, read from `results/issue-202/`;
+  that addendum prints the upper one as 286.09 µA, its report reads
+  286.102 µA).
+- **Rows P4a / P4b — pass at every converged unit, unchanged.** Every
+  graded `ja_*`, `gw_*`, `wt_*` and `tox_*` row passes at the three
+  converged Sweep A units and the four converged Sweep B units.
+- **Ramp — passes on the graded reading at every converged unit,
+  unchanged.** Converged `ipadp_max` 0.004–20.9 µA; no graded fail.
+
+Converged-unit values, November 30 → this run (Sweep A), identical to
+every printed digit:
+
+| Measurement | `tt`/125 °C | `ff`/125 °C | `fs`/125 °C | Limit |
+|---|---|---|---|---|
+| `gw_main_a` | 0.173662 → **0.173662** | 0.130589 → 0.130589 | 0.0753834 → 0.0753834 | 0.3 V |
+| `wt_main` | 0.0121478 → **0.0121478** | 0.0133324 → 0.0133323 | 0.0100559 → 0.0100559 | 0.3 V |
+| `tox_main_ox` | 1.64882 → **1.64882** | 1.59111 → 1.59111 | 1.56226 → 1.56226 | 1.98 V |
+| `tox_main_ds` | 1.64883 → **1.64883** | 1.59112 → 1.59112 | 1.55488 → 1.55488 | 1.98 V |
+| `tox_main_db` | 1.64882 → **1.64882** | 1.59111 → 1.59111 | 1.56226 → 1.56226 | (reported) |
+| `ja_mpx_t` | 0.0343177 → **0.0343177** | 0.0173345 → 0.0173345 | 0.0146307 → 0.0146307 | 0.3 V |
+| `ipadp_max` | 3.72246 → **3.72246 µA** | 15.6602 → 15.6602 µA | 31.0905 → 31.0905 µA | 20 µA |
+
+The one last-digit move is `wt_main` at `ff`/125 °C, −1e-7 V between the
+`e12148ba…` and `39ca1adb…` engine builds; every quantity the slice
+observers feed is unchanged.
+
+### Tool notes
+
+- **Client version.** The dispatch host's `klt` is 0.10.1.dev805; its dry
+  run warns that the fleet runner's version cannot be read from the
+  published image pointer, and `docs/environment.md` records that the
+  fleet runner (klt 0.9.0) refuses 0.10.x clients
+  (klayout-tools#4211, 2am#9238). Both sets were therefore submitted from
+  `klt 0.9.1` through `uvx --from "klayout-tools==0.9.1"`, the host rule's
+  throwaway environment; no host tool was changed. The 0.10.1 client's
+  `--dry-run` had already validated all three requests (`status: valid`).
+- **`--report-out` is ignored under `--batch-set` on klt 0.9.1.** Both
+  invocations were given `--report-out` and wrote no file, without a
+  diagnostic; `--format json` stdout carried the aggregate envelope, and
+  that is the committed `envelope.json.gz`. Read from the 0.9.1 source:
+  `_run_batch_set` never calls `_write_report_out`; 0.10.1's does and
+  passes `aggregate_path`. Not re-verified live on 0.10.1.
+- **Fleet capacity.** No `batch_no_capacity`; the first two members of
+  each set waited about 6.5 min between `client_submitted_at` and
+  `client_launched_at` on a fleet queue, then ran in 145–234 s.
+- **Whole-job ceiling warning** on both DC sweeps (`batch job bound 6120s
+  … exceeds the fleet's whole-job ceiling of 3600s`; `job_ceiling.check:
+  warn`, `exceeds_ceiling: true`, `recommended_hosts: 2`; the ramp's bound
+  is within the ceiling): pre-existing from PR #187's timeout raise and
+  the conservative serial bound, as PR #207 noted; no job approached it.
+- **The expanded deck is not byte-stable between invocations.** The PDK's
+  `sky130_fd_pr__res_high_po_1p41` resistor (the driver's `XRS1`/`XRS2`)
+  draws `AGAUSS(0,1.0,1)` when the deck is expanded, so its two
+  behavioural sources print a different constant on every ngspice run; it
+  is multiplied by `mc_mm_switch = 0` and moves nothing. Only a
+  whole-listing text diff would notice it.
+- The baseline set's `set-manifest.json` and `envelope.json.gz` record
+  member directories under the scratch copy the baseline ran from, and its
+  reports `netlist: {path: null, scope: "external"}`; the baseline was
+  never in this repository. Its `batch-receipt.json` files carry no path.
+- Reproduce either set: `PDK_ROOT=~/.ciel PDK=sky130A uvx --from
+  "klayout-tools==0.9.1" klt sim --batch-set
+  sim/unpowered-pad/request-sweep-a.json sim/unpowered-pad/request-sweep-b.json
+  sim/unpowered-pad/request-ramp.json --wait-for-capacity 600
+  --capacity-retries 4 -o <outdir> --format json > envelope.json`; exit 4
+  (`inconclusive`) is the expected envelope code. Re-derive the comparison
+  from the committed reports: for each request, read
+  `report-<name>.json.gz` and `baseline/report-<name>.json.gz` and compare
+  the `corners[].measurements[]` of matching `corner_id`s by name.
