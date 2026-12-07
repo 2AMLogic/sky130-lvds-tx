@@ -202,20 +202,14 @@ class IsoCurrentEvidenceTests(unittest.TestCase):
             self.assertEqual(corner["status"], "pass", corner["corner_id"])
             self.assertTrue(all(m["value"] is not None for m in corner["measurements"]))
 
-    def test_every_junction_is_single_exponential_with_its_models_ideality(self):
+    def test_typical_process_junctions_are_single_exponential_with_their_models_ideality(
+        self,
+    ):
         for row in self.data["geometries"]:
             tt = row["125c"]["by_process"]["tt"]
-            self.assertAlmostEqual(
-                tt["n_below"], tt["n_above"], places=2, msg=row["instance"]
-            )
-            if row["flavour"] == "pfet":
-                expected = 1.363
-            elif row["flavour"] == "nfet" and "g5v0d10v5" not in row["model"]:
-                expected = 1.293
-            else:
-                expected = 1.077
-            self.assertAlmostEqual(
-                tt["n_below"], expected, delta=0.01, msg=row["instance"]
+            self.assertLessEqual(tt["n_split"], pi.N_SPLIT_TOL, row["instance"])
+            self.assertLessEqual(
+                tt["n_model_residual"], pi.N_MODEL_TOL, row["instance"]
             )
             for temperature in ("125c", "-40c"):
                 spread = (
@@ -227,6 +221,45 @@ class IsoCurrentEvidenceTests(unittest.TestCase):
                     1.5,
                     f"{row['instance']} {temperature}: process spread {spread}",
                 )
+
+    def test_five_corner_ideality_residuals_are_what_dr012_reports(self):
+        fit = self.data["summary"]["ideality_fit_125c"]
+        self.assertEqual(fit["combinations"], 130)
+        self.assertAlmostEqual(fit["split_max_tt"], 0.002575, places=6)
+        self.assertAlmostEqual(fit["split_max_all_corners"], 0.005472, places=6)
+        self.assertAlmostEqual(fit["residual_max_all_corners"], 0.018181, places=6)
+        self.assertEqual(
+            fit["outside_tolerance"],
+            ["j14 ff", "j14 fs", "j16 ff", "j16 fs", "j21 fs", "j23 fs", "j26 fs"],
+        )
+        # The record states the same numbers and names the same combinations.
+        text = DecisionRecordAppendixTests.DR012.read_text(encoding="utf-8")
+        text = " ".join(text.split())
+        for claim in ("0.005472", "0.018181", "7 combinations", "130 geometry/corner"):
+            self.assertIn(claim, text)
+
+    def test_the_cold_fit_is_withheld_where_the_gmin_floor_dominates(self):
+        # At -40 C every reading is within ten floors, so a fit through them is the
+        # floor's property (the ESD clamp's 20 uA crossing came out at 4.047 V).
+        for row in self.data["geometries"]:
+            cold = row["-40c"]
+            for process, point in cold["by_process"].items():
+                self.assertTrue(point["floor_dominated"], (row["instance"], process))
+                for key in ("n_below", "n_above", "n_split", "i_s"):
+                    self.assertIsNone(point[key], (row["instance"], process, key))
+            self.assertIsNone(cold["v_at_budget"], row["instance"])
+            self.assertIsNone(cold["v_at_1ua"], row["instance"])
+            # The measured currents are kept.
+            self.assertGreater(cold["i_at_limit_min"], 0)
+            # The hot readings are far above the floor and keep their fits.
+            hot = row["125c"]["by_process"]
+            self.assertFalse(any(p["floor_dominated"] for p in hot.values()))
+
+    def test_floor_dominance_threshold(self):
+        # j2 (m = 11) reads 3.36 pA: eleven floors of 0.30 pA, so within ten of them.
+        self.assertTrue(pi.floor_dominated(3.36e-12, 0.30, 11))
+        self.assertFalse(pi.floor_dominated(3.36e-12, 0.30, 1))
+        self.assertFalse(pi.floor_dominated(104e-12, 0.30))
 
     def test_no_junction_reaches_the_pad_budget_at_the_limit(self):
         s = self.data["summary"]

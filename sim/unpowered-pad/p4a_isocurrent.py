@@ -43,6 +43,28 @@ FITS = OrderedDict(
 LIMIT = 0.30
 BUDGET = 20e-6  # A, row P4 per pad
 HOT, COLD = 125, -40
+GMIN = 1e-12  # S, ngspice's default conductance floor across every junction
+FLOOR_FACTOR = 10  # a reading under this many floors is not a junction current
+N_SPLIT_TOL = 0.003  # DR-012: n below vs above 0.3 V, at typical process
+N_MODEL_TOL = 0.01  # DR-012: n against the model card, at typical process
+
+
+def model_ideality(geo):
+    """The model card's ideality factor for this geometry's flavour."""
+    if geo["flavour"] == "pfet":
+        return FITS["p+/n-well, n = 1.363"]
+    if geo["flavour"] == "nfet" and "g5v0d10v5" not in geo["model"]:
+        return FITS["nfet_01v8 drain/source, n = 1.293"]
+    return FITS["n+/p-substrate, n = 1.077"]
+
+
+def floor_dominated(i, volts, multiplicity=1.0):
+    """True when a reading is within FLOOR_FACTOR of ngspice's gmin floor.
+
+    The floor is gmin * V per instance and scales with the instance's multiplicity
+    (j2, m = 11, reads 11 floors); a reading near it says nothing about the junction.
+    """
+    return i < FLOOR_FACTOR * GMIN * volts * multiplicity
 
 
 def thermal_voltage(temperature_c):
@@ -126,15 +148,38 @@ def analyse(report_path=RESULTS / "report-isocurrent.json.gz"):
             per_process = OrderedDict()
             for process, table in sorted(values[temperature].items()):
                 i25, i30, i35 = (table[f"j{index}_i{v}"] for v in ("25", "30", "35"))
-                n_low, n_high = (
-                    fit(i25, 0.25, i30, 0.30, temperature),
-                    fit(i30, 0.30, i35, 0.35, temperature),
+                # A fit through readings the gmin floor contributes to is not a
+                # device parameter: withhold it and keep the readings.
+                multiplicity = float(geo["params"].get("m", "1"))
+                floored = any(
+                    floor_dominated(i, v, multiplicity)
+                    for i, v in ((i25, 0.25), (i30, 0.30), (i35, 0.35))
                 )
+                n_low, n_high = (
+                    (None, None)
+                    if floored
+                    else (
+                        fit(i25, 0.25, i30, 0.30, temperature),
+                        fit(i30, 0.30, i35, 0.35, temperature),
+                    )
+                )
+                n_model = model_ideality(geo)
                 per_process[process] = OrderedDict(
                     [
                         ("i_at_limit", i30),
+                        ("floor_dominated", floored),
                         ("n_below", None if n_low is None else n_low[0]),
                         ("n_above", None if n_high is None else n_high[0]),
+                        (
+                            "n_split",
+                            None
+                            if n_low is None or n_high is None
+                            else abs(n_low[0] - n_high[0]),
+                        ),
+                        (
+                            "n_model_residual",
+                            None if n_low is None else abs(n_low[0] - n_model),
+                        ),
                         ("i_s", None if n_low is None else n_low[1]),
                     ]
                 )
@@ -322,7 +367,36 @@ def analyse(report_path=RESULTS / "report-isocurrent.json.gz"):
             ),
         ]
     )
+    result["summary"]["ideality_fit_125c"] = ideality_residuals(rows)
     return result
+
+
+def ideality_residuals(rows):
+    """Hot two-point ideality fits against the DR-012 tolerances, typical and every corner."""
+    out = OrderedDict()
+    violations = []
+    for key, split_key in (("n_split", "split"), ("n_model_residual", "residual")):
+        tt_max = max(r[f"{HOT}c"]["by_process"]["tt"][key] for r in rows)
+        worst = max(
+            (
+                (p[key], r["instance"], process)
+                for r in rows
+                for process, p in r[f"{HOT}c"]["by_process"].items()
+            )
+        )
+        out[f"{split_key}_max_tt"] = tt_max
+        out[f"{split_key}_max_all_corners"] = worst[0]
+        out[f"{split_key}_max_all_corners_at"] = f"{worst[1]} {worst[2]}"
+    for r in rows:
+        for process, p in sorted(r[f"{HOT}c"]["by_process"].items()):
+            if p["n_split"] > N_SPLIT_TOL or p["n_model_residual"] > N_MODEL_TOL:
+                violations.append(f"{r['instance']} {process}")
+    out["split_tolerance"] = N_SPLIT_TOL
+    out["residual_tolerance"] = N_MODEL_TOL
+    out["combinations"] = len(rows) * len(rows[0][f"{HOT}c"]["by_process"])
+    out["outside_tolerance"] = violations
+    out["outside_tolerance_processes"] = sorted({v.split()[1] for v in violations})
+    return out
 
 
 def si(value):
@@ -392,6 +466,7 @@ def render_markdown(result):
     by_class = ", ".join(
         f"{k}: {v:.3g}" for k, v in s["exp_limit_over_vt_by_class_125c"].items()
     )
+    ideality = s["ideality_fit_125c"]
     over_1ua = ", ".join(s["geometries_over_1ua_at_limit"]) or "none"
     over_budget = ", ".join(s["geometries_over_budget_at_limit"]) or "none"
     lines += [
@@ -400,6 +475,21 @@ def render_markdown(result):
             "Node-pair currents sum the member diffusions within each process corner and take the largest over the five "
             "corners; the corner is the one named in the table. Pair biases sum the members' single exponentials "
             "(fitted through 0.25 and 0.30 V) and take the lowest bias over the corners."
+        ),
+        "",
+        (
+            f"Ideality fits at 125 °C ({ideality['combinations']} geometry/corner combinations): at `tt` the largest split between the fits "
+            f"below and above 0.3 V is {ideality['split_max_tt']:.6f} (tolerance {ideality['split_tolerance']}) and the largest difference "
+            f"from the model card is {ideality['residual_max_tt']:.6f} (tolerance {ideality['residual_tolerance']}). Over all five corners the "
+            f"largest split is {ideality['split_max_all_corners']:.6f} ({ideality['split_max_all_corners_at']}) and the largest difference "
+            f"from the model card {ideality['residual_max_all_corners']:.6f} ({ideality['residual_max_all_corners_at']}); "
+            f"{len(ideality['outside_tolerance'])} combinations are outside the `tt` tolerances: {', '.join(ideality['outside_tolerance'])}."
+        ),
+        "",
+        (
+            "At −40 °C every geometry has a reading within "
+            f"{FLOOR_FACTOR} × ngspice's gmin floor (gmin · V · m, {1e12 * GMIN * LIMIT:.2f} pA at 0.3 V per unit multiplicity), so no ideality, "
+            "saturation current or bias estimate is reported there; the readings stand as upper bounds on the junction."
         ),
         "",
         f"exp(0.3 V / (n V_T)) at 125 °C by ideality: {by_class}.",

@@ -27,9 +27,8 @@ reading scales with Vth (a 65x spread over the process corners for the
 thin-oxide pfets at 125 °C, 55x above the junction's own current at ff)
 and is not a junction current. Relative to the physical source, GP is
 +0.9 V - V and GN is -0.9 V, both hard off, and no gate-drain or
-drain-bulk pair carries the bias GIDL needs. A Vds = 0 control on a driven
-device (both diffusions forward, the channel unable to conduct) reads
-twice the single-junction current at ad = as, which is the check.
+drain-bulk pair carries the bias GIDL needs. The deck carries no separate
+control circuit for this; the offsets are the argument, not a measured check.
 
 A junction's geometry is (model, L, W, nf, area, perimeter, m): the area and
 perimeter of the driven diffusion. Terminals of different devices that share
@@ -40,7 +39,8 @@ no area in the netlist, so they are outside this deck and DR-012 says so.
 The output is a pure function of the netlist, byte-reproducible, and
 test_gen_isocurrent.py fails while the committed files are not what it
 renders. Sweep: VJ 0 0.45 0.005; readings at 0.25, 0.30 and 0.35 V give the
-ideality factor and the saturation current by a two-point fit.
+ideality factor and the saturation current by a two-point fit, valid only
+where the readings are well above ngspice's gmin floor (p4a_isocurrent.py).
 """
 
 import json

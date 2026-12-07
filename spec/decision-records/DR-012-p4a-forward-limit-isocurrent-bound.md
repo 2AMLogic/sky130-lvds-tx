@@ -36,9 +36,15 @@ report, and `test_p4a_evidence.py` holds this record to it.
 
 ### 2. What the models say at 125 °C
 
-- **Ideality factors.** Two-point fits on either side of 0.3 V agree to
-  within 0.003 (to 0.01 or better against the model card), so each junction is a single exponential there, with the
-  ideality factor of its model card: **1.077** for `nfet_g5v0d10v5`, the
+- **Ideality factors.** At typical process, two-point fits on either side
+  of 0.3 V agree to within 0.003 (largest 0.002575) and to within 0.01 of
+  the model card (largest 0.004148), so each junction is a single exponential
+  there, with the ideality factor of its model card. This is the `tt` result
+  and not a five-corner one: over all 130 geometry/corner combinations the
+  largest split is 0.005472 and the largest difference from the card is
+  0.018181 (both j14 at `fs`), and 7 combinations lie outside the `tt`
+  tolerances (j14 and j16 at `ff`; j14, j16, j21, j23 and j26 at `fs`),
+  listed in the appendix. The ideality factors are: **1.077** for `nfet_g5v0d10v5`, the
   ESD NFET and the pad diode (`njs`/`n` 1.0773); **1.293** for `nfet_01v8`
   (1.2928); **1.363** for both pfet flavours (1.3632). So the issue's
   "0.3 V ≈ 6.3 × 10³ × I_S", which assumes n = 1, overstates: 0.3 V is
@@ -64,12 +70,10 @@ report, and `test_p4a_evidence.py` holds this record to it.
   sense is a node pair, and the diffusions on it conduct in parallel, so
   the pair's bounds come from the sum of its members' exponentials, the
   lowest over the five process corners: 20 µA at **0.375–0.866 V**
-  (`VSSIO–PADx`, `fs`, lowest) and 1 µA at **0.262–0.726 V**. A local
-  `tt`/125 °C DC run of the iso-current deck with current readings added
-  at 0.27, 0.37 and 0.38 V on one `VSSIO–PADx` pair (the review at
-  `b7349a8`) reads 1.217, 17.50 and 22.85 µA, and 2.705 µA at 0.30 V,
-  bracketing the extrapolated crossing; those readings are not committed.
-  Three pairs exceed 1 µA at 0.3 V: `VSSIO–PADp` and `VSSIO–PADn`
+  (`VSSIO–PADx`, `fs`, lowest) and 1 µA at **0.262–0.726 V**. These are
+  extrapolations from the 0.25–0.35 V readings; only the 0.25, 0.30 and
+  0.35 V readings are committed, and the 0.3 V result stands on those
+  directly. Three pairs exceed 1 µA at 0.3 V: `VSSIO–PADp` and `VSSIO–PADn`
   (2.72 µA) and `VSSIO–xsl_main.bot` (1.68 µA).
 - **Process and temperature.** The five pinned `pfet_01v8` corner cards use
   the same area and sidewall saturation-current densities (`jss` =
@@ -79,10 +83,14 @@ report, and `test_p4a_evidence.py` holds this record to it.
   (`sf`), affecting the sidewall perimeter in this model. The simulated
   j26 current ranges from 2.23 to 3.33 nA at those corners. The largest
   process spread for any measured geometry at 125 °C is below 1.5 ×.
-  At −40 °C every MOSFET junction reads 0.30 pA per instance, which is ngspice's gmin floor
-  (gmin · 0.3 V), so the junction current there is below it; the pad diode
-  reads 1.48 pA. The limit at −40 °C therefore bounds every diffusion to
-  about a picoampere. At typical process, the hot/cold current ratio
+  At −40 °C every reading sits within ten times ngspice's gmin floor
+  (gmin · 0.3 V = 0.30 pA per unit of instance multiplicity `m`; j2, `m` =
+  11, reads 3.36 pA at `tt`, 11 floors, and the pad diode 1.48 pA, 4.9
+  floors), so the numerical conductance is a substantial part of what is
+  read. The readings are kept as upper bounds and no ideality factor,
+  saturation current or crossing bias is derived from them: an exponential
+  fitted through them is a property of the floor, not the junction. The limit at −40 °C therefore bounds every
+  diffusion to a few picoamperes. At typical process, the hot/cold current ratio
   ranges from 358 at j12 to 1.8 × 10⁶ at j4, the ESD clamp.
 
 ### 3. Conclusion
@@ -134,7 +142,8 @@ every individual diffusion an iso-current bound at 1 µA (the lowest is
   gate-induced leakage are rows P4 and P4b's, and the method note below is
   about keeping them out of the reading.
 - **The iso-current voltages extrapolate the pinned models' exponentials.**
-  They are the models' numbers over 0.25–0.35 V, not silicon's.
+  They are the models' numbers over 0.25–0.35 V, not silicon's, and the ideality
+  fits hold at typical process only (see above).
 
 ## Method note: the gate offset, and a discarded run
 
@@ -146,12 +155,10 @@ point. That reading scales with Vth (a 65 × spread over the process corners
 for the thin-oxide pfets at 125 °C, 55 × the junction's own current at
 `ff`) and is not a junction current. The deck now holds the pfet gate at a
 fixed +0.9 V and the nfet gate at −0.9 V, both hard off relative to the
-physical source, with no gate-drain or drain-bulk pair that GIDL needs. The
-control is a Vds = 0 bias of the same device (both diffusions forward, the
-channel unable to conduct), which reads twice the single-junction current at
-`ad` = `as`: 96.8 nA against 2 × 49.6 nA at `ff`, 114 against 2 × 57.2 at
-`tt`, 132 against 2 × 65.9 at `ss` (`pfet_01v8`, 0.522 µm², `m` = 11). The
-first deck's run (`klt-sim-efb0eb4f2e27`) is discarded and not committed;
+physical source, with no gate-drain or drain-bulk pair that GIDL needs. No
+separate control circuit is committed for this, so the claim rests on the
+offsets and on the process spread below 1.5 × in the committed readings, not
+on a measured control. The first deck's run (`klt-sim-efb0eb4f2e27`) is discarded and not committed;
 the committed report is from the corrected deck (`klt-sim-458302f91cd7`).
 
 ## Alternatives considered
@@ -335,6 +342,10 @@ Modelled junctions: 106; not modelled (n-well/p-substrate, no element in the sky
 | `xtb.xpre.gix` – `xtb.xpre.pwx` | p+/n-well | `ja_gix_pwx` | j15 | 111 pA (`sf`) | 0.000556% | 0.866 V | 0.726 V |
 
 Node-pair currents sum the member diffusions within each process corner and take the largest over the five corners; the corner is the one named in the table. Pair biases sum the members' single exponentials (fitted through 0.25 and 0.30 V) and take the lowest bias over the corners.
+
+Ideality fits at 125 °C (130 geometry/corner combinations): at `tt` the largest split between the fits below and above 0.3 V is 0.002575 (tolerance 0.003) and the largest difference from the model card is 0.004148 (tolerance 0.01). Over all five corners the largest split is 0.005472 (j14 fs) and the largest difference from the model card 0.018181 (j14 fs); 7 combinations are outside the `tt` tolerances: j14 ff, j14 fs, j16 ff, j16 fs, j21 fs, j23 fs, j26 fs.
+
+At −40 °C every geometry has a reading within 10 × ngspice's gmin floor (gmin · V · m, 0.30 pA at 0.3 V per unit multiplicity), so no ideality, saturation current or bias estimate is reported there; the readings stand as upper bounds on the junction.
 
 exp(0.3 V / (n V_T)) at 125 °C by ideality: n+/p-substrate, n = 1.077: 3.35e+03, nfet_01v8 drain/source, n = 1.293: 866, p+/n-well, n = 1.363: 610, n = 1: 6.27e+03.
 

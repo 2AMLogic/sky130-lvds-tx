@@ -2187,8 +2187,9 @@ each process corner gives a maximum of 2.72 µA per pair (`VSSIO–PADx` at
 than a 20 µA limit for every modelled diffusion and pair. `DR-012` retains
 the voltage screen. The 106 modelled pairs exclude other paths that
 contribute to P4's measured pad-current failure above. At −40 °C every
-MOSFET junction reads 0.30 pA per instance, ngspice's gmin floor (gmin · 0.3 V), so the current there is below
-it. The 12 n-well/p-substrate junctions are outside the deck (no model
+reading is within ten times ngspice's gmin floor (0.30 pA per unit of multiplicity `m` at
+0.3 V; e.g. j2, `m` = 11, reads 3.36 pA at `tt`), so
+no fit is derived there and the readings are upper bounds. The 12 n-well/p-substrate junctions are outside the deck (no model
 element, no well area in the netlist). Their voltage readings above cover
 only the converged DUT corners.
 
@@ -2220,12 +2221,12 @@ only the converged DUT corners.
   Vgs = 0 with Vds ≠ 0 and conducted at its subthreshold point: a reading
   that scaled with Vth (65 × across the process corners for the thin-oxide
   pfets at 125 °C) and overstated the junction 55 × at `ff`. The deck now
-  holds the pfet gate at +0.9 V and the nfet gate at −0.9 V; a Vds = 0
-  control on the driven device reads twice the single-junction current. The
+  holds the pfet gate at +0.9 V and the nfet gate at −0.9 V; no separate
+  control circuit is committed, so this rests on the offsets. The
   first run, `klt-sim-efb0eb4f2e27`, is discarded and not committed.
-- **ngspice's gmin floor is visible at −40 °C**: 0.30 pA per instance at
-  0.3 V, the same for a 0.145 µm² and a 5.7 µm² diffusion, so the MOSFET
-  junction currents there are below it and the readings are upper bounds.
+- **ngspice's gmin floor is visible at −40 °C**: 0.30 pA per unit of
+  `m` at 0.3 V (readings are within ten times it), so the numerical
+  conductance is a substantial part of the MOSFET readings there: they are upper bounds and no fit is taken from them.
   `sim/pad-dc` saw the same floor.
 - **`.meas … WHEN v(J)=x` works in klt's deck**; a `WHEN` target the sweep
   never reaches is graded `measurement` ("out of interval"), not left
