@@ -52,11 +52,23 @@ jobs:
           klt --version
           python -c "import klayout; print('klayout', klayout.__version__)"
 
+      # Each attest step below checks the envelope the block manifest cites for
+      # its item, the same citation the verdict of record renders from, so this
+      # workflow names no envelope revision: the workflow is itself inventoried
+      # by item 10, and a literal here made every item 1 or item 9 re-attestation
+      # an item-10 re-attestation as well (issue #269).
+      - name: Resolve the manifest-cited attestation envelopes
+        run: |
+          python3 -c 'import json
+          e = json.load(open("manifests/sky130-lvds-tx.json"))["evidence"]
+          for k in ("10", "1.analog", "9", "1.digital"):
+              print("CITED_" + k.replace(".", "_").upper() + "=" + e[k]["file"])' >> "$GITHUB_ENV"
+
       - name: Re-attest item 10 and check the committed envelope
         run: |
           klt signoff --attest 10 \
               --inventory verification/signoff/item-10-inventory.json \
-              --check verification/signoff/evidence/item-10-repo-hygiene-r33.json
+              --check "$CITED_10"
 
       # The netlist freshness checks are `local_only` (they need xschem and the
       # pinned PDK, which this runner lacks) and are skipped here, visibly; every
@@ -67,7 +79,7 @@ jobs:
         run: |
           klt signoff --attest 1 \
               --inventory verification/signoff/item-1-analog-inventory.json \
-              --check verification/signoff/evidence/item-1-analog-design-sources-r6.json
+              --check "$CITED_1_ANALOG"
 
       # The item 9 cold start is `local_only` (it needs the sky130A PDK, iverilog
       # and the batch fleet), so it is skipped here, visibly; the inventoried
@@ -76,7 +88,7 @@ jobs:
         run: |
           klt signoff --attest 9 \
               --inventory verification/signoff/item-9-inventory.json \
-              --check verification/signoff/evidence/item-9-testbenches-r17.json
+              --check "$CITED_9"
 
       - name: Re-run klt signoff and compare against the committed record
         run: sh verification/signoff/check-verdict-record.sh
@@ -92,4 +104,4 @@ jobs:
         run: |
           klt signoff --attest 1 \
               --inventory verification/signoff/item-1-digital-inventory.json \
-              --check verification/signoff/evidence/item-1-design-sources-digital-r3.json
+              --check "$CITED_1_DIGITAL"
