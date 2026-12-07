@@ -1683,7 +1683,7 @@ operating point singular, and, with the stray nodes anchored, read them
 
 | Field | Value |
 |---|---|
-| Repo base commit | `b94fc60` (merge of #263). Baseline: that tree unmodified, a `git archive` scratch copy. Candidate: that tree plus the `tb_unpowered.spice` edit above |
+| Repo base commit | `b94fc60` (merge of #263). Baseline: that tree unmodified, a `git archive` scratch copy. Candidate: that tree plus the `tb_unpowered.spice` edit above. Main then moved to `d3d15ff` (#267, #268) and was merged in before the PR; neither touches the bench, the requests or the DUT, whose digests below are unchanged |
 | Design netlist sha256 | `4acd14d642313a0e54a986801f776abf8617e2f8f8707a85ede738d54aa60c4f` (`design/lvds_tx_analog.spice`; unchanged from the November 30 record) |
 | `tb_unpowered.spice` sha256 | candidate `80edfed141424de8ce5dde1538191ccbffe599a8a432d407c22d5feb991d0974`; baseline `77a0a0e7…` (the previous record's). It is the only file of the include closure that differs |
 | Other testbench sha256s | unchanged: `tb_sweep_a.spice` `f6c6e439…`, `tb_sweep_b.spice` `3dd141d7…`, `tb_ramp.spice` `8f45d4ac…` |
