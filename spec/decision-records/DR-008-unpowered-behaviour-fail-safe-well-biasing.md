@@ -95,10 +95,11 @@ TI specifies ±4 µA for SN55LVDS31 (−55 to +125 °C,
 §7.5) and ±1 µA for SN65LVDS31 (−40 to +85 °C, §7.6). P4 allows five
 times the SN55 limit at the shared 125 °C endpoint. TI specifies ±20 µA
 for DS90LV047A at V_OUT = 0 or 3.6 V, VCC = 0 V or open, but only over −40
-to +85 °C. TI DS90LV049Q-Q1 (AEC-Q100 Grade 1, −40 to +125 °C) specifies
-I_OFF ±20 µA (TI SNLS300D); that value was read from TI's indexed
-datasheet text by the market-key review of 2026-12-07 and the table was not
-re-read for this record. It makes the ±20 µA target defensible at 125 °C
+to +85 °C. TI DS90LV049Q (AEC-Q100 Grade 1, −40 to +125 °C) specifies
+I_OFF ±20 µA maximum (TI SNLS300D rev D, electrical characteristics table and
+recommended operating conditions, p. 2–3); that table was fetched and read by
+the market-key review of 2026-12-07, which is the provenance of this anchor in
+both this record and `target-spec.md`. It makes the ±20 µA target defensible at 125 °C
 without resting on the saturation-current argument below. For scale, the silicon junction saturation-current model
 I_S ∝ T³·exp(−E_g/kT), with E_g fixed at 1.12 eV, gives
 I_S(398.15 K) / I_S(358.15 K) ≈ 53. The DS90LV047A datasheet provides no 125 °C
