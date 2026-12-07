@@ -310,6 +310,15 @@ probes in every pinned report remain `inconclusive`. The #202 prose
 that follows is accurate for those reports; read its corner counts as
 historical.
 
+This disposition ratifies the P4a text with less corner coverage than the
+nearest sibling precedent. `2AMLogic/gf180-io-ring@d733285`
+`spec/decisions/0008-core-rail-clamp-budget.md` checks `v_peak` at all 15
+PVT corners of its DR-0002 and names the binding corner (3.881 V at `ss`,
+125 °C). Here no −40 °C corner converged in any current sweep and all 69
+P4a probes are `inconclusive`, so the evidence standard is lower. The
+amendment records the widened junction list and carries the open corners
+forward as open, not passed. It changes no limit and no verdict.
+
 In the issue #202 DC reports, all five −40 °C corners in both sweeps and
 sf/125 °C in Sweep A remain open pending a converged rerun. Every P4a probe
 has an aggregate status of `inconclusive` in both reports. At the
