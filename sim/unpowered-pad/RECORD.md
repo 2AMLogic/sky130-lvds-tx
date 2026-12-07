@@ -1721,7 +1721,7 @@ solve is trusted — the same rule the base record uses to exclude values.
 Branch currents at the traced points, out-of-pad positive; KCL closes at each
 (`Σ i(vbr_*) = i(vamp)` to ≤ 0.4 nA).
 
-**Sweep B, worst unit fs/125 °C, endpoints (1.595 V / 0.905 V):**
+**Sweep B, fs/125 °C, historical interior samples (1.595 V and 0.905 V):**
 
 | branch (per pad P) | @1.595 V | @0.905 V |
 |---|---|---|
@@ -1732,9 +1732,10 @@ Branch currents at the traced points, out-of-pad positive; KCL closes at each
 | pad-cell XD1 / XMESD | +0.0001 / +0.001 µA | ≈ 0 |
 | rail returns | VDDIO +158.01, VSSIO 0.003, VCCD 0.18 µA | (pair totals, symmetric) |
 
-**Sweep A, fs/125 °C, 2.395 V (the 40.93 µA hot residual), per pad:**
-`i(vamp)` +40.60 µA = XMSPA drains +40.59 µA (main slice 31.90, four e-slices
-2.90 each — sum 31.90 + 4×2.90 = 43.5 across both pads' mspa+mspb), XMWPA
+**Sweep A, fs/125 °C, 2.395 V, per pad** (the 2.400 V peak is 40.93 µA).
+`i(vamp)` is +40.5988 µA. XMSPA contributes +40.59336 µA per pad
+(31.8972 µA from the main slice plus three emphasis slices at 2.89872 µA
+each). The other readings are XMWPA
 +0.002 µA, XRS 0.000 µA (both pads equal, no divider drop), XD1 +0.0001 µA,
 XMESD +0.001 µA. Rail return: VDDIO +81.19 µA = both pads' XMSPA currents
 exactly. **Attribution: 100 % of the hot residual is the XMSPA/XMSPB
@@ -1754,7 +1755,7 @@ the DR-008 §1 well-tracking clamp is *on* unpowered and conducts pad → WELL �
 pad, 8.4 µA per slice at −40 °C, 8.8 µA at 125 °C).
 
 **Sense-network contribution (measured, not estimated):** 95.60 µA at ff/−40 °C
-and 87.99 µA at fs/125 °C per pad at the 0.7 V differential endpoints — the
+and 87.99 µA at fs/125 °C per pad at the sampled 0.690 V differential — the
 issue's ~95 µA arithmetic confirmed at −40 °C and measured 8 % lower at 125 °C
 (poly TC1 +514 ppm/°C raises R, and the divider's Thevenin offset shifts VCMS
 a few mV off 1.25 V). Residual after the sense term: the XMWPA stack (every
@@ -1778,32 +1779,34 @@ unpowered contribution drops 9.4×: measured 87.99 → 9.35 µA at fs/125 °C an
   125 °C leakage lands in the very path being protected, for a 9 µA residual
   benefit the impedance change achieves for free.
 
-### Re-run verdicts (final schematic, committed benches and requests unchanged)
+### Historical re-run verdicts at `7797b6ac`
 
 Per-pad P4 verdicts computed as |i_pad| ≤ 20 µA on all four extrema; the
 "baseline" column quotes the #175 worst |i_pad| and that run's *aggregate*
-corner status (P4a/P4b rows included). Branch columns from the post-change
-trace re-runs at the graded worst endpoint.
+corner status (P4a/P4b rows included). The extrema come from the production
+sweeps. The historical trace sampled inside the endpoints. The Σ branches /
+PADP column compares the sum of the branch currents with the pad ammeter
+at that same trace sample, both in µA.
 
 #### Sweep B — 0 pass, 8 fail, 2 inconclusive (baseline: 0 pass, 8 fail, 2 inconclusive)
 
-Limit: |i_pad| ≤ 20 µA per pad (row P4, proposed). Branch currents read at
-the graded worst endpoint of the limiting pad, out-of-pad positive (µA). At
-−40 °C the current is pad-to-pad (it returns through the partner pad's
+The proposed P4 limit is |i_pad| ≤ 20 µA per pad. The branch and rail
+readings are at PADP = 1.595 V, PADN = 0.905 V, with current into a branch
+positive (µA). At −40 °C the current is pad-to-pad (it returns through the partner pad's
 ammeter), which is why the dominant-rail column reads ~0 there.
 
-| Unit | P4 verdict | worst \|i_pad\| | baseline | limiting pad | XRS / XMSPA / XMWPA / ESD (µA) | dominant rail |
-|---|---|---|---|---|---|---|
-| `tt/-40C` | INC | 32.16 µA | 118.78 (inconclusive) | P@1.6 V | 10.22 / 0.00 / 21.44 / 0.0000 | VDDIO (0.00 µA) |
-| `tt/125C` | FAIL | 59.43 µA | 139.21 (fail) | P@1.6 V | 9.35 / 24.77 / 23.83 / 0.0014 | VDDIO (24.74 µA) |
-| `sf/-40C` | INC | 20.90 µA | 107.52 (inconclusive) | P@1.6 V | 10.22 / 0.00 / 10.32 / 0.0000 | VSSIO (0.00 µA) |
-| `sf/125C` | FAIL | 25.06 µA | 104.83 (fail) | P@1.6 V | 9.35 / 1.10 / 14.21 / 0.0022 | VDDIO (1.08 µA) |
-| `ff/-40C` | FAIL | 44.47 µA | 131.09 (fail) | P@1.6 V | 10.22 / 0.12 / 33.49 / 0.0000 | VDDIO (0.12 µA) |
-| `ff/125C` | FAIL | 145.22 µA | 225.00 (fail) | P@1.6 V | 9.35 / 98.58 / 33.37 / 0.0018 | VDDIO (98.55 µA) |
-| `ss/-40C` | FAIL | 22.84 µA | 109.46 (fail) | P@1.6 V | 10.22 / 0.00 / 12.24 / 0.0000 | VSSIO (0.00 µA) |
-| `ss/125C` | FAIL | 29.00 µA | 108.78 (fail) | P@1.6 V | 9.35 / 3.52 / 15.61 / 0.0011 | VDDIO (3.51 µA) |
-| `fs/-40C` | FAIL | 48.42 µA | 135.04 (fail) | P@1.6 V | 10.22 / 0.45 / 37.06 / 0.0000 | VDDIO (0.45 µA) |
-| `fs/125C` | FAIL | 208.16 µA | 287.94 (fail) | P@1.6 V | 9.35 / 158.03 / 35.41 / 0.0010 | VDDIO (158.01 µA) |
+| Unit | P4 verdict | worst \|i_pad\| | baseline | limiting pad | XRS / XMSPA / XMWPA / ESD (µA) | Σ branches / PADP at sample (µA) | dominant rail at sample |
+|---|---|---|---|---|---|---|---|
+| `tt/-40C` | INC | 32.16 µA | 118.78 (inconclusive) | P@1.6 V | 10.22 / 0.00 / 21.44 / 0.0000 | 31.6635 / 31.6634 | VDDIO (0.00 µA) |
+| `tt/125C` | FAIL | 59.43 µA | 139.21 (fail) | P@1.6 V | 9.35 / 24.77 / 23.83 / 0.0014 | 57.9443 / 57.9443 | VDDIO (24.74 µA) |
+| `sf/-40C` | INC | 20.90 µA | 107.52 (inconclusive) | P@1.6 V | 10.22 / 0.00 / 10.32 / 0.0000 | 20.5411 / 20.5410 | VSSIO (0.00 µA) |
+| `sf/125C` | FAIL | 25.06 µA | 104.83 (fail) | P@1.6 V | 9.35 / 1.10 / 14.21 / 0.0022 | 24.6565 / 24.6565 | VDDIO (1.08 µA) |
+| `ff/-40C` | FAIL | 44.47 µA | 131.09 (fail) | P@1.6 V | 10.22 / 0.12 / 33.49 / 0.0000 | 43.8298 / 43.8297 | VDDIO (0.12 µA) |
+| `ff/125C` | FAIL | 145.22 µA | 225.00 (fail) | P@1.6 V | 9.35 / 98.58 / 33.37 / 0.0018 | 141.3001 / 141.3000 | VDDIO (98.55 µA) |
+| `ss/-40C` | FAIL | 22.84 µA | 109.46 (fail) | P@1.6 V | 10.22 / 0.00 / 12.24 / 0.0000 | 22.4604 / 22.4604 | VSSIO (0.00 µA) |
+| `ss/125C` | FAIL | 29.00 µA | 108.78 (fail) | P@1.6 V | 9.35 / 3.52 / 15.61 / 0.0011 | 28.4815 / 28.4814 | VDDIO (3.51 µA) |
+| `fs/-40C` | FAIL | 48.42 µA | 135.04 (fail) | P@1.6 V | 10.22 / 0.45 / 37.06 / 0.0000 | 47.7307 / 47.7306 | VDDIO (0.45 µA) |
+| `fs/125C` | FAIL | 208.16 µA | 287.94 (fail) | P@1.6 V | 9.35 / 158.03 / 35.41 / 0.0010 | 202.7961 / 202.7960 | VDDIO (158.01 µA) |
 
 Every unit improves (worst 287.94 → 208.16 µA; −40 °C units 107–135 → 21–48
 µA; the change removes exactly the measured sense term, e.g. tt/125 °C
@@ -1813,18 +1816,18 @@ remaining miss is owned by the two mechanisms below.
 
 #### Sweep A — 3 pass, 1 fail, 6 inconclusive (baseline: identical; the change does not move Sweep A)
 
-| Unit | P4 verdict | worst \|i_pad\| | baseline (µA and whole-unit verdict) | per pad at 2.395 V: XRS / XMSPA / XMWPA / ESD (µA) | dominant rail |
-|---|---|---|---|---|---|
-| `tt/-40C` | INC (val ≤ 20) | 0.59 µA | 0.54 (inconclusive) | 0.000 / 0.00 / 0.000 / 0.0000 | VDDIO (0.00 µA) |
-| `tt/125C` | PASS | 2.29 µA | 2.29 (fail) | 0.000 / 2.27 / 0.003 / 0.0015 | VDDIO (4.54 µA) |
-| `sf/-40C` | INC (val ≤ 20) | 0.03 µA | 0.14 (inconclusive) | 0.000 / 0.00 / 0.000 / 0.0000 | VDDIO (0.00 µA) |
-| `sf/125C` | INC (val ≤ 20) | 0.20 µA | 0.20 (inconclusive) | 0.000 / 0.01 / 0.006 / 0.0025 | VDDIO (0.02 µA) |
-| `ff/-40C` | INC (val ≤ 20) | 0.09 µA | 0.12 (inconclusive) | 0.000 / 0.02 / 0.000 / 0.0000 | VDDIO (0.04 µA) |
-| `ff/125C` | PASS | 18.03 µA | 18.03 (fail) | 0.000 / 17.88 / 0.007 / 0.0021 | VDDIO (35.75 µA) |
-| `ss/-40C` | INC (val ≤ 20) | 0.31 µA | 0.35 (inconclusive) | 0.000 / 0.00 / 0.000 / 0.0000 | VDDIO (0.00 µA) |
-| `ss/125C` | PASS | 0.12 µA | 0.12 (fail) | 0.000 / 0.12 / 0.001 / 0.0012 | VDDIO (0.24 µA) |
-| `fs/-40C` | INC (val ≤ 20) | 0.10 µA | 0.10 (inconclusive) | 0.000 / 0.10 / 0.000 / 0.0000 | VDDIO (0.20 µA) |
-| `fs/125C` | FAIL | 40.93 µA | 40.93 (fail) | 0.000 / 40.59 / 0.004 / 0.0011 | VDDIO (81.19 µA) |
+| Unit | P4 verdict | worst \|i_pad\| | baseline (µA and whole-unit verdict) | per pad at 2.395 V: XRS / XMSPA / XMWPA / ESD (µA) | Σ branches / PADP at sample (µA) | dominant rail at sample |
+|---|---|---|---|---|---|---|
+| `tt/-40C` | INC (val ≤ 20) | 0.59 µA | 0.54 (inconclusive) | 0.000 / 0.00 / 0.000 / 0.0000 | 0.0003 / 0.0003 | VDDIO (0.00 µA) |
+| `tt/125C` | PASS | 2.29 µA | 2.29 (fail) | 0.000 / 2.27 / 0.003 / 0.0015 | 2.2755 / 2.2755 | VDDIO (4.54 µA) |
+| `sf/-40C` | INC (val ≤ 20) | 0.03 µA | 0.14 (inconclusive) | 0.000 / 0.00 / 0.000 / 0.0000 | 0.0001 / 0.0001 | VDDIO (0.00 µA) |
+| `sf/125C` | INC (val ≤ 20) | 0.20 µA | 0.20 (inconclusive) | 0.000 / 0.01 / 0.006 / 0.0025 | 0.0215 / 0.0215 | VDDIO (0.02 µA) |
+| `ff/-40C` | INC (val ≤ 20) | 0.09 µA | 0.12 (inconclusive) | 0.000 / 0.02 / 0.000 / 0.0000 | 0.0208 / 0.0208 | VDDIO (0.04 µA) |
+| `ff/125C` | PASS | 18.03 µA | 18.03 (fail) | 0.000 / 17.88 / 0.007 / 0.0021 | 17.8879 / 17.8878 | VDDIO (35.75 µA) |
+| `ss/-40C` | INC (val ≤ 20) | 0.31 µA | 0.35 (inconclusive) | 0.000 / 0.00 / 0.000 / 0.0000 | 0.0002 / 0.0002 | VDDIO (0.00 µA) |
+| `ss/125C` | PASS | 0.12 µA | 0.12 (fail) | 0.000 / 0.12 / 0.001 / 0.0012 | 0.1206 / 0.1206 | VDDIO (0.24 µA) |
+| `fs/-40C` | INC (val ≤ 20) | 0.10 µA | 0.10 (inconclusive) | 0.000 / 0.10 / 0.000 / 0.0000 | 0.0990 / 0.0990 | VDDIO (0.20 µA) |
+| `fs/125C` | FAIL | 40.93 µA | 40.93 (fail) | 0.000 / 40.59 / 0.004 / 0.0011 | 40.5988 / 40.5988 | VDDIO (81.19 µA) |
 
 (The ten units are tt/sf/ff/ss/fs × −40/125 °C; `INC (val ≤ 20)` marks the
 F7 gmin-inconclusive corners whose pad currents — excluded from trusted
@@ -1897,3 +1900,183 @@ or excursion readings through the sense path. The resistor model's substrate
 tie is capacitors only (`res_high_po_1p41`: `c1`/`c2` to node `b`; no DC
 element), so no rail path changed either. The AC test plan's condition ("if
 the change touches the rail path") is not met.
+
+## Addendum 2026-12-07 — #177 on the merged schematic
+
+These DC runs use the schematic exports from `9d377d3`, including the
+`L=150` sense resistors, the pad-connected XMQTA/XMQTB pair and the XMPS
+bulk connection to XMPW. The top-level export hashes to
+`57d2db973e4f67b9ff6a7c9fda1764e604d7ec6ac2db3bcbad02fd9829cdb0ff`.
+The powered G75 bench includes the standalone driver, which hashes to
+`3adb16c4c04b6bef80de236ced8c4cafa47c7c5a41aa0892614c6e21673b96aa`.
+The November 21 addendum above records the earlier #175 comparison.
+
+### Measurement and reproduction
+
+`generate_trace.py` builds the trace circuit from the same top-level export
+and copies the observers from the production bench. Each pad-facing device
+terminal has a series 0 V source. Shorting those sources recovers all 50
+instance cards and the pin order of all four copied subcircuits. The two
+pad-cell ammeters cover XD1 and XMESD. The driver ammeters cover XRS1/XRS2
+and each pad terminal of XMSP, XMSN, XMWV, XMWP, XMBT, XMGT2 and XMQT in
+the main slice and three emphasis slices.
+
+Sweep A has a 10 mV step. Sweep B has a 5 mV step. Each endpoint measurement
+takes `MAX` over a ±2 mV window containing exactly one grid sample. This
+reads the last solved point even where ngspice's interpolating `FIND AT`
+reports the endpoint is outside its interval. Positive pad current flows
+from the external drive into the pad. Positive branch current flows from
+the pad into the device. The rail currents are totals for the pair.
+
+The batch provisioner was unavailable. The local runs used klt
+`0.9.2.dev111+g978f7464fae1`, ngspice 47 (executable SHA-256
+`e12148baf532d879d2e2053cecc5b498680bd4156a0dc3f69ce4f83e741e1314`)
+and sky130A open_pdks `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`.
+The model library SHA-256 is
+`17c208a699228f5acb87bf59c09c22a4c4d3937b6766b4957737d34e8e075f64`.
+The host's temporary filesystem was full, so anonymous scratch files for
+ngspice were allocated on the workspace disk. Each compressed report
+retains its netlist include hashes, grading, diagnostics and engine
+provenance. The local launcher pathname was removed for publication.
+
+| Request | SHA-256 |
+|---|---|
+| `sim/unpowered-pad/request-sweep-a.json` | `ebea37d81455f6bc96d3138f784a8ba9d69631b03d33fdb31e342801e4a8b6cc` |
+| `sim/unpowered-pad/request-sweep-b.json` | `ad84aea8a70477ed070fcdbbf8ed0cc0f6babf41ff8e0b240200a28e9e6123b3` |
+| `sim/unpowered-pad/request-trace-a.json` | `e09af137d259a76c86f1a6a43689b13d0636fc6733acda509ba98f392fc0a347` |
+| `sim/unpowered-pad/request-trace-b.json` | `bcd137318f46577446616e33403a071449e2ed8878e6dcabeddb6b22e02b3592` |
+| `sim/driver-dc/request.json` | `ae71cd45e25dc1a2f961b14dd62f2d0d737012e7707a2b377e67057bccbbfed3` |
+
+From the checkout root, with `PDK_ROOT` pointing at that PDK installation:
+
+```sh
+python3 sim/unpowered-pad/generate_trace.py --check
+for kind in sweep trace; do
+  klt sim "sim/unpowered-pad/request-${kind}-a.json" --backend local-parallel \
+    --max-workers 3 --report-out "report-${kind}-a.json.gz"
+  klt sim "sim/unpowered-pad/request-${kind}-b.json" --backend local-parallel \
+    --max-workers 5 --timeout-s 1200 --report-out "report-${kind}-b.json.gz"
+done
+klt sim sim/driver-dc/request.json --backend local-parallel \
+  --max-workers 4 --report-out report-g75.json.gz
+```
+
+### Endpoint current balance on the merged circuit
+
+At the hot limiting corner (`fs`, 125 °C) the production bench measures
+31.0905 µA into each pad in Sweep A at 2.400 V. In Sweep B the high pad
+draws 206.324 µA and the low pad sources 166.319 µA. Both sweeps exceed the
+proposed ±20 µA P4 limit. The trace identifies XMGT2A/B as the largest
+differential pad-current path. The sense network contributes 9.484 µA at
+this corner. With both pads at 2.400 V its current falls below 1 pA, while
+XMSPA/B accounts for 28.630 µA per pad and XMQTA/B for 2.361 µA per pad.
+
+All entries below are signed µA. Each branch column sums the four slices.
+“Other” includes XMSN, XMWV, XMBT, XD1 and XMESD. The sum uses the unrounded
+values for all branches, including XRS. The pad column is the independent
+trace pad ammeter at the same point.
+
+| PADP / PADN (V) | Pad | XRS | XMSP | XMWP | XMGT2 | XMQT | Other | Sum | Pad ammeter |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2.400 / 2.400 | P | 0.000 | 28.630 | 0.001 | 0.003 | 2.361 | 0.096 | 31.0905 | 31.0905 |
+| 2.400 / 2.400 | N | 0.000 | 28.630 | 0.001 | 0.003 | 2.361 | 0.096 | 31.0905 | 31.0905 |
+| 0.900 / 1.600 | P | −9.484 | 0.008 | −37.650 | −119.195 | 0.000 | 0.001 | −166.319 | −166.319 |
+| 0.900 / 1.600 | N | 9.484 | 39.619 | 33.580 | 123.502 | 0.127 | 0.013 | 206.324 | 206.324 |
+| 1.600 / 0.900 | P | 9.484 | 39.619 | 33.580 | 123.502 | 0.127 | 0.013 | 206.324 | 206.324 |
+| 1.600 / 0.900 | N | −9.484 | 0.008 | −37.650 | −119.195 | 0.000 | 0.001 | −166.319 | −166.319 |
+
+VDDIO receives 61.983 µA in Sweep A and 39.736 µA at either Sweep B
+endpoint. The negative low-pad current in Sweep B shows how much of the
+high-pad current returns through the partner. Each linked CSV gives the
+same-point sum, pad reading, signed residual, individual device groups
+and all three rail currents for each corner. Its status columns are the
+production and trace reports' whole-unit grades. In particular, a trace
+pass means the diagnostic request completed cleanly. P4 is graded on the
+production request. [Sweep A endpoints](results/issue-177-final/endpoints-a.csv)
+and [Sweep B endpoints](results/issue-177-final/endpoints-b.csv).
+
+### Production P4 grades across the two sweeps
+
+Each grade uses all four pad-current extrema in the production report and a
+±20 µA limit. INC denotes a reported convergence diagnostic. The values on
+those rows are retained for comparison and excluded from the trusted range.
+The #175 columns apply the same P4-only grading rule to its archived data.
+Each final entry gives the grade, peak magnitude in µA and pad with that
+peak. P/N denotes a tie at the reported precision.
+
+| Process / °C | #175 A grade / peak | Merged A grade / peak / pad | #175 B grade / peak | Merged B grade / peak / pad |
+|---|---|---|---|---|
+| tt / -40 | INC / 0.537 | INC / 1.104 / P/N | INC / 118.780 | INC / 101.545 / P/N |
+| tt / 125 | PASS / 2.292 | PASS / 3.722 / P/N | FAIL / 139.208 | FAIL / 127.375 / P/N |
+| sf / -40 | INC / 0.141 | INC / 0.747 / P/N | INC / 107.521 | INC / 61.588 / N |
+| sf / 125 | INC / 0.202 | INC / 1.761 / P/N | FAIL / 104.835 | FAIL / 86.436 / P/N |
+| ff / -40 | INC / 0.125 | INC / 1.059 / P/N | FAIL / 131.091 | INC / 142.218 / P/N |
+| ff / 125 | PASS / 18.030 | PASS / 15.660 / P/N | FAIL / 224.997 | FAIL / 178.934 / P/N |
+| ss / -40 | INC / 0.355 | INC / 1.172 / P/N | FAIL / 109.460 | INC / 69.508 / P |
+| ss / 125 | PASS / 0.122 | PASS / 1.485 / P/N | FAIL / 108.781 | FAIL / 93.498 / P/N |
+| fs / -40 | INC / 0.103 | INC / 1.260 / P/N | FAIL / 135.041 | INC / 156.352 / P/N |
+| fs / 125 | FAIL / 40.927 | FAIL / 31.091 / P/N | FAIL / 287.939 | FAIL / 206.324 / P/N |
+
+Sweep A has **3 pass, 1 fail, 6 inconclusive**. Sweep B has **0 pass, 5 fail,
+5 inconclusive**. All five hot Sweep B corners fail on both pads. The cold
+`tt` and `sf` production solves remain inconclusive, as do the other three
+cold Sweep B solves on this circuit. The P4 grade comes from the driving
+bench even when the instrumented solve converges differently.
+[Production Sweep A](results/issue-177-final/report-sweep-a.json.gz) and
+[production Sweep B](results/issue-177-final/report-sweep-b.json.gz).
+
+Comparing each pad's minimum and maximum independently, the largest
+difference between production and trace was 0.10 nA over the seven corners
+where both solves converged (three in A, four in B). At `ss/125 °C` the
+extrema agreed within 1 nA in both sweeps, but the trace emitted a
+nonconvergence diagnostic. Where either solve was inconclusive, the
+difference reached 0.585 µA in A and 0.711 µA in B. Those branch readings
+carry the solve status in the CSV. The maximum absolute branch-sum residual
+was below 0.021 nA for all 20 pad readings in A and below 0.472 nA for
+all 40 readings in B. [Trace A](results/issue-177-final/report-trace-a.json.gz)
+and [trace B](results/issue-177-final/report-trace-b.json.gz).
+
+The first B runs reached their wall-clock limits at `sf/−40 °C` (production,
+600 s) and `ss/−40 °C` (trace, 360 s). Repeating the grids with a 1200 s
+allowance produced all ten sets of readings in each. Both recovered units
+retained convergence diagnostics. All measurements in the other nine units
+of each grid reproduced exactly. The gmin-dependent solutions remain open
+under #176. The per-device P4a/P4b work is recorded under #178.
+
+To regenerate the endpoint CSVs and check KCL and the jointly converged
+pad-current extrema against a 1 nA tolerance, run from the checkout root:
+
+```sh
+dir=sim/unpowered-pad/results/issue-177-final
+for s in a b; do
+  python3 sim/unpowered-pad/summarize_endpoints.py "$s" \
+    "$dir/report-sweep-$s.json.gz" "$dir/report-trace-$s.json.gz" | \
+    diff "$dir/endpoints-$s.csv" -
+done
+```
+
+### Powered common-mode regression at G75
+
+The production driver passed 51 of 75 static operating points. The same 24
+conditions missed a limit on the #175 baseline and on the historical #177
+run. All 75 produced measurements. Ten passing conditions emitted a dynamic
+gmin warning under the existing powered request's grading rules.
+
+| DC quantity | Merged driver result |
+|---|---|
+| Nominal `tt`, 1.80 V / 3.30 V, 27 °C, both data states | V_OS = 1.253748 V, V_OD = 354.1443 mV |
+| V_OS range at −40 °C | 1.247141–1.773940 V |
+| V_OS range at 125 °C | 1.248912–2.482044 V |
+| V_OD range across G75 | 118.5850–373.1116 mV |
+
+The largest V_OS is **2.482044 V** at `fs`, VCCD = 1.62 V, VDDIO = 3.63 V,
+125 °C, in both data states. It exceeds the 1.375 V upper limit. At the
+same corner #175 measured 2.592883 V and the historical #177 run measured
+2.592751 V. For the closer comparison with the floating-well driver before
+increasing the sense resistance, #193 measured 2.482242 V. Across all
+75 points and both states the maximum changes relative to #193 are 1.134 mV
+in V_OS and 4.525 mV in V_OD. The nominal DC feedback point remains inside
+the 1.175–1.325 V regulation band. The corner misses remain with #166,
+which follows #177. Common-mode settling and the powered eye still require
+dynamic evidence. [Merged G75 report](../driver-dc/results/issue-177-final/report.json.gz)
+and [pre-resize floating-well G75 report](../driver-dc/results/issue-193-regression/report.json).

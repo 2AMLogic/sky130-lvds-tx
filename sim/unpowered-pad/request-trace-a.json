@@ -79,182 +79,343 @@
   },
   {
    "name": "t_ip_hi",
-   "spice": ".meas dc t_ip_hi find i(vamp) at=2.395",
-   "unit": "A"
+   "spice": ".meas dc t_ip_hi MAX i(vamp) FROM=2.398 TO=2.402",
+   "unit": "A",
+   "comment": "Select the single DC grid point in this window."
   },
   {
    "name": "t_in_hi",
-   "spice": ".meas dc t_in_hi find i(vamn) at=2.395",
+   "spice": ".meas dc t_in_hi MAX i(vamn) FROM=2.398 TO=2.402",
    "unit": "A"
   },
   {
    "name": "t_vcms_hi",
-   "spice": ".meas dc t_vcms_hi find v(xtb.xdrv.vcms) at=2.395",
+   "spice": ".meas dc t_vcms_hi MAX v(xtb.xdrv.vcms) FROM=2.398 TO=2.402",
    "unit": "V"
   },
   {
    "name": "t_ivccd_hi",
-   "spice": ".meas dc t_ivccd_hi find i(vvccd) at=2.395",
+   "spice": ".meas dc t_ivccd_hi MAX i(vvccd) FROM=2.398 TO=2.402",
    "unit": "A"
   },
   {
    "name": "t_ivddio_hi",
-   "spice": ".meas dc t_ivddio_hi find i(vvddio) at=2.395",
+   "spice": ".meas dc t_ivddio_hi MAX i(vvddio) FROM=2.398 TO=2.402",
    "unit": "A"
   },
   {
    "name": "t_ivssio_hi",
-   "spice": ".meas dc t_ivssio_hi find i(vvssio) at=2.395",
+   "spice": ".meas dc t_ivssio_hi MAX i(vvssio) FROM=2.398 TO=2.402",
    "unit": "A"
   },
   {
    "name": "t_xrs1_hi",
-   "spice": ".meas dc t_xrs1_hi find i(v.xtb.xdrv.vbr_xrs1) at=2.395",
+   "spice": ".meas dc t_xrs1_hi MAX i(v.xtb.xdrv.vbr_xrs1) FROM=2.398 TO=2.402",
    "unit": "A"
   },
   {
    "name": "t_xrs2_hi",
-   "spice": ".meas dc t_xrs2_hi find i(v.xtb.xdrv.vbr_xrs2) at=2.395",
+   "spice": ".meas dc t_xrs2_hi MAX i(v.xtb.xdrv.vbr_xrs2) FROM=2.398 TO=2.402",
    "unit": "A"
   },
   {
    "name": "t_main_mspa_hi",
-   "spice": ".meas dc t_main_mspa_hi find i(v.xtb.xdrv.xsl_main.vbr_mspa) at=2.395",
+   "spice": ".meas dc t_main_mspa_hi MAX i(v.xtb.xdrv.xsl_main.vbr_mspa) FROM=2.398 TO=2.402",
    "unit": "A"
   },
   {
    "name": "t_main_msna_hi",
-   "spice": ".meas dc t_main_msna_hi find i(v.xtb.xdrv.xsl_main.vbr_msna) at=2.395",
+   "spice": ".meas dc t_main_msna_hi MAX i(v.xtb.xdrv.xsl_main.vbr_msna) FROM=2.398 TO=2.402",
    "unit": "A"
   },
   {
    "name": "t_main_mwpa_hi",
-   "spice": ".meas dc t_main_mwpa_hi find i(v.xtb.xdrv.xsl_main.vbr_mwpa) at=2.395",
+   "spice": ".meas dc t_main_mwpa_hi MAX i(v.xtb.xdrv.xsl_main.vbr_mwpa) FROM=2.398 TO=2.402",
+   "unit": "A"
+  },
+  {
+   "name": "t_main_mwva_hi",
+   "spice": ".meas dc t_main_mwva_hi MAX i(v.xtb.xdrv.xsl_main.vbr_mwva) FROM=2.398 TO=2.402",
+   "unit": "A"
+  },
+  {
+   "name": "t_main_mbta_hi",
+   "spice": ".meas dc t_main_mbta_hi MAX i(v.xtb.xdrv.xsl_main.vbr_mbta) FROM=2.398 TO=2.402",
+   "unit": "A"
+  },
+  {
+   "name": "t_main_mgt2a_hi",
+   "spice": ".meas dc t_main_mgt2a_hi MAX i(v.xtb.xdrv.xsl_main.vbr_mgt2a) FROM=2.398 TO=2.402",
+   "unit": "A"
+  },
+  {
+   "name": "t_main_mqta_hi",
+   "spice": ".meas dc t_main_mqta_hi MAX i(v.xtb.xdrv.xsl_main.vbr_mqta) FROM=2.398 TO=2.402",
    "unit": "A"
   },
   {
    "name": "t_main_mspb_hi",
-   "spice": ".meas dc t_main_mspb_hi find i(v.xtb.xdrv.xsl_main.vbr_mspb) at=2.395",
+   "spice": ".meas dc t_main_mspb_hi MAX i(v.xtb.xdrv.xsl_main.vbr_mspb) FROM=2.398 TO=2.402",
    "unit": "A"
   },
   {
    "name": "t_main_msnb_hi",
-   "spice": ".meas dc t_main_msnb_hi find i(v.xtb.xdrv.xsl_main.vbr_msnb) at=2.395",
+   "spice": ".meas dc t_main_msnb_hi MAX i(v.xtb.xdrv.xsl_main.vbr_msnb) FROM=2.398 TO=2.402",
    "unit": "A"
   },
   {
    "name": "t_main_mwpb_hi",
-   "spice": ".meas dc t_main_mwpb_hi find i(v.xtb.xdrv.xsl_main.vbr_mwpb) at=2.395",
+   "spice": ".meas dc t_main_mwpb_hi MAX i(v.xtb.xdrv.xsl_main.vbr_mwpb) FROM=2.398 TO=2.402",
+   "unit": "A"
+  },
+  {
+   "name": "t_main_mwvb_hi",
+   "spice": ".meas dc t_main_mwvb_hi MAX i(v.xtb.xdrv.xsl_main.vbr_mwvb) FROM=2.398 TO=2.402",
+   "unit": "A"
+  },
+  {
+   "name": "t_main_mbtb_hi",
+   "spice": ".meas dc t_main_mbtb_hi MAX i(v.xtb.xdrv.xsl_main.vbr_mbtb) FROM=2.398 TO=2.402",
+   "unit": "A"
+  },
+  {
+   "name": "t_main_mgt2b_hi",
+   "spice": ".meas dc t_main_mgt2b_hi MAX i(v.xtb.xdrv.xsl_main.vbr_mgt2b) FROM=2.398 TO=2.402",
+   "unit": "A"
+  },
+  {
+   "name": "t_main_mqtb_hi",
+   "spice": ".meas dc t_main_mqtb_hi MAX i(v.xtb.xdrv.xsl_main.vbr_mqtb) FROM=2.398 TO=2.402",
    "unit": "A"
   },
   {
    "name": "t_e0_mspa_hi",
-   "spice": ".meas dc t_e0_mspa_hi find i(v.xtb.xdrv.xsl_e0.vbr_mspa) at=2.395",
+   "spice": ".meas dc t_e0_mspa_hi MAX i(v.xtb.xdrv.xsl_e0.vbr_mspa) FROM=2.398 TO=2.402",
    "unit": "A"
   },
   {
    "name": "t_e0_msna_hi",
-   "spice": ".meas dc t_e0_msna_hi find i(v.xtb.xdrv.xsl_e0.vbr_msna) at=2.395",
+   "spice": ".meas dc t_e0_msna_hi MAX i(v.xtb.xdrv.xsl_e0.vbr_msna) FROM=2.398 TO=2.402",
    "unit": "A"
   },
   {
    "name": "t_e0_mwpa_hi",
-   "spice": ".meas dc t_e0_mwpa_hi find i(v.xtb.xdrv.xsl_e0.vbr_mwpa) at=2.395",
+   "spice": ".meas dc t_e0_mwpa_hi MAX i(v.xtb.xdrv.xsl_e0.vbr_mwpa) FROM=2.398 TO=2.402",
+   "unit": "A"
+  },
+  {
+   "name": "t_e0_mwva_hi",
+   "spice": ".meas dc t_e0_mwva_hi MAX i(v.xtb.xdrv.xsl_e0.vbr_mwva) FROM=2.398 TO=2.402",
+   "unit": "A"
+  },
+  {
+   "name": "t_e0_mbta_hi",
+   "spice": ".meas dc t_e0_mbta_hi MAX i(v.xtb.xdrv.xsl_e0.vbr_mbta) FROM=2.398 TO=2.402",
+   "unit": "A"
+  },
+  {
+   "name": "t_e0_mgt2a_hi",
+   "spice": ".meas dc t_e0_mgt2a_hi MAX i(v.xtb.xdrv.xsl_e0.vbr_mgt2a) FROM=2.398 TO=2.402",
+   "unit": "A"
+  },
+  {
+   "name": "t_e0_mqta_hi",
+   "spice": ".meas dc t_e0_mqta_hi MAX i(v.xtb.xdrv.xsl_e0.vbr_mqta) FROM=2.398 TO=2.402",
    "unit": "A"
   },
   {
    "name": "t_e0_mspb_hi",
-   "spice": ".meas dc t_e0_mspb_hi find i(v.xtb.xdrv.xsl_e0.vbr_mspb) at=2.395",
+   "spice": ".meas dc t_e0_mspb_hi MAX i(v.xtb.xdrv.xsl_e0.vbr_mspb) FROM=2.398 TO=2.402",
    "unit": "A"
   },
   {
    "name": "t_e0_msnb_hi",
-   "spice": ".meas dc t_e0_msnb_hi find i(v.xtb.xdrv.xsl_e0.vbr_msnb) at=2.395",
+   "spice": ".meas dc t_e0_msnb_hi MAX i(v.xtb.xdrv.xsl_e0.vbr_msnb) FROM=2.398 TO=2.402",
    "unit": "A"
   },
   {
    "name": "t_e0_mwpb_hi",
-   "spice": ".meas dc t_e0_mwpb_hi find i(v.xtb.xdrv.xsl_e0.vbr_mwpb) at=2.395",
+   "spice": ".meas dc t_e0_mwpb_hi MAX i(v.xtb.xdrv.xsl_e0.vbr_mwpb) FROM=2.398 TO=2.402",
+   "unit": "A"
+  },
+  {
+   "name": "t_e0_mwvb_hi",
+   "spice": ".meas dc t_e0_mwvb_hi MAX i(v.xtb.xdrv.xsl_e0.vbr_mwvb) FROM=2.398 TO=2.402",
+   "unit": "A"
+  },
+  {
+   "name": "t_e0_mbtb_hi",
+   "spice": ".meas dc t_e0_mbtb_hi MAX i(v.xtb.xdrv.xsl_e0.vbr_mbtb) FROM=2.398 TO=2.402",
+   "unit": "A"
+  },
+  {
+   "name": "t_e0_mgt2b_hi",
+   "spice": ".meas dc t_e0_mgt2b_hi MAX i(v.xtb.xdrv.xsl_e0.vbr_mgt2b) FROM=2.398 TO=2.402",
+   "unit": "A"
+  },
+  {
+   "name": "t_e0_mqtb_hi",
+   "spice": ".meas dc t_e0_mqtb_hi MAX i(v.xtb.xdrv.xsl_e0.vbr_mqtb) FROM=2.398 TO=2.402",
    "unit": "A"
   },
   {
    "name": "t_e1a_mspa_hi",
-   "spice": ".meas dc t_e1a_mspa_hi find i(v.xtb.xdrv.xsl_e1a.vbr_mspa) at=2.395",
+   "spice": ".meas dc t_e1a_mspa_hi MAX i(v.xtb.xdrv.xsl_e1a.vbr_mspa) FROM=2.398 TO=2.402",
    "unit": "A"
   },
   {
    "name": "t_e1a_msna_hi",
-   "spice": ".meas dc t_e1a_msna_hi find i(v.xtb.xdrv.xsl_e1a.vbr_msna) at=2.395",
+   "spice": ".meas dc t_e1a_msna_hi MAX i(v.xtb.xdrv.xsl_e1a.vbr_msna) FROM=2.398 TO=2.402",
    "unit": "A"
   },
   {
    "name": "t_e1a_mwpa_hi",
-   "spice": ".meas dc t_e1a_mwpa_hi find i(v.xtb.xdrv.xsl_e1a.vbr_mwpa) at=2.395",
+   "spice": ".meas dc t_e1a_mwpa_hi MAX i(v.xtb.xdrv.xsl_e1a.vbr_mwpa) FROM=2.398 TO=2.402",
+   "unit": "A"
+  },
+  {
+   "name": "t_e1a_mwva_hi",
+   "spice": ".meas dc t_e1a_mwva_hi MAX i(v.xtb.xdrv.xsl_e1a.vbr_mwva) FROM=2.398 TO=2.402",
+   "unit": "A"
+  },
+  {
+   "name": "t_e1a_mbta_hi",
+   "spice": ".meas dc t_e1a_mbta_hi MAX i(v.xtb.xdrv.xsl_e1a.vbr_mbta) FROM=2.398 TO=2.402",
+   "unit": "A"
+  },
+  {
+   "name": "t_e1a_mgt2a_hi",
+   "spice": ".meas dc t_e1a_mgt2a_hi MAX i(v.xtb.xdrv.xsl_e1a.vbr_mgt2a) FROM=2.398 TO=2.402",
+   "unit": "A"
+  },
+  {
+   "name": "t_e1a_mqta_hi",
+   "spice": ".meas dc t_e1a_mqta_hi MAX i(v.xtb.xdrv.xsl_e1a.vbr_mqta) FROM=2.398 TO=2.402",
    "unit": "A"
   },
   {
    "name": "t_e1a_mspb_hi",
-   "spice": ".meas dc t_e1a_mspb_hi find i(v.xtb.xdrv.xsl_e1a.vbr_mspb) at=2.395",
+   "spice": ".meas dc t_e1a_mspb_hi MAX i(v.xtb.xdrv.xsl_e1a.vbr_mspb) FROM=2.398 TO=2.402",
    "unit": "A"
   },
   {
    "name": "t_e1a_msnb_hi",
-   "spice": ".meas dc t_e1a_msnb_hi find i(v.xtb.xdrv.xsl_e1a.vbr_msnb) at=2.395",
+   "spice": ".meas dc t_e1a_msnb_hi MAX i(v.xtb.xdrv.xsl_e1a.vbr_msnb) FROM=2.398 TO=2.402",
    "unit": "A"
   },
   {
    "name": "t_e1a_mwpb_hi",
-   "spice": ".meas dc t_e1a_mwpb_hi find i(v.xtb.xdrv.xsl_e1a.vbr_mwpb) at=2.395",
+   "spice": ".meas dc t_e1a_mwpb_hi MAX i(v.xtb.xdrv.xsl_e1a.vbr_mwpb) FROM=2.398 TO=2.402",
+   "unit": "A"
+  },
+  {
+   "name": "t_e1a_mwvb_hi",
+   "spice": ".meas dc t_e1a_mwvb_hi MAX i(v.xtb.xdrv.xsl_e1a.vbr_mwvb) FROM=2.398 TO=2.402",
+   "unit": "A"
+  },
+  {
+   "name": "t_e1a_mbtb_hi",
+   "spice": ".meas dc t_e1a_mbtb_hi MAX i(v.xtb.xdrv.xsl_e1a.vbr_mbtb) FROM=2.398 TO=2.402",
+   "unit": "A"
+  },
+  {
+   "name": "t_e1a_mgt2b_hi",
+   "spice": ".meas dc t_e1a_mgt2b_hi MAX i(v.xtb.xdrv.xsl_e1a.vbr_mgt2b) FROM=2.398 TO=2.402",
+   "unit": "A"
+  },
+  {
+   "name": "t_e1a_mqtb_hi",
+   "spice": ".meas dc t_e1a_mqtb_hi MAX i(v.xtb.xdrv.xsl_e1a.vbr_mqtb) FROM=2.398 TO=2.402",
    "unit": "A"
   },
   {
    "name": "t_e1b_mspa_hi",
-   "spice": ".meas dc t_e1b_mspa_hi find i(v.xtb.xdrv.xsl_e1b.vbr_mspa) at=2.395",
+   "spice": ".meas dc t_e1b_mspa_hi MAX i(v.xtb.xdrv.xsl_e1b.vbr_mspa) FROM=2.398 TO=2.402",
    "unit": "A"
   },
   {
    "name": "t_e1b_msna_hi",
-   "spice": ".meas dc t_e1b_msna_hi find i(v.xtb.xdrv.xsl_e1b.vbr_msna) at=2.395",
+   "spice": ".meas dc t_e1b_msna_hi MAX i(v.xtb.xdrv.xsl_e1b.vbr_msna) FROM=2.398 TO=2.402",
    "unit": "A"
   },
   {
    "name": "t_e1b_mwpa_hi",
-   "spice": ".meas dc t_e1b_mwpa_hi find i(v.xtb.xdrv.xsl_e1b.vbr_mwpa) at=2.395",
+   "spice": ".meas dc t_e1b_mwpa_hi MAX i(v.xtb.xdrv.xsl_e1b.vbr_mwpa) FROM=2.398 TO=2.402",
+   "unit": "A"
+  },
+  {
+   "name": "t_e1b_mwva_hi",
+   "spice": ".meas dc t_e1b_mwva_hi MAX i(v.xtb.xdrv.xsl_e1b.vbr_mwva) FROM=2.398 TO=2.402",
+   "unit": "A"
+  },
+  {
+   "name": "t_e1b_mbta_hi",
+   "spice": ".meas dc t_e1b_mbta_hi MAX i(v.xtb.xdrv.xsl_e1b.vbr_mbta) FROM=2.398 TO=2.402",
+   "unit": "A"
+  },
+  {
+   "name": "t_e1b_mgt2a_hi",
+   "spice": ".meas dc t_e1b_mgt2a_hi MAX i(v.xtb.xdrv.xsl_e1b.vbr_mgt2a) FROM=2.398 TO=2.402",
+   "unit": "A"
+  },
+  {
+   "name": "t_e1b_mqta_hi",
+   "spice": ".meas dc t_e1b_mqta_hi MAX i(v.xtb.xdrv.xsl_e1b.vbr_mqta) FROM=2.398 TO=2.402",
    "unit": "A"
   },
   {
    "name": "t_e1b_mspb_hi",
-   "spice": ".meas dc t_e1b_mspb_hi find i(v.xtb.xdrv.xsl_e1b.vbr_mspb) at=2.395",
+   "spice": ".meas dc t_e1b_mspb_hi MAX i(v.xtb.xdrv.xsl_e1b.vbr_mspb) FROM=2.398 TO=2.402",
    "unit": "A"
   },
   {
    "name": "t_e1b_msnb_hi",
-   "spice": ".meas dc t_e1b_msnb_hi find i(v.xtb.xdrv.xsl_e1b.vbr_msnb) at=2.395",
+   "spice": ".meas dc t_e1b_msnb_hi MAX i(v.xtb.xdrv.xsl_e1b.vbr_msnb) FROM=2.398 TO=2.402",
    "unit": "A"
   },
   {
    "name": "t_e1b_mwpb_hi",
-   "spice": ".meas dc t_e1b_mwpb_hi find i(v.xtb.xdrv.xsl_e1b.vbr_mwpb) at=2.395",
+   "spice": ".meas dc t_e1b_mwpb_hi MAX i(v.xtb.xdrv.xsl_e1b.vbr_mwpb) FROM=2.398 TO=2.402",
+   "unit": "A"
+  },
+  {
+   "name": "t_e1b_mwvb_hi",
+   "spice": ".meas dc t_e1b_mwvb_hi MAX i(v.xtb.xdrv.xsl_e1b.vbr_mwvb) FROM=2.398 TO=2.402",
+   "unit": "A"
+  },
+  {
+   "name": "t_e1b_mbtb_hi",
+   "spice": ".meas dc t_e1b_mbtb_hi MAX i(v.xtb.xdrv.xsl_e1b.vbr_mbtb) FROM=2.398 TO=2.402",
+   "unit": "A"
+  },
+  {
+   "name": "t_e1b_mgt2b_hi",
+   "spice": ".meas dc t_e1b_mgt2b_hi MAX i(v.xtb.xdrv.xsl_e1b.vbr_mgt2b) FROM=2.398 TO=2.402",
+   "unit": "A"
+  },
+  {
+   "name": "t_e1b_mqtb_hi",
+   "spice": ".meas dc t_e1b_mqtb_hi MAX i(v.xtb.xdrv.xsl_e1b.vbr_mqtb) FROM=2.398 TO=2.402",
    "unit": "A"
   },
   {
    "name": "t_p_d1_hi",
-   "spice": ".meas dc t_p_d1_hi find i(v.xtb.xpadp.vbr_d1) at=2.395",
+   "spice": ".meas dc t_p_d1_hi MAX i(v.xtb.xpadp.vbr_d1) FROM=2.398 TO=2.402",
    "unit": "A"
   },
   {
    "name": "t_p_mesd_hi",
-   "spice": ".meas dc t_p_mesd_hi find i(v.xtb.xpadp.vbr_mesd) at=2.395",
+   "spice": ".meas dc t_p_mesd_hi MAX i(v.xtb.xpadp.vbr_mesd) FROM=2.398 TO=2.402",
    "unit": "A"
   },
   {
    "name": "t_n_d1_hi",
-   "spice": ".meas dc t_n_d1_hi find i(v.xtb.xpadn.vbr_d1) at=2.395",
+   "spice": ".meas dc t_n_d1_hi MAX i(v.xtb.xpadn.vbr_d1) FROM=2.398 TO=2.402",
    "unit": "A"
   },
   {
    "name": "t_n_mesd_hi",
-   "spice": ".meas dc t_n_mesd_hi find i(v.xtb.xpadn.vbr_mesd) at=2.395",
+   "spice": ".meas dc t_n_mesd_hi MAX i(v.xtb.xpadn.vbr_mesd) FROM=2.398 TO=2.402",
    "unit": "A"
   },
   {

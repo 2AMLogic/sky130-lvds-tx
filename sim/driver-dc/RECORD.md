@@ -885,3 +885,13 @@ the 15 E1 and 13 E2 misses above remain the sizing follow-up's input, and the
 E8 question at the three conditions above 1.98 V remains unresolved. This run
 covers the driver only — the bench does not include the predriver, whose
 powered behaviour the transmission gates of DR-010 were never corner-swept.
+
+## Addendum 2026-12-07 — G75 with the #177 sense resistors
+
+The final #177 driver (`3adb16c4…`) passes 51 of 75 static conditions. The
+24 failing conditions match the #175 baseline. At nominal supplies and 27 °C,
+V_OS is 1.253748 V. The limiting `fs` / 1.62 V / 3.63 V / 125 °C condition
+reaches 2.482044 V against the 1.375 V upper limit. The #177 record compares
+both temperature extremes and the earlier floating-well driver.
+[Current-balance and powered results](../unpowered-pad/RECORD.md#powered-common-mode-regression-at-g75)
+and [G75 report](results/issue-177-final/report.json.gz).
