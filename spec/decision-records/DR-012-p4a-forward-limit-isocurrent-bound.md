@@ -83,11 +83,13 @@ report, and `test_p4a_evidence.py` holds this record to it.
   (`sf`), affecting the sidewall perimeter in this model. The simulated
   j26 current ranges from 2.23 to 3.33 nA at those corners. The largest
   process spread for any measured geometry at 125 °C is below 1.5 ×.
-  At −40 °C every reading sits within ten times ngspice's gmin floor
-  (gmin · 0.3 V = 0.30 pA per unit of instance multiplicity `m`; j2, `m` =
-  11, reads 3.36 pA at `tt`, 11 floors, and the pad diode 1.48 pA, 4.9
-  floors), so the numerical conductance is a substantial part of what is
-  read. The readings are kept as upper bounds and no ideality factor,
+  At −40 °C every geometry/corner has at least one of its three readings
+  (0.25, 0.30, 0.35 V) within ten times ngspice's gmin floor (gmin · V · `m`,
+  0.30 pA per unit of instance multiplicity `m` at 0.3 V; j2, `m` = 11,
+  reads 3.36 pA at `tt` against a floor of 3.3 pA, 1.02 floors, and the pad
+  diode j3, `m` = 1, 1.48 pA, 4.9 floors). Not every reading is: j3 at
+  0.35 V reads 12.24 pA, about 35 floors, in all five corners. The
+  numerical conductance is a substantial part of what is read. The readings are kept as upper bounds and no ideality factor,
   saturation current or crossing bias is derived from them: an exponential
   fitted through them is a property of the floor, not the junction. The limit at −40 °C therefore bounds every
   diffusion to a few picoamperes. At typical process, the hot/cold current ratio

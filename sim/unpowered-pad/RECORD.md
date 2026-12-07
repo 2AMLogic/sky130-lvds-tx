@@ -2187,8 +2187,10 @@ each process corner gives a maximum of 2.72 µA per pair (`VSSIO–PADx` at
 than a 20 µA limit for every modelled diffusion and pair. `DR-012` retains
 the voltage screen. The 106 modelled pairs exclude other paths that
 contribute to P4's measured pad-current failure above. At −40 °C every
-reading is within ten times ngspice's gmin floor (0.30 pA per unit of multiplicity `m` at
-0.3 V; e.g. j2, `m` = 11, reads 3.36 pA at `tt`), so
+geometry/corner has at least one reading within ten times ngspice's gmin floor
+(gmin · V · `m`, 0.30 pA per unit of multiplicity `m` at 0.3 V; e.g. j2, `m` = 11,
+reads 3.36 pA at `tt` against a 3.3 pA floor, 1.02 floors; the one reading well
+above it is j3 at 0.35 V, 12.24 pA, about 35 floors, in all five corners), so
 no fit is derived there and the readings are upper bounds. The 12 n-well/p-substrate junctions are outside the deck (no model
 element, no well area in the netlist). Their voltage readings above cover
 only the converged DUT corners.
@@ -2225,7 +2227,7 @@ only the converged DUT corners.
   control circuit is committed, so this rests on the offsets. The
   first run, `klt-sim-efb0eb4f2e27`, is discarded and not committed.
 - **ngspice's gmin floor is visible at −40 °C**: 0.30 pA per unit of
-  `m` at 0.3 V (readings are within ten times it), so the numerical
+  `m` at 0.3 V (every geometry/corner has a reading within ten times it), so the numerical
   conductance is a substantial part of the MOSFET readings there: they are upper bounds and no fit is taken from them.
   `sim/pad-dc` saw the same floor.
 - **`.meas … WHEN v(J)=x` works in klt's deck**; a `WHEN` target the sweep

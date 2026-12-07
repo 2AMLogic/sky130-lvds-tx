@@ -239,8 +239,8 @@ class IsoCurrentEvidenceTests(unittest.TestCase):
             self.assertIn(claim, text)
 
     def test_the_cold_fit_is_withheld_where_the_gmin_floor_dominates(self):
-        # At -40 C every reading is within ten floors, so a fit through them is the
-        # floor's property (the ESD clamp's 20 uA crossing came out at 4.047 V).
+        # At -40 C every geometry/corner has a reading within ten floors, so a fit
+        # through them is the floor's property (the ESD clamp's 20 uA crossing came out at 4.047 V).
         for row in self.data["geometries"]:
             cold = row["-40c"]
             for process, point in cold["by_process"].items():
@@ -254,6 +254,20 @@ class IsoCurrentEvidenceTests(unittest.TestCase):
             # The hot readings are far above the floor and keep their fits.
             hot = row["125c"]["by_process"]
             self.assertFalse(any(p["floor_dominated"] for p in hot.values()))
+
+    def test_cold_floor_claim_in_the_records_is_what_the_readings_show(self):
+        # DR-012 section 2 says at least one reading per geometry/corner is within
+        # ten floors, and that j3 at 0.35 V (12.24 pA, ~35 floors) is not.
+        text = DecisionRecordAppendixTests.DR012.read_text(encoding="utf-8")
+        text = " ".join(text.split())
+        for claim in ("at least one of its three readings", "12.24 pA", "1.02 floors"):
+            self.assertIn(claim, text)
+        self.assertNotIn("every reading sits within ten times", text)
+        record = " ".join((HERE / "RECORD.md").read_text(encoding="utf-8").split())
+        self.assertNotIn("every reading is within ten times ngspice", record)
+        self.assertNotIn("(readings are within ten times it)", record)
+        self.assertAlmostEqual(12.2441e-12 / (pi.GMIN * 0.35), 34.98, places=1)
+        self.assertAlmostEqual(3.36087e-12 / (pi.GMIN * 0.30 * 11), 1.02, places=2)
 
     def test_floor_dominance_threshold(self):
         # j2 (m = 11) reads 3.36 pA: eleven floors of 0.30 pA, so within ten of them.
