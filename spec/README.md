@@ -17,6 +17,8 @@ only on human merge approval, recorded in the header of `target-spec.md`
 | [`decision-records/DR-007-bit-clock-sourcing-and-pll-gap.md`](decision-records/DR-007-bit-clock-sourcing-and-pll-gap.md) | bit-clock requirement, the gap to `sky130-pll`, and the filed requirement |
 | [`decision-records/DR-008-unpowered-behaviour-fail-safe-well-biasing.md`](decision-records/DR-008-unpowered-behaviour-fail-safe-well-biasing.md) | operator ruling (2026-10-20): P4 kept as a joint pad-and-driver requirement; fail-safe floating-well biasing specified; rows P4–P4b |
 | [`decision-records/DR-010-predriver-isolation-amends-dr008.md`](decision-records/DR-010-predriver-isolation-amends-dr008.md) | proposed (issue #167): predriver P-side output stage isolated by thick-oxide transmission gates in floating wells; amends DR-008 §2/§4; rows unchanged |
+| [`decision-records/DR-011-p4a-enumerated-junctions.md`](decision-records/DR-011-p4a-enumerated-junctions.md) | proposed (issue #277): 118 pad-reachable junction pairs derived from the netlist and probed individually. Applying the list to P4a depends on #234 adding the 30 n+/p-substrate pairs to the row’s scope |
+| [`decision-records/DR-012-p4a-forward-limit-isocurrent-bound.md`](decision-records/DR-012-p4a-forward-limit-isocurrent-bound.md) | proposed (issue #277): at 0.3 V and 125 °C the 106 modelled pairs draw at most 2.72 µA per pair over five process corners. The 12 well/substrate pairs have no current model. P4a retains its voltage screen and P4 fails its separate 20 µA per-pad check |
 
 Placement follows what a record decides, not its date: a record that decides
 something the target spec decides goes in [`decision-records/`](decision-records/)

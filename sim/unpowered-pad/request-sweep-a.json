@@ -454,20 +454,12 @@
     {
       "name": "ja_tg_m",
       "spice": ".meas dc ja_tg_m MAX par('max(max(v(xtb.GPA), v(xtb.GPB)), max(v(xtb.xpre.in_3pma), v(xtb.xpre.in_3pmb))) - v(xtb.xpre.pwm)')",
-      "unit": "V",
-      "limits": {
-        "max": 0.3
-      },
-      "spec_row": "P4a"
+      "unit": "V"
     },
     {
       "name": "ja_tgn_m",
       "spice": ".meas dc ja_tgn_m MAX par('v(VSSIO) - min(min(v(xtb.GPA), v(xtb.GPB)), min(v(xtb.xpre.in_3pma), v(xtb.xpre.in_3pmb)))')",
-      "unit": "V",
-      "limits": {
-        "max": 0.3
-      },
-      "spec_row": "P4a"
+      "unit": "V"
     },
     {
       "name": "pw_m_max",
@@ -477,20 +469,12 @@
     {
       "name": "ja_tg_e",
       "spice": ".meas dc ja_tg_e MAX par('max(max(v(xtb.XPA), v(xtb.XPB)), max(v(xtb.xpre.in_3pea), v(xtb.xpre.in_3peb))) - v(xtb.xpre.pwe)')",
-      "unit": "V",
-      "limits": {
-        "max": 0.3
-      },
-      "spec_row": "P4a"
+      "unit": "V"
     },
     {
       "name": "ja_tgn_e",
       "spice": ".meas dc ja_tgn_e MAX par('v(VSSIO) - min(min(v(xtb.XPA), v(xtb.XPB)), min(v(xtb.xpre.in_3pea), v(xtb.xpre.in_3peb)))')",
-      "unit": "V",
-      "limits": {
-        "max": 0.3
-      },
-      "spec_row": "P4a"
+      "unit": "V"
     },
     {
       "name": "pw_e_max",
@@ -1038,29 +1022,17 @@
     {
       "name": "ja_mpx_t",
       "spice": ".meas dc ja_mpx_t MAX v(JAMPX_T)",
-      "unit": "V",
-      "limits": {
-        "max": 0.3
-      },
-      "spec_row": "P4a"
+      "unit": "V"
     },
     {
       "name": "ja_mpx_v",
       "spice": ".meas dc ja_mpx_v MAX v(JAMPX_V)",
-      "unit": "V",
-      "limits": {
-        "max": 0.3
-      },
-      "spec_row": "P4a"
+      "unit": "V"
     },
     {
       "name": "ja_mpx_n",
       "spice": ".meas dc ja_mpx_n MAX v(JAMPX_N)",
-      "unit": "V",
-      "limits": {
-        "max": 0.3
-      },
-      "spec_row": "P4a"
+      "unit": "V"
     },
     {
       "name": "gna_max",
@@ -1085,20 +1057,12 @@
     {
       "name": "ja_ntg_m",
       "spice": ".meas dc ja_ntg_m MAX par('max(max(v(xtb.GNA), v(xtb.GNB)), max(v(xtb.xpre.in_3nma), v(xtb.xpre.in_3nmb))) - v(xtb.xpre.pwn)')",
-      "unit": "V",
-      "limits": {
-        "max": 0.3
-      },
-      "spec_row": "P4a"
+      "unit": "V"
     },
     {
       "name": "ja_ntgn_m",
       "spice": ".meas dc ja_ntgn_m MAX par('v(VSSIO) - min(min(v(xtb.GNA), v(xtb.GNB)), min(v(xtb.xpre.in_3nma), v(xtb.xpre.in_3nmb)))')",
-      "unit": "V",
-      "limits": {
-        "max": 0.3
-      },
-      "spec_row": "P4a"
+      "unit": "V"
     },
     {
       "name": "pw_n_max",
@@ -1108,20 +1072,12 @@
     {
       "name": "ja_ntg_e",
       "spice": ".meas dc ja_ntg_e MAX par('max(max(v(xtb.XNA), v(xtb.XNB)), max(v(xtb.xpre.in_3nea), v(xtb.xpre.in_3neb))) - v(xtb.xpre.pwx)')",
-      "unit": "V",
-      "limits": {
-        "max": 0.3
-      },
-      "spec_row": "P4a"
+      "unit": "V"
     },
     {
       "name": "ja_ntgn_e",
       "spice": ".meas dc ja_ntgn_e MAX par('v(VSSIO) - min(min(v(xtb.XNA), v(xtb.XNB)), min(v(xtb.xpre.in_3nea), v(xtb.xpre.in_3neb)))')",
-      "unit": "V",
-      "limits": {
-        "max": 0.3
-      },
-      "spec_row": "P4a"
+      "unit": "V"
     },
     {
       "name": "pw_x_max",
@@ -1132,6 +1088,582 @@
       "name": "in_pre_n_max",
       "spice": ".meas dc in_pre_n_max MAX par('max(max(v(xtb.xpre.in_3nma), v(xtb.xpre.in_3nmb)), max(v(xtb.xpre.in_3nea), v(xtb.xpre.in_3neb)))')",
       "unit": "V"
+    },
+    {
+      "name": "ja_mpx_t_main",
+      "spice": ".meas dc ja_mpx_t_main MAX v(JA_MPX_T_MAIN)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_mpx_v_main",
+      "spice": ".meas dc ja_mpx_v_main MAX v(JA_MPX_V_MAIN)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_mpx_n_main",
+      "spice": ".meas dc ja_mpx_n_main MAX v(JA_MPX_N_MAIN)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_mpx_t_e0",
+      "spice": ".meas dc ja_mpx_t_e0 MAX v(JA_MPX_T_E0)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_mpx_v_e0",
+      "spice": ".meas dc ja_mpx_v_e0 MAX v(JA_MPX_V_E0)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_mpx_n_e0",
+      "spice": ".meas dc ja_mpx_n_e0 MAX v(JA_MPX_N_E0)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_mpx_t_e1a",
+      "spice": ".meas dc ja_mpx_t_e1a MAX v(JA_MPX_T_E1A)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_mpx_v_e1a",
+      "spice": ".meas dc ja_mpx_v_e1a MAX v(JA_MPX_V_E1A)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_mpx_n_e1a",
+      "spice": ".meas dc ja_mpx_n_e1a MAX v(JA_MPX_N_E1A)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_mpx_t_e1b",
+      "spice": ".meas dc ja_mpx_t_e1b MAX v(JA_MPX_T_E1B)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_mpx_v_e1b",
+      "spice": ".meas dc ja_mpx_v_e1b MAX v(JA_MPX_V_E1B)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_mpx_n_e1b",
+      "spice": ".meas dc ja_mpx_n_e1b MAX v(JA_MPX_N_E1B)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_main_nbr",
+      "spice": ".meas dc ja_main_nbr MAX v(JA_MAIN_NBR)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_e0_nbr",
+      "spice": ".meas dc ja_e0_nbr MAX v(JA_E0_NBR)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_e1a_nbr",
+      "spice": ".meas dc ja_e1a_nbr MAX v(JA_E1A_NBR)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_e1b_nbr",
+      "spice": ".meas dc ja_e1b_nbr MAX v(JA_E1B_NBR)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_tg_m_gpa",
+      "spice": ".meas dc ja_tg_m_gpa MAX v(JA_TG_M_GPA)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_tgn_m_gpa",
+      "spice": ".meas dc ja_tgn_m_gpa MAX v(JA_TGN_M_GPA)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_tg_m_gpb",
+      "spice": ".meas dc ja_tg_m_gpb MAX v(JA_TG_M_GPB)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_tgn_m_gpb",
+      "spice": ".meas dc ja_tgn_m_gpb MAX v(JA_TGN_M_GPB)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_tg_m_pma",
+      "spice": ".meas dc ja_tg_m_pma MAX v(JA_TG_M_PMA)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_tgn_m_pma",
+      "spice": ".meas dc ja_tgn_m_pma MAX v(JA_TGN_M_PMA)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_tg_m_pmb",
+      "spice": ".meas dc ja_tg_m_pmb MAX v(JA_TG_M_PMB)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_tgn_m_pmb",
+      "spice": ".meas dc ja_tgn_m_pmb MAX v(JA_TGN_M_PMB)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_tg_e_xpa",
+      "spice": ".meas dc ja_tg_e_xpa MAX v(JA_TG_E_XPA)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_tgn_e_xpa",
+      "spice": ".meas dc ja_tgn_e_xpa MAX v(JA_TGN_E_XPA)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_tg_e_xpb",
+      "spice": ".meas dc ja_tg_e_xpb MAX v(JA_TG_E_XPB)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_tgn_e_xpb",
+      "spice": ".meas dc ja_tgn_e_xpb MAX v(JA_TGN_E_XPB)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_tg_e_pea",
+      "spice": ".meas dc ja_tg_e_pea MAX v(JA_TG_E_PEA)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_tgn_e_pea",
+      "spice": ".meas dc ja_tgn_e_pea MAX v(JA_TGN_E_PEA)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_tg_e_peb",
+      "spice": ".meas dc ja_tg_e_peb MAX v(JA_TG_E_PEB)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_tgn_e_peb",
+      "spice": ".meas dc ja_tgn_e_peb MAX v(JA_TGN_E_PEB)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_ntg_nm_gna",
+      "spice": ".meas dc ja_ntg_nm_gna MAX v(JA_NTG_NM_GNA)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_ntgn_nm_gna",
+      "spice": ".meas dc ja_ntgn_nm_gna MAX v(JA_NTGN_NM_GNA)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_ntg_nm_gnb",
+      "spice": ".meas dc ja_ntg_nm_gnb MAX v(JA_NTG_NM_GNB)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_ntgn_nm_gnb",
+      "spice": ".meas dc ja_ntgn_nm_gnb MAX v(JA_NTGN_NM_GNB)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_ntg_nm_nma",
+      "spice": ".meas dc ja_ntg_nm_nma MAX v(JA_NTG_NM_NMA)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_ntgn_nm_nma",
+      "spice": ".meas dc ja_ntgn_nm_nma MAX v(JA_NTGN_NM_NMA)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_ntg_nm_nmb",
+      "spice": ".meas dc ja_ntg_nm_nmb MAX v(JA_NTG_NM_NMB)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_ntgn_nm_nmb",
+      "spice": ".meas dc ja_ntgn_nm_nmb MAX v(JA_NTGN_NM_NMB)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_ntg_nx_xna",
+      "spice": ".meas dc ja_ntg_nx_xna MAX v(JA_NTG_NX_XNA)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_ntgn_nx_xna",
+      "spice": ".meas dc ja_ntgn_nx_xna MAX v(JA_NTGN_NX_XNA)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_ntg_nx_xnb",
+      "spice": ".meas dc ja_ntg_nx_xnb MAX v(JA_NTG_NX_XNB)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_ntgn_nx_xnb",
+      "spice": ".meas dc ja_ntgn_nx_xnb MAX v(JA_NTGN_NX_XNB)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_ntg_nx_nea",
+      "spice": ".meas dc ja_ntg_nx_nea MAX v(JA_NTG_NX_NEA)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_ntgn_nx_nea",
+      "spice": ".meas dc ja_ntgn_nx_nea MAX v(JA_NTGN_NX_NEA)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_ntg_nx_neb",
+      "spice": ".meas dc ja_ntg_nx_neb MAX v(JA_NTG_NX_NEB)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_ntgn_nx_neb",
+      "spice": ".meas dc ja_ntgn_nx_neb MAX v(JA_NTGN_NX_NEB)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_pwm_vccd",
+      "spice": ".meas dc ja_pwm_vccd MAX v(JA_PWM_VCCD)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_gim_pwm",
+      "spice": ".meas dc ja_gim_pwm MAX v(JA_GIM_PWM)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_gim_nsub",
+      "spice": ".meas dc ja_gim_nsub MAX v(JA_GIM_NSUB)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_pwm_nwsub",
+      "spice": ".meas dc ja_pwm_nwsub MAX v(JA_PWM_NWSUB)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_pwe_vccd",
+      "spice": ".meas dc ja_pwe_vccd MAX v(JA_PWE_VCCD)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_gie_pwe",
+      "spice": ".meas dc ja_gie_pwe MAX v(JA_GIE_PWE)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_gie_nsub",
+      "spice": ".meas dc ja_gie_nsub MAX v(JA_GIE_NSUB)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_pwe_nwsub",
+      "spice": ".meas dc ja_pwe_nwsub MAX v(JA_PWE_NWSUB)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_pwn_vccd",
+      "spice": ".meas dc ja_pwn_vccd MAX v(JA_PWN_VCCD)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_gin_pwn",
+      "spice": ".meas dc ja_gin_pwn MAX v(JA_GIN_PWN)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_gin_nsub",
+      "spice": ".meas dc ja_gin_nsub MAX v(JA_GIN_NSUB)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_pwn_nwsub",
+      "spice": ".meas dc ja_pwn_nwsub MAX v(JA_PWN_NWSUB)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_pwx_vccd",
+      "spice": ".meas dc ja_pwx_vccd MAX v(JA_PWX_VCCD)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_gix_pwx",
+      "spice": ".meas dc ja_gix_pwx MAX v(JA_GIX_PWX)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_gix_nsub",
+      "spice": ".meas dc ja_gix_nsub MAX v(JA_GIX_NSUB)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
+    },
+    {
+      "name": "ja_pwx_nwsub",
+      "spice": ".meas dc ja_pwx_nwsub MAX v(JA_PWX_NWSUB)",
+      "unit": "V",
+      "limits": {
+        "max": 0.3
+      },
+      "spec_row": "P4a"
     }
   ],
   "options": {
