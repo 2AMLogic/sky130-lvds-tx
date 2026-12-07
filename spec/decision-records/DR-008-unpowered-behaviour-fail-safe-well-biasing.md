@@ -112,7 +112,7 @@ and [ADN4661, Table 1](https://www.analog.com/media/en/technical-documentation/d
 | Row | What | Limit | Conditions |
 |---|---|---|---|
 | P4 | Pad current, unpowered | ≤ ±20 µA per pad | VCCD = VDDIO = 0 V; both pads of a pair swept 0–2.4 V together and in the partner's differential pattern (one pad at 0.9–1.6 V, the other at its complement about 1.25 V); 125 °C and −40 °C; all five process corners; **driver and pad cell attached** |
-| P4a | No forward-biased junction | Every p+/n-well, n-well/p-substrate and n+/p-substrate junction reachable from the pads (a DC path from either pad through device channels or junctions with every rail at 0 V; the list below is illustrative, not exhaustive) must stay at or below 0.3 V forward over the P4 sweep, reported per device. These junctions include those of the bridge switches, well-switch and gate-tracking devices, predriver output stages and isolation transmission gates, the source switch and its floating-well network, and the ESD diode and grounded-gate NMOS. | same sweep. Coverage exceptions, which do not relax the per-device requirement: probes that pool nodes (`ja_tg*`, `ja_ntg*`, `ja_mpx_*`) report only the pooled worst case, and the substrate-to-well junctions of the four isolation wells (PWM/PWE/PWN/PWX) and the isolation-gate-driver drains have no probe. Those junctions are open, not passed. See the [2026-12-06 open-corner disposition](#p4a-open-corner-disposition-2026-12-06). |
+| P4a | No forward-biased junction | Every p+/n-well, n-well/p-substrate and n+/p-substrate junction reachable from the pads (a DC path from either pad through device channels or junctions with every rail at 0 V; the list below is illustrative, not exhaustive) must stay at or below 0.3 V forward over the P4 sweep, reported per device. These junctions include those of the bridge switches, well-switch and gate-tracking devices, predriver output stages and isolation transmission gates, the source switch and its floating-well network, and the ESD diode and grounded-gate NMOS. | same sweep. Coverage exceptions, which do not relax the per-device requirement: probes that pool nodes (`ja_tg*`, `ja_ntg*`, `ja_mpx_*`) report only the pooled worst case, and the substrate-to-well junctions of the four isolation wells (PWM/PWE/PWN/PWX) and the isolation-gate-driver drains have no probe. This exception list is itself partial: the `XMBN1` source and `XMBN2` drain, which share NBR, also have no P4a measurement, and deeper diffusions remain open pending reachability analysis (see **P4a probe coverage** and the 2026-12-06 disposition below). Those junctions are open, not passed. For the current open corners see the [2026-12-06 open-corner disposition](#p4a-open-corner-disposition-2026-12-06). |
 | P4b | Well and gate tracking | the floating well within 0.3 V of max(VCCD, V_pad) over the sweep; every top-switch gate within 0.3 V of its well when VCCD = 0 V; every thin-oxide terminal pair ≤ 1.98 V in the unpowered state (gate-referenced and channel pairs only: see the amendment of 2026-11-23 below); a 1 ms ramp of VCCD and VDDIO from 0 to nominal and back, with the pad held at 1.25 V, shows no pad-current excursion above ±1 mA | same corners, DC sweep plus one ramp transient |
 
 These rows are measurable by DC and transient simulation of the driver with
@@ -255,8 +255,11 @@ The base record's
 [Row P4a](../../sim/unpowered-pad/RECORD.md#row-p4a--junction-forward-bias-per-device-fail)
 is a **FAIL**, not a pass: at converged corners in its Sweep A,
 `ja_main_mspa_d` reached 0.503630 V and `ja_pre_xpa` 0.972861 V against the
-0.3 V limit. Only the two n+/p-substrate pad probes, `ja_nsub_padp` and
-`ja_nsub_padn`, passed there, at 0 V forward. The later issue #202 reports
+0.3 V limit. Both n+/p-substrate pad probes, `ja_nsub_padp` and
+`ja_nsub_padn`, passed at 0 V forward. Of that report's 38 P4a probes, 26
+passed at every one of its seven converged corners (for example
+`ja_main_msp_s`, peak 0.0508765 V); the measured failures above establish
+the row verdict. The later issue #202 reports
 give all 69 P4a probes an `inconclusive` aggregate in both sweeps. P4b
 grades gate and channel stress separately.
 
@@ -270,6 +273,20 @@ e-test limits](https://github.com/google/skywater-pdk/blob/7198cf647113f56041e02
 and [pad diode model](https://github.com/google/skywater-pdk-libs-sky130_fd_pr/blob/f62031a1be9aefe902d6d54cddd6f59b57627436/cells/diode_pw2nd_11v0/sky130_fd_pr__diode_pw2nd_11v0.model.spice).
 
 ### P4a open-corner disposition (2026-12-06)
+
+**Current evidence: the pinned issue #271 and #262 runs (added 2026-12-07).**
+The #271 candidate and the #262 baseline both use the checked-in bench
+(SHA-256 `80edfed1…`) under the pinned klt 0.9.1. The #202 reports below use
+an earlier bench (`77a0a0e7…`) and are retained as historical evidence only.
+In the pinned runs, [Sweep A](../../sim/unpowered-pad/results/issue-271/report-sweep-a.json.gz)
+converged at 3 of 10 corners and [Sweep B](../../sim/unpowered-pad/results/issue-271/report-sweep-b.json.gz)
+at 4 of 10 (#202: 4 and 5). Open corners: all five −40 °C corners in both
+sweeps, sf/125 °C and ss/125 °C in A, and ss/125 °C in B. ss/125 °C is
+inconclusive in both pinned sweeps. At the −40 °C corners, 50 signed P4a
+readings in A and nine in B exceed 0.3 V (#202: 50 and six). All 69 P4a
+probes in every pinned report remain `inconclusive`. The #202 prose
+that follows is accurate for those reports; read its corner counts as
+historical.
 
 In the issue #202 DC reports, all five −40 °C corners in both sweeps and
 sf/125 °C in Sweep A remain open pending a converged rerun. Every P4a probe

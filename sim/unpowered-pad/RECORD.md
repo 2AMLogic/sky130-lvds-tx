@@ -1657,8 +1657,9 @@ each probe an aggregate verdict of `inconclusive` in both sweeps.
 
 Gap statement for the P4a rows of this record. Their grading is against the
 superseded two-class row text (p+/n-well and n-well/p-substrate). They are not
-re-graded against the widened three-class text, which adds probes the base
-run did not have, and the issue #202 reruns leave every P4a probe
+re-graded against the widened three-class text, which adds the n+/p-substrate
+class to the stated row scope (the base run already carried both pad probes;
+this amendment changes only Markdown), and the issue #202 reruns leave every P4a probe
 `inconclusive` (all five −40 °C corners nonconverged in both sweeps). The
 reruns also show the P4 current condition failing at converged corners:
 31.09 µA at A fs/125 °C, and 166–286 µA at all five converged B corners.
