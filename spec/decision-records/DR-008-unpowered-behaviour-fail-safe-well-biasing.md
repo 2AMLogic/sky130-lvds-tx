@@ -93,7 +93,8 @@ for it; cited from memory, not re-read for this record).
 
 P4 sets a target of ±20 µA per pad, claimed over −40 to 125 °C. At VCC = 0 V and V_O = 2.4 V,
 TI specifies ±4 µA for SN55LVDS31 (−55 to +125 °C,
-§7.5) and ±1 µA for SN65LVDS31 (−40 to +85 °C, §7.6). P4 allows five
+§7.5) and ±1 µA for SN65LVDS31 (−40 to +85 °C, §7.6); the section
+attribution is corrected by `DR-014`. P4 allows five
 times the SN55 limit at the shared 125 °C endpoint. TI specifies ±20 µA
 for DS90LV047A at V_OUT = 0 or 3.6 V, VCC = 0 V or open, but only over −40
 to +85 °C. TI DS90LV049Q (AEC-Q100 Grade 1, −40 to +125 °C) specifies

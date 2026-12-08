@@ -39,7 +39,7 @@ value is set for that column, not that one is implied.
   for TIA/EIA-644 (LVDS)* (247–454 mV into 100 Ω, 1.2 V typical offset,
   1.923 Gb/s theoretical maximum); TI SNLA165 / AN-971 *An Overview of LVDS
   Technology* (655 Mb/s recommended maximum, 1.923 Gb/s theoretical maximum
-  "based on a loss-less media"); and the SN65LVDS31 datasheet SLLS261N §7.5, a
+  "based on a loss-less media"); and the SN65LVDS31 datasheet SLLS261N §7.6, a
   part sold as meeting TIA/EIA-644, for ΔV_OD, ΔV_OC(SS), V_OC(PP) and the two
   short-circuit limits (E3, E4, E7). **The 1 Gb/s target and the 1.5 Gb/s
   stretch are above the standard's 655 Mb/s recommended maximum and below its
@@ -116,10 +116,10 @@ All outputs measured into a 100 Ω differential load across the pair.
 | E1 | Differential output voltage V_OD | 247–454 mV; design nominal 350 mV (3.5 mA × 100 Ω); follows TIA/EIA-644 | same | same | simulated DC/transient at the pad | G75 + MC | stat. |
 | E2 | Output common mode V_OS | 1.125–1.375 V; regulation target 1.25 V (the window centre) ± 75 mV across PVT, i.e. 1.175–1.325 V, 50 mV inside each edge (`DR-002` §3; 1.2 V is the typical figure vendor literature quotes, not the target); follows TIA/EIA-644 | same | same | simulated DC/transient at the pad | G75 + MC | stat. |
 | E3 | Change in V_OD between complementary states ΔV_OD | ≤ 50 mV (public vendor literature value) | same | same | simulated, both states, same condition | G75 + MC | stat. |
-| E4 | Change in V_OS: steady-state between complementary states ΔV_OS, and dynamic peak-to-peak V_OS(PP) | ΔV_OS ≤ 50 mV; V_OS(PP) ≤ 150 mV (public vendor literature values: SN65LVDS31 §7.5 ΔV_OC(SS) ±50 mV, V_OC(PP) 150 mV max) | same | same | simulated: DC in both states for ΔV_OS; transient with PRBS-7 for V_OS(PP) | G75 + MC | stat. |
+| E4 | Change in V_OS: steady-state between complementary states ΔV_OS, and dynamic peak-to-peak V_OS(PP) | ΔV_OS ≤ 50 mV; V_OS(PP) ≤ 150 mV (public vendor literature values: SN65LVDS31 §7.6 ΔV_OC(SS) ±50 mV, V_OC(PP) 150 mV max) | same | same | simulated: DC in both states for ΔV_OS; transient with PRBS-7 for V_OS(PP) | G75 + MC | stat. |
 | E5 | Rise/fall time, 20–80 %, at the pad into 100 Ω ‖ 1.0 pF per side | 100–400 ps (upper bound = 0.4 UI; lower bound proposed to limit coupling, not from a standard) | 100 ps–1.0 ns (0.4 UI) | 100–267 ps (0.4 UI) | analysis (`DR-006`) then simulated transient | G75 | det. |
 | E6 | Small-signal differential output impedance, at the V_OS window | ≥ 2 kΩ (load error ≤ 5 %) | ≥ 1 kΩ | — | simulated AC | G75 | det. |
-| E7 | Output short-circuit current | either output shorted to ground: \|I\| ≤ 24 mA; the two outputs shorted together (V_OD = 0): \|I\| ≤ 12 mA (public vendor literature values: SN65LVDS31 §7.5 I_OS, −24 mA max at V_O = 0 and ±12 mA max at V_OD = 0); no device over its rating | same | same | simulated DC, both shorts | G75 | det. |
+| E7 | Output short-circuit current | either output shorted to ground: \|I\| ≤ 24 mA; the two outputs shorted together (V_OD = 0): \|I\| ≤ 12 mA (public vendor literature values: SN65LVDS31 §7.6 I_OS, −24 mA max at V_O = 0 and ±12 mA max at V_OD = 0); no device over its rating | same | same | simulated DC, both shorts | G75 | det. |
 | E8 | Output shorted to VDDIO, or over-voltage above 1.98 V on a thin-oxide switch node | pad short to VDDIO: **not targeted: documented limitation** (thin-oxide switches, `DR-002`). Internal nodes in every powered state, including reset and disable: ≤ 1.98 V on every thin-oxide terminal pair; a steering pair with both switches off would let the VDDIO current source pull the shared switch source node toward 3.63 V, so one switch of each pair is always on or the node is clamped (`DR-002` consequences) | same | same | analysis for the pad short; the disabled and reset states are included in the per-device stress check of D4 in every simulation | G75 | det. |
 | E9 | Simulated differential eye at the pad (PRBS-7), into 100 Ω ‖ 1.0 pF per side | width at 0 V differential ≥ 0.75 UI; height at the sampling point ≥ 150 mV | width ≥ 0.6 UI; height ≥ 120 mV | width ≥ 0.6 UI; height ≥ 120 mV | **simulated** eye diagram, labelled so; no silicon claim | G75 | det. |
 

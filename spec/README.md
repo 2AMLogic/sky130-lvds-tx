@@ -18,6 +18,7 @@ only on human merge approval, recorded in the header of `target-spec.md`
 | [`decision-records/DR-008-unpowered-behaviour-fail-safe-well-biasing.md`](decision-records/DR-008-unpowered-behaviour-fail-safe-well-biasing.md) | operator ruling (2026-10-20): P4 kept as a joint pad-and-driver requirement; fail-safe floating-well biasing specified; rows P4–P4b |
 | [`decision-records/DR-010-predriver-isolation-amends-dr008.md`](decision-records/DR-010-predriver-isolation-amends-dr008.md) | proposed (issue #167): predriver P-side output stage isolated by thick-oxide transmission gates in floating wells; amends DR-008 §2/§4; rows unchanged |
 | [`decision-records/DR-013-pad-nplus-reverse-standoff.md`](decision-records/DR-013-pad-nplus-reverse-standoff.md) | proposed (issue #278), no operator ruling: row P4c, the reverse standoff of the pad-facing junctions to substrate read per device at V_pad = 2.4 V; rows P4–P4b unchanged |
+| [`decision-records/DR-014-slls261n-section-citation-correction.md`](decision-records/DR-014-slls261n-section-citation-correction.md) | proposed (issue #285), citation correction only: the SN65LVDS31's limits are in TI SLLS261N §7.6 and the SN55LVDS31's in §7.5; corrects the section given in `DR-008` and rows E4, E7 and P4; no limit, row or verdict changes |
 
 Placement follows what a record decides, not its date: a record that decides
 something the target spec decides goes in [`decision-records/`](decision-records/)
