@@ -2,8 +2,27 @@
 
 Chronological record of merged PRs and closed issues. Maintained by the Guide role.
 
+### 2026-12-08
+
+- **PR #281**: feat(sim): add row P4c, a per-device reverse-standoff bench for the pad junctions (DR-013)
+- **Issue #278** (closed): spec: reverse-standoff row and per-device bench for pad n+/p-substrate junctions (split out of P4a)
+
 ### 2026-12-07
 
+- **PR #280**: chore(loom): resync installed Loom to v0.20.108
+- **PR #276**: chore(loom): resync installed Loom to v0.20.103
+- **PR #275**: docs(unpowered-pad): record TOP-to-WELL sharing as not adopted
+- **PR #274**: fix(signoff): retire the hand-kept deck-provenance copy and its check
+- **PR #273**: refactor(sim): share slice terminal-pair reductions as .func
+- **PR #272**: fix(signoff): read the attest --check envelopes from the block manifest (item-10 r34)
+- **PR #267**: chore(sim): generate the unpowered-pad Sweep B request from Sweep A
+- **PR #268**: fix(signoff): derive the check-driver-pad-gds stage-2 device table from driver.spice
+- **Issue #262** (closed): Share TOP-to-WELL calculations across P4a device reports
+- **Issue #270** (closed): verification/README.md: retire the hand-kept deck-provenance restatement and the 85-line hygiene check that re-derives it
+- **Issue #271** (closed): Share the P4b terminal-pair formulas across driver slices
+- **Issue #269** (closed): signoff.yml: read the four --check envelope paths from the block manifest instead of restating them
+- **Issue #266** (closed): check-driver-pad-gds.sh: derive the stage-2 driver device table from driver.spice instead of hand-syncing it
+- **Issue #264** (closed): unpowered-pad: generate the Sweep B request from Sweep A instead of hand-syncing two 1,151-line files
 - **PR #263**: chore(loom): resync installed Loom to v0.20.101
 
 ### 2026-12-05
