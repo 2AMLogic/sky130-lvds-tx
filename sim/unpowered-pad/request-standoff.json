@@ -1,0 +1,465 @@
+{
+  "netlist": "tb_standoff.spice",
+  "netlist_source": "schematic",
+  "models": {
+    "pdk": "sky130A",
+    "lib": "libs.tech/ngspice/sky130.lib.spice"
+  },
+  "corners": {
+    "process": [
+      "tt",
+      "sf",
+      "ff",
+      "ss",
+      "fs"
+    ],
+    "temperature_c": [
+      -40,
+      125
+    ]
+  },
+  "analysis": {
+    "kind": "op",
+    "args": ""
+  },
+  "measurements": [
+    {
+      "name": "ir_main_a",
+      "expr": "-@m.xtb.xdrv.xsl_main.xmsna.msky130_fd_pr__nfet_01v8[ibd]",
+      "unit": "A",
+      "limits": {
+        "min": -1e-06,
+        "max": 1e-06
+      },
+      "spec_row": "P4c"
+    },
+    {
+      "name": "it_main_a",
+      "expr": "@m.xtb.xdrv.xsl_main.xmsna.msky130_fd_pr__nfet_01v8[id] - @m.xtb.xdrv.xsl_main.xmsna.msky130_fd_pr__nfet_01v8[ibd] + @m.xtb.xdrv.xsl_main.xmsna.msky130_fd_pr__nfet_01v8[isub]",
+      "unit": "A"
+    },
+    {
+      "name": "ir_e0_a",
+      "expr": "-@m.xtb.xdrv.xsl_e0.xmsna.msky130_fd_pr__nfet_01v8[ibd]",
+      "unit": "A",
+      "limits": {
+        "min": -1e-06,
+        "max": 1e-06
+      },
+      "spec_row": "P4c"
+    },
+    {
+      "name": "it_e0_a",
+      "expr": "@m.xtb.xdrv.xsl_e0.xmsna.msky130_fd_pr__nfet_01v8[id] - @m.xtb.xdrv.xsl_e0.xmsna.msky130_fd_pr__nfet_01v8[ibd] + @m.xtb.xdrv.xsl_e0.xmsna.msky130_fd_pr__nfet_01v8[isub]",
+      "unit": "A"
+    },
+    {
+      "name": "ir_e1a_a",
+      "expr": "-@m.xtb.xdrv.xsl_e1a.xmsna.msky130_fd_pr__nfet_01v8[ibd]",
+      "unit": "A",
+      "limits": {
+        "min": -1e-06,
+        "max": 1e-06
+      },
+      "spec_row": "P4c"
+    },
+    {
+      "name": "it_e1a_a",
+      "expr": "@m.xtb.xdrv.xsl_e1a.xmsna.msky130_fd_pr__nfet_01v8[id] - @m.xtb.xdrv.xsl_e1a.xmsna.msky130_fd_pr__nfet_01v8[ibd] + @m.xtb.xdrv.xsl_e1a.xmsna.msky130_fd_pr__nfet_01v8[isub]",
+      "unit": "A"
+    },
+    {
+      "name": "ir_e1b_a",
+      "expr": "-@m.xtb.xdrv.xsl_e1b.xmsna.msky130_fd_pr__nfet_01v8[ibd]",
+      "unit": "A",
+      "limits": {
+        "min": -1e-06,
+        "max": 1e-06
+      },
+      "spec_row": "P4c"
+    },
+    {
+      "name": "it_e1b_a",
+      "expr": "@m.xtb.xdrv.xsl_e1b.xmsna.msky130_fd_pr__nfet_01v8[id] - @m.xtb.xdrv.xsl_e1b.xmsna.msky130_fd_pr__nfet_01v8[ibd] + @m.xtb.xdrv.xsl_e1b.xmsna.msky130_fd_pr__nfet_01v8[isub]",
+      "unit": "A"
+    },
+    {
+      "name": "ir_esd_p",
+      "expr": "-@m.xtb.xpadp.xmesd.msky130_fd_pr__esd_nfet_g5v0d10v5[ibd]",
+      "unit": "A",
+      "limits": {
+        "min": -1e-06,
+        "max": 1e-06
+      },
+      "spec_row": "P4c"
+    },
+    {
+      "name": "it_esd_p",
+      "expr": "@m.xtb.xpadp.xmesd.msky130_fd_pr__esd_nfet_g5v0d10v5[id] - @m.xtb.xpadp.xmesd.msky130_fd_pr__esd_nfet_g5v0d10v5[ibd] + @m.xtb.xpadp.xmesd.msky130_fd_pr__esd_nfet_g5v0d10v5[isub]",
+      "unit": "A"
+    },
+    {
+      "name": "ir_d1_p",
+      "expr": "-@d.xtb.xpadp.xd1.d0[id]",
+      "unit": "A",
+      "limits": {
+        "min": -1e-06,
+        "max": 1e-06
+      },
+      "spec_row": "P4c"
+    },
+    {
+      "name": "ir_main_b",
+      "expr": "-@m.xtb.xdrv.xsl_main.xmsnb.msky130_fd_pr__nfet_01v8[ibd]",
+      "unit": "A",
+      "limits": {
+        "min": -1e-06,
+        "max": 1e-06
+      },
+      "spec_row": "P4c"
+    },
+    {
+      "name": "it_main_b",
+      "expr": "@m.xtb.xdrv.xsl_main.xmsnb.msky130_fd_pr__nfet_01v8[id] - @m.xtb.xdrv.xsl_main.xmsnb.msky130_fd_pr__nfet_01v8[ibd] + @m.xtb.xdrv.xsl_main.xmsnb.msky130_fd_pr__nfet_01v8[isub]",
+      "unit": "A"
+    },
+    {
+      "name": "ir_e0_b",
+      "expr": "-@m.xtb.xdrv.xsl_e0.xmsnb.msky130_fd_pr__nfet_01v8[ibd]",
+      "unit": "A",
+      "limits": {
+        "min": -1e-06,
+        "max": 1e-06
+      },
+      "spec_row": "P4c"
+    },
+    {
+      "name": "it_e0_b",
+      "expr": "@m.xtb.xdrv.xsl_e0.xmsnb.msky130_fd_pr__nfet_01v8[id] - @m.xtb.xdrv.xsl_e0.xmsnb.msky130_fd_pr__nfet_01v8[ibd] + @m.xtb.xdrv.xsl_e0.xmsnb.msky130_fd_pr__nfet_01v8[isub]",
+      "unit": "A"
+    },
+    {
+      "name": "ir_e1a_b",
+      "expr": "-@m.xtb.xdrv.xsl_e1a.xmsnb.msky130_fd_pr__nfet_01v8[ibd]",
+      "unit": "A",
+      "limits": {
+        "min": -1e-06,
+        "max": 1e-06
+      },
+      "spec_row": "P4c"
+    },
+    {
+      "name": "it_e1a_b",
+      "expr": "@m.xtb.xdrv.xsl_e1a.xmsnb.msky130_fd_pr__nfet_01v8[id] - @m.xtb.xdrv.xsl_e1a.xmsnb.msky130_fd_pr__nfet_01v8[ibd] + @m.xtb.xdrv.xsl_e1a.xmsnb.msky130_fd_pr__nfet_01v8[isub]",
+      "unit": "A"
+    },
+    {
+      "name": "ir_e1b_b",
+      "expr": "-@m.xtb.xdrv.xsl_e1b.xmsnb.msky130_fd_pr__nfet_01v8[ibd]",
+      "unit": "A",
+      "limits": {
+        "min": -1e-06,
+        "max": 1e-06
+      },
+      "spec_row": "P4c"
+    },
+    {
+      "name": "it_e1b_b",
+      "expr": "@m.xtb.xdrv.xsl_e1b.xmsnb.msky130_fd_pr__nfet_01v8[id] - @m.xtb.xdrv.xsl_e1b.xmsnb.msky130_fd_pr__nfet_01v8[ibd] + @m.xtb.xdrv.xsl_e1b.xmsnb.msky130_fd_pr__nfet_01v8[isub]",
+      "unit": "A"
+    },
+    {
+      "name": "ir_esd_n",
+      "expr": "-@m.xtb.xpadn.xmesd.msky130_fd_pr__esd_nfet_g5v0d10v5[ibd]",
+      "unit": "A",
+      "limits": {
+        "min": -1e-06,
+        "max": 1e-06
+      },
+      "spec_row": "P4c"
+    },
+    {
+      "name": "it_esd_n",
+      "expr": "@m.xtb.xpadn.xmesd.msky130_fd_pr__esd_nfet_g5v0d10v5[id] - @m.xtb.xpadn.xmesd.msky130_fd_pr__esd_nfet_g5v0d10v5[ibd] + @m.xtb.xpadn.xmesd.msky130_fd_pr__esd_nfet_g5v0d10v5[isub]",
+      "unit": "A"
+    },
+    {
+      "name": "ir_d1_n",
+      "expr": "-@d.xtb.xpadn.xd1.d0[id]",
+      "unit": "A",
+      "limits": {
+        "min": -1e-06,
+        "max": 1e-06
+      },
+      "spec_row": "P4c"
+    },
+    {
+      "name": "insub_p",
+      "expr": "it_main_a + it_e0_a + it_e1a_a + it_e1b_a + it_esd_p + ir_d1_p",
+      "unit": "A"
+    },
+    {
+      "name": "ipadp",
+      "expr": "i(vamp)",
+      "unit": "A"
+    },
+    {
+      "name": "ipmos_main_a",
+      "expr": "@m.xtb.xdrv.xsl_main.xmspa.msky130_fd_pr__pfet_01v8[id] - @m.xtb.xdrv.xsl_main.xmspa.msky130_fd_pr__pfet_01v8[ibd] + @m.xtb.xdrv.xsl_main.xmbta.msky130_fd_pr__pfet_g5v0d10v5[id] - @m.xtb.xdrv.xsl_main.xmbta.msky130_fd_pr__pfet_g5v0d10v5[ibs] + @m.xtb.xdrv.xsl_main.xmgt2a.msky130_fd_pr__pfet_g5v0d10v5[id] - @m.xtb.xdrv.xsl_main.xmgt2a.msky130_fd_pr__pfet_g5v0d10v5[ibs] + @m.xtb.xdrv.xsl_main.xmqta.msky130_fd_pr__pfet_g5v0d10v5[id] - @m.xtb.xdrv.xsl_main.xmqta.msky130_fd_pr__pfet_g5v0d10v5[ibs] + @m.xtb.xdrv.xsl_main.xmwpa.msky130_fd_pr__pfet_g5v0d10v5[id] - @m.xtb.xdrv.xsl_main.xmwpa.msky130_fd_pr__pfet_g5v0d10v5[ibs]",
+      "unit": "A"
+    },
+    {
+      "name": "ipmos_e0_a",
+      "expr": "@m.xtb.xdrv.xsl_e0.xmspa.msky130_fd_pr__pfet_01v8[id] - @m.xtb.xdrv.xsl_e0.xmspa.msky130_fd_pr__pfet_01v8[ibd] + @m.xtb.xdrv.xsl_e0.xmbta.msky130_fd_pr__pfet_g5v0d10v5[id] - @m.xtb.xdrv.xsl_e0.xmbta.msky130_fd_pr__pfet_g5v0d10v5[ibs] + @m.xtb.xdrv.xsl_e0.xmgt2a.msky130_fd_pr__pfet_g5v0d10v5[id] - @m.xtb.xdrv.xsl_e0.xmgt2a.msky130_fd_pr__pfet_g5v0d10v5[ibs] + @m.xtb.xdrv.xsl_e0.xmqta.msky130_fd_pr__pfet_g5v0d10v5[id] - @m.xtb.xdrv.xsl_e0.xmqta.msky130_fd_pr__pfet_g5v0d10v5[ibs] + @m.xtb.xdrv.xsl_e0.xmwpa.msky130_fd_pr__pfet_g5v0d10v5[id] - @m.xtb.xdrv.xsl_e0.xmwpa.msky130_fd_pr__pfet_g5v0d10v5[ibs]",
+      "unit": "A"
+    },
+    {
+      "name": "ipmos_e1a_a",
+      "expr": "@m.xtb.xdrv.xsl_e1a.xmspa.msky130_fd_pr__pfet_01v8[id] - @m.xtb.xdrv.xsl_e1a.xmspa.msky130_fd_pr__pfet_01v8[ibd] + @m.xtb.xdrv.xsl_e1a.xmbta.msky130_fd_pr__pfet_g5v0d10v5[id] - @m.xtb.xdrv.xsl_e1a.xmbta.msky130_fd_pr__pfet_g5v0d10v5[ibs] + @m.xtb.xdrv.xsl_e1a.xmgt2a.msky130_fd_pr__pfet_g5v0d10v5[id] - @m.xtb.xdrv.xsl_e1a.xmgt2a.msky130_fd_pr__pfet_g5v0d10v5[ibs] + @m.xtb.xdrv.xsl_e1a.xmqta.msky130_fd_pr__pfet_g5v0d10v5[id] - @m.xtb.xdrv.xsl_e1a.xmqta.msky130_fd_pr__pfet_g5v0d10v5[ibs] + @m.xtb.xdrv.xsl_e1a.xmwpa.msky130_fd_pr__pfet_g5v0d10v5[id] - @m.xtb.xdrv.xsl_e1a.xmwpa.msky130_fd_pr__pfet_g5v0d10v5[ibs]",
+      "unit": "A"
+    },
+    {
+      "name": "ipmos_e1b_a",
+      "expr": "@m.xtb.xdrv.xsl_e1b.xmspa.msky130_fd_pr__pfet_01v8[id] - @m.xtb.xdrv.xsl_e1b.xmspa.msky130_fd_pr__pfet_01v8[ibd] + @m.xtb.xdrv.xsl_e1b.xmbta.msky130_fd_pr__pfet_g5v0d10v5[id] - @m.xtb.xdrv.xsl_e1b.xmbta.msky130_fd_pr__pfet_g5v0d10v5[ibs] + @m.xtb.xdrv.xsl_e1b.xmgt2a.msky130_fd_pr__pfet_g5v0d10v5[id] - @m.xtb.xdrv.xsl_e1b.xmgt2a.msky130_fd_pr__pfet_g5v0d10v5[ibs] + @m.xtb.xdrv.xsl_e1b.xmqta.msky130_fd_pr__pfet_g5v0d10v5[id] - @m.xtb.xdrv.xsl_e1b.xmqta.msky130_fd_pr__pfet_g5v0d10v5[ibs] + @m.xtb.xdrv.xsl_e1b.xmwpa.msky130_fd_pr__pfet_g5v0d10v5[id] - @m.xtb.xdrv.xsl_e1b.xmwpa.msky130_fd_pr__pfet_g5v0d10v5[ibs]",
+      "unit": "A"
+    },
+    {
+      "name": "isum_p",
+      "expr": "insub_p + ipmos_main_a + ipmos_e0_a + ipmos_e1a_a + ipmos_e1b_a",
+      "unit": "A"
+    },
+    {
+      "name": "ires_p",
+      "expr": "ipadp - isum_p",
+      "unit": "A",
+      "limits": {
+        "min": -1e-10,
+        "max": 1e-10
+      },
+      "spec_row": "P4c"
+    },
+    {
+      "name": "irest_p",
+      "expr": "ipadp - insub_p",
+      "unit": "A"
+    },
+    {
+      "name": "insub_n",
+      "expr": "it_main_b + it_e0_b + it_e1a_b + it_e1b_b + it_esd_n + ir_d1_n",
+      "unit": "A"
+    },
+    {
+      "name": "ipadn",
+      "expr": "i(vamn)",
+      "unit": "A"
+    },
+    {
+      "name": "ipmos_main_b",
+      "expr": "@m.xtb.xdrv.xsl_main.xmspb.msky130_fd_pr__pfet_01v8[id] - @m.xtb.xdrv.xsl_main.xmspb.msky130_fd_pr__pfet_01v8[ibd] + @m.xtb.xdrv.xsl_main.xmbtb.msky130_fd_pr__pfet_g5v0d10v5[id] - @m.xtb.xdrv.xsl_main.xmbtb.msky130_fd_pr__pfet_g5v0d10v5[ibs] + @m.xtb.xdrv.xsl_main.xmgt2b.msky130_fd_pr__pfet_g5v0d10v5[id] - @m.xtb.xdrv.xsl_main.xmgt2b.msky130_fd_pr__pfet_g5v0d10v5[ibs] + @m.xtb.xdrv.xsl_main.xmqtb.msky130_fd_pr__pfet_g5v0d10v5[id] - @m.xtb.xdrv.xsl_main.xmqtb.msky130_fd_pr__pfet_g5v0d10v5[ibs] + @m.xtb.xdrv.xsl_main.xmwpb.msky130_fd_pr__pfet_g5v0d10v5[id] - @m.xtb.xdrv.xsl_main.xmwpb.msky130_fd_pr__pfet_g5v0d10v5[ibs]",
+      "unit": "A"
+    },
+    {
+      "name": "ipmos_e0_b",
+      "expr": "@m.xtb.xdrv.xsl_e0.xmspb.msky130_fd_pr__pfet_01v8[id] - @m.xtb.xdrv.xsl_e0.xmspb.msky130_fd_pr__pfet_01v8[ibd] + @m.xtb.xdrv.xsl_e0.xmbtb.msky130_fd_pr__pfet_g5v0d10v5[id] - @m.xtb.xdrv.xsl_e0.xmbtb.msky130_fd_pr__pfet_g5v0d10v5[ibs] + @m.xtb.xdrv.xsl_e0.xmgt2b.msky130_fd_pr__pfet_g5v0d10v5[id] - @m.xtb.xdrv.xsl_e0.xmgt2b.msky130_fd_pr__pfet_g5v0d10v5[ibs] + @m.xtb.xdrv.xsl_e0.xmqtb.msky130_fd_pr__pfet_g5v0d10v5[id] - @m.xtb.xdrv.xsl_e0.xmqtb.msky130_fd_pr__pfet_g5v0d10v5[ibs] + @m.xtb.xdrv.xsl_e0.xmwpb.msky130_fd_pr__pfet_g5v0d10v5[id] - @m.xtb.xdrv.xsl_e0.xmwpb.msky130_fd_pr__pfet_g5v0d10v5[ibs]",
+      "unit": "A"
+    },
+    {
+      "name": "ipmos_e1a_b",
+      "expr": "@m.xtb.xdrv.xsl_e1a.xmspb.msky130_fd_pr__pfet_01v8[id] - @m.xtb.xdrv.xsl_e1a.xmspb.msky130_fd_pr__pfet_01v8[ibd] + @m.xtb.xdrv.xsl_e1a.xmbtb.msky130_fd_pr__pfet_g5v0d10v5[id] - @m.xtb.xdrv.xsl_e1a.xmbtb.msky130_fd_pr__pfet_g5v0d10v5[ibs] + @m.xtb.xdrv.xsl_e1a.xmgt2b.msky130_fd_pr__pfet_g5v0d10v5[id] - @m.xtb.xdrv.xsl_e1a.xmgt2b.msky130_fd_pr__pfet_g5v0d10v5[ibs] + @m.xtb.xdrv.xsl_e1a.xmqtb.msky130_fd_pr__pfet_g5v0d10v5[id] - @m.xtb.xdrv.xsl_e1a.xmqtb.msky130_fd_pr__pfet_g5v0d10v5[ibs] + @m.xtb.xdrv.xsl_e1a.xmwpb.msky130_fd_pr__pfet_g5v0d10v5[id] - @m.xtb.xdrv.xsl_e1a.xmwpb.msky130_fd_pr__pfet_g5v0d10v5[ibs]",
+      "unit": "A"
+    },
+    {
+      "name": "ipmos_e1b_b",
+      "expr": "@m.xtb.xdrv.xsl_e1b.xmspb.msky130_fd_pr__pfet_01v8[id] - @m.xtb.xdrv.xsl_e1b.xmspb.msky130_fd_pr__pfet_01v8[ibd] + @m.xtb.xdrv.xsl_e1b.xmbtb.msky130_fd_pr__pfet_g5v0d10v5[id] - @m.xtb.xdrv.xsl_e1b.xmbtb.msky130_fd_pr__pfet_g5v0d10v5[ibs] + @m.xtb.xdrv.xsl_e1b.xmgt2b.msky130_fd_pr__pfet_g5v0d10v5[id] - @m.xtb.xdrv.xsl_e1b.xmgt2b.msky130_fd_pr__pfet_g5v0d10v5[ibs] + @m.xtb.xdrv.xsl_e1b.xmqtb.msky130_fd_pr__pfet_g5v0d10v5[id] - @m.xtb.xdrv.xsl_e1b.xmqtb.msky130_fd_pr__pfet_g5v0d10v5[ibs] + @m.xtb.xdrv.xsl_e1b.xmwpb.msky130_fd_pr__pfet_g5v0d10v5[id] - @m.xtb.xdrv.xsl_e1b.xmwpb.msky130_fd_pr__pfet_g5v0d10v5[ibs]",
+      "unit": "A"
+    },
+    {
+      "name": "isum_n",
+      "expr": "insub_n + ipmos_main_b + ipmos_e0_b + ipmos_e1a_b + ipmos_e1b_b",
+      "unit": "A"
+    },
+    {
+      "name": "ires_n",
+      "expr": "ipadn - isum_n",
+      "unit": "A",
+      "limits": {
+        "min": -1e-10,
+        "max": 1e-10
+      },
+      "spec_row": "P4c"
+    },
+    {
+      "name": "irest_n",
+      "expr": "ipadn - insub_n",
+      "unit": "A"
+    },
+    {
+      "name": "vpadp",
+      "expr": "v(PADP)",
+      "unit": "V"
+    },
+    {
+      "name": "vpadn",
+      "expr": "v(PADN)",
+      "unit": "V"
+    },
+    {
+      "name": "vvccd",
+      "expr": "v(VCCD)",
+      "unit": "V"
+    },
+    {
+      "name": "vvddio",
+      "expr": "v(VDDIO)",
+      "unit": "V"
+    },
+    {
+      "name": "vvssio",
+      "expr": "v(VSSIO)",
+      "unit": "V"
+    },
+    {
+      "name": "vbot_main",
+      "expr": "v(xtb.xdrv.xsl_main.bot)",
+      "unit": "V"
+    },
+    {
+      "name": "vgna",
+      "expr": "v(xtb.GNA)",
+      "unit": "V"
+    },
+    {
+      "name": "vxna",
+      "expr": "v(xtb.XNA)",
+      "unit": "V"
+    }
+  ],
+  "options": {
+    "timeout_s": 120,
+    "stage_model_inputs": true,
+    "ngspice_init": [
+      "set wnflag=1"
+    ],
+    "save_vectors": [
+      "@m.xtb.xdrv.xsl_main.xmsna.msky130_fd_pr__nfet_01v8[id]",
+      "@m.xtb.xdrv.xsl_main.xmsna.msky130_fd_pr__nfet_01v8[ibd]",
+      "@m.xtb.xdrv.xsl_main.xmsna.msky130_fd_pr__nfet_01v8[isub]",
+      "@m.xtb.xdrv.xsl_e0.xmsna.msky130_fd_pr__nfet_01v8[id]",
+      "@m.xtb.xdrv.xsl_e0.xmsna.msky130_fd_pr__nfet_01v8[ibd]",
+      "@m.xtb.xdrv.xsl_e0.xmsna.msky130_fd_pr__nfet_01v8[isub]",
+      "@m.xtb.xdrv.xsl_e1a.xmsna.msky130_fd_pr__nfet_01v8[id]",
+      "@m.xtb.xdrv.xsl_e1a.xmsna.msky130_fd_pr__nfet_01v8[ibd]",
+      "@m.xtb.xdrv.xsl_e1a.xmsna.msky130_fd_pr__nfet_01v8[isub]",
+      "@m.xtb.xdrv.xsl_e1b.xmsna.msky130_fd_pr__nfet_01v8[id]",
+      "@m.xtb.xdrv.xsl_e1b.xmsna.msky130_fd_pr__nfet_01v8[ibd]",
+      "@m.xtb.xdrv.xsl_e1b.xmsna.msky130_fd_pr__nfet_01v8[isub]",
+      "@m.xtb.xpadp.xmesd.msky130_fd_pr__esd_nfet_g5v0d10v5[id]",
+      "@m.xtb.xpadp.xmesd.msky130_fd_pr__esd_nfet_g5v0d10v5[ibd]",
+      "@m.xtb.xpadp.xmesd.msky130_fd_pr__esd_nfet_g5v0d10v5[isub]",
+      "@d.xtb.xpadp.xd1.d0[id]",
+      "@m.xtb.xdrv.xsl_main.xmsnb.msky130_fd_pr__nfet_01v8[id]",
+      "@m.xtb.xdrv.xsl_main.xmsnb.msky130_fd_pr__nfet_01v8[ibd]",
+      "@m.xtb.xdrv.xsl_main.xmsnb.msky130_fd_pr__nfet_01v8[isub]",
+      "@m.xtb.xdrv.xsl_e0.xmsnb.msky130_fd_pr__nfet_01v8[id]",
+      "@m.xtb.xdrv.xsl_e0.xmsnb.msky130_fd_pr__nfet_01v8[ibd]",
+      "@m.xtb.xdrv.xsl_e0.xmsnb.msky130_fd_pr__nfet_01v8[isub]",
+      "@m.xtb.xdrv.xsl_e1a.xmsnb.msky130_fd_pr__nfet_01v8[id]",
+      "@m.xtb.xdrv.xsl_e1a.xmsnb.msky130_fd_pr__nfet_01v8[ibd]",
+      "@m.xtb.xdrv.xsl_e1a.xmsnb.msky130_fd_pr__nfet_01v8[isub]",
+      "@m.xtb.xdrv.xsl_e1b.xmsnb.msky130_fd_pr__nfet_01v8[id]",
+      "@m.xtb.xdrv.xsl_e1b.xmsnb.msky130_fd_pr__nfet_01v8[ibd]",
+      "@m.xtb.xdrv.xsl_e1b.xmsnb.msky130_fd_pr__nfet_01v8[isub]",
+      "@m.xtb.xpadn.xmesd.msky130_fd_pr__esd_nfet_g5v0d10v5[id]",
+      "@m.xtb.xpadn.xmesd.msky130_fd_pr__esd_nfet_g5v0d10v5[ibd]",
+      "@m.xtb.xpadn.xmesd.msky130_fd_pr__esd_nfet_g5v0d10v5[isub]",
+      "@d.xtb.xpadn.xd1.d0[id]",
+      "@m.xtb.xdrv.xsl_main.xmspa.msky130_fd_pr__pfet_01v8[id]",
+      "@m.xtb.xdrv.xsl_main.xmspa.msky130_fd_pr__pfet_01v8[ibd]",
+      "@m.xtb.xdrv.xsl_main.xmbta.msky130_fd_pr__pfet_g5v0d10v5[id]",
+      "@m.xtb.xdrv.xsl_main.xmbta.msky130_fd_pr__pfet_g5v0d10v5[ibs]",
+      "@m.xtb.xdrv.xsl_main.xmgt2a.msky130_fd_pr__pfet_g5v0d10v5[id]",
+      "@m.xtb.xdrv.xsl_main.xmgt2a.msky130_fd_pr__pfet_g5v0d10v5[ibs]",
+      "@m.xtb.xdrv.xsl_main.xmqta.msky130_fd_pr__pfet_g5v0d10v5[id]",
+      "@m.xtb.xdrv.xsl_main.xmqta.msky130_fd_pr__pfet_g5v0d10v5[ibs]",
+      "@m.xtb.xdrv.xsl_main.xmwpa.msky130_fd_pr__pfet_g5v0d10v5[id]",
+      "@m.xtb.xdrv.xsl_main.xmwpa.msky130_fd_pr__pfet_g5v0d10v5[ibs]",
+      "@m.xtb.xdrv.xsl_e0.xmspa.msky130_fd_pr__pfet_01v8[id]",
+      "@m.xtb.xdrv.xsl_e0.xmspa.msky130_fd_pr__pfet_01v8[ibd]",
+      "@m.xtb.xdrv.xsl_e0.xmbta.msky130_fd_pr__pfet_g5v0d10v5[id]",
+      "@m.xtb.xdrv.xsl_e0.xmbta.msky130_fd_pr__pfet_g5v0d10v5[ibs]",
+      "@m.xtb.xdrv.xsl_e0.xmgt2a.msky130_fd_pr__pfet_g5v0d10v5[id]",
+      "@m.xtb.xdrv.xsl_e0.xmgt2a.msky130_fd_pr__pfet_g5v0d10v5[ibs]",
+      "@m.xtb.xdrv.xsl_e0.xmqta.msky130_fd_pr__pfet_g5v0d10v5[id]",
+      "@m.xtb.xdrv.xsl_e0.xmqta.msky130_fd_pr__pfet_g5v0d10v5[ibs]",
+      "@m.xtb.xdrv.xsl_e0.xmwpa.msky130_fd_pr__pfet_g5v0d10v5[id]",
+      "@m.xtb.xdrv.xsl_e0.xmwpa.msky130_fd_pr__pfet_g5v0d10v5[ibs]",
+      "@m.xtb.xdrv.xsl_e1a.xmspa.msky130_fd_pr__pfet_01v8[id]",
+      "@m.xtb.xdrv.xsl_e1a.xmspa.msky130_fd_pr__pfet_01v8[ibd]",
+      "@m.xtb.xdrv.xsl_e1a.xmbta.msky130_fd_pr__pfet_g5v0d10v5[id]",
+      "@m.xtb.xdrv.xsl_e1a.xmbta.msky130_fd_pr__pfet_g5v0d10v5[ibs]",
+      "@m.xtb.xdrv.xsl_e1a.xmgt2a.msky130_fd_pr__pfet_g5v0d10v5[id]",
+      "@m.xtb.xdrv.xsl_e1a.xmgt2a.msky130_fd_pr__pfet_g5v0d10v5[ibs]",
+      "@m.xtb.xdrv.xsl_e1a.xmqta.msky130_fd_pr__pfet_g5v0d10v5[id]",
+      "@m.xtb.xdrv.xsl_e1a.xmqta.msky130_fd_pr__pfet_g5v0d10v5[ibs]",
+      "@m.xtb.xdrv.xsl_e1a.xmwpa.msky130_fd_pr__pfet_g5v0d10v5[id]",
+      "@m.xtb.xdrv.xsl_e1a.xmwpa.msky130_fd_pr__pfet_g5v0d10v5[ibs]",
+      "@m.xtb.xdrv.xsl_e1b.xmspa.msky130_fd_pr__pfet_01v8[id]",
+      "@m.xtb.xdrv.xsl_e1b.xmspa.msky130_fd_pr__pfet_01v8[ibd]",
+      "@m.xtb.xdrv.xsl_e1b.xmbta.msky130_fd_pr__pfet_g5v0d10v5[id]",
+      "@m.xtb.xdrv.xsl_e1b.xmbta.msky130_fd_pr__pfet_g5v0d10v5[ibs]",
+      "@m.xtb.xdrv.xsl_e1b.xmgt2a.msky130_fd_pr__pfet_g5v0d10v5[id]",
+      "@m.xtb.xdrv.xsl_e1b.xmgt2a.msky130_fd_pr__pfet_g5v0d10v5[ibs]",
+      "@m.xtb.xdrv.xsl_e1b.xmqta.msky130_fd_pr__pfet_g5v0d10v5[id]",
+      "@m.xtb.xdrv.xsl_e1b.xmqta.msky130_fd_pr__pfet_g5v0d10v5[ibs]",
+      "@m.xtb.xdrv.xsl_e1b.xmwpa.msky130_fd_pr__pfet_g5v0d10v5[id]",
+      "@m.xtb.xdrv.xsl_e1b.xmwpa.msky130_fd_pr__pfet_g5v0d10v5[ibs]",
+      "@m.xtb.xdrv.xsl_main.xmspb.msky130_fd_pr__pfet_01v8[id]",
+      "@m.xtb.xdrv.xsl_main.xmspb.msky130_fd_pr__pfet_01v8[ibd]",
+      "@m.xtb.xdrv.xsl_main.xmbtb.msky130_fd_pr__pfet_g5v0d10v5[id]",
+      "@m.xtb.xdrv.xsl_main.xmbtb.msky130_fd_pr__pfet_g5v0d10v5[ibs]",
+      "@m.xtb.xdrv.xsl_main.xmgt2b.msky130_fd_pr__pfet_g5v0d10v5[id]",
+      "@m.xtb.xdrv.xsl_main.xmgt2b.msky130_fd_pr__pfet_g5v0d10v5[ibs]",
+      "@m.xtb.xdrv.xsl_main.xmqtb.msky130_fd_pr__pfet_g5v0d10v5[id]",
+      "@m.xtb.xdrv.xsl_main.xmqtb.msky130_fd_pr__pfet_g5v0d10v5[ibs]",
+      "@m.xtb.xdrv.xsl_main.xmwpb.msky130_fd_pr__pfet_g5v0d10v5[id]",
+      "@m.xtb.xdrv.xsl_main.xmwpb.msky130_fd_pr__pfet_g5v0d10v5[ibs]",
+      "@m.xtb.xdrv.xsl_e0.xmspb.msky130_fd_pr__pfet_01v8[id]",
+      "@m.xtb.xdrv.xsl_e0.xmspb.msky130_fd_pr__pfet_01v8[ibd]",
+      "@m.xtb.xdrv.xsl_e0.xmbtb.msky130_fd_pr__pfet_g5v0d10v5[id]",
+      "@m.xtb.xdrv.xsl_e0.xmbtb.msky130_fd_pr__pfet_g5v0d10v5[ibs]",
+      "@m.xtb.xdrv.xsl_e0.xmgt2b.msky130_fd_pr__pfet_g5v0d10v5[id]",
+      "@m.xtb.xdrv.xsl_e0.xmgt2b.msky130_fd_pr__pfet_g5v0d10v5[ibs]",
+      "@m.xtb.xdrv.xsl_e0.xmqtb.msky130_fd_pr__pfet_g5v0d10v5[id]",
+      "@m.xtb.xdrv.xsl_e0.xmqtb.msky130_fd_pr__pfet_g5v0d10v5[ibs]",
+      "@m.xtb.xdrv.xsl_e0.xmwpb.msky130_fd_pr__pfet_g5v0d10v5[id]",
+      "@m.xtb.xdrv.xsl_e0.xmwpb.msky130_fd_pr__pfet_g5v0d10v5[ibs]",
+      "@m.xtb.xdrv.xsl_e1a.xmspb.msky130_fd_pr__pfet_01v8[id]",
+      "@m.xtb.xdrv.xsl_e1a.xmspb.msky130_fd_pr__pfet_01v8[ibd]",
+      "@m.xtb.xdrv.xsl_e1a.xmbtb.msky130_fd_pr__pfet_g5v0d10v5[id]",
+      "@m.xtb.xdrv.xsl_e1a.xmbtb.msky130_fd_pr__pfet_g5v0d10v5[ibs]",
+      "@m.xtb.xdrv.xsl_e1a.xmgt2b.msky130_fd_pr__pfet_g5v0d10v5[id]",
+      "@m.xtb.xdrv.xsl_e1a.xmgt2b.msky130_fd_pr__pfet_g5v0d10v5[ibs]",
+      "@m.xtb.xdrv.xsl_e1a.xmqtb.msky130_fd_pr__pfet_g5v0d10v5[id]",
+      "@m.xtb.xdrv.xsl_e1a.xmqtb.msky130_fd_pr__pfet_g5v0d10v5[ibs]",
+      "@m.xtb.xdrv.xsl_e1a.xmwpb.msky130_fd_pr__pfet_g5v0d10v5[id]",
+      "@m.xtb.xdrv.xsl_e1a.xmwpb.msky130_fd_pr__pfet_g5v0d10v5[ibs]",
+      "@m.xtb.xdrv.xsl_e1b.xmspb.msky130_fd_pr__pfet_01v8[id]",
+      "@m.xtb.xdrv.xsl_e1b.xmspb.msky130_fd_pr__pfet_01v8[ibd]",
+      "@m.xtb.xdrv.xsl_e1b.xmbtb.msky130_fd_pr__pfet_g5v0d10v5[id]",
+      "@m.xtb.xdrv.xsl_e1b.xmbtb.msky130_fd_pr__pfet_g5v0d10v5[ibs]",
+      "@m.xtb.xdrv.xsl_e1b.xmgt2b.msky130_fd_pr__pfet_g5v0d10v5[id]",
+      "@m.xtb.xdrv.xsl_e1b.xmgt2b.msky130_fd_pr__pfet_g5v0d10v5[ibs]",
+      "@m.xtb.xdrv.xsl_e1b.xmqtb.msky130_fd_pr__pfet_g5v0d10v5[id]",
+      "@m.xtb.xdrv.xsl_e1b.xmqtb.msky130_fd_pr__pfet_g5v0d10v5[ibs]",
+      "@m.xtb.xdrv.xsl_e1b.xmwpb.msky130_fd_pr__pfet_g5v0d10v5[id]",
+      "@m.xtb.xdrv.xsl_e1b.xmwpb.msky130_fd_pr__pfet_g5v0d10v5[ibs]"
+    ],
+    "fail_on_diagnostic": [
+      "nonconvergence"
+    ],
+    "node_voltage_bounds": {
+      "min": -3.63,
+      "max": 3.63
+    }
+  }
+}

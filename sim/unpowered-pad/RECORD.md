@@ -2045,3 +2045,261 @@ they do there.
   each request, read `report-<name>.json.gz` and
   `candidate/report-<name>.json.gz` and compare the
   `corners[].measurements[]` of matching `corner_id`s by name.
+
+## Addendum 2026-12-07 — row P4c: reverse standoff of the pad junctions, read per device (issue #278, `DR-013` proposed)
+
+**Append-only; rows P4, P4a and P4b unchanged.** Everything above stays as
+written. This section records a new bench and its first grid: one operating
+point at the P4 stimulus's endpoint that reads each pad-facing junction's
+current to the grounded substrate from the device's own simulator quantities.
+It changes no verdict, limit or request of rows P4–P4b and no `spec/` row
+text. Row P4c is **proposed without an operator ruling** (`DR-013`).
+
+### Verdict in one paragraph
+
+Row P4c **passes at 8 of the 10 units and fails at none**. Every graded
+reading at the two remaining units is inside its limit; those units
+(`sf`/125 °C and `ss`/125 °C) are `inconclusive` only because ngspice
+printed *Dynamic gmin stepping failed* on its way to the operating point
+and this bench's standing policy (`fail_on_diagnostic: nonconvergence`)
+refuses to grade such a unit. The report status is therefore
+`inconclusive`. The worst junction current is 664 pA (`XMESD`, `fs`/125 °C)
+against the ±1 µA limit, 1506× below it. The per-device sum reproduces the
+pad ammeter to within 0.75 pA at every unit, so the readings are an
+attribution of the measured pad current rather than model-internal numbers.
+The pad junctions to substrate carry between 0.004 % and 0.19 % of the pad
+current; the rest is PMOS leakage, which row P4 grades.
+
+### What the bench is (relative to `d6b3ee5`)
+
+Four new files in `sim/unpowered-pad/`, and no change to any existing bench:
+
+- `tb_standoff.spice` includes the shared core `tb_unpowered.spice`, so the
+  DUT is the committed top level as netlisted, holds the three rails at 0 V
+  and both pads of the pair at 2.4 V. That is the endpoint of row P4's
+  Sweep A and the largest reverse bias a pad junction sees while unpowered;
+  each of these junctions is reverse-biased by V_pad − V(VSSIO) alone, so
+  Sweep B's differential pattern (0.9–1.6 V) cannot bias one further. One
+  operating point, not a sweep.
+- `request-standoff.json` is rendered by `gen_standoff.py` from one device
+  table and is graded at row P4c. Twelve graded readings `ir_*` are the
+  junction currents, positive when reverse, each bounded to ±1 µA both
+  ways: the `XMSNA`/`XMSNB` drains in the four slices, `XMESD` and `XD1` on
+  each pad. `−ibd` reads a MOSFET's drain junction and `−id` the diode.
+  Two more graded readings, `ires_p`/`ires_n`, are the pad ammeter minus the
+  sum of every device's pad-side terminal current, bounded to ±100 pA.
+  Ungraded support readings give each device's whole pad current (`it_*`),
+  the junctions' share of the pad current (`insub_*`), the PMOS share per
+  slice side (`ipmos_*`) and the pad and gate voltages.
+- `test_gen_standoff.py` expands `design/lvds_tx_analog.spice` independently
+  of the generator and fails when the device table and the netlist disagree
+  about which devices have a current-carrying terminal on a pad. The netlist
+  has 62 pad attachments: the 52 in the table, 8 gate-only (`XMWVA`/`XMWVB`)
+  and the 2 CM-sense resistors.
+
+The row, its limit and the limit's basis are `DR-013`.
+
+### Provenance
+
+| Field | Value |
+|---|---|
+| Repo base commit | `d6b3ee5` (merge of #265). The requests of rows P4–P4b are unchanged |
+| Request sha256[:16] | `09362f03b3f23063` (`request-standoff.json`, as rendered by `gen_standoff.py`) |
+| Design netlist sha256 | `4acd14d642313a0e54a986801f776abf8617e2f8f8707a85ede738d54aa60c4f` (`design/lvds_tx_analog.spice`; unchanged) |
+| Testbench sha256s | `tb_standoff.spice` `fbc959e3…d6cee74`; `tb_unpowered.spice` `80edfed1…91d0974` (the shared core, unchanged) |
+| PDK / models | sky130A open_pdks `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`; `sky130.lib.spice` `17c208a6…e075f64`; 319 staged model inputs (`models_staged: true`) |
+| Client | `klt 0.10.0` (PyPI, run as `uvx --from "klayout-tools==0.10.0" klt …`, for the submit and the attach alike; klayout module 0.30.14). Not the repo's 0.9.1 attest pin: see tool notes |
+| Engine | ngspice-47 on the batch fleet, binary sha256 `e12148baf532d879d2e2053cecc5b498680bd4156a0dc3f69ce4f83e741e1314`, banner build of 2026-11-13 23:19:32 UTC. Runner klt 0.10.0, `runner_compatibility: match` |
+| Jobs | `klt-sim-e1ce88de50d5` (`c7i.4xlarge`, Spot, 36 s; launched 2026-12-07 23:11:38 UTC, terminal 23:12:50 UTC; fleet job state `failed`, the verdict's exit code 4, not a crash). 10 units, 480 of 480 declared values returned; `node_voltage_bounds` (±3.63 V) never tripped |
+| Results | `results/issue-278/report-standoff.json.gz` and `request-standoff/batch-receipt.json` (the launch receipt, `state: null`) |
+| Corner grid | `tt`/`sf`/`ff`/`ss`/`fs` × −40 / 125 °C, rails at 0 V, both pads at 2.4 V |
+
+### Local probes (host rule; run before the grid)
+
+Single decks and one single-corner `klt sim` on this host's ngspice-47
+(`39ca1adb…`, the digest this record printed for the fleet until today):
+
+- **Per-terminal currents.** Each device class on a standalone deck with a
+  0 V ammeter in every lead. At 0.93 mA of channel current the drain ammeter
+  minus `id − ibd` equals `isub` to all eight printed digits, the source
+  ammeter equals `−id − ibs`, and the diode's cathode ammeter equals `−id`
+  exactly. The PMOS forms (`id − ibd` with the pad at the drain, `id − ibs`
+  with it at the source) match their ammeters to the printed digits with
+  `isub` present at 1e-12 A. The unit-device readings these decks give are
+  the grid's: `XMSNA` 2.257364e-11 A per unit at tt/125 °C is `ir_e0_a`
+  there, and 11× it is `ir_main_a`.
+- **Breakdown is not evaluated for the MOS junctions.** The bins the devices
+  use are `nfet_01v8` `.71` (`XMSNA` geometry) and `esd_nfet_g5v0d10v5` `.2`
+  (`XMESD` geometry). With `bvs`, then `bvd`, forced to 3 V on the live bin,
+  the drain-junction current of a 0–8 V sweep is bit-identical to the
+  model's at every point (tt, 125 °C, gate and source at 0 V). The diode
+  does break down where its model says: 84 pA flat to 11 V, then 2.0 nA at
+  12.0 V, 1.7 µA at 12.25 V and 0.99 mA at 12.5 V, against `bv = 12.636 V`.
+- **The operating point on this host.** A single-corner scratch copy of the
+  request (tt/125 °C, `--backend local`, klt 0.9.1) grades `pass` with all
+  48 values; all 48 are bit-identical to the fleet's `tt`/125 °C unit.
+- **The closure is for this operating point.** With one pad at 1.0 V the
+  CM-sense path pad → `VCMS` → pad carries 1.896e-4 A and the gate-tracking
+  and well-switch PMOS on the low pad run source-drain reversed, so the sum
+  then misses the pad N ammeter by more than 0.8 mA. The bench therefore
+  does not serve the differential pattern, and the resistors are not in the
+  sum.
+
+### Junction current per device
+
+Reverse current of each pad-facing junction to the grounded substrate, pA,
+positive when reverse-biased (`ir_*`). The two pads' readings are
+bit-identical at every unit, so one row serves both. Units marked * are the
+ones the bench grades `inconclusive`; their readings are inside the limit.
+
+| Junction | tt/−40 | tt/125 | sf/−40 | sf/125 | ff/−40 | ff/125 | ss/−40 | ss/125 | fs/−40 | fs/125 | Worst | Limit |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `XMSNA`/`XMSNB`, main slice (`m` = 11) | 26.4 | 248.3 | 26.4 | 238.7 * | 26.4 | 241.6 | 26.4 | 255 * | 26.4 | 257.9 | 257.9 at fs/125 | ±1e6 |
+| `XMSNA`/`XMSNB`, `e0`, `e1a`, `e1b` (`m` = 1) | 2.4 | 22.57 | 2.4 | 21.7 * | 2.4 | 21.96 | 2.4 | 23.19 * | 2.4 | 23.45 | 23.45 at fs/125 | ±1e6 |
+| `XMESD` (`m` = 4) | 9.6 | 663.4 | 9.6 | 662.7 * | 9.6 | 662.9 | 9.6 | 663.9 * | 9.6 | 664.1 | 664.1 at fs/125 | ±1e6 |
+| `XD1` | 2.4 | 83.65 | 2.4 | 83.65 * | 2.4 | 83.65 | 2.4 | 83.65 * | 2.4 | 83.65 | 83.65 at tt/125 | ±1e6 |
+
+- **Largest reading:** `XMESD`, 664.1 pA at `fs`/125 °C, 0.066 % of the
+  limit. The widest switch (`XMSNA`/`XMSNB` of the main slice, 11 unit
+  devices) reads 257.9 pA at its worst; one unit device of the `e` slices
+  23.45 pA; the diode 83.65 pA at every 125 °C unit.
+- **The −40 °C readings are the solver's floor, and upper bounds.** Every
+  junction reads 2.4 pA per unit device there: 26.4 pA for the `m` = 11
+  switch, 9.6 pA for the `m` = 4 clamp, 2.4 pA for the others. That is
+  ngspice's default `gmin` of 1e-12 S across the junction times 2.4 V.
+  Below it the solver cannot resolve a reverse current. The floor is more than
+  five orders under the limit, so it neither hides nor manufactures a pass.
+- **Whole pad current of the same devices (`it_*`).** `XMSNA`/`XMSNB` draw
+  their junction current plus a channel current: within 7 pA at eight units,
+  127 pA at `ff`/125 °C and 366 pA in the main slice at `sf`/125 °C.
+  `XMESD`, its gate at VSSIO and its drain at 2.4 V, draws 1.02–2.41 nA at
+  125 °C, of which its junction is 0.66 nA. All of it is inside row P4c's
+  per-device bound.
+
+### Pad-current decomposition (pad P; pad N is the same to 2e-7)
+
+| Unit | Status | Pad current (µA) | Junctions to substrate (pA) | Their share | PMOS (µA) |
+|---|---|---|---|---|---|
+| tt/−40 | pass | 0.54309 | 45.6 | 0.0084 % | 0.54305 |
+| tt/125 | pass | 3.7225 | 1829 | 0.0491 % | 3.7206 |
+| sf/−40 | pass | 0.20854 | 45.61 | 0.0219 % | 0.20849 |
+| sf/125 | inconclusive | 1.7609 | 3265 | 0.1854 % | 1.7576 |
+| ff/−40 | pass | 1.0594 | 45.6 | 0.0043 % | 1.0594 |
+| ff/125 | pass | 15.66 | 2539 | 0.0162 % | 15.658 |
+| ss/−40 | pass | 0.25411 | 45.6 | 0.0179 % | 0.25406 |
+| ss/125 | inconclusive | 1.4854 | 1525 | 0.1027 % | 1.4839 |
+| fs/−40 | pass | 1.26 | 45.6 | 0.0036 % | 1.26 |
+| fs/125 | pass | 31.091 | 1428 | 0.0046 % | 31.089 |
+
+The twelve junctions row P4c binds carry `insub`: 45.6 pA at −40 °C (the
+floor: 19 unit devices at 2.4 pA) and 1.43–3.27 nA at 125 °C. That is 0.004 %
+to 0.19 % of a pad current that row P4 grades at 0.21–31.1 µA. The rest is
+PMOS leakage, and the main slice is most of it (23.3 µA of 31.1 µA at
+`fs`/125 °C). Row P4's misses were never the n+ junctions.
+
+### Closure
+
+| Unit | `ires_p` (pA) | `ires_n` (pA) | Larger, as a share of the pad current |
+|---|---|---|---|
+| tt/−40 | -0.208 | -0.255 | 4.7e-07 |
+| tt/125 | -0.483 | -0.272 | 1.3e-07 |
+| sf/−40 | -0.232 | -0.212 | 1.1e-06 |
+| sf/125 * | -0.724 | -0.712 | 4.1e-07 |
+| ff/−40 | -0.132 | -0.168 | 1.6e-07 |
+| ff/125 | -0.661 | -0.706 | 4.5e-08 |
+| ss/−40 | -0.292 | -0.349 | 1.4e-06 |
+| ss/125 * | -0.588 | -0.580 | 4.0e-07 |
+| fs/−40 | -0.492 | -0.586 | 4.6e-07 |
+| fs/125 | -0.661 | -0.745 | 2.4e-08 |
+
+The sum of the per-device pad currents reproduces each ammeter to within
+0.745 pA (limit ±100 pA; 0.75 % of it) and to within 1.4e-6 of the pad
+current. At the two `inconclusive` units the residual is the same size as
+at the graded ones, 0.6–0.7 pA, which is evidence that their operating
+points satisfy Kirchhoff's law as well as the graded units' do; it is not a
+grade, and the units stay `inconclusive`.
+
+### Cross-check: the operating point is the P4 sweep's endpoint
+
+Sweep A's `ipadp_max` in the committed #262 baseline (`results/issue-262/`)
+against this bench's `ipadp`, both in µA:
+
+| Unit | Row P4c `ipadp` | Status | Sweep A `ipadp_max` | Status | Difference |
+|---|---|---|---|---|---|
+| tt/−40 | 0.54309 | pass | 1.0142 | inconclusive | -4.6e-01 |
+| tt/125 | 3.7225 | pass | 3.7225 | pass | -8.1e-07 |
+| sf/−40 | 0.20854 | pass | 0.20854 | inconclusive | -9.6e-07 |
+| sf/125 | 1.7609 | inconclusive | 1.7609 | inconclusive | +2.3e-06 |
+| ff/−40 | 1.0594 | pass | 1.0595 | inconclusive | -2.8e-06 |
+| ff/125 | 15.66 | pass | 15.66 | pass | +1.3e-06 |
+| ss/−40 | 0.25411 | pass | 0.44094 | inconclusive | -4.2e-01 |
+| ss/125 | 1.4854 | inconclusive | 1.4854 | inconclusive | -2.7e-06 |
+| fs/−40 | 1.26 | pass | 1.26 | inconclusive | +3.6e-05 |
+| fs/125 | 31.091 | pass | 31.091 | fail | +1.3e-06 |
+
+At eight units the operating point's pad current equals the sweep's
+endpoint to within 3.6e-5, including both units this bench grades
+`inconclusive` and the `fs`/125 °C unit where row P4 fails (31.09 µA). At
+the other two, `tt`/−40 °C and `ss`/−40 °C, the sweep units are themselves
+`inconclusive`, their sweep stops on a non-converged cold start (the #262
+addendum above), and `ipadp_max` reads 1.9× and 1.7× this bench's value;
+there the operating point closes to within 0.35 pA. The sweep and the
+operating point are the same circuit at 2.4 V wherever the sweep converges.
+
+### Verdicts
+
+| Bench | Pass | Fail | Inconclusive | Aggregate |
+|---|---|---|---|---|
+| Row P4c, standoff operating point | 8 | 0 | 2 | `inconclusive` |
+
+Graded readings, worst over the grid: `ir_esd_*` 6.64097e-10 A at `fs`/125 °C
+(margin 9.993e-07 A); `ir_main_*` 2.579316e-10 A; `ires_n` −7.44707e-13 A
+at `fs`/125 °C (margin 9.926e-11 A). No graded reading is outside its limit
+at any unit.
+
+### What this bench does not show
+
+- **Margin to breakdown.** The simulator evaluates no reverse breakdown for
+  the MOS junctions (local probes above), so the grid shows leakage at
+  2.4 V, not how far 2.4 V is from breakdown. That margin rests on the
+  breakdown voltages the PDK models state, with the qualifications
+  `DR-013` records. Snapback of `XMESD` is not modelled at all.
+- **Anything about the differential pattern**, and anything below the
+  2.4 pA-per-device solver floor at −40 °C.
+- **Post-layout.** The currents depend on the junction areas and perimeters
+  as netlisted; no extracted netlist was run.
+
+### Tool notes
+
+- **The fleet runner now refuses the repo's attest pin.** The runner is klt
+  0.10.0; a 0.9.1 client's job is refused before any unit runs
+  (`klt-sim-6452c6f0981a`: 10 units `batch_job_failed`, job command exit 87,
+  14 s, *the fleet runner runs klt 0.10.0 but the submitting client is
+  0.9.1*). The #262 addendum recorded the mirror image the same morning, a
+  0.9.0 runner refusing 0.10.x clients (klayout-tools#4211). This run used
+  `klt 0.10.0` for the client, matching the runner; the 0.9.1 pin remains
+  the right client for `klt signoff` and ran this host's local probe.
+- **Fleet engine.** The runner image changed with it: the fleet's ngspice
+  binary is now `e12148ba…`, not this host's `39ca1adb…`. The banners are
+  identical and the two binaries agree to every printed digit on this deck
+  at tt/125 °C (48 of 48 values).
+- **`options.ngspice_init` is unverified by the runner** (warning
+  `batch_ngspice_init_unverified`). No unit hit the wrong-bin abort of
+  finding F6, and the fleet's values equal this host's, where `set
+  wnflag=1` was in effect, so the flag was applied.
+- **Submission.** A blocking run was cut by a tool time limit while the
+  fleet refused its launch; its job `klt-sim-6ac4e9dcf0b0` was uploaded but
+  never launched (no instance booted in 45 minutes) and ran nothing. The
+  recorded job was then sent `--submit-only --wait-for-capacity 480` and
+  collected with `--attach`, the flow that survives a short-lived client.
+  Its launch succeeded at once; the recorded report has no
+  `client_submitted_at`, and the receipt carries `launched_at`.
+- **`dc_homotopy_recovery`** (informational) at eight units: dynamic gmin
+  stepping at six, true gmin stepping after dynamic failed at the two
+  `inconclusive` units. `tt`/−40 °C and `fs`/125 °C converged directly.
+- Reproduce: `PDK_ROOT=~/.ciel PDK=sky130A uvx --from "klayout-tools==0.10.0"
+  klt sim sim/unpowered-pad/request-standoff.json --backend batch
+  --wait-for-capacity 600 -o <outdir> --format json > report.json`; exit 4
+  (`inconclusive`) is the expected code while two units carry the
+  `nonconvergence` diagnostic. Re-derive every table here from the committed
+  report: read `corners[].measurements[]` by `corner_id` and `name`.

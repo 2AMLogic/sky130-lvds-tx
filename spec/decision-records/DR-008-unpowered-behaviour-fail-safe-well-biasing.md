@@ -228,13 +228,9 @@ value (`.dc VPSRC 0 2.4` in A, `0.9 1.6` in B). The probe is therefore
 `−V(PAD) ≤ 0` for any circuit and cannot approach +0.3 V. Their 0 V and
 −0.9 V readings are unconditional passes. With V_pad ≥ 0 and VSSIO = 0 the
 `XMSNA`/`XMSNB` drain-substrate, `XD1` cathode and `XMESD` drain junctions are
-reverse biased or at zero bias throughout the sweep, so the 0.3 V forward limit holds for them
-by topology; what the sweep cannot show is their reverse standoff, which is
-open (below). Binding those
-pad-facing junctions would need a negative-pad leg on P4, or the
-reverse-standoff row and per-device bench tracked at
-[#278](https://github.com/2AMLogic/sky130-lvds-tx/issues/278). This note changes
-no limit, verdict or ruling.
+reverse biased or at zero bias throughout the sweep, so the 0.3 V forward
+limit holds for them by topology. Proposed row P4c tests reverse standoff
+with a separate per-device bench. [DR-013](DR-013-pad-nplus-reverse-standoff.md)
 
 | Junction probe | Sweep A maximum (V) | Sweep B maximum (V) |
 |---|---:|---:|
@@ -288,9 +284,9 @@ withstand 2.4 V reverse while meeting the P4 total current limit per pad.
 That clause is removed from P4a. Its only evidence path is total pad
 current, which includes every attached device and cannot attribute
 breakdown to `XMSNA`/`XMSNB` (`nfet_01v8`) or `XMESD`
-(`esd_nfet_g5v0d10v5`), and that condition currently fails (below). It
-returns only as its own proposed row, with its own decision record, once a
-per-device reverse-standoff bench exists. The ungraded diagnostics
+(`esd_nfet_g5v0d10v5`), and that condition currently fails (below).
+[DR-013](DR-013-pad-nplus-reverse-standoff.md) records proposed row P4c and
+its per-device bench at 2.4 V. The ungraded diagnostics
 `tox_nsub_padp` and `tox_nsub_padn` record the applied reverse bias,
 2.400 V in A and 1.600 V in B.
 
@@ -321,9 +317,9 @@ grades gate and channel stress separately.
 SkyWater lists lower breakdown limits of 10.7 V for the N+ diode test
 structure (BVN) and 9.5 V for the N+ peripheral test structure (BVNE).
 The 12.636 V breakdown parameter belongs to the separate `XD1` diode
-model. These are context only, not per-device evidence: device-specific
-reverse-standoff data across the P4 corners is still needed for the bottom-switch
-drains and the clamp drain. [SkyWater diode
+model. These figures provide breakdown-voltage context. For simulated
+per-device leakage and the limits of the breakdown models, see
+[DR-013](DR-013-pad-nplus-reverse-standoff.md). [SkyWater diode
 e-test limits](https://github.com/google/skywater-pdk/blob/7198cf647113f56041e02abf3eb623692820c5e1/docs/rules/device-details/diodes/diodes-table0.rst)
 and [pad diode model](https://github.com/google/skywater-pdk-libs-sky130_fd_pr/blob/f62031a1be9aefe902d6d54cddd6f59b57627436/cells/diode_pw2nd_11v0/sky130_fd_pr__diode_pw2nd_11v0.model.spice).
 
@@ -396,16 +392,17 @@ number, limit or verdict.
   converged in any current sweep (the pinned #271 and #262 runs and the #202
   reruns), so the widened row has no current −40 °C measurement; the
   superseded base run's converged −40 °C corners are on the superseded DUT
-  and bench and do not establish it. It is proposed on the topology argument above where it
-  says so, and the unconverged corners are open, not passed. The row in
-  `target-spec.md` states this without counts.
-- *Owed rows (#277, #278).* The reachability enumeration (#277) and the
-  per-device reverse-standoff row and bench (#278) are owed deliverables, each
-  to arrive with its own decision record. Neither is part of P4a.
+  and bench and do not establish it. It is proposed on the topology argument
+  above where it says so, and the unconverged corners are open, not passed.
+  The row in `target-spec.md` states this without counts.
+- *Reachability inventory and reverse standoff.* The P4a inventory remains
+  open under [#277](https://github.com/2AMLogic/sky130-lvds-tx/issues/277).
+  Issue #278 delivered the separate proposed row P4c and its bench.
+  [DR-013](DR-013-pad-nplus-reverse-standoff.md)
 - *Volatile evidence kept out of the ratified cell.* Corner counts, probe
   inventories and run pointers live in this record and in
   `sim/unpowered-pad/RECORD.md`; the `target-spec.md` row carries only the
-  stable statements and the #277/#278 pointers.
+  stable statements and the #277 and DR-013 pointers.
 - *Extent of "reachable" (disputed as an edit to this PR).* Issue #211's
   ruling placed the enumeration at #277. The row's extent therefore stays the
   ratified text, with the enumeration as its evidence, and a change to that
@@ -460,3 +457,11 @@ terminal pair" comment): gate-referenced and drain-source pairs are the
 P4b stress readings, and drain-bulk and source-bulk pairs are reported as
 junction measurements. The amendment makes the spec say what
 the bench grades; it changes no bench, request or recorded result.
+
+## Cross-reference: 2026-12-07 (issue #278, `DR-013` proposed)
+
+The 2026-12-01 amendment above includes the pad-connected n+/p-substrate
+junctions in P4a's 0.3 V forward-bias criterion. Proposed row P4c reads their
+reverse current per device at V_pad = 2.4 V. Its committed report passes
+eight corners and leaves `sf`/125 °C and `ss`/125 °C inconclusive.
+[DR-013](DR-013-pad-nplus-reverse-standoff.md)
