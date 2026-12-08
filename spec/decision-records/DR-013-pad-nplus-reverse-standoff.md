@@ -17,6 +17,14 @@ substrate with the pad 2.4 V above them at the end of the P4 sweep: the bottom
 switches' n+ drains (`XMSNA`/`XMSNB`, `nfet_01v8`), the ESD clamp's drain
 (`XMESD`, `esd_nfet_g5v0d10v5`) and the pad diode (`XD1`).
 
+The three kinds are the n+ junctions a schematic bench can read. They are not
+every junction the pad faces: the pad-facing PMOS floating n-well, held within
+0.3 V of V_pad by P4b, is also an n-well/p-substrate junction at about 2.4 V
+reverse. The PDK pfet subckt is a bare BSIM4 instance with no well/substrate
+diode, so no schematic bench reads that junction per device; it is **excluded
+from row P4c and owed to extraction** (post-layout), not covered by it.
+(EE ratification review of PR #281, finding F1.)
+
 Two readings in the P4 bench look as if they cover this and do not:
 
 - `ja_nsub_padp` / `ja_nsub_padn` read `V(VSSIO) − V(PAD)`, which is ≤ 0 at
@@ -46,9 +54,14 @@ row of its own, so that neither row P4 nor row P4a has to change.
    (I_O(OFF) ±1 µA at VCC = 0 V, V_O = 2.4 V): the anchor `DR-008` records for
    row P4, whose 20 µA per pad is "this repo's own". Granted to one junction
    it is 20× tighter than row P4 per device, and six junctions at the limit sum
-   to 6 µA, inside row P4's budget. The datasheet figure is cited from
-   `DR-008` and from the PR #234 review, which re-read it (SLLS261N §7.6 in
-   the April 2021 revision); it was not re-read for this record. It is a bound
+   to 6 µA, inside row P4's 20 µA budget. **That sum is six times the anchor
+   itself**: granting the whole-output figure to each junction loosens the
+   anchor six-fold. The alternative is about ±0.17 µA per junction (the anchor
+   divided by six); it was not taken because the figure is proposed for
+   ratification and the operator may set it (Status notes). The datasheet
+   figure is cited as `DR-008` and row P4 cite it, SLLS261N §7.5 (±1 µA for
+   the SN65LVDS31, ±4 µA for the SN55 part); an earlier draft of this record
+   said §7.6, which was wrong. The datasheet was not re-read for this record. It is a bound
    on conduction, not a leakage budget matched to this design.
 3. **The standoff margin is a statement about the PDK's model figures, not a
    simulated result.** The installed sky130A models state 11.7 V as the
@@ -57,10 +70,11 @@ row of its own, so that neither row P4 nor row P4a has to change.
    bins) and for the diode (`bv`, with `ibv` = 1.06 mA). The 2.4 V bias is
    21 % and 19 % of those. Three qualifications are recorded with the figures:
    - `bvs` is the source-junction parameter and the models set no `bvd`.
-     `XMSNA`/`XMSNB` and `XMESD` are symmetric (`ad` = `as`, `pd` = `ps`), so
-     the same figure is read for the pad-side drain junction. That is an
-     inference from the model's symmetry, not a characterized drain-junction
-     breakdown.
+     The pad-side drain is the same n+/p-substrate junction type as the
+     source, so the same figure is read for it (the models' `ad` = `as`,
+     `pd` = `ps` make the two junctions geometrically symmetric, which does
+     not by itself transfer a breakdown voltage). That is an inference from
+     the junction's type, not a characterized drain-junction breakdown.
    - ngspice-47's BSIM4 evaluates no reverse breakdown from `bvs` or `bvd`:
      with either forced to 3 V on the bin a device uses, its drain-junction
      current is bit-identical to the model's at every point of a 0–8 V sweep.
@@ -95,6 +109,12 @@ row of its own, so that neither row P4 nor row P4a has to change.
 | Row | What | Limit | Conditions |
 |---|---|---|---|
 | P4c | Reverse standoff of the pad-facing junctions to substrate | each junction's current within ±1 µA, read per device, and the per-device sum within ±100 pA of the pad ammeter | VCCD = VDDIO = 0 V, both pads of the pair at 2.4 V; −40 and 125 °C; all five process corners; **driver and pad cell attached** |
+
+Evidence grade: the committed report grades 8 of the 10 units. `sf`/125 °C
+and `ss`/125 °C are `inconclusive` under the bench's standing
+`fail_on_diagnostic: nonconvergence` policy, so the claim over all five process
+corners at −40 and 125 °C is graded at 8 units; this is a recorded policy
+exception, not a re-run. 125 °C is where every reading is largest.
 
 Deterministic over the process grid: the limits bound leakage, not matching.
 The currents depend on the junction areas and perimeters as netlisted, so the
