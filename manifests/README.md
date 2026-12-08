@@ -119,10 +119,13 @@ record**, produced by the regeneration command below. Never hand-edit it.
     declared (the DR-008 floating well and the pad-pair substrate are not
     claimed); see [`verification/README.md`](../verification/README.md#t1-item-11-power-delivery-klt-erc-supply-spec).
   - **Item 10 (repo hygiene)** is cited for both partitions. It cites
-    [`verification/signoff/evidence/item-10-repo-hygiene-r35.json`](../verification/signoff/evidence/item-10-repo-hygiene-r35.json),
+    [`verification/signoff/evidence/item-10-repo-hygiene-r37.json`](../verification/signoff/evidence/item-10-repo-hygiene-r37.json),
     produced by `klt signoff --attest 10` from
     [`verification/signoff/item-10-inventory.json`](../verification/signoff/item-10-inventory.json).
-    Item 10 is re-attested whenever a hygiene file changes; revision 35
+    Item 10 is re-attested whenever a hygiene file changes; revision 37
+    records the `spec/README.md` index edit that adds `DR-014` (issue #285).
+    Revision 36 is named by the open PR #279, so it is skipped here.
+    Revision 35
     records the `spec/README.md` index edit that adds `DR-013` (issue #278).
     Revision 34
     records the workflow edit whose attest steps take their `--check` envelope
@@ -224,7 +227,7 @@ KLT="uvx --from klayout-tools==0.9.1 klt"
 $KLT signoff --attest 9 --inventory verification/signoff/item-9-inventory.json \
              -o verification/signoff/evidence/item-9-testbenches-r17.json   # runs the cold start using KLT_SIM_BACKEND
 $KLT signoff --attest 10 --inventory verification/signoff/item-10-inventory.json \
-             -o verification/signoff/evidence/item-10-repo-hygiene-r35.json
+             -o verification/signoff/evidence/item-10-repo-hygiene-r37.json
 # if the inventory changed, copy its sha256 (provenance.input.content_hash) into the manifest
 $KLT signoff --attest 1 --inventory verification/signoff/item-1-analog-inventory.json \
              -o verification/signoff/evidence/item-1-analog-design-sources-r6.json
