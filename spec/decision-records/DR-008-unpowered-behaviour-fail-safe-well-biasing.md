@@ -189,3 +189,10 @@ terminal pair" comment): gate-referenced and drain-source pairs are the
 P4b stress readings, and drain-bulk and source-bulk pairs are reported as
 junction measurements. The amendment makes the spec say what
 the bench grades; it changes no bench, request or recorded result.
+
+## Cross-reference: 2026-12-07 (issue #278, `DR-013` proposed)
+
+The n+/p-substrate junctions the amendment above grades by forward bias only
+carry a reverse-standoff bound of their own in row P4c (`DR-013`), read per
+device at V_pad = 2.4 V. Nothing in this record or in rows P4–P4b changes;
+widening row P4a's enumeration stays separate work.
