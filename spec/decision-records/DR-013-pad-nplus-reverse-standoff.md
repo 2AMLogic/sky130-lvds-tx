@@ -59,10 +59,11 @@ row of its own, so that neither row P4 nor row P4a has to change.
    anchor six-fold. The alternative is about ±0.17 µA per junction (the anchor
    divided by six); it was not taken because the figure is proposed for
    ratification and the operator may set it (Status notes). The datasheet
-   figure is cited as `DR-008` and row P4 cite it, SLLS261N §7.5 (±1 µA for
-   the SN65LVDS31, ±4 µA for the SN55 part); an earlier draft of this record
-   said §7.6, which was wrong. The datasheet was not re-read for this record. It is a bound
-   on conduction, not a leakage budget matched to this design.
+   figure is the one `DR-008` and row P4 cite, which give its section as
+   SLLS261N §7.5. In SLLS261N, §7.6 is the SN65LVDSxxxx table, which carries
+   the SN65LVDS31's ±1 µA, and §7.5 the SN55LVDS31 table (±4 µA). Both
+   sections were read for this correction on 2026-12-08 (issue #282). It is a
+   bound on conduction, not a leakage budget matched to this design.
 3. **The standoff margin is a statement about the PDK's model figures, not a
    simulated result.** The installed sky130A models state 11.7 V as the
    breakdown voltage of the `nfet_01v8` junction (`bvs`: 180 bins in each of
