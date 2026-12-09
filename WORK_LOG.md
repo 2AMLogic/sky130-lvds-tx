@@ -4,6 +4,11 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ### 2026-12-08
 
+- **PR #287**: chore(loom): resync installed Loom to v0.20.112
+- **PR #284**: docs(spec): cite SLLS261N §7.6 for the SN65LVDS31 power-off leakage in DR-013
+- **PR #286**: docs(spec): cite SLLS261N §7.6 for the SN65LVDS31 in DR-008 and target-spec, recorded as DR-014
+- **Issue #282** (closed): Correct the SN65LVDS31 leakage citation in DR-013
+- **Issue #285** (closed): Correct the SN65LVDS31 SLLS261N section citation in DR-008 and target-spec (ratified text)
 - **PR #281**: feat(sim): add row P4c, a per-device reverse-standoff bench for the pad junctions (DR-013)
 - **Issue #278** (closed): spec: reverse-standoff row and per-device bench for pad n+/p-substrate junctions (split out of P4a)
 
