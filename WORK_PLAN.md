@@ -3,13 +3,12 @@
 Roadmap generated from GitHub label state by the Guide role. Only the region between the markers is machine-generated. **Those rows are a point-in-time snapshot from when the region was last regenerated, not live state — some may since have closed or changed label. To recover the generation time, run `git log -1 --format=%cI -- WORK_PLAN.md`; the live labels are authoritative.**
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-08T03:56:35Z (snapshot; compare against live labels)_
+_Generated: 2026-12-09T17:28:12Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-- **#234**: docs(spec): widen row P4a's junction list to name n+/p-substrate *(held: champion ratification hold)*
-- **#279**: feat(sim): derive P4a's reachable junctions, probe each per pair, record DR-011 and DR-012 *(held: champion ratification hold)*
+_None._
 
 ## Very Important
 
@@ -54,8 +53,7 @@ PRs waiting on Judge (`loom:review-requested`).
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-- **#234**: docs(spec): widen row P4a's junction list to name n+/p-substrate — closes #211 *(held: champion ratification hold)*
-- **#279**: feat(sim): derive P4a's reachable junctions, probe each per pair, record DR-011 and DR-012 — closes #277 *(held: champion ratification hold)*
+_None._
 
 ## Proposed
 
@@ -70,7 +68,6 @@ Issues carrying `loom:curated`.
 - **#181**: Update the klt pin when serializer SDF evidence is portable *(curated)* *(held)*
 - **#211**: spec: row P4a's junction enumeration does not name the n+/p-substrate class the bench grades under it *(curated)*
 - **#277**: spec: enumerate P4a's reachable junctions and probe every one per device *(curated)*
-- **#282**: Correct the SN65LVDS31 leakage citation in DR-013 *(curated)*
 
 ## Proposed (Architect / Hermit)
 
@@ -84,15 +81,15 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 2 |
+| Operator merge-risk holds | 0 |
 | Very important | 1 |
 | Important | 1 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
 | In Progress (`loom:building`) | 3 |
 | Held, no other bucket | 5 |
 | PRs awaiting review | 1 |
-| Approved PRs awaiting merge | 2 |
-| Curated | 10 |
+| Approved PRs awaiting merge | 0 |
+| Curated | 9 |
 | Architect / Hermit proposals | 1 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
