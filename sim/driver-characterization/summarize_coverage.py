@@ -30,6 +30,14 @@ STIM_1G_360 = "4e54adaf44c03a1499162a0cc24a9807aaaeb9a1afe9898b4482367de9fca6ba"
 STIM_1G_409 = "89d878fd16c416156b63bcdd59f18e1bb08d7972de6e2549d1fc3341000c78d0"
 STIM_400M = "16742e61db270ff2d29befadb5ace58f624200ce8a39a70a841ad9b3797963e2"
 
+# sim/driver-dc/RECORD.md at 1d18d15, before the pad-loaded addenda.
+# Hash the G75 Markdown table from its header through row 75, excluding the final LF.
+CORE_DC_TABLE_SHA256 = (
+    "41e5c110c5b33116de3860a63694438cbad68639ca599fa053b9c3ebcc1ce52f"
+)
+CORE_DC_DECK_SHA256 = "4e747a4881b55aa6c36433519f7e14a43312caa3a76ac4e5f24d41d4d428b6d1"
+CORE_DC_JOB = "klt-sim-b415b94ced6d"
+
 # Top-level identities from those same reports. These decks fix every pad
 # connection, including the zero-volt ammeters on both DC output pairs.
 HISTORICAL_DECK_SHA256 = {
@@ -470,8 +478,7 @@ def parse_core_only_dc_from_record(repo_root: Path) -> dict[str, Any]:
         raise FileNotFoundError(
             f"Required core-only DC record not found: {record_path}"
         )
-    text = record_path.read_text(encoding="utf-8")
-    lines = text.splitlines()
+    text = record_path.read_text(encoding="utf-8").partition("\n## Addendum")[0]
 
     if "| Load | 100 Ω differential" not in text:
         raise IncompatibleLoadError(
@@ -480,43 +487,34 @@ def parse_core_only_dc_from_record(repo_root: Path) -> dict[str, Any]:
 
     dut_match = re.search(r"\| DUT netlist sha256 \| `([0-9a-f]{64})`", text)
     deck_match = re.search(r"\| Testbench sha256 \| `([0-9a-f]{64})`", text)
-    job_match = re.search(r"job `(klt-sim-[0-9a-f]+)`", text)
+    job_match = re.search(
+        r"^\| Backend \| `batch`, job `(klt-sim-[0-9a-f]+)`", text, re.MULTILINE
+    )
     if not (dut_match and deck_match and job_match):
         raise IncompatibleLoadError(
             "dc_core_only_100ohm_5f008c90: missing provenance digests in sim/driver-dc/RECORD.md"
         )
 
     dut_sha = dut_match.group(1)
-    if dut_sha != DRIVER_116:
-        raise IncompatibleLoadError(
-            "Core-only baseline DUT differs from the recorded revision"
-        )
     deck_sha = deck_match.group(1)
     job_id = job_match.group(1)
-
-    header_idx = next(
-        (
-            i
-            for i, line in enumerate(lines)
-            if line.startswith("| # | Process | T (°C) | VCCD / VDDIO (V) |")
-        ),
-        None,
-    )
-    if header_idx is None:
+    if (dut_sha, deck_sha, job_id) != (DRIVER_116, CORE_DC_DECK_SHA256, CORE_DC_JOB):
         raise IncompatibleLoadError(
-            "dc_core_only_100ohm_5f008c90: missing per-condition table in sim/driver-dc/RECORD.md"
+            "Core-only DUT, deck or job in sim/driver-dc/RECORD.md differs from the archived run"
         )
 
-    rows: list[list[str]] = []
-    for line in lines[header_idx + 2 :]:
-        if not line.startswith("|"):
-            break
-        rows.append([c.strip() for c in line.split("|")[1:-1]])
-
-    if len(rows) != 75:
+    table = re.search(r"^\| # \| Process \|.*(?:\n\|.*)*", text, re.MULTILINE)
+    if (
+        not table
+        or hashlib.sha256(table[0].encode()).hexdigest() != CORE_DC_TABLE_SHA256
+    ):
         raise IncompatibleLoadError(
-            f"dc_core_only_100ohm_5f008c90: expected 75 G75 rows in sim/driver-dc/RECORD.md, found {len(rows)}"
+            "Core-only G75 table in sim/driver-dc/RECORD.md differs from the archived run"
         )
+    rows = [
+        [cell.strip() for cell in line.split("|")[1:-1]]
+        for line in table[0].splitlines()[2:]
+    ]
 
     def make_cid(row: list[str]) -> str:
         proc = row[1]
@@ -855,7 +853,6 @@ def parse_transient_group(
     step_name: str,
     expected_cap_pf: float,
     rate_label: str,
-    eye_limit_v: float,
     revision_label: str,
     dut_sha: str,
     stimulus_sha: str,
@@ -907,6 +904,12 @@ def parse_transient_group(
     )
     bit_names = sorted(n for n in expected if n.startswith(f"{step_name}.m_bit"))
 
+    # E9 and D2 use the spec column for the rate of the verified bench.
+    eye_limit_v, d2_band = {
+        "driver_tran_1g.spice": (0.150, "1.175-1.325 V"),
+        "driver_tran_400m.spice": (0.120, "1.125-1.375 V"),
+    }[deck_path.name]
+
     metrics = [
         {
             "name": "E1 static V_OD",
@@ -941,7 +944,10 @@ def parse_transient_group(
             "name": "E2/D2 static V_OS",
             "spec_row": "E2 / D2",
             "definition": "static/mean output common mode V_OS (not recorded in transient report; only peak-to-peak m_vos_pp is saved)",
-            "provisional_limit": "1.125-1.375 V / 1.175-1.325 V (provisional)",
+            "provisional_limit": (
+                "E2 window 1.125-1.375 V (regulation target 1.175-1.325 V), "
+                f"D2 {d2_band} (provisional)"
+            ),
             "unit": "V",
             "min_value": None,
             "min_corner": None,
@@ -1252,7 +1258,6 @@ def collect_coverage(repo_root: Path) -> dict[str, Any]:
         step_name="seq",
         expected_cap_pf=1.0,
         rate_label="1 Gb/s PRBS-7, UI=1.0 ns, 360 ps phase, G75",
-        eye_limit_v=0.150,
         revision_label="commit `e27999f`, pre-isolation, pre-#166",
     )
     tran_400m_r2 = parse_transient_group(
@@ -1267,7 +1272,6 @@ def collect_coverage(repo_root: Path) -> dict[str, Any]:
         step_name="seq",
         expected_cap_pf=1.0,
         rate_label="400 Mb/s PRBS-7, UI=2.5 ns, 360 ps phase, G75",
-        eye_limit_v=0.120,
         revision_label="commit `e27999f`, pre-isolation, pre-#166",
     )
     tran_ctrl_ref = parse_transient_group(
@@ -1282,7 +1286,6 @@ def collect_coverage(repo_root: Path) -> dict[str, Any]:
         step_name="ref",
         expected_cap_pf=2.0,
         rate_label="400 Mb/s PRBS-7, nominal TT/27C/1.80V/3.30V only (control reference)",
-        eye_limit_v=0.120,
         revision_label="commit `e27999f`, pre-isolation, pre-#166",
     )
     tran_ctrl_ctl = parse_transient_group(
@@ -1297,7 +1300,6 @@ def collect_coverage(repo_root: Path) -> dict[str, Any]:
         step_name="ctl",
         expected_cap_pf=22.0,
         rate_label="400 Mb/s PRBS-7, nominal TT/27C/1.80V/3.30V only (22 pF slow-edge control)",
-        eye_limit_v=0.120,
         revision_label="commit `e27999f`, pre-isolation, pre-#166",
     )
     tran_1g_r3_360 = parse_transient_group(
@@ -1312,7 +1314,6 @@ def collect_coverage(repo_root: Path) -> dict[str, Any]:
         step_name="seq",
         expected_cap_pf=1.0,
         rate_label="1 Gb/s PRBS-7, UI=1.0 ns, fixed 360 ps phase, G75",
-        eye_limit_v=0.150,
         revision_label="commit `45ebd2d`, DR-010 isolation gates, pre-#166",
         external_paths=True,
     )
@@ -1328,7 +1329,6 @@ def collect_coverage(repo_root: Path) -> dict[str, Any]:
         step_name="seq",
         expected_cap_pf=1.0,
         rate_label="1 Gb/s PRBS-7, UI=1.0 ns, re-centred 409 ps phase, G75",
-        eye_limit_v=0.150,
         revision_label="commit `45ebd2d`, DR-010 isolation gates, pre-#166",
         external_paths=True,
     )
@@ -1458,7 +1458,7 @@ def render_markdown(data: dict[str, Any]) -> str:
         "|---|---|---|---|---|",
         f"| **E1** | Differential output voltage `V_OD` (into 100 Ω diff) | `0.247–0.454 V` (nominal `0.350 V`, follows TIA/EIA-644; **provisional**) | Simulated DC/transient at the pad, G75 + local-mismatch MC (statistical) | DC fails `{tally(dc_grades['E1'])}` corners (latest pad-loaded DC, {dc_grades['E1']['missing']} missing); transient static `V_OD` missing; MC missing |",
         f"| **E2** | Output common mode `V_OS` (into 100 Ω diff) | `1.125–1.375 V` window; `1.175–1.325 V` regulation target (follows TIA/EIA-644; **provisional**) | Simulated DC/transient at the pad, G75 + local-mismatch MC (statistical) | DC fails `{tally(dc_grades['E2'])}` corners ({dc_grades['E2']['missing']} missing); transient static `V_OS` missing; MC missing |",
-        f"| **D2** | Common-mode feedback (CMFB) | `V_OS` within `1.175–1.325 V` (`1.25 V ± 75 mV`); loop phase margin `≥ 45°` (**provisional**) | Simulated AC loop gain + transient + offset under G75 + MC (statistical) | DC regulation band fails `{tally(dc_grades['D2'])}` corners ({dc_grades['D2']['missing']} missing); AC loop gain & phase margin missing; MC missing |",
+        f"| **D2** | Common-mode feedback (CMFB) | `V_OS` within `1.175–1.325 V` at 1 Gb/s or `1.125–1.375 V` at 400 Mb/s, with loop phase margin `≥ 45°` at both rates (**provisional**) | Simulated AC loop gain + transient + offset under G75 + MC (statistical) | DC regulation band fails `{tally(dc_grades['D2'])}` corners ({dc_grades['D2']['missing']} missing). AC loop gain & phase margin missing. MC missing |",
         f"| *Context: E4 dynamic / E9 / P1 / P4* | Dynamic `V_OS(PP)`, PRBS-7 eye height `m_eye_h_v`, pad shunt/capacitance | `V_OS(PP) ≤ 0.150 V`; `E9 ≥ 0.150 V` (1 Gb/s) / `0.120 V` (400 Mb/s); `P1 ≤ 2.0 pF`; `P4 ≤ ±20 µA` (**provisional**) | Distinct measurement definitions from static E1/E2; kept separate below | `V_OS(PP)` fails `{tally(t1g_r2['seq.m_vos_pp'])}` (r2, 1 Gb/s); `E9` height fails `{tally(t1g_r2['seq.m_eye_h_v'])}` (r2, 1 Gb/s) / `{tally(t1g_r3_360['seq.m_eye_h_v'])}` (r3, 1 Gb/s at 360 ps); `pad-dc` passes `{tally(pad['pad_grades'], 'pass')}` (E1/E2/D2 inapplicable) |",
         "",
         "DC grades span both data states. A corner fails if either state fails and passes only when both pass.",

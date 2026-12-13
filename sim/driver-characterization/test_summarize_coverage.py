@@ -155,6 +155,43 @@ class DriverCharacterizationCoverageTests(unittest.TestCase):
         self.assertIn("0.3499787 V", self.rendered)
         self.assertIn("1.253748 V", self.rendered)
 
+    def test_rejects_changes_to_the_archived_core_only_run(self):
+        rel = Path("sim/driver-dc/RECORD.md")
+        original = (REPO_ROOT / rel).read_text()
+        lines = original.splitlines()
+        first = next(line for line in lines if line.startswith("| 1 | tt |"))
+        second = next(line for line in lines if line.startswith("| 2 | tt |"))
+        deck = next(line for line in lines if line.startswith("| Testbench sha256 |"))
+        for case, old, new in (
+            ("missing grade", first, first.replace("**FAIL**", "missing")),
+            ("duplicate corner", first, second.replace("| 2 |", "| 1 |", 1)),
+            ("missing original deck", deck, ""),
+            ("substituted deck", deck, deck.replace("4e747a48", "c522327d")),
+            ("substituted job", "klt-sim-b415b94ced6d", "klt-sim-0dc289f63be9"),
+        ):
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                (root / rel).parent.mkdir(parents=True)
+                (root / rel).write_text(original.replace(old, new, 1))
+                with self.assertRaises(sc.IncompatibleLoadError):
+                    sc.parse_core_only_dc_from_record(root)
+
+    def test_static_common_mode_limits_by_transient_rate(self):
+        for group in self.data["groups"]:
+            if group["domain"] != "Transient (PRBS-7)":
+                continue
+            with self.subTest(group=group["id"]):
+                metric = next(m for m in group["metrics"] if m["spec_row"] == "E2 / D2")
+                limits = metric["provisional_limit"]
+                self.assertIn("E2 window 1.125-1.375 V", limits)
+                self.assertIn("regulation target 1.175-1.325 V", limits)
+                if group["rate_or_mode"].startswith("400 Mb/s"):
+                    self.assertIn("D2 1.125-1.375 V", limits)
+                else:
+                    self.assertIn("D2 1.175-1.325 V", limits)
+                self.assertEqual(metric["status"], "missing")
+                self.assertEqual(metric["missing"], group["corners_total"])
+
     def test_nominal_d2_uses_its_own_regulation_card(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
