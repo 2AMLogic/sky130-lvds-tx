@@ -16,18 +16,21 @@
 
 | Spec row | Parameter | Provisional target (`spec/target-spec.md`) | Verification & grid | Status in this baseline |
 |---|---|---|---|---|
-| **E1** | Differential output voltage `V_OD` (into 100 Ω diff) | `0.247–0.454 V` (nominal `0.350 V`, follows TIA/EIA-644; **provisional**) | Simulated DC/transient at the pad, G75 + local-mismatch MC (statistical) | DC fails `15 / 75` corners (latest pad-loaded DC); transient static `V_OD` missing; MC missing |
-| **E2** | Output common mode `V_OS` (into 100 Ω diff) | `1.125–1.375 V` window; `1.175–1.325 V` regulation target (follows TIA/EIA-644; **provisional**) | Simulated DC/transient at the pad, G75 + local-mismatch MC (statistical) | DC fails `13 / 75` corners (all above ceiling); transient static `V_OS` missing; MC missing |
-| **D2** | Common-mode feedback (CMFB) | `V_OS` within `1.175–1.325 V` (`1.25 V ± 75 mV`); loop phase margin `≥ 45°` (**provisional**) | Simulated AC loop gain + transient + offset under G75 + MC (statistical) | DC regulation band fails `13 / 75` corners; AC loop gain & phase margin missing; MC missing |
-| *Context: E4 dynamic / E9 / P1 / P4* | Dynamic `V_OS(PP)`, PRBS-7 eye height `m_eye_h_v`, pad shunt/capacitance | `V_OS(PP) ≤ 0.150 V`; `E9 ≥ 0.150 V` (1 Gb/s) / `0.120 V` (400 Mb/s); `P1 ≤ 2.0 pF`; `P4 ≤ ±20 µA` (**provisional**) | Distinct measurement definitions from static E1/E2; kept separate below | `V_OS(PP)` fails `75 / 75`; `E9` height fails `2 / 75` (r2) / `3 / 75` (r3); `pad-dc` passes `15 / 15` (E1/E2/D2 inapplicable) |
+| **E1** | Differential output voltage `V_OD` (into 100 Ω diff) | `0.247–0.454 V` (nominal `0.350 V`, follows TIA/EIA-644; **provisional**) | Simulated DC/transient at the pad, G75 + local-mismatch MC (statistical) | DC fails `15 / 75` corners (latest pad-loaded DC, 0 missing); transient static `V_OD` missing; MC missing |
+| **E2** | Output common mode `V_OS` (into 100 Ω diff) | `1.125–1.375 V` window; `1.175–1.325 V` regulation target (follows TIA/EIA-644; **provisional**) | Simulated DC/transient at the pad, G75 + local-mismatch MC (statistical) | DC fails `13 / 75` corners (0 missing); transient static `V_OS` missing; MC missing |
+| **D2** | Common-mode feedback (CMFB) | `V_OS` within `1.175–1.325 V` (`1.25 V ± 75 mV`); loop phase margin `≥ 45°` (**provisional**) | Simulated AC loop gain + transient + offset under G75 + MC (statistical) | DC regulation band fails `13 / 75` corners (0 missing); AC loop gain & phase margin missing; MC missing |
+| *Context: E4 dynamic / E9 / P1 / P4* | Dynamic `V_OS(PP)`, PRBS-7 eye height `m_eye_h_v`, pad shunt/capacitance | `V_OS(PP) ≤ 0.150 V`; `E9 ≥ 0.150 V` (1 Gb/s) / `0.120 V` (400 Mb/s); `P1 ≤ 2.0 pF`; `P4 ≤ ±20 µA` (**provisional**) | Distinct measurement definitions from static E1/E2; kept separate below | `V_OS(PP)` fails `75 / 75` (r2, 1 Gb/s); `E9` height fails `2 / 75` (r2, 1 Gb/s) / `3 / 75` (r3, 1 Gb/s at 360 ps); `pad-dc` passes `15 / 15` (E1/E2/D2 inapplicable) |
+
+DC grades span both data states. A corner fails if either state fails and passes only when both pass.
 
 ## Working-tree design revisions vs recorded artifacts
 
-| Design netlist | Working-tree SHA-256 prefix | Latest committed report DUT SHA-256 prefix | Current? |
+| Design netlist | Working-tree SHA-256 prefix | Recorded DUT SHA-256 prefix | Current? |
 |---|---|---|---|
-| `design/driver/driver.spice` | `74661ac9a742` | `a8972a3e2c18` (`issue-193-regression`) | **No (historical)** — working tree has #202 diffusion annotation scaling (`74661ac9a742`) |
-| `design/lvds_tx_analog.spice` | `4acd14d64231` | `1885eec57623` (`r3-isolation`), `b90b61fd221b` (`r2/fleet-attempt`) | **No (historical)** — working tree includes #178/#187/#202 (`4acd14d64231`) |
-| `design/pad_cell/pad_cell.spice` | `11be4ca2e27e` | `11be4ca2e27e` (`sim/pad-dc`) | **Yes** — matches working tree (pad-only context; E1/E2/D2 inapplicable) |
+| `design/driver/driver.spice` | `74661ac9a742` | `a8972a3e2c18` (#193 DC) | **No (historical)** |
+| `design/lvds_tx_analog.spice` | `4acd14d64231` | `1885eec57623` (r3 transient) | **No (historical)** |
+| `design/lvds_tx_analog.spice` | `4acd14d64231` | `b90b61fd221b` (r2 transient) | **No (historical)** |
+| `design/pad_cell/pad_cell.spice` | `11be4ca2e27e` | `11be4ca2e27e` (pad-only) | **Yes** |
 
 ## Nominal pad-loaded DC cross-check (`tt`, 27 °C, VCCD 1.80 V, VDDIO 3.30 V)
 
@@ -139,7 +142,7 @@ Cross-checked directly against the raw pad-loaded DC report `sim/driver-dc/resul
 - **Design revision**: design/lvds_tx_analog.spice `b90b61fd221b` (commit `e27999f`, pre-isolation, pre-#166, job `klt-sim-4df82c75d805`) (historical (HEAD `4acd14d64231`))
 - **Source**: `sim/driver-tran/results/r2/fleet-attempt/report-1g.json.gz` (step `seq`)
 - **E1/E2/D2 applicability**: Partial/indirect: E1 static V_OD and E2/D2 static V_OS are missing; eye height (E9), 9-bit signed samples, and V_OS(PP) (E4 dynamic) have distinct definitions.
-- **Record note**: Report status `error` (0 pass, 41 fail, 34 errored corners; step `seq` carries 621 missing measurements (all E5 edge cards); all analysis steps exited `ok`).
+- **Record note**: Report status `error` (0 pass, 41 fail, 34 errored corners). Step `seq` has 621 missing measurements, including 621 E5 edge cards. Request: `sim/driver-tran/results/r2/fleet-attempt/request-1g.json`.
 
 | Spec row | Quantity | Definition | Provisional limit | Minimum (value, unit, corner, state/sample) | Maximum (value, unit, corner, state/sample) | Pass / Fail / Missing |
 |---|---|---|---|---|---|---|
@@ -156,7 +159,7 @@ Cross-checked directly against the raw pad-loaded DC report `sim/driver-dc/resul
 - **Design revision**: design/lvds_tx_analog.spice `b90b61fd221b` (commit `e27999f`, pre-isolation, pre-#166, job `klt-sim-1f98a90710b4`) (historical (HEAD `4acd14d64231`))
 - **Source**: `sim/driver-tran/results/r2/fleet-attempt/report-400m.json.gz` (step `seq`)
 - **E1/E2/D2 applicability**: Partial/indirect: E1 static V_OD and E2/D2 static V_OS are missing; eye height (E9), 9-bit signed samples, and V_OS(PP) (E4 dynamic) have distinct definitions.
-- **Record note**: Report status `error` (0 pass, 39 fail, 36 errored corners; step `seq` carries 1373 missing measurements (all E5 edge cards); all analysis steps exited `ok`).
+- **Record note**: Report status `error` (0 pass, 39 fail, 36 errored corners). Step `seq` has 1373 missing measurements, including 1373 E5 edge cards. Request: `sim/driver-tran/results/r2/fleet-attempt/request-400m.json`.
 
 | Spec row | Quantity | Definition | Provisional limit | Minimum (value, unit, corner, state/sample) | Maximum (value, unit, corner, state/sample) | Pass / Fail / Missing |
 |---|---|---|---|---|---|---|
@@ -173,7 +176,7 @@ Cross-checked directly against the raw pad-loaded DC report `sim/driver-dc/resul
 - **Design revision**: design/lvds_tx_analog.spice `b90b61fd221b` (commit `e27999f`, pre-isolation, pre-#166, job `klt-sim-3c3a4015e044`) (historical (HEAD `4acd14d64231`))
 - **Source**: `sim/driver-tran/results/r2/fleet-attempt/report-control.json.gz` (step `ref`)
 - **E1/E2/D2 applicability**: Partial/indirect: E1 static V_OD and E2/D2 static V_OS are missing; eye height (E9), 9-bit signed samples, and V_OS(PP) (E4 dynamic) have distinct definitions.
-- **Record note**: Report status `error` (0 pass, 0 fail, 1 errored corners; step `ref` carries 5 missing measurements (all E5 edge cards); all analysis steps exited `ok`).
+- **Record note**: Report status `error` (0 pass, 0 fail, 1 errored corners). Step `ref` has 5 missing measurements, including 5 E5 edge cards. Request: `sim/driver-tran/results/r2/fleet-attempt/request-control.json`.
 
 | Spec row | Quantity | Definition | Provisional limit | Minimum (value, unit, corner, state/sample) | Maximum (value, unit, corner, state/sample) | Pass / Fail / Missing |
 |---|---|---|---|---|---|---|
@@ -190,7 +193,7 @@ Cross-checked directly against the raw pad-loaded DC report `sim/driver-dc/resul
 - **Design revision**: design/lvds_tx_analog.spice `b90b61fd221b` (commit `e27999f`, pre-isolation, pre-#166, job `klt-sim-3c3a4015e044`) (historical (HEAD `4acd14d64231`))
 - **Source**: `sim/driver-tran/results/r2/fleet-attempt/report-control.json.gz` (step `ctl`)
 - **E1/E2/D2 applicability**: Partial/indirect: E1 static V_OD and E2/D2 static V_OS are missing; eye height (E9), 9-bit signed samples, and V_OS(PP) (E4 dynamic) have distinct definitions.
-- **Record note**: Report status `error` (0 pass, 0 fail, 1 errored corners; step `ctl` carries 0 missing measurements; all analysis steps exited `ok`).
+- **Record note**: Report status `error` (0 pass, 0 fail, 1 errored corners). Step `ctl` has 0 missing measurements, including 0 E5 edge cards. Request: `sim/driver-tran/results/r2/fleet-attempt/request-control.json`.
 
 | Spec row | Quantity | Definition | Provisional limit | Minimum (value, unit, corner, state/sample) | Maximum (value, unit, corner, state/sample) | Pass / Fail / Missing |
 |---|---|---|---|---|---|---|
@@ -207,7 +210,7 @@ Cross-checked directly against the raw pad-loaded DC report `sim/driver-dc/resul
 - **Design revision**: design/lvds_tx_analog.spice `1885eec57623` (commit `45ebd2d`, DR-010 isolation gates, pre-#166, job `klt-sim-23c387e2a2b9`) (historical (HEAD `4acd14d64231`))
 - **Source**: `sim/driver-tran/results/r3-isolation/report-1g.json.gz` (step `seq`)
 - **E1/E2/D2 applicability**: Partial/indirect: E1 static V_OD and E2/D2 static V_OS are missing; eye height (E9), 9-bit signed samples, and V_OS(PP) (E4 dynamic) have distinct definitions.
-- **Record note**: Report status `error` (0 pass, 41 fail, 34 errored corners; step `seq` carries 630 missing measurements (all E5 edge cards); all analysis steps exited `ok`).
+- **Record note**: Report status `error` (0 pass, 41 fail, 34 errored corners). Step `seq` has 630 missing measurements, including 630 E5 edge cards. Request: `sim/driver-tran/results/r2/fleet-attempt/request-1g.json`.
 
 | Spec row | Quantity | Definition | Provisional limit | Minimum (value, unit, corner, state/sample) | Maximum (value, unit, corner, state/sample) | Pass / Fail / Missing |
 |---|---|---|---|---|---|---|
@@ -224,7 +227,7 @@ Cross-checked directly against the raw pad-loaded DC report `sim/driver-dc/resul
 - **Design revision**: design/lvds_tx_analog.spice `1885eec57623` (commit `45ebd2d`, DR-010 isolation gates, pre-#166, job `klt-sim-a9eacf891cfa`) (historical (HEAD `4acd14d64231`))
 - **Source**: `sim/driver-tran/results/r3-isolation/rephase-409ps/report-1g.json.gz` (step `seq`)
 - **E1/E2/D2 applicability**: Partial/indirect: E1 static V_OD and E2/D2 static V_OS are missing; eye height (E9), 9-bit signed samples, and V_OS(PP) (E4 dynamic) have distinct definitions.
-- **Record note**: Report status `error` (0 pass, 41 fail, 34 errored corners; step `seq` carries 630 missing measurements (all E5 edge cards); all analysis steps exited `ok`).
+- **Record note**: Report status `error` (0 pass, 41 fail, 34 errored corners). Step `seq` has 630 missing measurements, including 630 E5 edge cards. Request: `sim/driver-tran/results/r3-isolation/rephase-409ps/request-1g.json`.
 
 | Spec row | Quantity | Definition | Provisional limit | Minimum (value, unit, corner, state/sample) | Maximum (value, unit, corner, state/sample) | Pass / Fail / Missing |
 |---|---|---|---|---|---|---|
@@ -255,21 +258,25 @@ Cross-checked directly against the raw pad-loaded DC report `sim/driver-dc/resul
 
 ## Conditions controlling swing and common-mode extrema
 
-- **Minimum DC differential swing (`V_OD`, E1)**: `sf/VVCCD=1.980_VVDDIO=2.970V/-40C` (`0.1171331 V` state 0, `0.117134 V` state 1 in `#193`; identical corner across core-only and all pad-loaded DC revisions). Low `VDDIO = 2.97 V` at cold `sf` starves tail headroom; 12 of the 15 DC E1 misses occur at `VDDIO = 2.97 V`.
-- **Maximum DC differential swing (`V_OD`, E1)**: `ss/VVCCD=1.620_VVDDIO=3.630V/-40C` (`0.3685869 V` state 0, `0.3685868 V` state 1 in `#193`). High `VDDIO = 3.63 V` at cold `ss` stays well below the provisional `0.454 V` ceiling (0 upper-bound misses).
-- **Minimum static common mode (`V_OS`, E2 / D2)**: `ff/VVCCD=1.980_VVDDIO=3.630V/-40C` (`1.247141 V` in both states across all DC revisions). Sits near the `1.25 V` target with 0 lower-bound misses.
-- **Maximum static common mode (`V_OS`, E2 / D2)**: `fs/VVCCD=1.620_VVDDIO=3.630V/125C` (`2.482242 V` state 1, `2.48224 V` state 0 in `#193`; `2.592883 V` pre-`XMQT`/`XMPW`). Low `VCCD = 1.62 V` plus hot `125 °C` exhausts the CMFB NMOS sink gate-drive authority; every DC E2/D2 miss (13 / 75) is above the ceiling, and 3 hot low-`VCCD` corners exceed `1.98 V` (recorded E8 thin-oxide stress observation, not an E8 verdict).
-- **Minimum transient differential eye height (`E9`, distinct from DC `V_OD`)**: in r2 (`b90b61fd221b`), `sf/VVCCD=1.620_VVDDIO=2.970V/-40C` controls both 1 Gb/s (`0.1011621 V`) and 400 Mb/s (`0.103808 V`). After DR-010 isolation gates (`1885eec57623`), cold `ss` (`ss/VVCCD=1.620_VVDDIO=2.970V/-40C`) controls both fixed-phase (`-0.00729003 V` at 360 ps) and re-centred (`0.08896363 V` at 409 ps) runs.
-- **Maximum dynamic common-mode excursion (`V_OS(PP)`, E4 dynamic)**: `sf/VVCCD=1.620_VVDDIO=2.970V/-40C` controls all G75 transient runs (`1.668386 V` at 1 Gb/s r2, `1.666973 V` at 400 Mb/s r2, `1.652519 V` at 1 Gb/s r3), failing the provisional `0.150 V` cap at 75 / 75 corners.
+The [DC bench record](../driver-dc/RECORD.md) attributes low swing at low VDDIO to tail-current headroom. It traces the high common mode at low VCCD and high temperature to limited NMOS sink gate drive.
+
+- **Minimum DC differential swing (E1), #193** — 0.117134 V @ `sf/VVCCD=1.980_VVDDIO=2.970V/-40C` (state 1), 0.1171331 V @ `sf/VVCCD=1.980_VVDDIO=2.970V/-40C` (state 0).
+- **Maximum DC differential swing (E1), #193** — 0.3685868 V @ `ss/VVCCD=1.620_VVDDIO=3.630V/-40C` (state 1), 0.3685869 V @ `ss/VVCCD=1.620_VVDDIO=3.630V/-40C` (state 0).
+- **Minimum DC common mode (E2 / D2), #193** — 1.247141 V @ `ff/VVCCD=1.980_VVDDIO=3.630V/-40C` (state 1), 1.247141 V @ `ff/VVCCD=1.980_VVDDIO=3.630V/-40C` (state 0).
+- **Maximum DC common mode (E2 / D2), #193** — 2.482242 V @ `fs/VVCCD=1.620_VVDDIO=3.630V/125C` (state 1), 2.48224 V @ `fs/VVCCD=1.620_VVDDIO=3.630V/125C` (state 0).
+- **r2 1 Gb/s** — minimum E9 eye height 0.1011621 V @ `sf/VVCCD=1.620_VVDDIO=2.970V/-40C`. Maximum E4 common-mode excursion 1.668386 V @ `sf/VVCCD=1.620_VVDDIO=2.970V/-40C`.
+- **r2 400 Mb/s** — minimum E9 eye height 0.103808 V @ `sf/VVCCD=1.620_VVDDIO=2.970V/-40C`. Maximum E4 common-mode excursion 1.666973 V @ `sf/VVCCD=1.620_VVDDIO=2.970V/-40C`.
+- **r3 1 Gb/s at 360 ps** — minimum E9 eye height -0.00729003 V @ `ss/VVCCD=1.620_VVDDIO=2.970V/-40C`. Maximum E4 common-mode excursion 1.652519 V @ `sf/VVCCD=1.620_VVDDIO=2.970V/-40C`.
+- **r3 1 Gb/s at 409 ps** — minimum E9 eye height 0.08896363 V @ `ss/VVCCD=1.620_VVDDIO=2.970V/-40C`. Maximum E4 common-mode excursion 1.652516 V @ `sf/VVCCD=1.620_VVDDIO=2.970V/-40C`.
 
 ## Remaining gaps before supporting T1 item 8
 
-1. **Historical design-revision coverage**: No driver DC or transient report matches the current working-tree netlists (`design/driver/driver.spice` `74661ac9a742` and `design/lvds_tx_analog.spice` `4acd14d64231`). The latest pad-loaded DC run (`sim/driver-dc/results/issue-193-regression/report.json`) tested `driver.spice` `a8972a3e2c18`, and the latest transient runs tested `lvds_tx_analog.spice` `b90b61fd221b` (r2) and `1885eec57623` (r3). In addition, `sim/driver-dc/results/report.json.gz` was overwritten in #116 (`811507e`) by the pad-loaded run, leaving only the Markdown table in `sim/driver-dc/RECORD.md` in the working tree for the original core-only run. All runs also predate #166 driver sizing.
+1. **Historical design-revision coverage** — Of the 10 driver groups, 0 match their working-tree DUT. See the revision comparison and per-group digests above. The original core-only run survives in the printed DC record.
 2. **Missing pad-level and steady-state measurements**:
-   - Transient reports (`sim/driver-tran/`) do not measure static/mean `V_OS` (E2/D2) or direct steady-state `V_OD` (E1); they report eye height (`m_eye_h_v`), 9-bit fixed-phase signed differential samples (`m_bit*`), and peak-to-peak `V_OS(PP)` (`m_vos_pp`), plus 621 (1 Gb/s r2), 1,373 (400 Mb/s r2), and 630 (1 Gb/s r3) missing E5 edge measurement cards across errored corners.
+   - Transient reports (`sim/driver-tran/`) do not measure static/mean `V_OS` (E2/D2) or direct steady-state `V_OD` (E1); they report eye height (`m_eye_h_v`), 9-bit fixed-phase signed differential samples (`m_bit*`), and peak-to-peak `V_OS(PP)` (`m_vos_pp`), plus 621 (1 Gb/s r2), 1,373 (400 Mb/s r2), and 630 (1 Gb/s r3) missing requested measurement cards across the corresponding grids.
    - Pre-emphasis settings (D3: 0–2 dB, ≥ 4 settings) are unexercised (`EM0 = EM1 = 0 V` in all committed runs); `spec/target-spec.md` requires E1 and E2 to hold across every D3 setting.
    - All driver and pad results are pre-layout schematic simulations; post-layout extracted pad-level characterization (P1 extracted capacitance and post-layout E1/E2/E5/E9) and full-lane W1 power with serializer activity are missing.
    - Poly sense resistors (`XRS1`/`XRS2`) remain at typical corner across G75 because all five `sky130.lib.spice` process sections include `res_typical__cap_typical.spice`.
 3. **Missing applicable Monte Carlo coverage**: `spec/target-spec.md` marks E1, E2, E3, E4, D2, and D3 as *statistical* rows requiring local-mismatch Monte Carlo (`N ≥ 200` proposed) at `tt`/27 °C/1.80 V/3.30 V, `ss`/125 °C/1.62 V/2.97 V, and `ff`/−40 °C/1.98 V/3.63 V. Zero local-mismatch Monte Carlo runs are committed.
-4. **Missing D2 CMFB loop-gain and phase-margin evidence**: Row D2 requires simulated AC open-loop gain and phase margin `≥ 45°` across G75 + MC in addition to transient settling and offset. Only the DC regulation-band check (`v_os_reg_0/1` within `1.175–1.325 V`, 62 / 75 pass, 13 / 75 fail) is committed; no AC loop-stability simulation exists.
-5. **Unresolved misses and unratified provisional specification**: Even deterministically at schematic level, E1 misses `15 / 75`, E2/D2 miss `13 / 75`, E4 dynamic `V_OS(PP)` misses `75 / 75`, and E9 eye height misses `2 / 75` (r2) or `3 / 75` (r3). Meanwhile `spec/target-spec.md` remains **`PROPOSED — not ratified`**, so every comparison above is provisional and cannot earn T1 item 8 signoff or a manifest citation.
+4. **Missing D2 CMFB loop-gain and phase-margin evidence**: Row D2 requires simulated AC open-loop gain and phase margin `≥ 45°` across G75 + MC in addition to transient settling and offset. Only the DC regulation-band check (`v_os_reg_0/1` within `1.175–1.325 V`, 62 / 75 pass, 13 / 75 fail, 0 missing) is committed; no AC loop-stability simulation exists.
+5. **Unresolved misses and unratified provisional specification**: Even deterministically at schematic level, E1 misses `15 / 75`, E2 misses `13 / 75`, D2 misses `13 / 75`, E4 dynamic `V_OS(PP)` misses `75 / 75` (r2, 1 Gb/s), and E9 eye height misses `2 / 75` (r2, 1 Gb/s) or `3 / 75` (r3, 1 Gb/s at 360 ps). Meanwhile `spec/target-spec.md` remains **`PROPOSED — not ratified`**, so every comparison above is provisional and cannot earn T1 item 8 signoff or a manifest citation.

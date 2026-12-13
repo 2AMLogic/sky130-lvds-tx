@@ -10,6 +10,7 @@ import json
 import math
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -17,6 +18,17 @@ NOMINAL_PROCESS = "tt"
 NOMINAL_TEMP_C = 27
 NOMINAL_VCCD = 1.8
 NOMINAL_VDDIO = 3.3
+
+# Historical run identities from the committed DC and transient netlist closures.
+DRIVER_116 = "5f008c909faf1fe3d3cc5dd43a9146fa5db9a7cf605634fbf37f912075959137"
+DRIVER_178 = "7f862a88ce159af2734c4f84dc31b68aaebac15733d59eddae5a0376027f35f3"
+DRIVER_193 = "a8972a3e2c18c48919db8b1ac439aff795b9e2cf088dc8d81de34613b90bddb5"
+PAD_CELL = "11be4ca2e27e2f1fa4968792dd61a3af6a8bad9f7f755e344a306ff54f18e116"
+ANALOG_R2 = "b90b61fd221bb1d46e3a4aad0b670331218d43be473d03a08ab84e86af19d28f"
+ANALOG_R3 = "1885eec576235f7be805b403ae0d6ff5b3bd8d0aa50ba89a4c579e122c601032"
+STIM_1G_360 = "4e54adaf44c03a1499162a0cc24a9807aaaeb9a1afe9898b4482367de9fca6ba"
+STIM_1G_409 = "89d878fd16c416156b63bcdd59f18e1bb08d7972de6e2549d1fc3341000c78d0"
+STIM_400M = "16742e61db270ff2d29befadb5ace58f624200ce8a39a70a841ad9b3797963e2"
 
 SPICE_SUFFIXES = {
     "f": 1e-15,
@@ -31,7 +43,8 @@ SPICE_SUFFIXES = {
 }
 
 VALUE_RE = re.compile(
-    r"^([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)(meg|[fpnumkgt])?$", re.IGNORECASE
+    r"^([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)(meg|[fpnumkgt])?(?:ohm|Ω)?$",
+    re.IGNORECASE,
 )
 
 
@@ -55,8 +68,7 @@ def load_json(path: Path) -> dict[str, Any]:
 
 
 def parse_spice_value(token: str) -> float:
-    cleaned = token.strip().rstrip("ohmOHMΩ")
-    match = VALUE_RE.fullmatch(cleaned)
+    match = VALUE_RE.fullmatch(token.strip())
     if not match:
         raise IncompatibleLoadError(f"Unparseable SPICE numeric value: {token!r}")
     mantissa = float(match.group(1))
@@ -70,7 +82,7 @@ def parse_spice_deck(deck_path: Path) -> dict[str, Any]:
         raise FileNotFoundError(f"Required SPICE deck not found: {deck_path}")
     logical_lines: list[str] = []
     for raw in deck_path.read_text(encoding="utf-8").splitlines():
-        stripped = raw.strip()
+        stripped = re.split(r"\s+(?:[$;]|//)", raw, maxsplit=1)[0].strip()
         if not stripped or stripped.startswith("*"):
             continue
         if stripped.startswith("+") and logical_lines:
@@ -89,14 +101,13 @@ def parse_spice_deck(deck_path: Path) -> dict[str, Any]:
         lower = head.lower()
         if lower == ".include" and len(parts) >= 2:
             includes.append(parts[1].strip("\"'"))
-        elif lower.startswith("r") and len(parts) >= 4:
-            resistors[head.upper()] = (
-                parts[1].lower(),
-                parts[2].lower(),
-                parse_spice_value(parts[3]),
-            )
-        elif lower.startswith("c") and len(parts) >= 4:
-            capacitors[head.upper()] = (
+        elif lower.startswith(("r", "c")):
+            devices = resistors if lower.startswith("r") else capacitors
+            if len(parts) != 4 or head.upper() in devices:
+                raise IncompatibleLoadError(
+                    f"Unsupported or duplicate load in {deck_path.name}: {line}"
+                )
+            devices[head.upper()] = (
                 parts[1].lower(),
                 parts[2].lower(),
                 parse_spice_value(parts[3]),
@@ -121,65 +132,37 @@ def is_close(
 def validate_deck_load(
     deck_path: Path,
     *,
-    expected_resistors: dict[str, float],
-    expected_capacitors: dict[str, float],
+    expected_resistors: dict[str, tuple[str, str, float]],
+    expected_capacitors: dict[str, tuple[str, str, float]],
     alters: dict[str, Any] | None = None,
     require_pad_cell: bool | None = None,
     require_driver: bool | None = None,
     group_label: str,
-) -> dict[str, Any]:
+) -> None:
     parsed = parse_spice_deck(deck_path)
     alter_upper = {k.upper(): float(v) for k, v in (alters or {}).items()}
 
-    actual_resistors = {name: val for name, (_, _, val) in parsed["resistors"].items()}
-    actual_capacitors = {
-        name: val for name, (_, _, val) in parsed["capacitors"].items()
-    }
-    for name, val in alter_upper.items():
-        if name in actual_resistors:
-            actual_resistors[name] = val
-        elif name in actual_capacitors:
-            actual_capacitors[name] = val
-        elif name.startswith("R"):
-            actual_resistors[name] = val
-        elif name.startswith("C"):
-            actual_capacitors[name] = val
-
-    if not expected_resistors:
-        if actual_resistors:
+    for kind, expected in (
+        ("resistors", expected_resistors),
+        ("capacitors", expected_capacitors),
+    ):
+        devices = parsed[kind]
+        if set(devices) != set(expected):
             raise IncompatibleLoadError(
-                f"{group_label}: expected no termination resistor in {deck_path.name}, found {actual_resistors}"
+                f"{group_label}: expected {kind} {sorted(expected)} in {deck_path.name}, found {sorted(devices)}"
             )
-    else:
-        for rname, exp_ohm in expected_resistors.items():
-            if rname not in actual_resistors:
+        for name, (node_a, node_b, value) in expected.items():
+            a, b, nominal = devices[name]
+            actual = alter_upper.pop(name, nominal)
+            if {a, b} != {node_a, node_b} or not is_close(actual, value):
                 raise IncompatibleLoadError(
-                    f"{group_label}: missing required {exp_ohm:g} ohm differential load resistor {rname} in {deck_path.name}"
+                    f"{group_label}: {name} connects {a} to {b} at {actual:g}, "
+                    f"expected {node_a} to {node_b} at {value:g} in {deck_path.name}"
                 )
-            got = actual_resistors[rname]
-            if not is_close(got, exp_ohm):
-                raise IncompatibleLoadError(
-                    f"{group_label}: incompatible differential load resistor {rname}={got:g} ohm "
-                    f"(expected {exp_ohm:g} ohm for the 100 ohm group) in {deck_path.name}"
-                )
-
-    if not expected_capacitors:
-        if actual_capacitors:
-            raise IncompatibleLoadError(
-                f"{group_label}: unexpected external shunt load capacitor(s) {actual_capacitors} in {deck_path.name}"
-            )
-    else:
-        for cname, exp_f in expected_capacitors.items():
-            if cname not in actual_capacitors:
-                raise IncompatibleLoadError(
-                    f"{group_label}: missing required load capacitor {cname} ({exp_f * 1e12:g} pF) in {deck_path.name}"
-                )
-            got = actual_capacitors[cname]
-            if not is_close(got, exp_f):
-                raise IncompatibleLoadError(
-                    f"{group_label}: incompatible load capacitance {cname}={got * 1e12:g} pF "
-                    f"(expected {exp_f * 1e12:g} pF) in {deck_path.name}"
-                )
+    if alter_upper:
+        raise IncompatibleLoadError(
+            f"{group_label}: unexpected load alterations {sorted(alter_upper)}"
+        )
 
     subckts = {subckt for _, subckt in parsed["instances"]}
     has_pad_cell = ("pad_cell" in subckts) or ("lvds_tx_analog" in subckts)
@@ -196,66 +179,105 @@ def validate_deck_load(
             f"(has_driver={has_driver}, expected={require_driver})"
         )
 
-    return {
-        "resistors_ohm": actual_resistors,
-        "capacitors_f": actual_capacitors,
-        "has_pad_cell": has_pad_cell,
-        "has_driver": has_driver,
-    }
-
 
 def validate_report_binding(
     report: dict[str, Any],
     deck_path: Path,
     *,
-    expected_closure_substrings: list[str],
-    forbidden_closure_substrings: list[str],
-    required_measurements: list[str],
+    included_digests: dict[str, str],
+    deck_rel: str,
     group_label: str,
-) -> dict[str, str]:
+    external_paths: bool = False,
+) -> None:
     env = report.get("environment", {})
     deck_sha = sha256_file(deck_path)
-    report_deck_sha = env.get("netlist_sha256")
-    if report_deck_sha != deck_sha:
+    if env.get("netlist_sha256") != deck_sha:
         raise IncompatibleLoadError(
-            f"{group_label}: report netlist_sha256 ({report_deck_sha}) does not match deck {deck_path.name} ({deck_sha})"
+            f"{group_label}: report netlist_sha256 differs from {deck_path.name}"
         )
-
-    closure = env.get("netlist_closure", [])
-    closure_paths = [entry.get("path") or "" for entry in closure]
-    for sub in expected_closure_substrings:
-        if not any(sub in p for p in closure_paths):
-            raise IncompatibleLoadError(
-                f"{group_label}: report netlist_closure missing expected artifact matching {sub!r}: {closure_paths}"
-            )
-    for sub in forbidden_closure_substrings:
-        if any(sub in p for p in closure_paths):
-            raise IncompatibleLoadError(
-                f"{group_label}: report netlist_closure contains forbidden artifact matching {sub!r}: {closure_paths}"
-            )
-
-    corners = report.get("corners", [])
-    if not corners:
+    expected = {deck_rel: deck_sha, **included_digests}
+    # Runs staged outside the repo suppress every path. Match their full set of digests.
+    identities = sorted(
+        ("" if external_paths else path, sha) for path, sha in expected.items()
+    )
+    actual = sorted(
+        (e.get("path") or "", e.get("sha256") or "")
+        for e in env.get("netlist_closure", [])
+    )
+    if actual != identities:
+        raise IncompatibleLoadError(
+            f"{group_label}: report netlist closure differs from the expected deck, DUT or stimulus"
+        )
+    if not report.get("corners"):
         raise IncompatibleLoadError(f"{group_label}: report contains no corners")
-    present_names = {m.get("name") for m in corners[0].get("measurements", [])}
-    missing_req = [name for name in required_measurements if name not in present_names]
-    if missing_req:
+
+
+def check_receipt(report: dict, receipt_path: Path, request: dict | None = None) -> str:
+    receipt = load_json(receipt_path)
+    job = report.get("environment", {}).get("remote", {}).get("job_id")
+    if not job or job != receipt.get("job_id"):
+        raise IncompatibleLoadError(f"Report job differs from {receipt_path}")
+    if request is not None:
+        # These klt receipts hash canonical JSON without batch submission settings.
+        payload = {k: v for k, v in request.items() if k != "batch"}
+        canonical = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
+        if hashlib.sha256(canonical).hexdigest() != receipt.get("request_sha256"):
+            raise IncompatibleLoadError(f"Request digest differs from {receipt_path}")
+    return job
+
+
+def validate_corner_grid(report: dict, request: dict, group_label: str) -> None:
+    grid = request["corners"]
+    supplies = grid.get("supply_v", {})
+    rails = list(
+        zip(supplies.get("VVCCD", [None]), supplies.get("VVDDIO", [None]), strict=True)
+    )
+    expected = {
+        (p, t, vccd, vddio)
+        for p in grid["process"]
+        for t in grid["temperature_c"]
+        for vccd, vddio in rails
+    }
+    actual = {
+        (
+            c["process"],
+            c["temperature_c"],
+            c["supply_v"].get("VVCCD"),
+            c["supply_v"].get("VVDDIO"),
+        )
+        for c in report["corners"]
+    }
+    if actual != expected or len(actual) != len(report["corners"]):
         raise IncompatibleLoadError(
-            f"{group_label}: report missing required measurements {missing_req}; incompatible bench/load"
+            f"{group_label}: report corner grid differs from request"
         )
 
-    closure_digests: dict[str, str] = {}
-    for entry in closure:
-        key = entry.get("path") or f"external[{len(closure_digests)}]"
-        closure_digests[key] = entry.get("sha256", "")
-    return closure_digests
 
-
-def find_step_alter(request: dict[str, Any], step_name: str) -> dict[str, Any]:
+def requested_cards(request: dict, step_name: str | None = None) -> set[str]:
+    names = (
+        {m["name"] for m in request.get("measurements", [])}
+        if step_name is None
+        else set()
+    )
     for step in request.get("analysis_steps", []):
-        if step.get("name") == step_name:
-            return dict(step.get("alter") or {})
-    raise IncompatibleLoadError(f"Request missing expected analysis step {step_name!r}")
+        if step_name is None or step["name"] == step_name:
+            names.update(
+                f"{step['name']}.{m['name']}"
+                for m in step["measurements"]
+                if not m.get("intermediate")
+            )
+    return names
+
+
+def measured_value(card: dict) -> float | None:
+    value = card.get("value")
+    if (
+        card.get("status") in ("pass", "fail")
+        and type(value) in (int, float)
+        and math.isfinite(value)
+    ):
+        return value
+    return None
 
 
 def format_num(value: float | None, precision: int = 7) -> str:
@@ -301,13 +323,9 @@ def summarize_scalar_metric(
             continue
         if found.get("unit"):
             unit = found["unit"]
-        val = found.get("value")
+        val = measured_value(found)
         status = found.get("status")
-        if (
-            not isinstance(val, (int, float))
-            or not math.isfinite(val)
-            or status not in ("pass", "fail")
-        ):
+        if val is None:
             missing_count += 1
             continue
         values.append((float(val), cid, state_label))
@@ -342,24 +360,22 @@ def summarize_scalar_metric(
 def summarize_bit_observers(
     corners: list[dict[str, Any]],
     step_prefix: str,
+    bit_names: list[str],
 ) -> dict[str, Any]:
-    prefix = f"{step_prefix}.m_bit"
     samples: list[tuple[float, float, str, str]] = []
     missing_count = 0
-    total_count = 0
+    total_count = len(corners) * len(bit_names)
     unit = "V"
 
     for corner in corners:
         cid = corner["corner_id"]
-        for m in corner.get("measurements", []):
-            name = m.get("name", "")
-            if not name.startswith(prefix):
-                continue
-            total_count += 1
+        by_name = {m["name"]: m for m in corner.get("measurements", [])}
+        for name in bit_names:
+            m = by_name.get(name, {})
             if m.get("unit"):
                 unit = m["unit"]
-            val = m.get("value")
-            if not isinstance(val, (int, float)) or not math.isfinite(val):
+            val = measured_value(m)
+            if val is None:
                 missing_count += 1
             else:
                 samples.append((abs(float(val)), float(val), cid, name))
@@ -394,24 +410,33 @@ def summarize_bit_observers(
     }
 
 
-def count_report_missing_measurements(
-    report: dict[str, Any], step_prefix: str | None = None
-) -> int:
-    missing = 0
-    for corner in report.get("corners", []):
-        for m in corner.get("measurements", []):
-            if step_prefix is not None and not m.get("name", "").startswith(
-                f"{step_prefix}."
-            ):
-                continue
-            val = m.get("value")
-            if (
-                not isinstance(val, (int, float))
-                or not math.isfinite(val)
-                or m.get("status") not in ("pass", "fail")
-            ):
-                missing += 1
+def missing_card_counts(report: dict, expected: set[str]) -> Counter[str]:
+    missing: Counter[str] = Counter()
+    for corner in report["corners"]:
+        observed = {
+            m["name"]
+            for m in corner.get("measurements", [])
+            if measured_value(m) is not None
+        }
+        missing.update(expected - observed)
     return missing
+
+
+def corner_grades(corners: list[dict], expected: set[str]) -> dict[str, int]:
+    counts = dict.fromkeys(("pass", "fail", "missing"), 0)
+    for corner in corners:
+        cards = {
+            m["name"]: m
+            for m in corner.get("measurements", [])
+            if m["name"] in expected and measured_value(m) is not None
+        }
+        if any(m["status"] == "fail" for m in cards.values()):
+            counts["fail"] += 1
+        elif cards.keys() == expected:
+            counts["pass"] += 1
+        else:
+            counts["missing"] += 1
+    return {**counts, "total": len(corners)}
 
 
 def parse_core_only_dc_from_record(repo_root: Path) -> dict[str, Any]:
@@ -437,6 +462,10 @@ def parse_core_only_dc_from_record(repo_root: Path) -> dict[str, Any]:
         )
 
     dut_sha = dut_match.group(1)
+    if dut_sha != DRIVER_116:
+        raise IncompatibleLoadError(
+            "Core-only baseline DUT differs from the recorded revision"
+        )
     deck_sha = deck_match.group(1)
     job_id = job_match.group(1)
 
@@ -635,6 +664,7 @@ def parse_pad_loaded_dc_report(
     title: str,
     report_rel: str,
     revision_note: str,
+    dut_sha: str,
 ) -> dict[str, Any]:
     deck_path = repo_root / "sim/driver-dc/driver_dc.spice"
     report_path = repo_root / report_rel
@@ -642,35 +672,40 @@ def parse_pad_loaded_dc_report(
 
     validate_deck_load(
         deck_path,
-        expected_resistors={"RL1": 100.0, "RL0": 100.0},
+        expected_resistors={
+            "RL1": ("outp1", "outn1", 100.0),
+            "RL0": ("outp0", "outn0", 100.0),
+        },
         expected_capacitors={},
         require_pad_cell=True,
         require_driver=True,
         group_label=group_id,
     )
-    closure = validate_report_binding(
+    validate_report_binding(
         report,
         deck_path,
-        expected_closure_substrings=[
-            "design/driver/driver.spice",
-            "design/pad_cell/pad_cell.spice",
-        ],
-        forbidden_closure_substrings=["pad_shunt.spice"],
-        required_measurements=[
-            "v_od_1",
-            "v_od_0",
-            "v_os_1",
-            "v_os_0",
-            "v_os_reg_1",
-            "v_os_reg_0",
-            "ishunt_p1",
-        ],
+        deck_rel="sim/driver-dc/driver_dc.spice",
+        included_digests={
+            "design/driver/driver.spice": dut_sha,
+            "design/pad_cell/pad_cell.spice": PAD_CELL,
+        },
         group_label=group_id,
     )
-
-    dut_sha = closure["design/driver/driver.spice"]
-    pad_sha = closure["design/pad_cell/pad_cell.spice"]
-    job_id = report.get("environment", {}).get("remote", {}).get("job_id", "local")
+    if dut_sha == DRIVER_116:
+        job_id = report["environment"]["remote"]["job_id"]
+        if job_id != "klt-sim-0dc289f63be9":
+            raise IncompatibleLoadError(
+                f"{group_id}: job differs from the #116 DC record"
+            )
+    else:
+        job_id = check_receipt(report, report_path.with_name("batch-receipt.json"))
+    request = load_json(repo_root / "sim/driver-dc/request.json")
+    validate_corner_grid(report, request, group_id)
+    expected = requested_cards(request)
+    if expected != {m["name"] for m in report["measurements"]}:
+        raise IncompatibleLoadError(
+            f"{group_id}: DC request differs from the recorded measurement inventory"
+        )
     corners = report["corners"]
 
     metrics = [
@@ -762,7 +797,7 @@ def parse_pad_loaded_dc_report(
         "attachment": "pad-loaded",
         "load": "100 Ω differential + 4× pad_cell (shunt-only)",
         "rate_or_mode": "static DC (state 1 & state 0, EM0=EM1=0)",
-        "design_revision": f"design/driver/driver.spice `{dut_sha[:12]}`, pad_cell `{pad_sha[:12]}` (job `{job_id}`)",
+        "design_revision": f"design/driver/driver.spice `{dut_sha[:12]}`, pad_cell `{PAD_CELL[:12]}` (job `{job_id}`)",
         "dut_path": "design/driver/driver.spice",
         "dut_sha256": dut_sha,
         "source_path": report_rel,
@@ -773,9 +808,13 @@ def parse_pad_loaded_dc_report(
         "errored_corners": report["errored"],
         "inconclusive_corners": report["inconclusive"],
         "report_status": report["status"],
-        "report_missing_measurements": count_report_missing_measurements(report),
+        "report_missing_measurements": missing_card_counts(report, expected).total(),
         "e1_e2_d2_applicability": "Applicable (DC deterministic half at pad node; no MC, no D2 AC)",
         "metrics": metrics,
+        "dc_grades": {
+            row: corner_grades(corners, {f"{name}_1", f"{name}_0"})
+            for row, name in (("E1", "v_od"), ("E2", "v_os"), ("D2", "v_os_reg"))
+        },
         "_raw_corners": corners,
     }
 
@@ -793,8 +832,9 @@ def parse_transient_group(
     rate_label: str,
     eye_limit_v: float,
     revision_label: str,
-    allow_external_closure: bool = False,
-    expected_dut_sha_prefix: str | None = None,
+    dut_sha: str,
+    stimulus_sha: str,
+    external_paths: bool = False,
 ) -> dict[str, Any]:
     deck_path = repo_root / deck_rel
     request_path = repo_root / request_rel
@@ -802,52 +842,45 @@ def parse_transient_group(
     request = load_json(request_path)
     report = load_json(report_path)
 
-    alters = find_step_alter(request, step_name)
+    step = next((s for s in request["analysis_steps"] if s["name"] == step_name), None)
+    if step is None:
+        raise IncompatibleLoadError(f"{group_id}: request missing step {step_name}")
     validate_deck_load(
         deck_path,
-        expected_resistors={"RL": 100.0},
+        expected_resistors={"RL": ("padp", "padn", 100.0)},
         expected_capacitors={
-            "CLP": expected_cap_pf * 1e-12,
-            "CLN": expected_cap_pf * 1e-12,
+            "CLP": ("padp", "0", expected_cap_pf * 1e-12),
+            "CLN": ("padn", "0", expected_cap_pf * 1e-12),
         },
-        alters=alters,
+        alters=step.get("alter"),
         require_pad_cell=True,
         require_driver=True,
         group_label=group_id,
     )
 
-    expected_closure = [] if allow_external_closure else ["design/lvds_tx_analog.spice"]
-    closure = validate_report_binding(
+    stimulus_name = deck_path.name.replace("driver_tran_", "prbs7_stim_")
+    validate_report_binding(
         report,
         deck_path,
-        expected_closure_substrings=expected_closure,
-        forbidden_closure_substrings=["pad_shunt.spice"],
-        required_measurements=[
-            f"{step_name}.m_eye_h_v",
-            f"{step_name}.m_vos_pp",
-            f"{step_name}.m_bit127",
-        ],
+        deck_rel=deck_rel,
+        included_digests={
+            "design/lvds_tx_analog.spice": dut_sha,
+            f"sim/driver-tran/{stimulus_name}": stimulus_sha,
+        },
         group_label=group_id,
+        external_paths=external_paths,
     )
-
-    if "design/lvds_tx_analog.spice" in closure:
-        dut_sha = closure["design/lvds_tx_analog.spice"]
-    else:
-        closure_list = report.get("environment", {}).get("netlist_closure", [])
-        if len(closure_list) < 2 or not closure_list[1].get("sha256"):
-            raise IncompatibleLoadError(
-                f"{group_id}: cannot identify DUT digest in report netlist_closure"
-            )
-        dut_sha = closure_list[1]["sha256"]
-
-    if expected_dut_sha_prefix and not dut_sha.startswith(expected_dut_sha_prefix):
-        raise IncompatibleLoadError(
-            f"{group_id}: unexpected DUT digest {dut_sha[:12]} (expected prefix {expected_dut_sha_prefix})"
-        )
-
-    job_id = report.get("environment", {}).get("remote", {}).get("job_id", "local")
+    receipt_name = request_path.name.replace("request-", "batch-receipt-")
+    job_id = check_receipt(report, report_path.with_name(receipt_name), request)
     corners = report["corners"]
-    step_missing = count_report_missing_measurements(report, step_prefix=step_name)
+    expected = requested_cards(request, step_name)
+    validate_corner_grid(report, request, group_id)
+    missing = missing_card_counts(report, expected)
+    step_missing = missing.total()
+    missing_edges = sum(
+        n for name, n in missing.items() if name.startswith(f"{step_name}.m_e5_")
+    )
+    bit_names = sorted(n for n in expected if n.startswith(f"{step_name}.m_bit"))
 
     metrics = [
         {
@@ -878,7 +911,7 @@ def parse_transient_group(
             provisional_limit=f">= {eye_limit_v:.3f} V (provisional)",
             default_unit="V",
         ),
-        summarize_bit_observers(corners, step_name),
+        summarize_bit_observers(corners, step_name, bit_names),
         {
             "name": "E2/D2 static V_OS",
             "spec_row": "E2 / D2",
@@ -913,12 +946,6 @@ def parse_transient_group(
     if not is_close(expected_cap_pf, 1.0):
         load_desc += " [NON-DESIGN CONTROL LOAD]"
 
-    missing_detail = (
-        f"{step_missing} missing measurements (all E5 edge cards)"
-        if step_missing
-        else "0 missing measurements"
-    )
-
     return {
         "id": group_id,
         "title": title,
@@ -933,8 +960,8 @@ def parse_transient_group(
         "source_step": step_name,
         "source_note": (
             f"Report status `{report['status']}` ({report['passed']} pass, {report['failed']} fail, "
-            f"{report['errored']} errored corners; step `{step_name}` carries {missing_detail}; "
-            f"all analysis steps exited `ok`)."
+            f"{report['errored']} errored corners). Step `{step_name}` has {step_missing} missing measurements, "
+            f"including {missing_edges} E5 edge cards. Request: `{request_rel}`."
         ),
         "corners_total": len(corners),
         "passed_corners": report["passed"],
@@ -964,24 +991,18 @@ def parse_pad_only_probe(repo_root: Path) -> dict[str, Any]:
         require_driver=False,
         group_label="pad_only_dc_ac_11be4ca2",
     )
-    closure = validate_report_binding(
+    validate_report_binding(
         report,
         deck_path,
-        expected_closure_substrings=["design/pad_cell/pad_cell.spice"],
-        forbidden_closure_substrings=["driver.spice", "lvds_tx_analog.spice"],
-        required_measurements=[
-            "shunt_1v25",
-            "shunt_2v40",
-            "cpad_1v00",
-            "cpad_1v25",
-            "cpad_1v60",
-            "fwd_clamp_1v0",
-        ],
+        deck_rel="sim/pad-dc/pad_shunt.spice",
+        included_digests={"design/pad_cell/pad_cell.spice": PAD_CELL},
         group_label="pad_only_dc_ac_11be4ca2",
     )
-
-    pad_sha = closure["design/pad_cell/pad_cell.spice"]
-    job_id = report.get("environment", {}).get("remote", {}).get("job_id", "local")
+    request = load_json(repo_root / "sim/pad-dc/request.json")
+    job_id = check_receipt(report, report_path.with_name("batch-receipt.json"), request)
+    expected = requested_cards(request)
+    validate_corner_grid(report, request, "pad_only_dc_ac_11be4ca2")
+    pad_sha = PAD_CELL
     corners = report["corners"]
 
     metrics = [
@@ -1078,7 +1099,8 @@ def parse_pad_only_probe(repo_root: Path) -> dict[str, Any]:
         "errored_corners": report["errored"],
         "inconclusive_corners": report["inconclusive"],
         "report_status": report["status"],
-        "report_missing_measurements": count_report_missing_measurements(report),
+        "report_missing_measurements": missing_card_counts(report, expected).total(),
+        "pad_grades": corner_grades(corners, expected),
         "e1_e2_d2_applicability": "Inapplicable (pad-only cell without driver or 100 Ω differential termination)",
         "metrics": metrics,
     }
@@ -1102,7 +1124,7 @@ def extract_nominal_cross_checks(
         raise IncompatibleLoadError(
             "Nominal corner tt/27C/1.80V/3.30V missing from issue-193-regression report"
         )
-    by_name = {m["name"]: m for m in nominal["measurements"]}
+    by_name = {m["name"]: m for m in nominal.get("measurements", [])}
     checks = []
     for name, spec_row, limit_str in (
         ("v_od_1", "E1", "0.247-0.454 V (provisional)"),
@@ -1112,18 +1134,17 @@ def extract_nominal_cross_checks(
             "1.125-1.375 V window / 1.175-1.325 V reg band (provisional)",
         ),
     ):
-        entry = by_name.get(name)
-        if entry is None or entry.get("value") is None:
-            raise IncompatibleLoadError(f"Nominal corner missing {name}")
+        entry = by_name.get(name, {})
+        value = measured_value(entry)
         checks.append(
             {
                 "spec_row": spec_row,
                 "measurement": name,
                 "state": "state 1",
                 "corner": nominal["corner_id"],
-                "value": entry["value"],
+                "value": value,
                 "unit": entry.get("unit", "V"),
-                "status": entry.get("status"),
+                "status": entry["status"] if value is not None else "missing",
                 "provisional_limit": limit_str,
                 "source_path": latest_dc_group["source_path"],
                 "dut_sha256": latest_dc_group["dut_sha256"],
@@ -1159,6 +1180,7 @@ def collect_coverage(repo_root: Path) -> dict[str, Any]:
     dc_pad_116 = parse_pad_loaded_dc_report(
         repo_root,
         group_id="dc_pad_loaded_100ohm_5f008c90",
+        dut_sha=DRIVER_116,
         title="Pad-loaded DC (100 Ω diff, #116 pre-XMQT/XMPW baseline)",
         report_rel="sim/driver-dc/results/report.json.gz",
         revision_note=(
@@ -1170,6 +1192,7 @@ def collect_coverage(repo_root: Path) -> dict[str, Any]:
     dc_pad_178 = parse_pad_loaded_dc_report(
         repo_root,
         group_id="dc_pad_loaded_100ohm_7f862a88",
+        dut_sha=DRIVER_178,
         title="Pad-loaded DC (100 Ω diff, #178 XMQT/XMPW pre-rewiring)",
         report_rel="sim/driver-dc/results/issue-178-regression/report.json",
         revision_note="PR #187 intermediate netlist (`XMQT`/`XMPW` added, `XMPS` bulk still tied to `VDDIO`).",
@@ -1177,6 +1200,7 @@ def collect_coverage(repo_root: Path) -> dict[str, Any]:
     dc_pad_193 = parse_pad_loaded_dc_report(
         repo_root,
         group_id="dc_pad_loaded_100ohm_a8972a3e",
+        dut_sha=DRIVER_193,
         title="Pad-loaded DC (100 Ω diff, #193 latest committed DC run)",
         report_rel="sim/driver-dc/results/issue-193-regression/report.json",
         revision_note="Latest committed DC G75 run (`XMPS` bulk wired to floating well `XMPW`, PR #187); still predates #202 diffusion annotation scaling (`74661ac9a742`).",
@@ -1185,6 +1209,8 @@ def collect_coverage(repo_root: Path) -> dict[str, Any]:
     tran_1g_r2 = parse_transient_group(
         repo_root,
         group_id="tran_1g_100ohm_1pf_b90b61fd",
+        dut_sha=ANALOG_R2,
+        stimulus_sha=STIM_1G_360,
         title="Pad-loaded Transient 1 Gb/s (100 Ω diff + 1.0 pF/pad, r2 pre-isolation)",
         deck_rel="sim/driver-tran/driver_tran_1g.spice",
         request_rel="sim/driver-tran/results/r2/fleet-attempt/request-1g.json",
@@ -1198,6 +1224,8 @@ def collect_coverage(repo_root: Path) -> dict[str, Any]:
     tran_400m_r2 = parse_transient_group(
         repo_root,
         group_id="tran_400m_100ohm_1pf_b90b61fd",
+        dut_sha=ANALOG_R2,
+        stimulus_sha=STIM_400M,
         title="Pad-loaded Transient 400 Mb/s (100 Ω diff + 1.0 pF/pad, r2 pre-isolation)",
         deck_rel="sim/driver-tran/driver_tran_400m.spice",
         request_rel="sim/driver-tran/results/r2/fleet-attempt/request-400m.json",
@@ -1211,6 +1239,8 @@ def collect_coverage(repo_root: Path) -> dict[str, Any]:
     tran_ctrl_ref = parse_transient_group(
         repo_root,
         group_id="tran_400m_control_ref_100ohm_2pf_b90b61fd",
+        dut_sha=ANALOG_R2,
+        stimulus_sha=STIM_400M,
         title="Pad-loaded Transient 400 Mb/s Control Reference (100 Ω diff + 2.0 pF/pad)",
         deck_rel="sim/driver-tran/driver_tran_400m.spice",
         request_rel="sim/driver-tran/results/r2/fleet-attempt/request-control.json",
@@ -1224,6 +1254,8 @@ def collect_coverage(repo_root: Path) -> dict[str, Any]:
     tran_ctrl_ctl = parse_transient_group(
         repo_root,
         group_id="tran_400m_control_ctl_100ohm_22pf_b90b61fd",
+        dut_sha=ANALOG_R2,
+        stimulus_sha=STIM_400M,
         title="Pad-loaded Transient 400 Mb/s Negative Control (100 Ω diff + 22.0 pF/pad)",
         deck_rel="sim/driver-tran/driver_tran_400m.spice",
         request_rel="sim/driver-tran/results/r2/fleet-attempt/request-control.json",
@@ -1237,21 +1269,24 @@ def collect_coverage(repo_root: Path) -> dict[str, Any]:
     tran_1g_r3_360 = parse_transient_group(
         repo_root,
         group_id="tran_1g_100ohm_1pf_1885eec5_360ps",
+        dut_sha=ANALOG_R3,
+        stimulus_sha=STIM_1G_360,
         title="Pad-loaded Transient 1 Gb/s (100 Ω diff + 1.0 pF/pad, r3 isolation 360 ps)",
         deck_rel="sim/driver-tran/driver_tran_1g.spice",
-        request_rel="sim/driver-tran/request-1g.json",
+        request_rel="sim/driver-tran/results/r2/fleet-attempt/request-1g.json",
         report_rel="sim/driver-tran/results/r3-isolation/report-1g.json.gz",
         step_name="seq",
         expected_cap_pf=1.0,
         rate_label="1 Gb/s PRBS-7, UI=1.0 ns, fixed 360 ps phase, G75",
         eye_limit_v=0.150,
         revision_label="commit `45ebd2d`, DR-010 isolation gates, pre-#166",
-        allow_external_closure=True,
-        expected_dut_sha_prefix="1885eec5",
+        external_paths=True,
     )
     tran_1g_r3_409 = parse_transient_group(
         repo_root,
         group_id="tran_1g_100ohm_1pf_1885eec5_409ps",
+        dut_sha=ANALOG_R3,
+        stimulus_sha=STIM_1G_409,
         title="Pad-loaded Transient 1 Gb/s (100 Ω diff + 1.0 pF/pad, r3 isolation 409 ps)",
         deck_rel="sim/driver-tran/results/r3-isolation/rephase-409ps/driver_tran_1g.spice",
         request_rel="sim/driver-tran/results/r3-isolation/rephase-409ps/request-1g.json",
@@ -1261,8 +1296,7 @@ def collect_coverage(repo_root: Path) -> dict[str, Any]:
         rate_label="1 Gb/s PRBS-7, UI=1.0 ns, re-centred 409 ps phase, G75",
         eye_limit_v=0.150,
         revision_label="commit `45ebd2d`, DR-010 isolation gates, pre-#166",
-        allow_external_closure=True,
-        expected_dut_sha_prefix="1885eec5",
+        external_paths=True,
     )
     pad_only = parse_pad_only_probe(repo_root)
 
@@ -1336,9 +1370,36 @@ def format_counts(metric: dict[str, Any]) -> str:
 
 
 def render_markdown(data: dict[str, Any]) -> str:
-    head = data["head_digests"]
     groups = data["groups"]
     groups_by_id = {g["id"]: g for g in groups}
+
+    latest_dc = groups_by_id["dc_pad_loaded_100ohm_a8972a3e"]
+    dc_m = {m["name"]: m for m in latest_dc["metrics"]}
+    g_t1g_r2 = groups_by_id["tran_1g_100ohm_1pf_b90b61fd"]
+    g_t400_r2 = groups_by_id["tran_400m_100ohm_1pf_b90b61fd"]
+    g_t1g_r3_360 = groups_by_id["tran_1g_100ohm_1pf_1885eec5_360ps"]
+    g_t1g_r3_409 = groups_by_id["tran_1g_100ohm_1pf_1885eec5_409ps"]
+    t1g_r2 = {m["name"]: m for m in g_t1g_r2["metrics"]}
+    t400_r2 = {m["name"]: m for m in g_t400_r2["metrics"]}
+    t1g_r3_360 = {m["name"]: m for m in g_t1g_r3_360["metrics"]}
+    t1g_r3_409 = {m["name"]: m for m in g_t1g_r3_409["metrics"]}
+
+    driver_groups = [g for g in groups if g["attachment"] != "pad-only"]
+    matching_drivers = sum(g["matches_working_tree_head"] for g in driver_groups)
+    dc_grades = latest_dc["dc_grades"]
+    pad = groups_by_id["pad_only_dc_ac_11be4ca2"]
+
+    def tally(counts: dict, verdict: str = "fail") -> str:
+        return f"{counts[verdict]} / {counts['total']}"
+
+    def revision_row(group: dict, run: str) -> str:
+        current = (
+            "**Yes**" if group["matches_working_tree_head"] else "**No (historical)**"
+        )
+        return (
+            f"| `{group['dut_path']}` | `{group['working_tree_head_sha256'][:12]}` | "
+            f"`{group['dut_sha256'][:12]}` ({run}) | {current} |"
+        )
 
     lines: list[str] = [
         "# Driver differential swing (E1) and common-mode (E2, D2) coverage by load",
@@ -1361,18 +1422,21 @@ def render_markdown(data: dict[str, Any]) -> str:
         "",
         "| Spec row | Parameter | Provisional target (`spec/target-spec.md`) | Verification & grid | Status in this baseline |",
         "|---|---|---|---|---|",
-        "| **E1** | Differential output voltage `V_OD` (into 100 Ω diff) | `0.247–0.454 V` (nominal `0.350 V`, follows TIA/EIA-644; **provisional**) | Simulated DC/transient at the pad, G75 + local-mismatch MC (statistical) | DC fails `15 / 75` corners (latest pad-loaded DC); transient static `V_OD` missing; MC missing |",
-        "| **E2** | Output common mode `V_OS` (into 100 Ω diff) | `1.125–1.375 V` window; `1.175–1.325 V` regulation target (follows TIA/EIA-644; **provisional**) | Simulated DC/transient at the pad, G75 + local-mismatch MC (statistical) | DC fails `13 / 75` corners (all above ceiling); transient static `V_OS` missing; MC missing |",
-        "| **D2** | Common-mode feedback (CMFB) | `V_OS` within `1.175–1.325 V` (`1.25 V ± 75 mV`); loop phase margin `≥ 45°` (**provisional**) | Simulated AC loop gain + transient + offset under G75 + MC (statistical) | DC regulation band fails `13 / 75` corners; AC loop gain & phase margin missing; MC missing |",
-        "| *Context: E4 dynamic / E9 / P1 / P4* | Dynamic `V_OS(PP)`, PRBS-7 eye height `m_eye_h_v`, pad shunt/capacitance | `V_OS(PP) ≤ 0.150 V`; `E9 ≥ 0.150 V` (1 Gb/s) / `0.120 V` (400 Mb/s); `P1 ≤ 2.0 pF`; `P4 ≤ ±20 µA` (**provisional**) | Distinct measurement definitions from static E1/E2; kept separate below | `V_OS(PP)` fails `75 / 75`; `E9` height fails `2 / 75` (r2) / `3 / 75` (r3); `pad-dc` passes `15 / 15` (E1/E2/D2 inapplicable) |",
+        f"| **E1** | Differential output voltage `V_OD` (into 100 Ω diff) | `0.247–0.454 V` (nominal `0.350 V`, follows TIA/EIA-644; **provisional**) | Simulated DC/transient at the pad, G75 + local-mismatch MC (statistical) | DC fails `{tally(dc_grades['E1'])}` corners (latest pad-loaded DC, {dc_grades['E1']['missing']} missing); transient static `V_OD` missing; MC missing |",
+        f"| **E2** | Output common mode `V_OS` (into 100 Ω diff) | `1.125–1.375 V` window; `1.175–1.325 V` regulation target (follows TIA/EIA-644; **provisional**) | Simulated DC/transient at the pad, G75 + local-mismatch MC (statistical) | DC fails `{tally(dc_grades['E2'])}` corners ({dc_grades['E2']['missing']} missing); transient static `V_OS` missing; MC missing |",
+        f"| **D2** | Common-mode feedback (CMFB) | `V_OS` within `1.175–1.325 V` (`1.25 V ± 75 mV`); loop phase margin `≥ 45°` (**provisional**) | Simulated AC loop gain + transient + offset under G75 + MC (statistical) | DC regulation band fails `{tally(dc_grades['D2'])}` corners ({dc_grades['D2']['missing']} missing); AC loop gain & phase margin missing; MC missing |",
+        f"| *Context: E4 dynamic / E9 / P1 / P4* | Dynamic `V_OS(PP)`, PRBS-7 eye height `m_eye_h_v`, pad shunt/capacitance | `V_OS(PP) ≤ 0.150 V`; `E9 ≥ 0.150 V` (1 Gb/s) / `0.120 V` (400 Mb/s); `P1 ≤ 2.0 pF`; `P4 ≤ ±20 µA` (**provisional**) | Distinct measurement definitions from static E1/E2; kept separate below | `V_OS(PP)` fails `{tally(t1g_r2['seq.m_vos_pp'])}` (r2, 1 Gb/s); `E9` height fails `{tally(t1g_r2['seq.m_eye_h_v'])}` (r2, 1 Gb/s) / `{tally(t1g_r3_360['seq.m_eye_h_v'])}` (r3, 1 Gb/s at 360 ps); `pad-dc` passes `{tally(pad['pad_grades'], 'pass')}` (E1/E2/D2 inapplicable) |",
+        "",
+        "DC grades span both data states. A corner fails if either state fails and passes only when both pass.",
         "",
         "## Working-tree design revisions vs recorded artifacts",
         "",
-        "| Design netlist | Working-tree SHA-256 prefix | Latest committed report DUT SHA-256 prefix | Current? |",
+        "| Design netlist | Working-tree SHA-256 prefix | Recorded DUT SHA-256 prefix | Current? |",
         "|---|---|---|---|",
-        f"| `design/driver/driver.spice` | `{head['design/driver/driver.spice'][:12]}` | `{groups_by_id['dc_pad_loaded_100ohm_a8972a3e']['dut_sha256'][:12]}` (`issue-193-regression`) | **No (historical)** — working tree has #202 diffusion annotation scaling (`74661ac9a742`) |",
-        f"| `design/lvds_tx_analog.spice` | `{head['design/lvds_tx_analog.spice'][:12]}` | `{groups_by_id['tran_1g_100ohm_1pf_1885eec5_409ps']['dut_sha256'][:12]}` (`r3-isolation`), `{groups_by_id['tran_1g_100ohm_1pf_b90b61fd']['dut_sha256'][:12]}` (`r2/fleet-attempt`) | **No (historical)** — working tree includes #178/#187/#202 (`4acd14d64231`) |",
-        f"| `design/pad_cell/pad_cell.spice` | `{head['design/pad_cell/pad_cell.spice'][:12]}` | `{groups_by_id['pad_only_dc_ac_11be4ca2']['dut_sha256'][:12]}` (`sim/pad-dc`) | **Yes** — matches working tree (pad-only context; E1/E2/D2 inapplicable) |",
+        revision_row(latest_dc, "#193 DC"),
+        revision_row(g_t1g_r3_409, "r3 transient"),
+        revision_row(g_t1g_r2, "r2 transient"),
+        revision_row(pad, "pad-only"),
         "",
         "## Nominal pad-loaded DC cross-check (`tt`, 27 °C, VCCD 1.80 V, VDDIO 3.30 V)",
         "",
@@ -1447,49 +1511,60 @@ def render_markdown(data: dict[str, Any]) -> str:
             )
         lines.append("")
 
-    latest_dc = groups_by_id["dc_pad_loaded_100ohm_a8972a3e"]
-    dc_m = {m["name"]: m for m in latest_dc["metrics"]}
-    g_t1g_r2 = groups_by_id["tran_1g_100ohm_1pf_b90b61fd"]
-    g_t400_r2 = groups_by_id["tran_400m_100ohm_1pf_b90b61fd"]
-    g_t1g_r3_360 = groups_by_id["tran_1g_100ohm_1pf_1885eec5_360ps"]
-    g_t1g_r3_409 = groups_by_id["tran_1g_100ohm_1pf_1885eec5_409ps"]
-    t1g_r2 = {m["name"]: m for m in g_t1g_r2["metrics"]}
-    t400_r2 = {m["name"]: m for m in g_t400_r2["metrics"]}
-    t1g_r3_360 = {m["name"]: m for m in g_t1g_r3_360["metrics"]}
-    t1g_r3_409 = {m["name"]: m for m in g_t1g_r3_409["metrics"]}
-
     lines.extend(
         [
             "## Conditions controlling swing and common-mode extrema",
             "",
-            f"- **Minimum DC differential swing (`V_OD`, E1)**: `{dc_m['v_od_0']['min_corner']}` (`{format_num(dc_m['v_od_0']['min_value'])} V` state 0, `{format_num(dc_m['v_od_1']['min_value'])} V` state 1 in `#193`; identical corner across core-only and all pad-loaded DC revisions). Low `VDDIO = 2.97 V` at cold `sf` starves tail headroom; 12 of the {dc_m['v_od_1']['fail']} DC E1 misses occur at `VDDIO = 2.97 V`.",
-            f"- **Maximum DC differential swing (`V_OD`, E1)**: `{dc_m['v_od_0']['max_corner']}` (`{format_num(dc_m['v_od_0']['max_value'])} V` state 0, `{format_num(dc_m['v_od_1']['max_value'])} V` state 1 in `#193`). High `VDDIO = 3.63 V` at cold `ss` stays well below the provisional `0.454 V` ceiling (0 upper-bound misses).",
-            f"- **Minimum static common mode (`V_OS`, E2 / D2)**: `{dc_m['v_os_1']['min_corner']}` (`{format_num(dc_m['v_os_1']['min_value'])} V` in both states across all DC revisions). Sits near the `1.25 V` target with 0 lower-bound misses.",
-            f"- **Maximum static common mode (`V_OS`, E2 / D2)**: `{dc_m['v_os_1']['max_corner']}` (`{format_num(dc_m['v_os_1']['max_value'])} V` state 1, `{format_num(dc_m['v_os_0']['max_value'])} V` state 0 in `#193`; `2.592883 V` pre-`XMQT`/`XMPW`). Low `VCCD = 1.62 V` plus hot `125 °C` exhausts the CMFB NMOS sink gate-drive authority; every DC E2/D2 miss ({dc_m['v_os_1']['fail']} / {dc_m['v_os_1']['total']}) is above the ceiling, and 3 hot low-`VCCD` corners exceed `1.98 V` (recorded E8 thin-oxide stress observation, not an E8 verdict).",
-            f"- **Minimum transient differential eye height (`E9`, distinct from DC `V_OD`)**: in r2 (`b90b61fd221b`), `{t1g_r2['seq.m_eye_h_v']['min_corner']}` controls both 1 Gb/s (`{format_num(t1g_r2['seq.m_eye_h_v']['min_value'])} V`) and 400 Mb/s (`{format_num(t400_r2['seq.m_eye_h_v']['min_value'])} V`). After DR-010 isolation gates (`1885eec57623`), cold `ss` (`{t1g_r3_360['seq.m_eye_h_v']['min_corner']}`) controls both fixed-phase (`{format_num(t1g_r3_360['seq.m_eye_h_v']['min_value'])} V` at 360 ps) and re-centred (`{format_num(t1g_r3_409['seq.m_eye_h_v']['min_value'])} V` at 409 ps) runs.",
-            f"- **Maximum dynamic common-mode excursion (`V_OS(PP)`, E4 dynamic)**: `{t1g_r2['seq.m_vos_pp']['max_corner']}` controls all G75 transient runs (`{format_num(t1g_r2['seq.m_vos_pp']['max_value'])} V` at 1 Gb/s r2, `{format_num(t400_r2['seq.m_vos_pp']['max_value'])} V` at 400 Mb/s r2, `{format_num(t1g_r3_360['seq.m_vos_pp']['max_value'])} V` at 1 Gb/s r3), failing the provisional `0.150 V` cap at {t1g_r2['seq.m_vos_pp']['fail']} / {t1g_r2['seq.m_vos_pp']['total']} corners.",
+            "The [DC bench record](../driver-dc/RECORD.md) attributes low swing at low VDDIO to tail-current headroom. It traces the high common mode at low VCCD and high temperature to limited NMOS sink gate drive.",
+            "",
+        ]
+    )
+    for quantity, metric in (
+        ("DC differential swing (E1)", "v_od"),
+        ("DC common mode (E2 / D2)", "v_os"),
+    ):
+        for bound, label in (("min", "Minimum"), ("max", "Maximum")):
+            states = []
+            for state in (1, 0):
+                m = dc_m[f"{metric}_{state}"]
+                states.append(
+                    format_extremum(
+                        m[f"{bound}_value"],
+                        m["unit"],
+                        m[f"{bound}_corner"],
+                        f"state {state}",
+                    )
+                )
+            lines.append(f"- **{label} {quantity}, #193** — " + ", ".join(states) + ".")
+    for label, metrics in (
+        ("r2 1 Gb/s", t1g_r2),
+        ("r2 400 Mb/s", t400_r2),
+        ("r3 1 Gb/s at 360 ps", t1g_r3_360),
+        ("r3 1 Gb/s at 409 ps", t1g_r3_409),
+    ):
+        eye, ripple = metrics["seq.m_eye_h_v"], metrics["seq.m_vos_pp"]
+        lines.append(
+            f"- **{label}** — minimum E9 eye height {format_extremum(eye['min_value'], eye['unit'], eye['min_corner'], None)}. "
+            f"Maximum E4 common-mode excursion {format_extremum(ripple['max_value'], ripple['unit'], ripple['max_corner'], None)}."
+        )
+
+    lines.extend(
+        [
             "",
             "## Remaining gaps before supporting T1 item 8",
             "",
-            "1. **Historical design-revision coverage**: No driver DC or transient report matches the current working-tree netlists (`design/driver/driver.spice` `"
-            + head["design/driver/driver.spice"][:12]
-            + "` and `design/lvds_tx_analog.spice` `"
-            + head["design/lvds_tx_analog.spice"][:12]
-            + "`). The latest pad-loaded DC run (`sim/driver-dc/results/issue-193-regression/report.json`) tested `driver.spice` `"
-            + latest_dc["dut_sha256"][:12]
-            + "`, and the latest transient runs tested `lvds_tx_analog.spice` `"
-            + g_t1g_r2["dut_sha256"][:12]
-            + "` (r2) and `"
-            + g_t1g_r3_360["dut_sha256"][:12]
-            + "` (r3). In addition, `sim/driver-dc/results/report.json.gz` was overwritten in #116 (`811507e`) by the pad-loaded run, leaving only the Markdown table in `sim/driver-dc/RECORD.md` in the working tree for the original core-only run. All runs also predate #166 driver sizing.",
+            (
+                f"1. **Historical design-revision coverage** — Of the {len(driver_groups)} driver groups, {matching_drivers} match their working-tree DUT. "
+                "See the revision comparison and per-group digests above. The original core-only run survives in the printed DC record."
+            ),
             "2. **Missing pad-level and steady-state measurements**:",
-            f"   - Transient reports (`sim/driver-tran/`) do not measure static/mean `V_OS` (E2/D2) or direct steady-state `V_OD` (E1); they report eye height (`m_eye_h_v`), 9-bit fixed-phase signed differential samples (`m_bit*`), and peak-to-peak `V_OS(PP)` (`m_vos_pp`), plus {g_t1g_r2['report_missing_measurements']:,} (1 Gb/s r2), {g_t400_r2['report_missing_measurements']:,} (400 Mb/s r2), and {g_t1g_r3_360['report_missing_measurements']:,} (1 Gb/s r3) missing E5 edge measurement cards across errored corners.",
+            f"   - Transient reports (`sim/driver-tran/`) do not measure static/mean `V_OS` (E2/D2) or direct steady-state `V_OD` (E1); they report eye height (`m_eye_h_v`), 9-bit fixed-phase signed differential samples (`m_bit*`), and peak-to-peak `V_OS(PP)` (`m_vos_pp`), plus {g_t1g_r2['report_missing_measurements']:,} (1 Gb/s r2), {g_t400_r2['report_missing_measurements']:,} (400 Mb/s r2), and {g_t1g_r3_360['report_missing_measurements']:,} (1 Gb/s r3) missing requested measurement cards across the corresponding grids.",
             "   - Pre-emphasis settings (D3: 0–2 dB, ≥ 4 settings) are unexercised (`EM0 = EM1 = 0 V` in all committed runs); `spec/target-spec.md` requires E1 and E2 to hold across every D3 setting.",
             "   - All driver and pad results are pre-layout schematic simulations; post-layout extracted pad-level characterization (P1 extracted capacitance and post-layout E1/E2/E5/E9) and full-lane W1 power with serializer activity are missing.",
             "   - Poly sense resistors (`XRS1`/`XRS2`) remain at typical corner across G75 because all five `sky130.lib.spice` process sections include `res_typical__cap_typical.spice`.",
             "3. **Missing applicable Monte Carlo coverage**: `spec/target-spec.md` marks E1, E2, E3, E4, D2, and D3 as *statistical* rows requiring local-mismatch Monte Carlo (`N ≥ 200` proposed) at `tt`/27 °C/1.80 V/3.30 V, `ss`/125 °C/1.62 V/2.97 V, and `ff`/−40 °C/1.98 V/3.63 V. Zero local-mismatch Monte Carlo runs are committed.",
-            f"4. **Missing D2 CMFB loop-gain and phase-margin evidence**: Row D2 requires simulated AC open-loop gain and phase margin `≥ 45°` across G75 + MC in addition to transient settling and offset. Only the DC regulation-band check (`v_os_reg_0/1` within `1.175–1.325 V`, {dc_m['v_os_reg_1']['pass']} / {dc_m['v_os_reg_1']['total']} pass, {dc_m['v_os_reg_1']['fail']} / {dc_m['v_os_reg_1']['total']} fail) is committed; no AC loop-stability simulation exists.",
-            f"5. **Unresolved misses and unratified provisional specification**: Even deterministically at schematic level, E1 misses `{dc_m['v_od_1']['fail']} / {dc_m['v_od_1']['total']}`, E2/D2 miss `{dc_m['v_os_1']['fail']} / {dc_m['v_os_1']['total']}`, E4 dynamic `V_OS(PP)` misses `{t1g_r2['seq.m_vos_pp']['fail']} / {t1g_r2['seq.m_vos_pp']['total']}`, and E9 eye height misses `{t1g_r2['seq.m_eye_h_v']['fail']} / {t1g_r2['seq.m_eye_h_v']['total']}` (r2) or `{t1g_r3_360['seq.m_eye_h_v']['fail']} / {t1g_r3_360['seq.m_eye_h_v']['total']}` (r3). Meanwhile `spec/target-spec.md` remains **`{data['spec_status']}`**, so every comparison above is provisional and cannot earn T1 item 8 signoff or a manifest citation.",
+            f"4. **Missing D2 CMFB loop-gain and phase-margin evidence**: Row D2 requires simulated AC open-loop gain and phase margin `≥ 45°` across G75 + MC in addition to transient settling and offset. Only the DC regulation-band check (`v_os_reg_0/1` within `1.175–1.325 V`, {tally(dc_grades['D2'], 'pass')} pass, {tally(dc_grades['D2'])} fail, {dc_grades['D2']['missing']} missing) is committed; no AC loop-stability simulation exists.",
+            f"5. **Unresolved misses and unratified provisional specification**: Even deterministically at schematic level, E1 misses `{tally(dc_grades['E1'])}`, E2 misses `{tally(dc_grades['E2'])}`, D2 misses `{tally(dc_grades['D2'])}`, E4 dynamic `V_OS(PP)` misses `{tally(t1g_r2['seq.m_vos_pp'])}` (r2, 1 Gb/s), and E9 eye height misses `{tally(t1g_r2['seq.m_eye_h_v'])}` (r2, 1 Gb/s) or `{tally(t1g_r3_360['seq.m_eye_h_v'])}` (r3, 1 Gb/s at 360 ps). Meanwhile `spec/target-spec.md` remains **`{data['spec_status']}`**, so every comparison above is provisional and cannot earn T1 item 8 signoff or a manifest citation.",
             "",
         ]
     )

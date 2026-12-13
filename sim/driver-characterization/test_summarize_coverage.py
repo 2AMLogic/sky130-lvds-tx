@@ -34,7 +34,6 @@ def copy_inputs(dst_root: Path) -> None:
         "sim/driver-tran/RECORD.md",
         "sim/driver-tran/driver_tran_1g.spice",
         "sim/driver-tran/driver_tran_400m.spice",
-        "sim/driver-tran/request-1g.json",
         "sim/driver-tran/results/r2/fleet-attempt/request-1g.json",
         "sim/driver-tran/results/r2/fleet-attempt/request-400m.json",
         "sim/driver-tran/results/r2/fleet-attempt/request-control.json",
@@ -49,12 +48,28 @@ def copy_inputs(dst_root: Path) -> None:
         "sim/pad-dc/pad_shunt.spice",
         "sim/pad-dc/request.json",
         "sim/pad-dc/results/report.json.gz",
+        "sim/driver-dc/results/issue-178-regression/batch-receipt.json",
+        "sim/driver-dc/results/issue-193-regression/batch-receipt.json",
+        "sim/pad-dc/results/batch-receipt.json",
+        "sim/driver-tran/results/r2/fleet-attempt/batch-receipt-1g.json",
+        "sim/driver-tran/results/r2/fleet-attempt/batch-receipt-400m.json",
+        "sim/driver-tran/results/r2/fleet-attempt/batch-receipt-control.json",
+        "sim/driver-tran/results/r3-isolation/batch-receipt-1g.json",
+        "sim/driver-tran/results/r3-isolation/rephase-409ps/batch-receipt-1g.json",
     ]
     for rel in rel_paths:
         src = REPO_ROOT / rel
         dst = dst_root / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src, dst)
+
+
+def write_report(path: Path, report: dict) -> None:
+    if path.suffix == ".gz":
+        with gzip.open(path, "wt", encoding="utf-8", compresslevel=1) as fh:
+            json.dump(report, fh)
+    else:
+        path.write_text(json.dumps(report), encoding="utf-8")
 
 
 class DriverCharacterizationCoverageTests(unittest.TestCase):
@@ -186,58 +201,98 @@ class DriverCharacterizationCoverageTests(unittest.TestCase):
         ):
             self.assertIn(required_phrase, self.rendered)
 
-    def test_rejects_incompatible_50ohm_load_fixture_in_100ohm_group(self):
+    def test_rejects_incompatible_dc_load_even_when_report_matches_deck(self):
+        for replacement in (
+            "RL1 outp1 outn1 50",
+            "RL1 outp1 0 100",
+            "RL1 outp1 outn1 100m",
+            "RL1 outp1 outn1 100\nRparallel outn1 outp1 100",
+        ):
+            with (
+                self.subTest(replacement=replacement),
+                tempfile.TemporaryDirectory() as tmp,
+            ):
+                root = Path(tmp)
+                copy_inputs(root)
+                deck = root / "sim/driver-dc/driver_dc.spice"
+                deck.write_text(
+                    deck.read_text().replace("RL1 outp1 outn1 100", replacement)
+                )
+                new_sha = hashlib.sha256(deck.read_bytes()).hexdigest()
+                for rel in (
+                    "report.json.gz",
+                    "issue-178-regression/report.json",
+                    "issue-193-regression/report.json",
+                ):
+                    path = root / "sim/driver-dc/results" / rel
+                    rpt = sc.load_json(path)
+                    rpt["environment"]["netlist_sha256"] = new_sha
+                    rpt["environment"]["netlist_closure"][0]["sha256"] = new_sha
+                    write_report(path, rpt)
+
+                with self.assertRaisesRegex(sc.IncompatibleLoadError, "RL1"):
+                    sc.collect_coverage(root)
+
+    def test_checks_shunt_capacitor_connections_after_request_alter(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            deck = Path(tmp) / "bench.spice"
+            deck.write_text("CLP padp padn 1p\n")
+            with self.assertRaisesRegex(sc.IncompatibleLoadError, "expected padp to 0"):
+                sc.validate_deck_load(
+                    deck,
+                    expected_resistors={},
+                    expected_capacitors={"CLP": ("padp", "0", 2e-12)},
+                    alters={"CLP": 2e-12},
+                    group_label="control",
+                )
+
+    def test_spice_milli_and_ohm_units(self):
+        for value in ("100m", "100M", "100mOhm", "100mΩ"):
+            with self.subTest(value=value):
+                self.assertEqual(sc.parse_spice_value(value), 0.1)
+        self.assertEqual(sc.parse_spice_value("1MegOhm"), 1e6)
+
+    def test_rejects_substituted_sampling_phase_and_dc_revision(self):
+        for src, dst in (
+            (
+                "driver-tran/results/r3-isolation/rephase-409ps/report-1g.json.gz",
+                "driver-tran/results/r3-isolation/report-1g.json.gz",
+            ),
+            (
+                "driver-dc/results/issue-178-regression/report.json",
+                "driver-dc/results/issue-193-regression/report.json",
+            ),
+        ):
+            with self.subTest(src=src), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                copy_inputs(root)
+                shutil.copyfile(root / "sim" / src, root / "sim" / dst)
+                with self.assertRaisesRegex(
+                    sc.IncompatibleLoadError, "netlist closure"
+                ):
+                    sc.collect_coverage(root)
+
+    def test_rejects_wrong_request_or_job_for_same_transient_deck(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             copy_inputs(root)
-            deck = root / "sim/driver-dc/driver_dc.spice"
-            modified_deck = (
-                deck.read_text(encoding="utf-8")
-                .replace("RL1 outp1 outn1 100", "RL1 outp1 outn1 50")
-                .replace("RL0 outp0 outn0 100", "RL0 outp0 outn0 50")
+            r3 = root / "sim/driver-tran/results/r3-isolation"
+            rephase = r3 / "rephase-409ps"
+            shutil.copyfile(
+                r3 / "batch-receipt-1g.json", rephase / "batch-receipt-1g.json"
             )
-            deck.write_text(modified_deck, encoding="utf-8")
-            new_sha = hashlib.sha256(deck.read_bytes()).hexdigest()
-
-            for rel in (
-                "sim/driver-dc/results/report.json.gz",
-                "sim/driver-dc/results/issue-178-regression/report.json",
-                "sim/driver-dc/results/issue-193-regression/report.json",
-            ):
-                p = root / rel
-                if p.suffix == ".gz":
-                    with gzip.open(p, "rt", encoding="utf-8") as fh:
-                        rpt = json.load(fh)
-                else:
-                    rpt = json.loads(p.read_text(encoding="utf-8"))
-                rpt["environment"]["netlist_sha256"] = new_sha
-                for entry in rpt["environment"].get("netlist_closure", []):
-                    if entry.get("path") == "sim/driver-dc/driver_dc.spice":
-                        entry["sha256"] = new_sha
-                if p.suffix == ".gz":
-                    with gzip.open(p, "wt", encoding="utf-8") as fh:
-                        json.dump(rpt, fh)
-                else:
-                    p.write_text(json.dumps(rpt), encoding="utf-8")
-
-            with self.assertRaises(sc.IncompatibleLoadError):
+            with self.assertRaisesRegex(sc.IncompatibleLoadError, "job"):
                 sc.collect_coverage(root)
-
-            proc = subprocess.run(
-                [
-                    sys.executable,
-                    str(SCRIPT),
-                    "--repo-root",
-                    str(root),
-                    "--out",
-                    str(root / "out.md"),
-                ],
-                check=False,
-                capture_output=True,
-                text=True,
+            shutil.copyfile(
+                REPO_ROOT / rephase.relative_to(root) / "batch-receipt-1g.json",
+                rephase / "batch-receipt-1g.json",
             )
-            self.assertNotEqual(proc.returncode, 0)
-            self.assertIn("100", proc.stderr)
+            shutil.copyfile(
+                root / "sim/driver-tran/results/r2/fleet-attempt/request-1g.json",
+                rephase / "request-1g.json",
+            )
+            with self.assertRaisesRegex(sc.IncompatibleLoadError, "Request digest"):
+                sc.collect_coverage(root)
 
     def test_rejects_control_capacitance_substituted_into_1pf_design_group(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -290,25 +345,108 @@ class DriverCharacterizationCoverageTests(unittest.TestCase):
             )
             self.assertNotEqual(proc.returncode, 0)
 
-    def test_preserves_injected_missing_measurement_in_substituted_report(self):
+    def test_rendered_dc_summary_tracks_missing_results_in_both_states(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             copy_inputs(root)
-            dc_rpt = root / "sim/driver-dc/results/issue-193-regression/report.json"
-            rpt = json.loads(dc_rpt.read_text(encoding="utf-8"))
-            for m in rpt["corners"][0]["measurements"]:
-                if m["name"] == "v_od_1":
-                    m["value"] = None
-                    m["status"] = "error"
-            dc_rpt.write_text(json.dumps(rpt), encoding="utf-8")
+            path = root / "sim/driver-dc/results/issue-193-regression/report.json"
+            rpt = sc.load_json(path)
+            corner = next(
+                c
+                for c in rpt["corners"]
+                if any(
+                    m["name"] == "v_od_1" and m["status"] == "fail"
+                    for m in c["measurements"]
+                )
+            )
+            cards = {m["name"]: m for m in corner["measurements"]}
+            for name in ("v_od_1", "v_od_0"):
+                self.assertEqual(cards[name]["status"], "fail")
+            cards["v_od_1"]["value"] = None
+            corner["measurements"].remove(cards["v_od_0"])
+            # Two failing states count as one failed corner. One remaining fail still counts.
+            cm = next(
+                c
+                for c in rpt["corners"]
+                if any(
+                    m["name"] == "v_os_1" and m["status"] == "fail"
+                    for m in c["measurements"]
+                )
+            )
+            cm["measurements"] = [
+                m
+                for m in cm["measurements"]
+                if m["name"] not in ("v_os_1", "v_os_reg_1", "v_os_reg_0")
+            ]
+            write_report(path, rpt)
+            rendered = sc.render_markdown(sc.collect_coverage(root))
+            self.assertIn(
+                "DC fails `14 / 75` corners (latest pad-loaded DC, 1 missing)", rendered
+            )
+            self.assertIn("DC fails `13 / 75` corners (0 missing)", rendered)
+            self.assertIn(
+                "DC regulation band fails `12 / 75` corners (1 missing)", rendered
+            )
+            self.assertIn(
+                "E1 misses `14 / 75`, E2 misses `13 / 75`, D2 misses `12 / 75`",
+                rendered,
+            )
+            self.assertIn("60 pass / 14 fail / 1 missing", rendered)
 
-            data = sc.collect_coverage(root)
-            groups = {g["id"]: g for g in data["groups"]}
-            metrics = {
-                m["name"]: m for m in groups["dc_pad_loaded_100ohm_a8972a3e"]["metrics"]
-            }
-            self.assertEqual(metrics["v_od_1"]["missing"], 1)
-            self.assertEqual(metrics["v_od_1"]["pass"] + metrics["v_od_1"]["fail"], 74)
+    def test_counts_omitted_and_null_request_cards_and_updates_context(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            copy_inputs(root)
+            path = root / "sim/driver-tran/results/r2/fleet-attempt/report-1g.json.gz"
+            rpt = sc.load_json(path)
+            cards = rpt["corners"][1]["measurements"]
+            cards.remove(next(m for m in cards if m["name"] == "seq.m_bit128"))
+            write_report(path, rpt)
+            rendered = sc.render_markdown(sc.collect_coverage(root))
+            self.assertIn("674/675 observed, 1 missing", rendered)
+            self.assertIn(
+                "622 missing measurements, including 621 E5 edge cards", rendered
+            )
+
+            cards = rpt["corners"][0]["measurements"]
+            next(m for m in cards if m["name"] == "seq.m_bit127")["value"] = None
+            ripple = next(
+                m
+                for m in rpt["corners"][0]["measurements"]
+                if m["name"] == "seq.m_vos_pp"
+            )
+            ripple["status"] = "error"  # A stale numeric value carries no grade.
+            write_report(path, rpt)
+            rendered = sc.render_markdown(sc.collect_coverage(root))
+            self.assertIn("673/675 observed, 2 missing", rendered)
+            self.assertIn("624 missing meas", rendered)
+            self.assertIn("`V_OS(PP)` fails `74 / 75`", rendered)
+            self.assertIn("`V_OS(PP)` misses `74 / 75`", rendered)
+
+    def test_rejects_truncated_corner_grid(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            copy_inputs(root)
+            path = root / "sim/driver-dc/results/issue-193-regression/report.json"
+            rpt = sc.load_json(path)
+            rpt["corners"].pop()
+            write_report(path, rpt)
+            with self.assertRaisesRegex(sc.IncompatibleLoadError, "corner grid"):
+                sc.collect_coverage(root)
+
+    def test_revision_table_and_pad_context_follow_inputs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            copy_inputs(root)
+            with (root / "design/pad_cell/pad_cell.spice").open("a") as pad:
+                pad.write("* new working-tree revision\n")
+            path = root / "sim/pad-dc/results/report.json.gz"
+            rpt = sc.load_json(path)
+            rpt["corners"][0]["measurements"].pop()
+            write_report(path, rpt)
+            rendered = sc.render_markdown(sc.collect_coverage(root))
+            self.assertIn("(pad-only) | **No (historical)**", rendered)
+            self.assertIn("`pad-dc` passes `14 / 15`", rendered)
 
 
 if __name__ == "__main__":
