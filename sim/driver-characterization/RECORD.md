@@ -39,7 +39,8 @@ Cross-checked directly against the raw pad-loaded DC report `sim/driver-dc/resul
 | Spec row | Measurement | State | Corner | Raw report value | Provisional limit | Graded status | Source report path |
 |---|---|---|---|---|---|---|---|
 | E1 | `v_od_1` | state 1 | `tt/VVCCD=1.800_VVDDIO=3.300V/27C` | **0.3499787 V** | 0.247-0.454 V (provisional) | `pass` | `sim/driver-dc/results/issue-193-regression/report.json` |
-| E2 / D2 | `v_os_1` | state 1 | `tt/VVCCD=1.800_VVDDIO=3.300V/27C` | **1.253748 V** | 1.125-1.375 V window / 1.175-1.325 V reg band (provisional) | `pass` | `sim/driver-dc/results/issue-193-regression/report.json` |
+| E2 | `v_os_1` | state 1 | `tt/VVCCD=1.800_VVDDIO=3.300V/27C` | **1.253748 V** | 1.125-1.375 V (provisional) | `pass` | `sim/driver-dc/results/issue-193-regression/report.json` |
+| D2 (DC band) | `v_os_reg_1` | state 1 | `tt/VVCCD=1.800_VVDDIO=3.300V/27C` | **1.253748 V** | 1.175-1.325 V (provisional) | `pass` | `sim/driver-dc/results/issue-193-regression/report.json` |
 
 ## Comparable-group overview (separated by attachment, termination, rate, phase, and revision)
 
@@ -262,8 +263,10 @@ The [DC bench record](../driver-dc/RECORD.md) attributes low swing at low VDDIO 
 
 - **Minimum DC differential swing (E1), #193** — 0.117134 V @ `sf/VVCCD=1.980_VVDDIO=2.970V/-40C` (state 1), 0.1171331 V @ `sf/VVCCD=1.980_VVDDIO=2.970V/-40C` (state 0).
 - **Maximum DC differential swing (E1), #193** — 0.3685868 V @ `ss/VVCCD=1.620_VVDDIO=3.630V/-40C` (state 1), 0.3685869 V @ `ss/VVCCD=1.620_VVDDIO=3.630V/-40C` (state 0).
-- **Minimum DC common mode (E2 / D2), #193** — 1.247141 V @ `ff/VVCCD=1.980_VVDDIO=3.630V/-40C` (state 1), 1.247141 V @ `ff/VVCCD=1.980_VVDDIO=3.630V/-40C` (state 0).
-- **Maximum DC common mode (E2 / D2), #193** — 2.482242 V @ `fs/VVCCD=1.620_VVDDIO=3.630V/125C` (state 1), 2.48224 V @ `fs/VVCCD=1.620_VVDDIO=3.630V/125C` (state 0).
+- **Minimum DC common mode (E2), #193** — 1.247141 V @ `ff/VVCCD=1.980_VVDDIO=3.630V/-40C` (state 1), 1.247141 V @ `ff/VVCCD=1.980_VVDDIO=3.630V/-40C` (state 0).
+- **Maximum DC common mode (E2), #193** — 2.482242 V @ `fs/VVCCD=1.620_VVDDIO=3.630V/125C` (state 1), 2.48224 V @ `fs/VVCCD=1.620_VVDDIO=3.630V/125C` (state 0).
+- **Minimum DC common mode (D2 regulation check), #193** — 1.247141 V @ `ff/VVCCD=1.980_VVDDIO=3.630V/-40C` (state 1), 1.247141 V @ `ff/VVCCD=1.980_VVDDIO=3.630V/-40C` (state 0).
+- **Maximum DC common mode (D2 regulation check), #193** — 2.482242 V @ `fs/VVCCD=1.620_VVDDIO=3.630V/125C` (state 1), 2.48224 V @ `fs/VVCCD=1.620_VVDDIO=3.630V/125C` (state 0).
 - **r2 1 Gb/s** — minimum E9 eye height 0.1011621 V @ `sf/VVCCD=1.620_VVDDIO=2.970V/-40C`. Maximum E4 common-mode excursion 1.668386 V @ `sf/VVCCD=1.620_VVDDIO=2.970V/-40C`.
 - **r2 400 Mb/s** — minimum E9 eye height 0.103808 V @ `sf/VVCCD=1.620_VVDDIO=2.970V/-40C`. Maximum E4 common-mode excursion 1.666973 V @ `sf/VVCCD=1.620_VVDDIO=2.970V/-40C`.
 - **r3 1 Gb/s at 360 ps** — minimum E9 eye height -0.00729003 V @ `ss/VVCCD=1.620_VVDDIO=2.970V/-40C`. Maximum E4 common-mode excursion 1.652519 V @ `sf/VVCCD=1.620_VVDDIO=2.970V/-40C`.

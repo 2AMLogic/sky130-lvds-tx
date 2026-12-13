@@ -30,6 +30,23 @@ STIM_1G_360 = "4e54adaf44c03a1499162a0cc24a9807aaaeb9a1afe9898b4482367de9fca6ba"
 STIM_1G_409 = "89d878fd16c416156b63bcdd59f18e1bb08d7972de6e2549d1fc3341000c78d0"
 STIM_400M = "16742e61db270ff2d29befadb5ace58f624200ce8a39a70a841ad9b3797963e2"
 
+# Top-level identities from those same reports. These decks fix every pad
+# connection, including the zero-volt ammeters on both DC output pairs.
+HISTORICAL_DECK_SHA256 = {
+    "driver_dc.spice": "c522327d7f0994e51bb0774f95911b54a669639ac9633743d99f476860e06ed8",
+    "driver_tran_1g.spice": "b258e87d9e6e64baa14357019f7348f73a30057303741d689ae889e37a68e692",
+    "driver_tran_400m.spice": "9717577e518de492dfa825ecd9f36add1fab6394f2439983d86b4a97936aa361",
+    "pad_shunt.spice": "ce27b60c0905e18fd337fa55aab6868946ca3a2cef8abedbc982712fe5399bb4",
+}
+
+# spec/target-spec.md at 594f898. Hash the complete table cells joined by
+# "|" without column padding. Report grades were recorded against these rows.
+REVIEWED_SPEC_ROWS = {
+    "E1": "d2da64325a2173e3db214ceed722289c94f50acbdb3aab9048be6585eb63aa89",
+    "E2": "74294708560299c6b515ccb0159e1e6d5de7d93d36ac25d583d8e6861ab8613d",
+    "D2": "190452b2e765466d57b2e34686d7452359b74401268a44a87dc2c4dd2782e397",
+}
+
 SPICE_SUFFIXES = {
     "f": 1e-15,
     "p": 1e-12,
@@ -50,6 +67,10 @@ VALUE_RE = re.compile(
 
 class IncompatibleLoadError(ValueError):
     """Raised when a deck, request alter, or report does not match the expected load group."""
+
+
+class SpecBaselineError(ValueError):
+    """The cited specification differs from the baseline for the recorded grades."""
 
 
 def sha256_file(path: Path) -> str:
@@ -191,6 +212,10 @@ def validate_report_binding(
 ) -> None:
     env = report.get("environment", {})
     deck_sha = sha256_file(deck_path)
+    if deck_sha != HISTORICAL_DECK_SHA256.get(deck_path.name):
+        raise IncompatibleLoadError(
+            f"{group_label}: {deck_path.name} differs from the historical deck for this run"
+        )
     if env.get("netlist_sha256") != deck_sha:
         raise IncompatibleLoadError(
             f"{group_label}: report netlist_sha256 differs from {deck_path.name}"
@@ -1125,27 +1150,21 @@ def extract_nominal_cross_checks(
             "Nominal corner tt/27C/1.80V/3.30V missing from issue-193-regression report"
         )
     by_name = {m["name"]: m for m in nominal.get("measurements", [])}
+    metrics = {m["name"]: m for m in latest_dc_group["metrics"]}
     checks = []
-    for name, spec_row, limit_str in (
-        ("v_od_1", "E1", "0.247-0.454 V (provisional)"),
-        (
-            "v_os_1",
-            "E2 / D2",
-            "1.125-1.375 V window / 1.175-1.325 V reg band (provisional)",
-        ),
-    ):
+    for name in ("v_od_1", "v_os_1", "v_os_reg_1"):
         entry = by_name.get(name, {})
         value = measured_value(entry)
         checks.append(
             {
-                "spec_row": spec_row,
+                "spec_row": metrics[name]["spec_row"],
                 "measurement": name,
                 "state": "state 1",
                 "corner": nominal["corner_id"],
                 "value": value,
                 "unit": entry.get("unit", "V"),
                 "status": entry["status"] if value is not None else "missing",
-                "provisional_limit": limit_str,
+                "provisional_limit": metrics[name]["provisional_limit"],
                 "source_path": latest_dc_group["source_path"],
                 "dut_sha256": latest_dc_group["dut_sha256"],
             }
@@ -1158,6 +1177,21 @@ def collect_coverage(repo_root: Path) -> dict[str, Any]:
     if not spec_path.is_file():
         raise FileNotFoundError(f"Required spec file not found: {spec_path}")
     spec_text = spec_path.read_text(encoding="utf-8")
+    rows = [
+        [cell.strip() for cell in line.strip().strip("|").split("|")]
+        for line in spec_text.splitlines()
+        if line.lstrip().startswith("|")
+    ]
+    for row_id, expected_sha in REVIEWED_SPEC_ROWS.items():
+        matches = ["|".join(cells) for cells in rows if cells[0] == row_id]
+        if (
+            len(matches) != 1
+            or hashlib.sha256(matches[0].encode()).hexdigest() != expected_sha
+        ):
+            raise SpecBaselineError(
+                f"spec/target-spec.md row {row_id} differs from the reviewed baseline at 594f898; "
+                "reconcile the historical grades before regenerating coverage"
+            )
     spec_status = (
         "PROPOSED — not ratified"
         if "PROPOSED — not ratified" in spec_text
@@ -1447,9 +1481,14 @@ def render_markdown(data: dict[str, Any]) -> str:
     ]
 
     for chk in data["cross_checks"]:
+        reading = (
+            "missing"
+            if chk["value"] is None
+            else f"{format_num(chk['value'])} {chk['unit']}"
+        )
         lines.append(
             f"| {chk['spec_row']} | `{chk['measurement']}` | {chk['state']} | `{chk['corner']}` | "
-            f"**{format_num(chk['value'])} {chk['unit']}** | {chk['provisional_limit']} | `{chk['status']}` | `{chk['source_path']}` |"
+            f"**{reading}** | {chk['provisional_limit']} | `{chk['status']}` | `{chk['source_path']}` |"
         )
 
     lines.extend(
@@ -1521,7 +1560,8 @@ def render_markdown(data: dict[str, Any]) -> str:
     )
     for quantity, metric in (
         ("DC differential swing (E1)", "v_od"),
-        ("DC common mode (E2 / D2)", "v_os"),
+        ("DC common mode (E2)", "v_os"),
+        ("DC common mode (D2 regulation check)", "v_os_reg"),
     ):
         for bound, label in (("min", "Minimum"), ("max", "Maximum")):
             states = []
@@ -1600,7 +1640,7 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         data = collect_coverage(repo_root)
-    except (FileNotFoundError, IncompatibleLoadError) as exc:
+    except (FileNotFoundError, IncompatibleLoadError, SpecBaselineError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
 

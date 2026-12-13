@@ -72,6 +72,17 @@ def write_report(path: Path, report: dict) -> None:
         path.write_text(json.dumps(report), encoding="utf-8")
 
 
+def rebind_report_to_edited_deck(path: Path, deck: Path) -> None:
+    report = sc.load_json(path)
+    env = report["environment"]
+    entry = next(
+        e for e in env["netlist_closure"] if e["sha256"] == env["netlist_sha256"]
+    )
+    deck_sha = hashlib.sha256(deck.read_bytes()).hexdigest()
+    env["netlist_sha256"] = entry["sha256"] = deck_sha
+    write_report(path, report)
+
+
 class DriverCharacterizationCoverageTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -138,9 +149,37 @@ class DriverCharacterizationCoverageTests(unittest.TestCase):
         self.assertEqual(checks["v_os_1"]["value"], 1.253748)
         self.assertEqual(checks["v_os_1"]["unit"], "V")
         self.assertEqual(checks["v_os_1"]["corner"], "tt/VVCCD=1.800_VVDDIO=3.300V/27C")
+        self.assertEqual(checks["v_os_reg_1"]["value"], by_name["v_os_reg_1"]["value"])
+        self.assertEqual(checks["v_os_reg_1"]["status"], "pass")
 
         self.assertIn("0.3499787 V", self.rendered)
         self.assertIn("1.253748 V", self.rendered)
+
+    def test_nominal_d2_uses_its_own_regulation_card(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            copy_inputs(root)
+            path = root / "sim/driver-dc/results/issue-193-regression/report.json"
+            report = sc.load_json(path)
+            nominal = next(
+                c
+                for c in report["corners"]
+                if c["corner_id"] == "tt/VVCCD=1.800_VVDDIO=3.300V/27C"
+            )
+            cards = nominal["measurements"]
+            cards.remove(next(m for m in cards if m["name"] == "v_os_reg_1"))
+            write_report(path, report)
+            output = sc.render_markdown(sc.collect_coverage(root))
+            self.assertRegex(
+                output, r"(?m)^\| E2 \| `v_os_1` .*1\.253748 V.*\| `pass` \|"
+            )
+            self.assertRegex(
+                output,
+                r"(?m)^\| D2 \(DC band\) \| `v_os_reg_1` .*\*\*missing\*\*.*\| `missing` \|",
+            )
+            self.assertIn(
+                "DC regulation band fails `13 / 75` corners (1 missing)", output
+            )
 
     def test_groups_separate_core_only_pad_loaded_rates_and_loads(self):
         groups = {g["id"]: g for g in self.data["groups"]}
@@ -202,11 +241,17 @@ class DriverCharacterizationCoverageTests(unittest.TestCase):
             self.assertIn(required_phrase, self.rendered)
 
     def test_rejects_incompatible_dc_load_even_when_report_matches_deck(self):
-        for replacement in (
-            "RL1 outp1 outn1 50",
-            "RL1 outp1 0 100",
-            "RL1 outp1 outn1 100m",
-            "RL1 outp1 outn1 100\nRparallel outn1 outp1 100",
+        termination = "RL1 outp1 outn1 100"
+        for original, replacement, error in (
+            (termination, "RL1 outp1 outn1 50", "RL1"),
+            (termination, "RL1 outp1 0 100", "RL1"),
+            (termination, "RL1 outp1 outn1 100m", "RL1"),
+            (termination, termination + "\nRparallel outn1 outp1 100", "RL1"),
+            (
+                "XPADP1 pcp1 0 pad_cell\nVPCN1 outn1 pcn1 DC 0\nXPADN1 pcn1 0 pad_cell",
+                "VPCN1 outn1 pcn1 DC 0",
+                "historical deck",
+            ),
         ):
             with (
                 self.subTest(replacement=replacement),
@@ -215,23 +260,81 @@ class DriverCharacterizationCoverageTests(unittest.TestCase):
                 root = Path(tmp)
                 copy_inputs(root)
                 deck = root / "sim/driver-dc/driver_dc.spice"
-                deck.write_text(
-                    deck.read_text().replace("RL1 outp1 outn1 100", replacement)
-                )
-                new_sha = hashlib.sha256(deck.read_bytes()).hexdigest()
+                deck.write_text(deck.read_text().replace(original, replacement))
                 for rel in (
                     "report.json.gz",
                     "issue-178-regression/report.json",
                     "issue-193-regression/report.json",
                 ):
-                    path = root / "sim/driver-dc/results" / rel
-                    rpt = sc.load_json(path)
-                    rpt["environment"]["netlist_sha256"] = new_sha
-                    rpt["environment"]["netlist_closure"][0]["sha256"] = new_sha
-                    write_report(path, rpt)
+                    rebind_report_to_edited_deck(
+                        root / "sim/driver-dc/results" / rel, deck
+                    )
 
-                with self.assertRaisesRegex(sc.IncompatibleLoadError, "RL1"):
+                with self.assertRaisesRegex(sc.IncompatibleLoadError, error):
                     sc.collect_coverage(root)
+
+    def test_rejects_disconnected_pad_in_transient_and_pad_only_probes(self):
+        rephase = "driver-tran/results/r3-isolation/rephase-409ps"
+        for deck_rel, report_rel, original, replacement in (
+            (
+                f"{rephase}/driver_tran_1g.spice",
+                f"{rephase}/report-1g.json.gz",
+                "vcmref padp padn vccd",
+                "vcmref 0 padn vccd",
+            ),
+            (
+                "pad-dc/pad_shunt.spice",
+                "pad-dc/results/report.json.gz",
+                "XPAD PAD 0 pad_cell",
+                "XPAD 0 0 pad_cell",
+            ),
+        ):
+            with self.subTest(deck=deck_rel), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                copy_inputs(root)
+                deck = root / "sim" / deck_rel
+                deck.write_text(deck.read_text().replace(original, replacement))
+                rebind_report_to_edited_deck(root / "sim" / report_rel, deck)
+                with self.assertRaisesRegex(
+                    sc.IncompatibleLoadError, "historical deck"
+                ):
+                    sc.collect_coverage(root)
+
+    def test_check_rejects_drift_in_each_reviewed_spec_row(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            copy_inputs(root)
+            spec = root / "spec/target-spec.md"
+            baseline = spec.read_text()
+            for row, old, new in (
+                ("E1", "247–454 mV", "300–454 mV"),
+                ("E2", "1.125–1.375 V", "1.100–1.375 V"),
+                ("D2", "loop phase margin ≥ 45°", "loop phase margin ≥ 60°"),
+            ):
+                with self.subTest(row=row):
+                    line = next(
+                        line
+                        for line in baseline.splitlines()
+                        if line.startswith(f"| {row} |")
+                    )
+                    self.assertIn(old, line)
+                    spec.write_text(baseline.replace(line, line.replace(old, new, 1)))
+                    proc = subprocess.run(
+                        [
+                            sys.executable,
+                            str(SCRIPT),
+                            "--repo-root",
+                            str(root),
+                            "--check",
+                            "--out",
+                            str(RECORD),
+                        ],
+                        check=False,
+                        capture_output=True,
+                        text=True,
+                    )
+                    self.assertNotEqual(proc.returncode, 0)
+                    self.assertIn(f"spec/target-spec.md row {row}", proc.stderr)
 
     def test_checks_shunt_capacitor_connections_after_request_alter(self):
         with tempfile.TemporaryDirectory() as tmp:
