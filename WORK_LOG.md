@@ -2,6 +2,17 @@
 
 Chronological record of merged PRs and closed issues. Maintained by the Guide role.
 
+### 2026-12-13
+
+- **PR #290**: chore(loom): resync installed Loom to v0.20.125
+- **PR #292**: feat(sim): add driver E1/E2/D2 coverage table generator by load
+- **Issue #291** (closed): T1 item 8 — summarize differential swing and common-mode coverage by load
+
+### 2026-12-10
+
+- **PR #289**: fix(verification): fail RTL lint when rtl/ has no Verilog sources
+- **Issue #172** (closed): Retire the RTL lint harness's empty-directory success path
+
 ### 2026-12-08
 
 - **PR #287**: chore(loom): resync installed Loom to v0.20.112
