@@ -1641,6 +1641,42 @@ no grid re-run was needed for this correction, because
 `r24` envelope and the verdict of record fresh: `pnpm check:signoff` under
 the pinned klt 0.9.1 reports "Committed signoff record is fresh."
 
+## Addendum 2026-12-03 — XD1 terminal in the base P4a table (issue #211)
+
+The n+/p-substrate row for `ja_nsub_padp` and `ja_nsub_padn` labels the
+pad diffusion “`XD1` anode”. In `XD1 VSSIO PAD`, the p-side anode is at
+VSSIO and the n+ cathode is at PAD. The probes read the signed forward
+bias from anode to cathode, `V(VSSIO) − V(PAD)`.
+The device label in that table cell should read “`XD1` cathode”.
+
+The `pass` in that cell describes the base run at `d7da34a8` (seven
+trusted Sweep A corners and all ten Sweep B corners). In the issue #202
+rerun, both pad probes passed in the four converged A corners and the
+five converged B corners. Nonconvergence in the remaining corners gives
+each probe an aggregate verdict of `inconclusive` in both sweeps.
+
+Gap statement for the P4a rows of this record. Their grading is against the
+superseded two-class row text (p+/n-well and n-well/p-substrate). They are not
+re-graded against the widened three-class text, which adds the n+/p-substrate
+class to the stated row scope (the base run already carried both pad probes;
+this amendment changes only Markdown), and the issue #202 reruns leave every P4a probe
+`inconclusive` (all five −40 °C corners nonconverged in both sweeps). The
+pinned #271 and #262 runs also show the P4 current condition failing at
+converged corners: `max |ipad*|` is 3.72 / 15.66 / 31.09 µA at A tt / ff / fs
+at 125 °C (limit 20 µA) and 207.15 / 166.21 / 258.71 / 286.10 µA at B
+tt / sf / ff / fs at 125 °C. The #202 reruns (earlier bench) are historical
+and agree on the A fs peak and the B range. The reverse-standoff clause is not part of P4a (split out in `DR-008`), so
+that FAIL is carried by row P4 alone.
+
+## Addendum 2026-12-06 — deeper-core coverage in the issue #202 DC reruns
+
+The conclusion under “Device scope of this check” applies to the base
+run at `d7da34a8`. In the #202 reruns, `core_max` reaches 0.660 V in
+Sweep A and 2.082 V in Sweep B, both at the inconclusive sf/−40 °C
+corner. This diagnostic pools absolute node voltages. The signed
+per-device junction biases in the deeper predriver and bias selectors
+remain unverified. See the [DR-008 open-corner disposition](../../spec/decision-records/DR-008-unpowered-behaviour-fail-safe-well-biasing.md#p4a-open-corner-disposition-2026-12-06).
+
 ## Addendum 2026-12-07 — the slice terminal-pair reductions shared as `.func` (issue #271)
 
 **Append-only.** Everything above stays as written. This section records a
