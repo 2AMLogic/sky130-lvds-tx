@@ -6,18 +6,19 @@ one absolute box per drawn well shape), and lists the two pad cells'
 deep-n-well rings. This turns that into one `ties[]` entry per n-well class,
 so `klt erc` grades the taps of every drawn well, then checks the result
 against the GDS itself: each selector box must be exactly one merged n-well
-shape of the top cell, and the declared classes plus the floating wells that
-are not routed yet must partition the n-well layer, leaving nothing
-unaccounted for.
+shape of the top cell, and the declared classes must partition the n-well
+layer, leaving nothing unaccounted for.
 
-A floating well whose bulk rails are not routed (a placement-only block) has
-one island per leaf, so a tie for it would report every leaf but the labelled
-one; it is left undeclared and named in the output, for the issue that routes
-it. The pad body is three classes of its own, as the stock frame draws it:
-the p-tub inside each deep n-well (64/18) and the p-substrate outside every
-well are tied to VSSIO, and the deep n-well's n-well ring to VDDIO (the bands
-the frame labels VSSA, VSSIO and VDDA; DR-002 gives this design VCCD, VDDIO
-and VSSIO only).
+A floating well is routed in `layout/gen_driver_pad.py` before it is declared
+here: a floating well whose bulk rails are not routed (a placement-only block)
+has one island per leaf, so a tie for it would report every leaf but the
+labelled one. Now that the predriver's DR-010 wells are routed, an unrouted
+floating well is a gap in the generator and not a state the spec tolerates: it
+fails here, naming its block. The pad body is three classes of its own,
+as the stock frame draws it: the p-tub inside each deep n-well (64/18) and
+the p-substrate outside every well are tied to VSSIO, and the deep n-well's
+n-well ring to VDDIO (the bands the frame labels VSSA, VSSIO and VDDA; DR-002
+gives this design VCCD, VDDIO and VSSIO only).
 
 Run from the repository root, after regenerating the GDS with
 GEN_WELL_SIDECAR set:
@@ -37,6 +38,10 @@ LAYOUT = "layout/sky130_lvds_tx_driver_pad.gds"
 TOP = "sky130_lvds_tx_driver_pad"
 RAILS = ("VCCD", "VDDIO")
 NWELL, DNW, TAP, PPLUS = (64, 20), (64, 18), "65/44", "94/20"
+# Where each floating well comes from, by the net's own name (the driver's
+# keep their slice path: xsl_main/WELL).
+WELL_RECORDS = {"WELL": "DR-008", "XMPW": "DR-008", "PWM": "DR-010", "PWE": "DR-010",
+                "PWN": "DR-010 section 6 follow-up", "PWX": "DR-010 section 6 follow-up"}
 
 
 def top_region(layout, top, layer):
@@ -64,11 +69,11 @@ def box_region(layout, box):
 
 
 def build_ties(sidecar):
-    """(ties, undeclared): one tie per routed n-well class; the floating wells left to the issue that routes them."""
+    """One tie per n-well class: the two rails, then every floating well."""
     classes = {}
     for well in sidecar["wells"]:
         classes.setdefault(well["net"], []).append(well)
-    ties, undeclared = [], []
+    ties = []
     for net in RAILS:
         ties.append(tie("nwell_%s" % net.lower(), "PMOS bodies on %s, one box per leaf well that carries them" % net,
                         net, well_layer="%d/%d" % NWELL, well_requires_boxes=sorted(w["box"] for w in classes[net])))
@@ -76,13 +81,15 @@ def build_ties(sidecar):
         if net in RAILS:
             continue
         wells = classes[net]
-        if not any(w["routed"] for w in wells):
-            undeclared.extend(wells)
-            continue
-        if not all(w["routed"] for w in wells):
-            raise SystemExit("floating well %s is routed in some blocks only" % net)
+        unrouted = sorted({w["block"] for w in wells if not w["routed"]})
+        if unrouted:
+            raise SystemExit("floating well %s is not routed in %s: route it in layout/gen_driver_pad.py before declaring its tie"
+                             % (net, ", ".join(unrouted)))
+        record = WELL_RECORDS.get(net.rsplit("/", 1)[-1])
+        if record is None:
+            raise SystemExit("floating well %s has no entry in WELL_RECORDS" % net)
         ties.append(tie("nwell_%s" % net.replace("/", "_"),
-                        "DR-008 floating well %s, tied to its own labelled rail" % net,
+                        "%s floating well %s, tied to its own labelled rail" % (record, net),
                         net, well_layer="%d/%d" % NWELL, well_requires_boxes=sorted(w["box"] for w in wells)))
     ties.append(tie("pad_dnw_ring_vddio", "n-well ring around each pad cell's deep n-well (the frame's VDDA band), tied to VDDIO",
                     "VDDIO", well_layer="%d/%d" % NWELL, well_requires_boxes=sidecar["pad_rings"]))
@@ -90,11 +97,11 @@ def build_ties(sidecar):
                     "VSSIO", tap=PPLUS, well_layer="%d/%d" % DNW))
     ties.append(tie("substrate_vssio", "p-substrate outside every n-well and deep n-well, pad pair included",
                     "VSSIO", well_complement_of=["%d/%d" % NWELL, "%d/%d" % DNW]))
-    return ties, undeclared
+    return ties
 
 
-def check_ties(layout, top, ties, undeclared):
-    """Each selector box is exactly one merged n-well shape, and together with the undeclared wells they cover the layer."""
+def check_ties(layout, top, ties):
+    """Each selector box is exactly one merged n-well shape, and together they cover the layer."""
     wells = top_region(layout, top, NWELL)
     claimed = pya.Region()
     for entry in ties:
@@ -106,11 +113,6 @@ def check_ties(layout, top, ties, undeclared):
                 raise SystemExit("%s: box %s is claimed twice" % (entry["name"], box))
             claimed += hit
     left = wells - claimed
-    for well in undeclared:
-        hit = wells.interacting(box_region(layout, well["box"]))
-        if hit.count() != 1 or um(layout, hit.bbox()) != well["box"]:
-            raise SystemExit("undeclared %s: box %s selects %d well shapes" % (well["net"], well["box"], hit.count()))
-        left -= hit
     if not left.is_empty():
         raise SystemExit("%d n-well shapes belong to no class" % left.count())
     if top_region(layout, top, DNW).is_empty():
@@ -124,11 +126,10 @@ def main(argv):
     spec = json.load(open(argv[2]))
     layout = pya.Layout()
     layout.read(LAYOUT)
-    ties, undeclared = build_ties(sidecar)
-    check_ties(layout, layout.cell(TOP), ties, undeclared)
+    ties = build_ties(sidecar)
+    check_ties(layout, layout.cell(TOP), ties)
     spec["ties"] = ties
     text = json.dumps(spec, indent=2) + "\n"
-    skipped = sorted({(w["block"], w["net"]) for w in undeclared})
     if argv[3:] == ["--check"]:
         if open(argv[2]).read() != text:
             raise SystemExit("%s differs from the ties derived from %s: re-run without --check" % (argv[2], LAYOUT))
@@ -136,7 +137,8 @@ def main(argv):
     else:
         open(argv[2], "w").write(text)
         print("wrote %s: %d ties over %d well selectors" % (argv[2], len(ties), len(sidecar["wells"])))
-    print("undeclared floating wells (not routed): %s" % (", ".join("%s %s" % s for s in skipped) or "none"))
+    print("floating wells routed and declared: %s" % ", ".join(
+        t["net"] for t in ties if t["well_layer"] == "%d/%d" % NWELL and t["net"] not in RAILS))
 
 
 if __name__ == "__main__":
