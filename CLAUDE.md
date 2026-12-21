@@ -49,6 +49,12 @@ block is not described as a MIPI or D-PHY implementation. Do not claim
 compliance or conformance with either standard; state the electrical targets
 as numbers and say which standard's window they follow.
 
+## Direction
+
+Where this project is going, and what is next, is in [`docs/ROADMAP.md`](docs/ROADMAP.md).
+Read it before proposing or planning work. `WORK_PLAN.md` is a generated
+snapshot of the tracker, not direction.
+
 <!-- BEGIN LOOM ORCHESTRATION -->
 This repository uses [Loom](https://github.com/rjwalters/loom) for AI-powered development orchestration — see the Loom repository for the full guide (roles, labels, worktrees, configuration). When installed, Loom also writes a locally-substituted copy of that guide to `.loom/CLAUDE.md`.
 
