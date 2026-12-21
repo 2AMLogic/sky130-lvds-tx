@@ -124,10 +124,16 @@ record**, produced by the regeneration command below. Never hand-edit it.
     `item-4-lvs-analog-r6-scale-expanded.json`. No supply-spec gap is declared any more
     (until #180 the predriver's isolation wells were labelled but unrouted); see [`verification/README.md`](../verification/README.md#t1-item-11-power-delivery-klt-erc-supply-spec).
   - **Item 10 (repo hygiene)** is cited for both partitions. It cites
-    [`verification/signoff/evidence/item-10-repo-hygiene-r37.json`](../verification/signoff/evidence/item-10-repo-hygiene-r37.json),
+    [`verification/signoff/evidence/item-10-repo-hygiene-r38.json`](../verification/signoff/evidence/item-10-repo-hygiene-r38.json),
     produced by `klt signoff --attest 10` from
     [`verification/signoff/item-10-inventory.json`](../verification/signoff/item-10-inventory.json).
-    Item 10 is re-attested whenever a hygiene file changes; revision 37
+    Item 10 is re-attested whenever a hygiene file changes; revision 38
+    records the `README.md` status correction (issue #304), which brings its
+    T1 met count, `ss_n40C_1v60` slack and analog DRC position back in line
+    with this record and `flow/serializer/STA.md`. Only the `README.md` hash
+    moved; the inventory is unchanged, so the manifest's `content_hash` for
+    item 10 is unchanged.
+    Revision 37
     records the `spec/README.md` index edit that adds `DR-014` (issue #285).
     Revision 36 is named by the open PR #279, so it is skipped here.
     Revision 35
@@ -232,7 +238,7 @@ KLT="uvx --from klayout-tools==0.9.1 klt"
 $KLT signoff --attest 9 --inventory verification/signoff/item-9-inventory.json \
              -o verification/signoff/evidence/item-9-testbenches-r17.json   # runs the cold start using KLT_SIM_BACKEND
 $KLT signoff --attest 10 --inventory verification/signoff/item-10-inventory.json \
-             -o verification/signoff/evidence/item-10-repo-hygiene-r37.json
+             -o verification/signoff/evidence/item-10-repo-hygiene-r38.json
 # if the inventory changed, copy its sha256 (provenance.input.content_hash) into the manifest
 $KLT signoff --attest 1 --inventory verification/signoff/item-1-analog-inventory.json \
              -o verification/signoff/evidence/item-1-analog-design-sources-r6.json
