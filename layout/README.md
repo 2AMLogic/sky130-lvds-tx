@@ -252,15 +252,17 @@ last changed in `304428e`):
   the four wells added to the spec on the pre-#180 GDS, `klt erc` reports 24,
   six of seven leaves per well (reproduced before the change).
 - `verification/signoff/check-pad-well-ties.py`, stage 4 of
-  `check-driver-pad-gds.sh`, reads the GDS and the cards alone: it walks tap,
-  li1 and met1 to met5 through the vias and requires every body and terminal
-  of `ddr_mux` and `predriver` to be on its card's net, with `PWE`, `PWM`,
-  `PWN`, `PWX`, `VCCD` and `VSSIO` pairwise on different islands. Its negative
-  controls run on in-memory copies and must fail: a PWM-PWE short, a PWM-VCCD
-  short, the `PWM` and `PWE` labels swapped (`XMTP_3pma body: on PWE, expected
-  only PWM`) and a dropped placement. On the pre-#180 GDS the check reports 48
-  predriver violations: the untied bodies and the unrouted well-switch
-  terminals.
+  `check-driver-pad-gds.sh`, reads the GDS and the cards for `ddr_mux` and
+  `predriver`. It walks tap, li1 and met1 to met5 through the vias to check
+  that each body and each terminal assigned to a supply rail or floating well
+  reaches its expected net. It checks that `PWE`, `PWM`, `PWN`, `PWX`, `VCCD`
+  and `VSSIO` occupy separate metal islands and that each merged n-well island
+  connects PMOS taps assigned to at most one bulk net. Signal terminals may be
+  unconnected and may only touch their own net among labelled nets. Predriver
+  LVS checks the complete signal connectivity. The in-memory controls cover
+  `PWM`–`PWE` and `PWM`–`VCCD` metal shorts, a physical `PWM`–`PWE` n-well
+  bridge, swapped `PWM` and `PWE` labels, and a dropped placement. The pre-#180
+  GDS produces 44 predriver diagnostics (24 body and 20 terminal).
 - `klt drc` (`item-3-drc-analog-r7.json`): still 458 findings, all in the stock
   frame; the routing adds none.
 

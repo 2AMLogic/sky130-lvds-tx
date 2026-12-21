@@ -5,8 +5,8 @@
 issue #180 asks for the DR-010 isolation wells: it walks the drawn metal
 itself (tap, li1, met1 to met5, each via layer joining its two metals) and,
 for every device the block's netlist names, finds which labelled rails its
-tap ring and its terminals reach. No generator code is imported and no router
-bookkeeping is read: the inputs are the GDS and the SPICE cards.
+tap ring and its terminals reach. It also checks the drawn n-well islands.
+The inputs are the GDS and the SPICE cards.
 
 The contract, per block (`ddr_mux`, `predriver`):
 
@@ -15,8 +15,11 @@ The contract, per block (`ddr_mux`, `predriver`):
     every floating well the netlist names carries a label;
   * every MOS body (the tap ring of its leaf) reaches exactly its card's bulk
     net;
+  * every PMOS tap overlaps drawn n-well, and each n-well island connects
+    PMOS taps for at most one bulk net;
   * every D/G/S terminal reaches exactly its card's net when that net is a
-    rail or a well, and otherwise no rail and no well at all;
+    rail or a well. Signal terminals may be unconnected and may reach only
+    their own net among labelled nets;
   * every netlist device is placed at least once.
 
 Run from the repository root with the pinned klayout module:
@@ -45,6 +48,7 @@ STACK = [("tap", (65, 44)), ("li1", (67, 20)), ("met1", (68, 20)), ("met2", (69,
 VIAS = [(66, 44), (67, 44), (68, 44), (69, 44), (70, 44), (71, 44)]
 TAP, LI1, MET3 = "tap", "li1", "met3"
 LABEL = (70, 5)  # met3 label: block pins and floating-well names
+NWELL = (64, 20)
 TERMINAL = re.compile(r"\.U\d+_([DGS])$")
 
 
@@ -144,7 +148,7 @@ def check_block(ly, blk, path):
         reach[name] = r
     for a in sorted(tied):
         for b in sorted(tied):
-            if a < b and b in pos:
+            if a < b and a in pos and b in pos:
                 x, y = pos[b]
                 if not reach[a][MET3].overlapping(pya.Region(pya.Box(x - 1, y - 1, x + 1, y + 1))).is_empty():
                     bad.append("%s and %s are one island" % (a, b))
@@ -160,6 +164,8 @@ def check_block(ly, blk, path):
             bad.append("%s %s: net %s touches %s" % (dev, what, cnet, "/".join(sorted(on - {cnet}))))
 
     tap, li1 = ly.layer(*(65, 44)), ly.layer(*(67, 20))
+    nwell = pya.Region(cell.begin_shapes_rec(ly.layer(*NWELL))).merged()
+    nwell_taps = {}
     placed, bodies = {}, {}
     for inst in cell.each_inst():
         leaf = inst.cell
@@ -195,11 +201,22 @@ def check_block(ly, blk, path):
             bad.append("%s: body net %s is neither a supply rail nor a floating well" % (dev, bulk))
         judge(dev, "body", bulk, on)
         bodies[bulk] = bodies.get(bulk, 0) + 1
+        if kind == "p":
+            if nwell.overlapping(ring).is_empty():
+                bad.append("%s body: tap ring has no n-well under it" % dev)
+            nwell_taps.setdefault(bulk, pya.Region()).insert(ring)
+    for polygon in nwell.each():
+        island = pya.Region(polygon)
+        nets = sorted(net for net, taps in nwell_taps.items() if not island.overlapping(taps).is_empty())
+        if len(nets) > 1:
+            bad.append("n-well island joins %s at %s" % ("/".join(nets), polygon.bbox()))
     for dev in sorted(set(want) - set(placed)):
         bad.append("%s: in %s but not placed" % (dev, path))
     if bad:
         raise Fail("%s:\n  %s" % (blk, "\n  ".join(bad)))
-    return "%d devices; %s pairwise separate; bodies %s; every terminal and body on its card's net" % (
+    return ("%d devices; %s pairwise separate through metal and n-well; bodies %s; "
+            "bodies and rail/well terminals reach their expected nets; "
+            "signal terminals reach no unexpected labelled nets") % (
         len(placed), "/".join(sorted(tied)),
         ", ".join("%s %d" % kv for kv in sorted(bodies.items())))
 
@@ -253,12 +270,18 @@ def main(argv):
             if sh.is_text() and sh.text_string in ("PWM", "PWE"):
                 cell.shapes(texts).replace(sh, pya.Text("PWE" if sh.text_string == "PWM" else "PWM", sh.text_trans))
 
+    def bridge_nwell(scratch):
+        cell = scratch.cell("sky130_lvds_tx_predriver")
+        # Bridge the n-wells of XMWP_PWM_GPB and XMWV_PWE_XPA (coordinates in DBU).
+        cell.shapes(scratch.layer(*NWELL)).insert(pya.Box(10000, 96500, 17010, 96800))
+
     try:
         for blk, path in BLOCKS.items():
             print("%s: %s" % (blk, check_block(ly, blk, path)))
         print("negative controls (each must fail):")
         fails("predriver", lambda s: short(s, "predriver", "PWM", "PWE"), "PWM", "PWE")
         fails("predriver", lambda s: short(s, "predriver", "PWM", "VCCD"), "PWM", "VCCD")
+        fails("predriver", bridge_nwell, "n-well island joins PWE/PWM")
         fails("predriver", swap_labels, "XMTP_3pma", "PWM", "PWE")
         fails("predriver", drop_instance, "XMTP_3pma")
     except Fail as exc:

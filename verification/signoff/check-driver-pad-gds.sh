@@ -209,15 +209,16 @@ def netlist_devices(path):
 def placed_devices(layout, block):
     """{device: instances x unit gates} of the leaves `<block>_<device>` under the block's cell"""
     out = {}
-    def walk(c):
+    def walk(c, placements):
         for inst in c.each_inst():
             ch = inst.cell
+            copies = placements * (inst.na * inst.nb if inst.is_regular_array() else 1)
             if ch.name.startswith(block + "_"):
                 dev = ch.name[len(block) + 1:]
-                out[dev] = out.get(dev, 0) + mult(ch)
+                out[dev] = out.get(dev, 0) + copies * mult(ch)
             else:
-                walk(ch)
-    walk(layout.cell("sky130_lvds_tx_" + block))
+                walk(ch, copies)
+    walk(layout.cell("sky130_lvds_tx_" + block), 1)
     return out
 def device_mismatches(layout, block, path):
     """one line per device whose placed multiplicity differs from its netlist card"""
@@ -232,17 +233,26 @@ for blk, path in blocks:
     b = box("sky130_lvds_tx_" + blk)
     devs = netlist_devices(path)
     print("%s %.1f x %.1f um (%.0f um^2); %d devices placed as %s says (instances x m)" % (blk, b.width(), b.height(), b.width() * b.height(), len(devs), path))
-# Negative controls (issue #180): the compare must see a duplicated placement
-# and a missing one, each naming the device.
+# Negative controls (issue #180): an extra reference, a two-element array and
+# a missing reference must each produce a mismatch naming the device.
 def duplicate(layout):
     c = layout.cell("sky130_lvds_tx_predriver")
     c.insert(pya.CellInstArray(layout.cell("predriver_XMP_enb").cell_index(), pya.Trans()))
+def array(layout):
+    c = layout.cell("sky130_lvds_tx_predriver")
+    inst = next(inst for inst in c.each_inst() if inst.cell.name == "predriver_XMP_enb")
+    c.insert(pya.CellInstArray(inst.cell_index, inst.trans, pya.Vector(20000, 0), pya.Vector(), 2, 1))
+    c.erase(inst)
 def remove(layout):
     c = layout.cell("sky130_lvds_tx_predriver")
     for inst in list(c.each_inst()):
         if inst.cell.name == "predriver_XMP_enb":
             c.erase(inst)
-for control, expect in ((duplicate, "XMP_enb: placed 2, netlist m 1"), (remove, "XMP_enb: placed 0, netlist m 1")):
+for control, expect in (
+    (duplicate, "XMP_enb: placed 2, netlist m 1"),
+    (array, "XMP_enb: placed 2, netlist m 1"),
+    (remove, "XMP_enb: placed 0, netlist m 1"),
+):
     scratch = pya.Layout()
     scratch.read(os.environ["GDS"])
     control(scratch)
