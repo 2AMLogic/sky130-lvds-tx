@@ -9,8 +9,10 @@ Environment: PDK_ROOT (default ~/.ciel), PDK (default sky130A), KLT (default
 
 Stages 1-3 (see layout/README.md): the pad-cell frame, the grounded-gate
 ESD clamp, the `driver` (flattened from design/driver/driver.spice, placed and
-routed, issue #48) and the placement-only `ddr_mux` and `predriver` cells
-(design/<block>/<block>.spice). Each floating well net (FLOATING_WELL_NETS)
+routed, issue #48), the placement-only `ddr_mux` cell (design/ddr_mux/) and
+the `predriver` cell (design/predriver/), placed and routed like the driver
+since issue #180 so that its DR-010 floating wells are tied and its isolation
+devices can be compared by LVS. Each floating well net (FLOATING_WELL_NETS)
 carries a rail label, and the stock pad body's tap rings are tied to this
 design's rails (tie_pad_body).
 The stock sky130_ef_io__analog_noesd_pad is read from the PDK
@@ -688,10 +690,17 @@ def main():
     def gate_y(net):
         yc = bands[net][0]
         return round(yc / PITCH_UM) * PITCH_UM
+    # `ddr_mux` routes its supplies only. The predriver is routed completely:
+    # its DR-010 wells (PWM, PWE, PWN, PWX) are the bulk rails of seven leaves
+    # each and the source or drain of the well switches that bias them, and a
+    # tie for a well is one island of all of those. Routing the wells alone
+    # would leave every device with an unrouted terminal, so no LVS compare
+    # against the schematic could confirm a single well connection; the block
+    # takes the driver's route-all path instead (issue #180).
     blocks = [
         ("sky130_lvds_tx_driver", DRIVER_NETLIST, DRIVER_TOP, "drv", ("VCCD", "VDDIO", "VSSIO"), None),
         ("sky130_lvds_tx_ddr_mux", NETLISTS["ddr_mux"], "ddr_mux", "ddr_mux", ("VCCD", "VSSIO"), {"VCCD", "VSSIO"}),
-        ("sky130_lvds_tx_predriver", NETLISTS["predriver"], "predriver", "predriver", ("VCCD", "VSSIO"), {"VCCD", "VSSIO"}),
+        ("sky130_lvds_tx_predriver", NETLISTS["predriver"], "predriver", "predriver", ("VCCD", "VSSIO"), None),
     ]
     x = 2 * pitch * ly.dbu + BLOCK_START_GAP_UM
     gateways = {}

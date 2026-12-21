@@ -53,17 +53,17 @@ record**, produced by the regeneration command below. Never hand-edit it.
     `sha256:1cecbc447…`) stays as history.
     `flow/serializer/RECORD.md` carries the netlist-regeneration context.
   - **Item 2, analog (`2.analog`)** cites
-    [`verification/signoff/evidence/item-2-layout-analog-r7.json`](../verification/signoff/evidence/item-2-layout-analog-r7.json)
-    (append-only; the earlier `item-2-layout-analog.json`, `-r2.json` to `-r6.json`
+    [`verification/signoff/evidence/item-2-layout-analog-r8.json`](../verification/signoff/evidence/item-2-layout-analog-r8.json)
+    (append-only; the earlier `item-2-layout-analog.json`, `-r2.json` to `-r7.json`
     are kept as history, bound to earlier GDS revisions and tool pins),
     produced by `klt signoff --attest 2 --input layout/sky130_lvds_tx_driver_pad.gds`
     (the item 2 producer, klayout-tools#4188) under the pinned pair
     (`klt 0.9.1` + `klayout 0.28.17.post1`, issue #104), bound to
-    `layout/sky130_lvds_tx_driver_pad.gds` (the GDS issue #77 regenerated from
-    the current netlists, with the floating-well labels and pad-body ties). Its `regeneration` claim is backed by
+    `layout/sky130_lvds_tx_driver_pad.gds` (the GDS issue #180 regenerated with the
+    predriver routed and its floating wells tied). Its `regeneration` claim is backed by
     `verification/signoff/check-driver-pad-gds.sh` (`local_only`); see
     [`layout/README.md`](../layout/README.md). The manifest's `content_hash` is the
-    sha256 of the GDS, not of the envelope. The driver is routed (#48); `ddr_mux` and `predriver` are placement-only.
+    sha256 of the GDS, not of the envelope. The driver (#48) and the predriver (#180) are routed; `ddr_mux` is placement-only.
   - **Item 3, digital (`3.digital`)** cites
     [`verification/signoff/evidence/item-3-drc-digital-r3.json`](../verification/signoff/evidence/item-3-drc-digital-r3.json),
     the `klt drc --deck sky130` report on `flow/serializer/serializer_routed.gds`
@@ -73,11 +73,11 @@ record**, produced by the regeneration command below. Never hand-edit it.
     Coverage disclosure (verbatim from the report's `coverage` block) is in
     [`verification/README.md`](../verification/README.md#item-3-drc).
   - **Item 3, analog (`3.analog`)** cites
-    [`verification/signoff/evidence/item-3-drc-analog-r6.json`](../verification/signoff/evidence/item-3-drc-analog-r6.json)
-    (re-run with klt `0.9.1` under `.venv-pnr` on the GDS issue #77 regenerated
-    with the floating-well labels and pad-body ties: same 458 stock-frame
-    findings; the earlier reports through `item-3-drc-analog-r5.json` are kept
-    as history), the `klt drc --deck sky130 --top sky130_lvds_tx_driver_pad`
+    [`verification/signoff/evidence/item-3-drc-analog-r7.json`](../verification/signoff/evidence/item-3-drc-analog-r7.json)
+    (re-run with klt `0.9.1` under `.venv-pnr` on the GDS issue #180 regenerated with
+    the predriver routed and its wells tied: same 458 stock-frame findings; the earlier
+    reports through `item-3-drc-analog-r6.json` are kept as history), the
+    `klt drc --deck sky130 --top sky130_lvds_tx_driver_pad`
     report on `layout/sky130_lvds_tx_driver_pad.gds`: **`status: violations`,
     458 violations**, all `met4` inside `sky130_ef_io__simple_pad_and_busses`,
     zero `met5` (the stock cells' free-end met5 findings are removed in the
@@ -100,10 +100,15 @@ record**, produced by the regeneration command below. Never hand-edit it.
     (`gate-level-verilog`, `power_connectivity.status: "match"`; `VNB`/`VPB` are excluded and disclosed, not verified;
     re-run under `.venv-pnr` on the #119 re-closure GDS against the same run's routed verilog; the r3 report on the
     previous implementation is kept as history).
-    `4.analog` cites [`item-4-lvs-analog-r5-scale-expanded.json`](../verification/signoff/evidence/item-4-lvs-analog-r5-scale-expanded.json)
-    (the issue-#77 re-run on the regenerated GDS against the scale-expanded current `driver.spice`: `match`, 137/137 devices, 58/58 nets, `body_verification: verified`, klt `0.9.1` under `.venv-pnr`, `input_verified: true`; the `r4` narrow-bar layout, the `r3` issue-#165 re-run, the `r2` re-run on the earlier GDS and the unmodified-netlist `item-4-lvs-analog-r2.json`, `mismatch`, are kept as history),
-    which compares against a derived netlist with `SCALE` substituted (klayout-tools#4406), not `design/driver/driver.spice`. Pad/ESD devices are outside the driver top.
-    Details: [`verification/README.md`](../verification/README.md#t1-item-4-lvs-klt-lvs-digital-match-analog-match-scale-expanded-reference).
+    `4.analog` cites, as a list,
+    [`item-4-lvs-analog-r6-scale-expanded.json`](../verification/signoff/evidence/item-4-lvs-analog-r6-scale-expanded.json)
+    (the issue-#180 re-run on the GDS with the predriver routed, against the scale-expanded current `driver.spice`: `match`, 137/137 devices, 58/58 nets, `body_verification: verified`, klt `0.9.1` under `.venv-pnr`, `input_verified: true`; the `r5` issue-#77 re-run, the `r4` narrow-bar layout, the `r3` issue-#165 re-run, the `r2` re-run on the earlier GDS and the unmodified-netlist `item-4-lvs-analog-r2.json`, `mismatch`, are kept as history),
+    which compares against a derived netlist with `SCALE` substituted (klayout-tools#4406), not `design/driver/driver.spice`;
+    and [`item-4-lvs-predriver.json`](../verification/signoff/evidence/item-4-lvs-predriver.json)
+    (issue #180: `sky130_lvds_tx_predriver` against `design/predriver/predriver.spice`, `match`, 90/90 devices, 48/48 nets, `body_verification: verified`, 19 layout pin labels against 15 reference pins, the extra four naming the DR-010 wells).
+    The item is `met` only when every cited report matches. Pad/ESD devices are outside both analog tops.
+    Details: [`verification/README.md`](../verification/README.md#t1-item-4-lvs-klt-lvs-digital-match-analog-match-scale-expanded-reference)
+    and its "Predriver LVS" section.
   - **Item 11 (power delivery, structural)** is cited per partition as an array (`klt erc` supply report + LVS report, digital also the P&R response).
     `11.digital` is **met**: [`item-11-erc-digital-r3.json`](../verification/signoff/evidence/item-11-erc-digital-r3.json) (`VCCD`, `VSS` one island each; n-well and asserted p-substrate ties checked), `item-4-lvs-digital-r4.json` (`power_connectivity: match`) and `flow/serializer/pnr.response.json` (`pdn: true`, tapcell named).
     The P&R response citation is current: #119 re-ran P&R from the committed
@@ -113,12 +118,11 @@ record**, produced by the regeneration command below. Never hand-edit it.
     and `klt place-and-route --check` reports `match`. The earlier r2
     envelopes and response (bound to the pre-#115 netlist,
     `sha256:a353a87b…`) stay as history.
-    `11.analog` is **met**: [`item-11-erc-analog-r4.json`](../verification/signoff/evidence/item-11-erc-analog-r4.json)
-    (the issue-#77 run on the regenerated GDS with klt `0.9.1` under
-    `.venv-pnr`: no `erc.missing_tie` in any of the 13 derived ties; earlier analog ERC reports through `r3` are kept as history) plus
-    `item-4-lvs-analog-r5-scale-expanded.json`. One supply-spec gap stays
-    declared (the predriver's DR-010 isolation wells are labelled but unrouted, so
-    not declared until #180); see [`verification/README.md`](../verification/README.md#t1-item-11-power-delivery-klt-erc-supply-spec).
+    `11.analog` is **met**: [`item-11-erc-analog-r5.json`](../verification/signoff/evidence/item-11-erc-analog-r5.json)
+    (the issue-#180 run on the GDS with the predriver routed, with klt `0.9.1` under
+    `.venv-pnr`: no `erc.missing_tie` in any of the 17 derived ties, the predriver's four DR-010 wells now among them; earlier analog ERC reports through `r4` are kept as history) plus
+    `item-4-lvs-analog-r6-scale-expanded.json`. No supply-spec gap is declared any more
+    (until #180 the predriver's isolation wells were labelled but unrouted); see [`verification/README.md`](../verification/README.md#t1-item-11-power-delivery-klt-erc-supply-spec).
   - **Item 10 (repo hygiene)** is cited for both partitions. It cites
     [`verification/signoff/evidence/item-10-repo-hygiene-r37.json`](../verification/signoff/evidence/item-10-repo-hygiene-r37.json),
     produced by `klt signoff --attest 10` from
@@ -262,6 +266,8 @@ klt drc --deck sky130 --pdk-root "$PDK_ROOT" --top bare_pad_frame --format json 
     layout/bare_pad_frame.gds > verification/signoff/evidence/item-3-drc-analog-rN-bare.json
 klt lvs --format json verification/signoff/lvs/item-4-analog-scale-expanded.request.json \
     > verification/signoff/evidence/item-4-lvs-analog-rN-scale-expanded.json
+klt lvs --format json verification/signoff/lvs/item-4-predriver.request.json \
+    > verification/signoff/evidence/item-4-lvs-predriver.json
 klt erc --top sky130_lvds_tx_driver_pad --format json \
     layout/sky130_lvds_tx_driver_pad.gds verification/signoff/erc/analog.supply-spec.json \
     > verification/signoff/evidence/item-11-erc-analog-rN.json

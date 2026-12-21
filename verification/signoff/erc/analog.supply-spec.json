@@ -436,6 +436,218 @@
       ]
     },
     {
+      "name": "nwell_PWE",
+      "_comment": "DR-010 floating well PWE, tied to its own labelled rail",
+      "well_layer": "64/20",
+      "tap_layer": "65/44",
+      "connect_to": "li1",
+      "net": "PWE",
+      "tap_is_dedicated": true,
+      "well_requires_boxes": [
+        [
+          523.01,
+          94.61,
+          526.89,
+          98.77
+        ],
+        [
+          530.49,
+          94.61,
+          534.37,
+          98.77
+        ],
+        [
+          537.97,
+          94.61,
+          541.85,
+          98.77
+        ],
+        [
+          545.45,
+          94.61,
+          549.33,
+          98.77
+        ],
+        [
+          567.89,
+          94.61,
+          571.77,
+          98.77
+        ],
+        [
+          612.77,
+          55.17,
+          616.65,
+          78.83
+        ],
+        [
+          627.73,
+          55.17,
+          631.61,
+          78.83
+        ]
+      ]
+    },
+    {
+      "name": "nwell_PWM",
+      "_comment": "DR-010 floating well PWM, tied to its own labelled rail",
+      "well_layer": "64/20",
+      "tap_layer": "65/44",
+      "connect_to": "li1",
+      "net": "PWM",
+      "tap_is_dedicated": true,
+      "well_requires_boxes": [
+        [
+          508.05,
+          94.61,
+          511.93,
+          98.77
+        ],
+        [
+          515.53,
+          94.61,
+          519.41,
+          98.77
+        ],
+        [
+          552.93,
+          94.61,
+          556.81,
+          98.77
+        ],
+        [
+          582.85,
+          55.17,
+          586.73,
+          78.83
+        ],
+        [
+          597.81,
+          55.17,
+          601.69,
+          78.83
+        ],
+        [
+          642.69,
+          55.17,
+          646.57,
+          59.33
+        ],
+        [
+          650.17,
+          55.17,
+          654.05,
+          59.33
+        ]
+      ]
+    },
+    {
+      "name": "nwell_PWN",
+      "_comment": "DR-010 section 6 follow-up floating well PWN, tied to its own labelled rail",
+      "well_layer": "64/20",
+      "tap_layer": "65/44",
+      "connect_to": "li1",
+      "net": "PWN",
+      "tap_is_dedicated": true,
+      "well_requires_boxes": [
+        [
+          508.05,
+          134.05,
+          511.93,
+          138.21
+        ],
+        [
+          515.53,
+          134.05,
+          519.41,
+          138.21
+        ],
+        [
+          552.93,
+          134.05,
+          556.81,
+          138.21
+        ],
+        [
+          582.85,
+          94.61,
+          586.73,
+          118.27
+        ],
+        [
+          597.81,
+          94.61,
+          601.69,
+          118.27
+        ],
+        [
+          642.69,
+          94.61,
+          646.57,
+          98.77
+        ],
+        [
+          650.17,
+          94.61,
+          654.05,
+          98.77
+        ]
+      ]
+    },
+    {
+      "name": "nwell_PWX",
+      "_comment": "DR-010 section 6 follow-up floating well PWX, tied to its own labelled rail",
+      "well_layer": "64/20",
+      "tap_layer": "65/44",
+      "connect_to": "li1",
+      "net": "PWX",
+      "tap_is_dedicated": true,
+      "well_requires_boxes": [
+        [
+          523.01,
+          134.05,
+          526.89,
+          138.21
+        ],
+        [
+          530.49,
+          134.05,
+          534.37,
+          138.21
+        ],
+        [
+          537.97,
+          134.05,
+          541.85,
+          138.21
+        ],
+        [
+          545.45,
+          134.05,
+          549.33,
+          138.21
+        ],
+        [
+          567.89,
+          134.05,
+          571.77,
+          138.21
+        ],
+        [
+          612.77,
+          94.61,
+          616.65,
+          118.27
+        ],
+        [
+          627.73,
+          94.61,
+          631.61,
+          118.27
+        ]
+      ]
+    },
+    {
       "name": "nwell_xsl_e0_WELL",
       "_comment": "DR-008 floating well xsl_e0/WELL, tied to its own labelled rail",
       "well_layer": "64/20",
