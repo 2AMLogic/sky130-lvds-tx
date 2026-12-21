@@ -6,6 +6,14 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
+## Entries
+
+### 2026-12-21
+
+- **PR #299**: feat(layout): label floating wells, tie the pad body to its rails and refresh analog signoff evidence
+- **Issue #77** (closed): layout: label the DR-008 floating WELL net and tie the pad-pair substrate to VSSIO so item 11 analog ERC can declare both
+- **Issue #114** (closed): Document (and file upstream) the two klt/host toolchain frictions worked around in PR #111
+
 ### 2026-12-17
 
 - **PR #297**: Bump Repo Skills 0.26.1 -> 0.29.20
@@ -313,15 +321,4 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 - **PR #8**: ci: add T1 signoff manifest, item 10 attestation and freshness workflow
 - **Issue #5** (closed): Signoff scaffolding: block manifest, committed klt signoff record, and CI (T1 item 10)
-
-### 2026-10-21
-
-- **PR #15**: Bump Repo Skills 0.24.3 -> 0.24.7
-- **PR #14**: build: wire pnpm lint/test/check scripts to RTL lint and smoke bench
-- **Issue #13** (closed): Wire package.json check:ci/check:all/test/lint to the real verification checks (currently vacuous exit-0 stubs)
-
-### 2026-10-20
-
-- **PR #9**: docs(spec): propose LVDS transmitter target spec and decision records
-- **Issue #2** (closed): Draft and ratify the target spec
 
