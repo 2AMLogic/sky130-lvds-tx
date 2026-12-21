@@ -10,6 +10,8 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ### 2026-12-21
 
+- **PR #305**: docs: align README status with the signoff and STA records
+- **Issue #304** (closed): README.md: T1 met count (13 of 22) and ss_n40C_1v60 slack (+0.093 ns) are behind the signoff and STA records
 - **PR #303**: docs: refresh the roadmap to 2026-12-21
 - **PR #301**: feat(layout): route the predriver and tie its DR-010 floating wells
 - **Issue #180** (closed): Implement the predriver isolation wells in layout and refresh analog signoff evidence
