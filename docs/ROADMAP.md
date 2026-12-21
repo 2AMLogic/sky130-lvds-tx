@@ -50,14 +50,34 @@ What the table does not show:
   It fails only at the five `ss` libraries at 1.28–1.44 V, below the 1.62 V
   supply floor, worst -4.055 ns at `ss_n40C_1v28`. Three output ports carry no
   output-delay constraint (`flow/serializer/STA.md`).
-- **Driver DC: 51 of 75 G75 conditions pass every row on `main`.** E1 misses
-  15 conditions and E2 and the D2 regulation band 13 each
-  (`sim/driver-dc/RECORD.md`, 2026-11-30 addendum). No Electrical row closes:
-  E1–E4 are statistical and no Monte Carlo is committed.
-- **Driver transient: the schematic misses at both rates.** Over G75 at
-  1 Gb/s and at 400 Mb/s, E5 (edges) passes 0/75 conditions, the E4 dynamic
-  common mode 0/75, and the E9 eye 73/75; the W1 analog subtotal is inside its
-  limits (`sim/driver-tran/RECORD.md`).
+- **Driver DC: the latest committed measurement passes every row at 51 of 75
+  G75 conditions, on the driver netlist before the one now on `main`.** It is
+  the #193 pad-loaded grid, run on the `XMPW`-bulk revision of
+  `design/driver/driver.spice` (SHA-256 `a8972a3e2c18…`, PR #187 at
+  `272f5ab`). E1 misses 15 conditions and E2 and the D2 regulation band 13
+  each (`sim/driver-dc/RECORD.md`, 2026-11-30 addendum). `main` has since
+  moved to `74661ac9a742…`: #202 rescaled six `drv_slice` diffusion
+  annotations with no W, L or topology change, and the DC grid has not been
+  re-run on it (`sim/driver-characterization/RECORD.md`, "Working-tree design
+  revisions vs recorded artifacts"). No Electrical row closes: E1–E4 are
+  statistical and no Monte Carlo is committed.
+- **Driver transient: every committed run misses, and none covers the netlist
+  now on `main`.** G75 conditions passing each row, counted from the committed
+  summaries (`sim/driver-tran/RECORD.md`):
+
+  | Run | `design/lvds_tx_analog.spice` measured | E5 edges | E9 eye | E4 dynamic |
+  |---|---|---:|---:|---:|
+  | r2, 1 Gb/s | `b90b61fd221b…` at `e27999f`, before the `DR-010` isolation gates | 0/75 | 73/75 | 0/75 |
+  | r2, 400 Mb/s | the same netlist | 0/75 | 73/75 | 0/75 |
+  | r3, 1 Gb/s, 360 ps sampling phase | `1885eec57623…` at `45ebd2d`, with the isolation gates (#179) | 17/75 | 72/75 | 0/75 |
+
+  The isolation gates lift E5 from 0/75 to 17/75 and cost eye height: the
+  `ss`, −40 °C, VCCD 1.62 V, VDDIO 2.97 V condition passed before isolation
+  (168.66 mV) and misses the 150 mV floor after it, at 88.96 mV even with the
+  sampling phase re-centred to 409 ps. The 400 Mb/s fallback has only the
+  pre-isolation run. All three runs predate the #166 sizing, and `main` has
+  since moved to `4acd14d64231…`. The W1 analog subtotal is inside its limits
+  in every run.
 - **Unpowered pad: P4 still fails; P4a and P4b pass wherever the bench
   converges.** After the `DR-010` isolation and the #178 gate-tracking changes,
   Sweep A's graded miss is 31.09 µA per pad at `fs`/125 °C against 20 µA, and
@@ -132,11 +152,16 @@ All four pull requests are held; see "Blocked and waiting".
   numbers in E3, E4 and E7 to be checked against the licensed standard's text
   at ratification, and whether S3's "every Liberty corner" covers libraries
   below the supply floor is left to ratification (`flow/serializer/STA.md`).
-- **PR #183** (for #177): `loom:blocked` on the operator decision recorded in
-  its description.
-- **PR #186** (for #166): conflicting with `main` and parked behind #183, the
-  merge-order blocker; it returns once #183 merges or the operator rules on
-  the order. #185 waits on it.
+- **PR #183** (for #177): `loom:blocked` on fleet access,
+  `2AMLogic/2am#9353` (open). Its final Sweep A and Sweep B reports were run
+  locally and still owe their fleet receipts: both 2026-12-07 submissions
+  were refused before a job was created, because the `batch-runner-submit`
+  profile was unavailable. The operator decision recorded in its description
+  was ruled on 2026-12-06 (scrub the host identifiers before merge) and the
+  scrub was pushed at `9d377d3`. The branch also conflicts with `main`.
+- **PR #186** (for #166): conflicting with `main` and parked behind #183. It
+  is built on #183's branch and asks for #183 to merge first, so it returns
+  once #183 merges or the operator rules on the order. #185 waits on it.
 - **PRs #234 and #279** (for #211, #277): ratification holds, because they
   change text the spec README indexes; only a human merge releases them
   (hold digest #94). The operator ruled on 2026-12-19 to keep #279 parked on
@@ -146,7 +171,11 @@ All four pull requests are held; see "Blocked and waiting".
   batch runner image is re-baked (`2AMLogic/2am#9238`, per
   `flow/serializer/SDF.md`). #169 waits on #181.
 - **#157 and #174** are held trackers whose scope has largely landed (#77,
-  #167, #176, #178, #180); each needs re-curation or closing.
+  #167, #176, #178, #179, #180); each needs re-curation or closing. Four of
+  the five blockers #174 cites are closed, among them the powered-eye
+  measurement of the isolation gates (#179, the r3 run above) and the
+  predriver layout (#180). The one still open is #177, the pad-current work
+  under "Now".
 
 ## Not planned
 
@@ -158,17 +187,23 @@ All four pull requests are held; see "Blocked and waiting".
 
 ## Open direction questions
 
-1. The transient bench records E5 passing 0/75 and the E4 dynamic common mode
-   0/75 at both 1 Gb/s and the 400 Mb/s fallback, and no open issue owns
-   closing them. Is the next step a driver and predriver design iteration at
-   1 Gb/s, and should it be filed now or wait for #166 and #177 to merge?
+1. The latest committed transient run (r3: the isolation netlist at `45ebd2d`,
+   1 Gb/s) records E5 passing 17/75, the E9 eye 72/75 and the E4 dynamic
+   common mode 0/75. The 400 Mb/s fallback has only the pre-isolation r2 run
+   at `e27999f`: E5 0/75, E9 73/75, E4 0/75. Neither run covers the netlist
+   now on `main`, and no open issue owns closing these rows. Is the next step
+   a driver and predriver design iteration at 1 Gb/s, and should it be filed
+   now or wait for #166 and #177 to merge?
 2. Should the spec be ratified as it stands, with the recorded misses kept as
    findings, or only after the driver closes its DC rows? Items 5 to 8 cannot
    grade either way until it is.
 3. At ratification, does row S3 cover the `ss` Liberty libraries at
    1.28–1.44 V, below the 1.62 V supply floor?
-4. In what order should #183 and #186 merge, given that #186 is parked behind
-   #183 and #183 is itself held?
+4. The merge order of #183 and #186 is documented: #186 is built on #183's
+   branch and asks for #183 to merge first. What is outstanding is #183's own
+   work, the fleet receipts for its final Sweep A and Sweep B, which wait on
+   `2AMLogic/2am#9353`. Does #186 keep waiting behind #183 until those land,
+   or does the operator rule on a different order?
 5. Should #157 and #174 be closed as superseded, or re-curated to their
-   residual scope (for #174: the powered-mode cost of the isolation gates and
-   the layout follow-up)?
+   residual scope? For #174 the powered-eye measurement (#179) and the
+   predriver layout (#180) are complete, and its one open dependency is #177.
