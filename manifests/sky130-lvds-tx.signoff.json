@@ -300,11 +300,11 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "verification/signoff/evidence/item-2-layout-analog-r7.json",
+        "file": "verification/signoff/evidence/item-2-layout-analog-r8.json",
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:eccbf4b393298d57a35ff7c6fab0819bd59b3c11f0b8d928c1a9d0b4d8b5b010",
+        "content_hash": "sha256:67fd2a4f7be4c51bf197a75e31c71764e4149e5ccd0c225ab03604bf64230bd7",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -313,7 +313,7 @@
             "path": "layout/sky130_lvds_tx_driver_pad.gds",
             "scope": "repo"
           },
-          "content_hash": "sha256:eccbf4b393298d57a35ff7c6fab0819bd59b3c11f0b8d928c1a9d0b4d8b5b010",
+          "content_hash": "sha256:67fd2a4f7be4c51bf197a75e31c71764e4149e5ccd0c225ab03604bf64230bd7",
           "input_verified": true,
           "summary": "T1 item 2 (Layout): 3/3 attestation checks passed (klt signoff --attest)",
           "source": "layout/sky130_lvds_tx_driver_pad.gds",
@@ -325,7 +325,7 @@
           },
           "regeneration": {
             "generator": "sh verification/signoff/check-driver-pad-gds.sh (layout/gen_driver_pad.py under .venv: klt 0.9.1, klayout 0.28.17.post1, CPython 3.12.3)",
-            "regenerated_hash": "sha256:eccbf4b393298d57a35ff7c6fab0819bd59b3c11f0b8d928c1a9d0b4d8b5b010",
+            "regenerated_hash": "sha256:67fd2a4f7be4c51bf197a75e31c71764e4149e5ccd0c225ab03604bf64230bd7",
             "executed_by_klt": false
           }
         }
@@ -386,11 +386,11 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "verification/signoff/evidence/item-3-drc-analog-r6.json",
+        "file": "verification/signoff/evidence/item-3-drc-analog-r7.json",
         "command": null,
         "kind": "drc",
         "check_status": "violations",
-        "content_hash": "sha256:eccbf4b393298d57a35ff7c6fab0819bd59b3c11f0b8d928c1a9d0b4d8b5b010",
+        "content_hash": "sha256:67fd2a4f7be4c51bf197a75e31c71764e4149e5ccd0c225ab03604bf64230bd7",
         "input_verified": true,
         "exit_status": 0,
         "coverage": {
@@ -617,14 +617,46 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "verification/signoff/evidence/item-4-lvs-analog-r5-scale-expanded.json",
+        "file": "verification/signoff/evidence/item-4-lvs-analog-r6-scale-expanded.json",
         "command": null,
         "kind": "lvs",
         "check_status": "match",
-        "content_hash": "sha256:eccbf4b393298d57a35ff7c6fab0819bd59b3c11f0b8d928c1a9d0b4d8b5b010",
+        "content_hash": "sha256:67fd2a4f7be4c51bf197a75e31c71764e4149e5ccd0c225ab03604bf64230bd7",
         "input_verified": true,
         "exit_status": 0
-      }
+      },
+      "citations_graded": [
+        {
+          "citation": "verification/signoff/evidence/item-4-lvs-analog-r6-scale-expanded.json",
+          "status": "met",
+          "reason": null
+        },
+        {
+          "citation": "verification/signoff/evidence/item-4-lvs-predriver.json",
+          "status": "met",
+          "reason": null
+        }
+      ],
+      "citations": [
+        {
+          "file": "verification/signoff/evidence/item-4-lvs-analog-r6-scale-expanded.json",
+          "command": null,
+          "kind": "lvs",
+          "check_status": "match",
+          "content_hash": "sha256:67fd2a4f7be4c51bf197a75e31c71764e4149e5ccd0c225ab03604bf64230bd7",
+          "input_verified": true,
+          "exit_status": 0
+        },
+        {
+          "file": "verification/signoff/evidence/item-4-lvs-predriver.json",
+          "command": null,
+          "kind": "lvs",
+          "check_status": "match",
+          "content_hash": "sha256:67fd2a4f7be4c51bf197a75e31c71764e4149e5ccd0c225ab03604bf64230bd7",
+          "input_verified": true,
+          "exit_status": 0
+        }
+      ]
     },
     {
       "tier": "T1",
@@ -944,29 +976,29 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "verification/signoff/evidence/item-11-erc-analog-r4.json",
+        "file": "verification/signoff/evidence/item-11-erc-analog-r5.json",
         "command": null,
         "kind": "erc",
         "check_status": "violations",
-        "content_hash": "sha256:eccbf4b393298d57a35ff7c6fab0819bd59b3c11f0b8d928c1a9d0b4d8b5b010",
+        "content_hash": "sha256:67fd2a4f7be4c51bf197a75e31c71764e4149e5ccd0c225ab03604bf64230bd7",
         "input_verified": true,
         "exit_status": 0,
         "parts": [
           {
-            "file": "verification/signoff/evidence/item-11-erc-analog-r4.json",
+            "file": "verification/signoff/evidence/item-11-erc-analog-r5.json",
             "command": null,
             "kind": "erc",
             "check_status": "violations",
-            "content_hash": "sha256:eccbf4b393298d57a35ff7c6fab0819bd59b3c11f0b8d928c1a9d0b4d8b5b010",
+            "content_hash": "sha256:67fd2a4f7be4c51bf197a75e31c71764e4149e5ccd0c225ab03604bf64230bd7",
             "input_verified": true,
             "exit_status": 0
           },
           {
-            "file": "verification/signoff/evidence/item-4-lvs-analog-r5-scale-expanded.json",
+            "file": "verification/signoff/evidence/item-4-lvs-analog-r6-scale-expanded.json",
             "command": null,
             "kind": "lvs",
             "check_status": "match",
-            "content_hash": "sha256:eccbf4b393298d57a35ff7c6fab0819bd59b3c11f0b8d928c1a9d0b4d8b5b010",
+            "content_hash": "sha256:67fd2a4f7be4c51bf197a75e31c71764e4149e5ccd0c225ab03604bf64230bd7",
             "input_verified": true,
             "exit_status": 0
           }
@@ -984,6 +1016,10 @@
           "power_connectivity_status": "unchecked",
           "ties_checked_by_assertion": [],
           "ties_checked_by_well_assertion": [
+            "erc.missing_tie:[\"nwell_PWE\"]",
+            "erc.missing_tie:[\"nwell_PWM\"]",
+            "erc.missing_tie:[\"nwell_PWN\"]",
+            "erc.missing_tie:[\"nwell_PWX\"]",
             "erc.missing_tie:[\"nwell_vccd\"]",
             "erc.missing_tie:[\"nwell_vddio\"]",
             "erc.missing_tie:[\"nwell_xsl_e0_WELL\"]",
