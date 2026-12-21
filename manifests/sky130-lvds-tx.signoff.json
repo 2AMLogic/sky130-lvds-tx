@@ -300,11 +300,11 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "verification/signoff/evidence/item-2-layout-analog-r5.json",
+        "file": "verification/signoff/evidence/item-2-layout-analog-r6.json",
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:32ef46268d7243f6284fd466c884820dfd317f416826d5304189050fc67f7e45",
+        "content_hash": "sha256:7f0bd0b03d18f08fa3fe420b786cf44246eeb66f02df60876e1c41508762ca6d",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -313,7 +313,7 @@
             "path": "layout/sky130_lvds_tx_driver_pad.gds",
             "scope": "repo"
           },
-          "content_hash": "sha256:32ef46268d7243f6284fd466c884820dfd317f416826d5304189050fc67f7e45",
+          "content_hash": "sha256:7f0bd0b03d18f08fa3fe420b786cf44246eeb66f02df60876e1c41508762ca6d",
           "input_verified": true,
           "summary": "T1 item 2 (Layout): 3/3 attestation checks passed (klt signoff --attest)",
           "source": "layout/sky130_lvds_tx_driver_pad.gds",
@@ -325,7 +325,7 @@
           },
           "regeneration": {
             "generator": "sh verification/signoff/check-driver-pad-gds.sh (layout/gen_driver_pad.py under .venv: klt 0.9.1, klayout 0.28.17.post1, CPython 3.12.3)",
-            "regenerated_hash": "sha256:32ef46268d7243f6284fd466c884820dfd317f416826d5304189050fc67f7e45",
+            "regenerated_hash": "sha256:7f0bd0b03d18f08fa3fe420b786cf44246eeb66f02df60876e1c41508762ca6d",
             "executed_by_klt": false
           }
         }
@@ -386,11 +386,11 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "verification/signoff/evidence/item-3-drc-analog-r4.json",
+        "file": "verification/signoff/evidence/item-3-drc-analog-r5.json",
         "command": null,
         "kind": "drc",
         "check_status": "violations",
-        "content_hash": "sha256:32ef46268d7243f6284fd466c884820dfd317f416826d5304189050fc67f7e45",
+        "content_hash": "sha256:7f0bd0b03d18f08fa3fe420b786cf44246eeb66f02df60876e1c41508762ca6d",
         "input_verified": true,
         "exit_status": 0,
         "coverage": {
@@ -617,11 +617,11 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "verification/signoff/evidence/item-4-lvs-analog-r3-scale-expanded.json",
+        "file": "verification/signoff/evidence/item-4-lvs-analog-r4-scale-expanded.json",
         "command": null,
         "kind": "lvs",
         "check_status": "match",
-        "content_hash": "sha256:32ef46268d7243f6284fd466c884820dfd317f416826d5304189050fc67f7e45",
+        "content_hash": "sha256:7f0bd0b03d18f08fa3fe420b786cf44246eeb66f02df60876e1c41508762ca6d",
         "input_verified": true,
         "exit_status": 0
       }
@@ -944,29 +944,29 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "verification/signoff/evidence/item-11-erc-analog-r2.json",
+        "file": "verification/signoff/evidence/item-11-erc-analog-r3.json",
         "command": null,
         "kind": "erc",
         "check_status": "violations",
-        "content_hash": "sha256:32ef46268d7243f6284fd466c884820dfd317f416826d5304189050fc67f7e45",
+        "content_hash": "sha256:7f0bd0b03d18f08fa3fe420b786cf44246eeb66f02df60876e1c41508762ca6d",
         "input_verified": true,
         "exit_status": 0,
         "parts": [
           {
-            "file": "verification/signoff/evidence/item-11-erc-analog-r2.json",
+            "file": "verification/signoff/evidence/item-11-erc-analog-r3.json",
             "command": null,
             "kind": "erc",
             "check_status": "violations",
-            "content_hash": "sha256:32ef46268d7243f6284fd466c884820dfd317f416826d5304189050fc67f7e45",
+            "content_hash": "sha256:7f0bd0b03d18f08fa3fe420b786cf44246eeb66f02df60876e1c41508762ca6d",
             "input_verified": true,
             "exit_status": 0
           },
           {
-            "file": "verification/signoff/evidence/item-4-lvs-analog-r3-scale-expanded.json",
+            "file": "verification/signoff/evidence/item-4-lvs-analog-r4-scale-expanded.json",
             "command": null,
             "kind": "lvs",
             "check_status": "match",
-            "content_hash": "sha256:32ef46268d7243f6284fd466c884820dfd317f416826d5304189050fc67f7e45",
+            "content_hash": "sha256:7f0bd0b03d18f08fa3fe420b786cf44246eeb66f02df60876e1c41508762ca6d",
             "input_verified": true,
             "exit_status": 0
           }
@@ -986,7 +986,16 @@
           "ties_checked_by_well_assertion": [
             "erc.missing_tie:[\"nwell_vccd\"]",
             "erc.missing_tie:[\"nwell_vddio\"]",
-            "erc.missing_tie:[\"p_substrate_blocks\"]"
+            "erc.missing_tie:[\"nwell_xsl_e0_WELL\"]",
+            "erc.missing_tie:[\"nwell_xsl_e0_XMPW\"]",
+            "erc.missing_tie:[\"nwell_xsl_e1a_WELL\"]",
+            "erc.missing_tie:[\"nwell_xsl_e1a_XMPW\"]",
+            "erc.missing_tie:[\"nwell_xsl_e1b_WELL\"]",
+            "erc.missing_tie:[\"nwell_xsl_e1b_XMPW\"]",
+            "erc.missing_tie:[\"nwell_xsl_main_WELL\"]",
+            "erc.missing_tie:[\"nwell_xsl_main_XMPW\"]",
+            "erc.missing_tie:[\"pad_dnw_ring_vddio\"]",
+            "erc.missing_tie:[\"substrate_vssio\"]"
           ],
           "supply_unlabelled_islands": {}
         }

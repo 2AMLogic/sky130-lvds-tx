@@ -117,8 +117,8 @@ block; print it with:
         print(os.path.basename(f), p["klt_version"], p["deck"]["content_hash"], p["deck"]["released"], (p.get("pdk") or {}).get("name"))
     EOF
 
-The manifest cites `item-3-drc-analog-r4.json` and `item-3-drc-digital-r3.json`;
-the base-revision reports are kept append-only. `item-3-drc-analog-r2.json`
+The manifest cites `item-3-drc-analog-r5.json` and `item-3-drc-digital-r3.json`;
+the earlier reports are kept append-only. `item-3-drc-analog-r2.json`
 records `gf180mcuA` (uncited by the manifest, not investigated).
 
     export PDK_ROOT=~/.ciel PDK=sky130A
@@ -136,7 +136,7 @@ full-deck runs must not subset rules, and the pinned `klt 0.9.1` needs a satisfi
 `klayout>=0.30` floor for `drc` — the repo runs them under `.venv-pnr`):
 
     klt drc --deck sky130 --pdk-root "$PDK_ROOT" --top sky130_lvds_tx_driver_pad --format json \
-        layout/sky130_lvds_tx_driver_pad.gds > verification/signoff/evidence/item-3-drc-analog-r4.json
+        layout/sky130_lvds_tx_driver_pad.gds > verification/signoff/evidence/item-3-drc-analog-r5.json
     klt drc --deck sky130 --pdk-root "$PDK_ROOT" --top bare_pad_frame --format json \
         layout/bare_pad_frame.gds > verification/signoff/evidence/item-3-drc-analog-r4-bare.json
 
@@ -175,10 +175,12 @@ full-deck runs must not subset rules, and the pinned `klt 0.9.1` needs a satisfi
 classification of what the findings are (issue #44) and the exception's full
 record are in
 [`layout/README.md`](../layout/README.md#foundry-cell-drc-exception-applied-issue-165).
-The earlier reports `item-3-drc-analog.json`, `-r2.json` and `-r3.json` are kept
-(append-only); the manifest now cites `item-3-drc-analog-r4.json`, the full-deck
-re-run with klt 0.9.1 on the met5-completed GDS
-(`sha256:32ef4626…f7e45`, the committed file). The upstream gap that no `klt`
+The earlier reports `item-3-drc-analog.json`, `-r2.json`, `-r3.json` and `-r4.json`
+are kept (append-only); the manifest now cites `item-3-drc-analog-r5.json`, the
+full-deck re-run with klt 0.9.1 on the GDS issue #77 regenerated with the
+floating-well labels and pad-body ties
+(`sha256:7f0bd0b0…ca6d`, the committed file; same 458, same five rules, every
+`source_cell` still the stock frame). The upstream gap that no `klt`
 subcommand prints a cell's geometry digest is filed as
 2AMLogic/klayout-tools#6946.
 
@@ -209,7 +211,7 @@ by this LVS. Reports are append-only; earlier ones are kept.
 
 | Partition | `status` | `power_connectivity.status` | Why |
 |---|---|---|---|
-| Analog (`sky130_lvds_tx_driver` vs `design/driver/driver.spice`) | `mismatch` unmodified netlist; `match` scale-expanded (cited) | `unchecked` (not applicable to `subckt-call`) | `item-4-lvs-analog.json` (placement-only layout): 309 devices and 500 nets extracted against 11 and 29, 0 matched. Re-run as `item-4-lvs-analog-r2.json` after routing (#48), with `flatten_*`, `combine_devices` and `compare_mos_flavour`: 89/89 devices, 50/50 nets, 81 and 37 matched; the 8 unmatched are the `SCALE=11` slice, whose `m={SCALE}` the converter does not evaluate (klayout-tools#4406). With the scale substituted into a derived netlist (`item-4-lvs-analog-r2-scale-expanded.json`) the same layout is `match` (89/89, 50/50, 18/18 pins). Issue #165 re-ran it on the met5-completed GDS as `item-4-lvs-analog-r3-scale-expanded.json` (klt `0.9.1` under `.venv-pnr`), same `match`, now hash-bound to the committed GDS (`input_verified: true`); the manifest cites the `r3` report. |
+| Analog (`sky130_lvds_tx_driver` vs `design/driver/driver.spice`) | `mismatch` unmodified netlist; `match` scale-expanded (cited) | `unchecked` (not applicable to `subckt-call`) | `item-4-lvs-analog.json` (placement-only layout): 309 devices and 500 nets extracted against 11 and 29, 0 matched. Re-run as `item-4-lvs-analog-r2.json` after routing (#48), with `flatten_*`, `combine_devices` and `compare_mos_flavour`: 89/89 devices, 50/50 nets, 81 and 37 matched; the 8 unmatched are the `SCALE=11` slice, whose `m={SCALE}` the converter does not evaluate (klayout-tools#4406). With the scale substituted into a derived netlist (`item-4-lvs-analog-r2-scale-expanded.json`) the same layout is `match` (89/89, 50/50, 18/18 pins). Issue #165 re-ran it on the met5-completed GDS as `item-4-lvs-analog-r3-scale-expanded.json` (klt `0.9.1` under `.venv-pnr`), same `match`, hash-bound to that GDS (`input_verified: true`). Issue #77 re-ran it on the regenerated GDS against the scale-expanded current `driver.spice` as `item-4-lvs-analog-r4-scale-expanded.json`: `match`, 137/137 devices, 58/58 nets, 26 layout pin labels against 18 reference pins (the extra eight name the driver's floating-well rails; `strict_top_level_pin_count` is false), `body_verification: verified`; the manifest cites the `r4` report. |
 | Digital (`serializer_routed.gds` vs `serializer_routed.v`, `gate-level-verilog`) | `match` | `match` | `item-4-lvs-digital-r4.json` (re-run on the issue-#119 re-closure GDS against the same P&R run's routed verilog, klt `0.9.1` under `.venv-pnr`, schema 3): signal compare matches, `power_connectivity.status: "match"`, no error findings, `reference.form: "gate-level-verilog"`. The `VNB`/`VPB` well-layer LEF pins (274 instances each) are **excluded and disclosed** by the tool, not verified: substrate continuity is not modelled in abstract-cell extraction. The `r3` report (the issue-#98 netlist, 275 instances), the first report `item-4-lvs-digital.json` (`mismatch`, `VNB` finding) and the `r2` report (the #4363-fix re-run, 248 instances) are kept as append-only evidence. |
 
 **Digital `VNB` finding: diagnosed (#49), tool gap, not a flow defect.** Record:
@@ -226,8 +228,10 @@ stays `true`. #4363 has since landed (klayout-tools PR #4366, `6f28dd6`; no PyPI
 Warnings only, digital: `topology` x3 (empty `nfet`/`pfet`/`pnp` classes, not real),
 `topology.power_only_pruned`, `topology.reference_port_alias_joined` x3
 (`word_clk`, `dout[0]`, `dout[1]`), `topology.top_level_pins_anchored`.
-Analog: `device.body_unverified` (122 NMOS, 185 PMOS: no named tap nets),
-`device.geometry_not_compared` and `device.placeholder_value` (`res_high_po`).
+Analog, r4: `device.body_unverified` is gone (the floating-well rail labels name
+the PMOS bodies); `device.geometry_not_compared` and `device.placeholder_value`
+(`res_high_po`) remain, with three `topology` pairing notes and
+`topology.flattened`.
 
 The deck does distinguish `g5v0d10v5` from `01v8` (`compare_mos_flavour`: a
 swapped reference card gives `device.class`). Pad/ESD devices (the clamp, `D1`,
@@ -279,28 +283,35 @@ which prints nothing while the inventory is complete.
 
 ## T1 item 11: power delivery (`klt erc` supply spec)
 
-Specs: `verification/signoff/erc/{analog,digital}.supply-spec.json`. Reports: `verification/signoff/evidence/item-11-erc-{analog,digital}*.json` (the analog `r2` report is the issue-#165 re-run on the met5-completed GDS with klt `0.9.1` under `.venv-pnr` — same verdict, same ten `erc.floating_gate` findings, hash-bound to the committed GDS; the first analog report and the earlier digital one were produced with `klayout-tools==0.8.0`, where `klt erc --check` passes; the digital `r2` report is the re-run on the issue-#98 netlist with klt `0.9.2.dev1029+g76f47afa48f1`; the cited digital `r3` report is the issue-#119 re-run on the re-closure GDS with klt `0.9.1` under `.venv-pnr`, same verdict and the same 7.3 % uncovered tap fraction).
+Specs: `verification/signoff/erc/{analog,digital}.supply-spec.json`. Reports: `verification/signoff/evidence/item-11-erc-{analog,digital}*.json` (the analog `r3` report is the issue-#77 run on the regenerated GDS: same verdict, the same ten `erc.floating_gate`, no `erc.missing_tie`; the analog `r2` report is the issue-#165 re-run on the met5-completed GDS with klt `0.9.1` under `.venv-pnr` — same verdict, same ten `erc.floating_gate` findings, hash-bound to the committed GDS; the first analog report and the earlier digital one were produced with `klayout-tools==0.8.0`, where `klt erc --check` passes; the digital `r2` report is the re-run on the issue-#98 netlist with klt `0.9.2.dev1029+g76f47afa48f1`; the cited digital `r3` report is the issue-#119 re-run on the re-closure GDS with klt `0.9.1` under `.venv-pnr`, same verdict and the same 7.3 % uncovered tap fraction).
 
 - **Digital: met.** Serializer `VCCD` and `VSS` each resolve to one island, zero findings, `erc_coverage.skipped` empty.
   Ties: `nwell_tap` (drawn n-well, dedicated tap layer) and `p_substrate_tap` (native substrate, four asserted
   `well_boxes` strips, so it is named in `checked_by_well_assertion`; 7.3 % of drawn tap area falls outside the boxes).
   Negative control: moving that tie's `tap_boxes` away gives `erc.missing_tie` per strip. LVS `power_connectivity` is `match`; P&R `pdn: true`.
-- **Analog: graded `met` by `klt signoff` (0.8.0), with two declared gaps below.** After #74 strapped the supplies, the top
-  `sky130_lvds_tx_driver_pad` has one island each for `VCCD`, `VDDIO` and `VSSIO` (no `erc.unconnected_net`, no
-  `erc.supply_short`), `erc_coverage.skipped` is empty. Ties: `nwell_vccd` (1.8 V PMOS bodies: predriver, `ddr_mux`,
-  `drv_sel_XMP_sb`) and `nwell_vddio` (thick-oxide PMOS bodies on VDDIO), each separated from the other by `well_requires_boxes`
-  built from the drawn well shapes of the leaf cells that own them (74 and 38 boxes; `hvi` cannot separate them, because the DR-008
-  floating wells are thick and thin both). Because they are boxes, both are named in `checked_by_well_assertion`. `p_substrate_blocks`
-  asserts the native substrate right of the pad pair (x >= 150 um). Negative control: re-pointing `nwell_vddio` at `VCCD` gives 19
-  `erc.missing_tie`. The class selection is boxes, not `well_requires_cells`, because the pinned 0.8.0 does not accept the latter.
-  - **Gap 1, DR-008 floating well not declared.** The pad-facing PMOS well net `WELL` carries no label in the GDS (only
-    port nets are labelled), so a tie to it cannot be matched and is omitted rather than declared against a name that is not in the
-    layout. Those wells (`XMSPA/B`, `XMWVA/B`, `XMWPA/B`, `XMGTA/B`) are in no tie, so their taps are not graded. The grader says
-    `met` anyway.
-  - **Gap 2, pad-pair substrate not tied.** Declaring the substrate over the whole die (`well_complement_of: 64/20`) gives two
-    `erc.missing_tie` (the two pad cells' upper body, y 50-180 um): only one p-tap lies outside the n-wells in that area and a local connectivity probe found no net on it. That
-    substrate is not claimed by `p_substrate_blocks`.
-- The 78 `erc.floating_gate` findings in the analog report belong to the unrouted blocks and are not this item's subject.
+- **Analog: met, one declared gap below (issue #77).** `item-11-erc-analog-r3.json` (klt `0.9.1` under `.venv-pnr`, on the
+  regenerated GDS `sha256:7f0bd0b0…ca6d`): the top `sky130_lvds_tx_driver_pad` has one island each for `VCCD`, `VDDIO` and `VSSIO`
+  (no `erc.unconnected_net`, no `erc.supply_short`), `erc_coverage.skipped` is empty, and no tie reports `erc.missing_tie`. The spec
+  is derived from the generator (`layout/README.md`, "Floating wells and pad-body ties"), and its 13 ties partition the n-well layer:
+  `nwell_vccd` (1.8 V PMOS bodies: predriver, `ddr_mux`, `drv_sel_XMP_sb`; 37 boxes) and `nwell_vddio` (thick-oxide PMOS bodies on
+  VDDIO; 15 boxes); one tie per DR-008 floating well, each on its own labelled rail (`xsl_{main,e0,e1a,e1b}/WELL`, 16 boxes each,
+  and `…/XMPW`, 3 each); and the pad body as the stock frame draws it: `pad_dnw_ring_vddio` (the n-well ring around each pad cell's
+  deep n-well, tied to VDDIO), `pad_ptub_vssio` (the p-tub inside the deep n-well, `64/18`, p+ taps only: `tap ∩ psdm`, because the
+  deep n-well's edge also carries the ring's n+ taps) and `substrate_vssio` (the complement of `64/20` and `64/18`, the pad pair
+  included; it replaces `p_substrate_blocks`). The box-selected ties are named in `checked_by_well_assertion`. The class selection
+  is boxes, and the n-well ties use the dedicated tap layer un-narrowed: an implant narrowing (`tap_requires`) there is graded
+  `degenerate_tap_declaration` by klt 0.9.1 on this layout, because every tap in those wells is already n+.
+  The tool gap that the p-tub tie exposes only through a negative control is filed as
+  2AMLogic/klayout-tools#10120.
+  Negative controls: a scratch GDS without the pad-body geometry gives four `erc.missing_tie` (`pad_dnw_ring_vddio` 2,
+  `pad_ptub_vssio` 2); re-pointing a tie at another net gives `nwell_xsl_e0_WELL` 16, `nwell_xsl_main_XMPW` 3,
+  `pad_dnw_ring_vddio` 2, `pad_ptub_vssio` 2, `substrate_vssio` 1.
+  - **Gap, predriver isolation wells not declared.** `PWM`, `PWE`, `PWN` and `PWX` (DR-010) are drawn and labelled since the
+    regeneration, but the predriver routes only `VCCD` and `VSSIO`: their bulk rails are separate stubs, so a tie would report six of
+    seven leaves per net (24 `erc.missing_tie`, measured on a scratch spec). They are left undeclared until #180 routes them; the
+    derive script names them and fails if any other n-well is undeclared.
+- The ten `erc.floating_gate` findings in the analog report are the two ESD clamps' gate fingers (five per pad cell), whose
+  grounded-gate connection is not drawn; they are not this item's subject.
 
 ### Item 11 spec coverage: layers in the stream without a declaration
 
@@ -312,9 +323,9 @@ Layer names are from `sky130A.lyp` in the pinned PDK.
 - **Digital (17):** `64/5` nwell.label, `64/16` nwell.pin, `64/59` pwell.label, `67/16` li1.pin, `68/16` met1.pin, `69/16` met2.pin,
   `72/16` met5.pin, `122/16` pwell.pin, `83/44` text.drawing, `235/4` prBoundary.boundary, `236/0` boundary, `81/4` areaid.standardc,
   `78/44` hvtp.drawing, `93/44` nsdm.drawing, `94/20` psdm.drawing, `95/20` npc.drawing, `65/20` diff.drawing.
-- **Analog (13):** `64/18` dnwell.drawing, `64/20` nwell.drawing, `65/20` diff.drawing, `65/44` tap.drawing, `66/13` poly.res,
-  `70/16` met3.pin, `71/16` met4.pin, `72/16` met5.pin, `75/20` hvi.drawing, `86/20` rpm.drawing, `93/44` nsdm.drawing,
-  `94/20` psdm.drawing, `95/20` npc.drawing.
+- **Analog (9, issue #77; 13 before, when `64/18`, `64/20`, `65/44` and `94/20` were undeclared):** `65/20` diff.drawing,
+  `66/13` poly.res, `70/16` met3.pin, `71/16` met4.pin, `72/16` met5.pin, `75/20` hvi.drawing, `86/20` rpm.drawing,
+  `93/44` nsdm.drawing, `95/20` npc.drawing.
 
 Why these are not supply-carrying, in the digital partition (the one graded met):
 
@@ -330,7 +341,7 @@ Why these are not supply-carrying, in the digital partition (the one graded met)
 No digital layer in the list carries routing, so the digital stackup needs no addition. This is a reading of layer purposes,
 not a measurement: I did not check per layer whether it overlaps rail geometry.
 
-For the analog partition (graded unmet), `64/20`, `65/44` and `64/18` are undeclared because the spec declares no `ties[]`,
-so the well and tap layers are not modelled. That is part of why it is unmet. The remaining analog layers are
-pin, resistor-marker, implant and `hvi` layers with the same purposes as above. `diff.drawing` is treated the same way as in
-the digital partition.
+For the analog partition the well and tap layers are declared since issue #77: `64/18` is `pad_ptub_vssio`'s well layer
+and half of `substrate_vssio`'s complement, `64/20` the n-well ties' well layer, `65/44` every tie's `tap_layer`, and `94/20`
+the p+ narrowing of `pad_ptub_vssio`. What remains is pin, resistor-marker, implant and `hvi` layers with the same purposes
+as above. `diff.drawing` is treated the same way as in the digital partition.
