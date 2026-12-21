@@ -10,7 +10,7 @@ on the analog side and Yosys/OpenROAD on the digital side.
 **Status: design and verification in progress; the spec is drafted but not
 yet ratified.** The serializer RTL is synthesized, placed and routed with
 post-route STA recorded, the analog driver and pad-cell layout is committed and
-LVS-clean on both partitions, and 13 of the 22 T1 checklist items are met.
+LVS-clean on both partitions, and 14 of the 22 T1 checklist items are met.
 `manifests/sky130-lvds-tx.signoff.json` is the graded verdict of record;
 `WORK_PLAN.md` tracks what is open.
 
@@ -74,11 +74,12 @@ across PVT → pad cell DRC-clean → assembled and LVS-clean → post-layout
 eye simulation → shuttle seat → measured silicon. **Current position: spec
 drafted and awaiting ratification; serializer verified by its cocotb bench and
 routed, with post-route STA setup slack ≥ 0 at every corner at or above the
-spec's 1.62 V supply floor (worst `ss_n40C_1v60` +0.093 ns, the nearest
+spec's 1.62 V supply floor (worst `ss_n40C_1v60` +0.035 ns, the nearest
 published library to that floor); spec row S3 is still recorded NOT MET because
 its wording demands every Liberty corner, including the 1.28–1.44 V `ss`
-libraries below that window; driver PVT simulation and analog DRC clean are
-open.**
+libraries below that window; driver PVT simulation is open; analog DRC grades
+`met` only through the disclosed foundry-cell exception of #165 (458 findings
+remain, all inside the unmodified stock pad-frame cell).**
 
 ## Repo layout
 
