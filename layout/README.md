@@ -41,14 +41,15 @@ named.
   finger = card `W` / `nf` (the card `W` is the total, as the `ad`/`as` values and
   `klt lvs` assume); the stage-2 placement used `W` per finger, which doubled every
   `nf = 2` device and quadrupled the `nf = 4` ones.
-- `sky130_lvds_tx_ddr_mux` (18 devices) and `sky130_lvds_tx_predriver` (50
+- `sky130_lvds_tx_ddr_mux` (18 devices) and `sky130_lvds_tx_predriver` (90
   devices): one leaf per device (same `make_leaf` as the driver, with guard ring
   and gate contact), named `ddr_mux_<device>` / `predriver_<device>`, flattened
   from `design/ddr_mux/ddr_mux.spice` and `design/predriver/predriver.spice` (all
-  1.8 V flavour), so the generator cannot drift from the netlists. Only `VCCD`
-  and `VSSIO` are routed (issue #74); signal nets are stubs and rails only.
+  1.8 V flavour except the DR-010 isolation devices), so the generator cannot
+  drift from the netlists. Only `VCCD` and `VSSIO` are routed (issue #74); signal
+  nets are stubs and rails only.
 - `sky130_lvds_tx_driver_pad`: the pair, then the driver, `ddr_mux` and
-  `predriver` beside it (662.2 x 200.9 um in all), plus the supply straps below.
+  `predriver` beside it (662.2 x 256.7 um in all), plus the supply straps below.
 
 Driver area: 148.9 x 183.3 um (about 27,280 um^2) against one 75 x 200 um slot
 (15,000 um^2) or the two-slot pair (30,000 um^2). That is the routed figure: it
@@ -63,6 +64,15 @@ Areas in this and the next paragraph predate issue #74. Now: driver 152.8 x 183.
 (gateway pads widen it), `ddr_mux` 140.2 x 28.7 um, `predriver` 151.2 x 62.9 um (guard
 rings, gate contacts, correct per-finger `W`), 41,547 um^2 together.
 
+Since issue #77 regenerated the GDS from the netlists as they stand on `main`
+(the DR-008 floating-well revisions of the driver and the DR-010 isolation
+devices of the predriver), `check-driver-pad-gds.sh` reports driver 152.8 x 256.7 um
+(39,232 um^2), `ddr_mux` 140.2 x 28.7 um (4,021 um^2), `predriver` 151.2 x 140.5 um
+(21,238 um^2), 64,491 um^2 together, in a 662.2 x 256.7 um top cell. The predriver
+is still placement-only: its 40 DR-010 isolation devices (all thick-oxide) are
+drawn, labelled where they are a floating well, and not routed ("Floating wells
+and pad-body ties").
+
 Stage 3 area (placement only, before #74): `ddr_mux` 63.9 x 4.8 um (about 304 um^2) and `predriver` 148.7 x
 18.8 um (about 2,793 um^2). The three analog blocks together are about 16,655
 um^2 against one 75 x 200 um slot (15,000 um^2), an overflow of roughly 1,655
@@ -76,7 +86,8 @@ report of the placed device area, not a fit verdict. P1/P3 are unchanged.
 `gen_driver_pad.py`, with no hand-drawn geometry:
 
 1. The netlist is flattened (`drv_sel`, `drv_slice SCALE=n`) into 89 leaf devices
-   with flat net names; the top-level `driver` ports become the pins.
+   with flat net names (137 since issue #77 regenerated from the current
+   `driver.spice`); the top-level `driver` ports become the pins.
 2. Each leaf gets, per terminal, a stack at every unit pin (li1, `mcon`, met1,
    `via`, met2), a met2 stub, and one met3 rail: source and bulk rails below the
    cell, drain and gate rails above it. The drain stub runs down instead of up
@@ -105,6 +116,12 @@ Checked on the routed layout (`klt lvs` / `klt drc`, `sky130` deck):
   compared. Warnings remain: `device.body_unverified` (8 PMOS bodies sit on
   internal, unlabeled well nets), `res_high_po` geometry not compared. Both
   reports are in `verification/signoff/evidence/` (`item-4-lvs-analog-r2*.json`).
+  On the issue-#77 GDS the same scale-expanded compare
+  (`item-4-lvs-analog-r5-scale-expanded.json`) is `match` with 137/137 devices,
+  58/58 nets and `body_verification: verified`: the floating-well labels now
+  name those bodies. The 18 reference pins meet 26 layout labels, the extra
+  eight being the driver's floating-well rails (`strict_top_level_pin_count` is
+  false, as before).
 - **Device recognition**: `compare_mos_flavour` separates `g5v0d10v5` from `01v8`;
   swapping one thick-oxide reference card to `nfet_01v8` produces a `device.class`
   mismatch, so the deck does tell them apart. The ESD clamp, the `D1` diode and
@@ -138,10 +155,78 @@ Metal only: nothing touches an n-well, so the DR-008 pad-facing n-well stays
 floating. The straps are not sized for current. `klt drc` on the top cell after
 #74: 484 violations, all in the stock frame (was 486: two stock met5 edge
 slivers now merge into straps); the new geometry adds none. The remaining
-`erc.floating_gate` findings (10) are signal gates left unrouted. Issue #165's
+`erc.floating_gate` findings (10) are the two ESD clamps' gate fingers, five per
+pad cell at y ≈ 19.9 um, whose grounded-gate connection is not drawn (located on
+the issue-#77 GDS). Issue #165's
 free-end met5 completions (next sections) then removed the 26 met5 findings,
 leaving 458 met4; neither DRC nor LVS is claimed clean — the met4 findings are
 a disclosed foundry-cell exception, not a clean verdict.
+
+## Floating wells and pad-body ties (issue #77)
+
+**Regeneration.** Before this change the committed GDS was stale against its
+own generator: `design/driver/driver.spice` had gained the DR-008 floating-well
+revisions (`WELL`, `XMPW`, the well-switch and gate-tracking devices) and
+`design/predriver/predriver.spice` its 40 DR-010 isolation devices, and
+`check-driver-pad-gds.sh` failed with "is stale". The GDS is now regenerated
+from those netlists (the predriver count the check expects is 90), so it
+carries 137 driver leaves and the predriver's isolation devices as the generic
+`make_leaf` flow draws them. That is not a claim about the predriver isolation:
+its wells are placed, not routed (#180).
+
+**Floating-well labels.** Every PMOS bulk net that is neither a block port nor
+a fixed rail (`FLOATING_WELL_NETS`: the driver slices' `WELL` and `XMPW`, the
+predriver's `PWM`, `PWE`, `PWN`, `PWX`) gets a met3 label on its first rail,
+named by its flat net name (`xsl_main/WELL`, `xsl_e0/XMPW`, ...), so no two
+wells of different bias share a name; the generator stops on a PMOS bulk net it
+cannot name. In the driver every net is routed, so each slice's two floating
+wells are one labelled island each, and LVS reports `body_verification:
+verified` (it was `unverified` for 8 PMOS bodies).
+
+**Pad body.** `tie_pad_body` reads the stock frame. The `analog_noesd_pad`
+brings its pad body out on three tap rings, each on two interior met4 pickups
+in the band the foundry labelled for it:
+
+| Ring (frame coordinates, um) | Band | Pickups, x | Tied to |
+|---|---|---|---|
+| p-substrate ring around the deep n-well | `VSSIO` (y 28.16) | 12.1-18.0, 56.4-62.4 | via4 into the `VSSIO` strap |
+| n-well ring of the deep n-well | `VDDA` (y 16.66) | 4.3-10.5, 64.3-70.5 | met4 bar up into the `VDDIO` strap, via4 |
+| p-tub inside the deep n-well | `VSSA` (y 38.46) | 19.5-25.7, 48.7-54.9 | met4 bar down into the `VSSIO` strap, via4 |
+
+The frame has no via4, so none of the three reached a rail. This design has no
+`VDDA`/`VSSA` rail (`DR-002` decision 1: `VCCD`, `VDDIO`, `VSSIO`), so the ring
+takes `VDDIO` and the tub `VSSIO`: the foundry's own assignment, on the rails
+this design has. Each pad uses four met4 bars and twelve via4 in the top cell.
+Each bar follows both x edges of its stock pickup through the junction. The
+stock cell and the DR-008 floating n-wells keep their original geometry. The
+curated deck reports 458 stock-frame findings. The default native deck reports
+the same 235 markers as the base layout, including 20 for `m4.5ab`.
+[Pad-body DRC comparison](../verification/README.md#pad-body-drc-comparison)
+
+**ERC spec.** `verification/signoff/erc/analog.supply-spec.json` is derived, not
+hand-kept:
+
+    GEN_WELL_SIDECAR=/tmp/wells.json .venv/bin/python layout/gen_driver_pad.py
+    .venv/bin/python verification/signoff/erc/derive-analog-ties.py /tmp/wells.json \
+        verification/signoff/erc/analog.supply-spec.json [--check]
+
+The script writes one tie per n-well class and fails unless the classes, with
+the floating wells that are not routed, partition the n-well layer of the GDS.
+`klt erc` on the committed GDS (`item-11-erc-analog-r4.json`): ten
+`erc.floating_gate` (the ESD clamps' gates), no `erc.missing_tie`, one island
+per rail. Negative controls: a scratch copy of the GDS without the pad-body
+geometry reports four `erc.missing_tie` (one ring and one tub per pad cell);
+re-pointing a tie at another net reports `nwell_xsl_e0_WELL` 16,
+`nwell_xsl_main_XMPW` 3, `pad_dnw_ring_vddio` 2, `pad_ptub_vssio` 2,
+`substrate_vssio` 1.
+
+**Not declared.** The predriver's four isolation wells (`PWM`, `PWE`, `PWN`,
+`PWX`, seven leaves each) are labelled but not routed: their bulk rails are
+separate stubs, so a tie for them reports six of seven leaves per net (24
+`erc.missing_tie`, measured on a scratch spec). They stay out of the spec until
+#180 routes them. The whole-die substrate tie cannot grade the substrate ring's
+via4 on its own (the substrate is one region that already carries the blocks'
+taps), so those eight via4 are geometry, not a graded claim.
 
 ## Not drawn yet (deferred)
 
@@ -151,16 +236,19 @@ a disclosed foundry-cell exception, not a clean verdict.
 | `D1` (`diode_pw2nd_11v0`) | the pad seam it attaches to is not drawn (the row above): `D1` sits between `P_CORE` and the `VSSIO` bus, so it cannot be placed before that seam is. **Not** for a missing tool: `klt gen` now has a `diode` generator (`kind=n_psub`, `voltage_class=11v0`, `width_um`/`length_um`; `klayout-tools#4300`, closed) and the sky130 LVS deck now derives a `DiodeDevice` on the `areaid.diode` (81/23) mark (`klayout-tools#3803`, closed). Target geometry when it is drawn: **8.0 × 8.0 µm** (`area=64` µm², `perim=32` µm), derived in `sim/pad-dc/RECORD.md` against `P1`/`P2` (issue #100) |
 | `XMESD` as `nfet_g5v0d10v5` | `esd_device` draws no thick-oxide / ESD marker on sky130, so the clamp is geometry only |
 | Signal routing of `ddr_mux` and `predriver` | only their supplies are routed (issue #74); signal nets are unrouted stubs. They now use the card `W` / `nf` per finger like the driver, so the old double-width drawing is gone |
+| Routing and tie declarations of the predriver's isolation wells (`PWM`, `PWE`, `PWN`, `PWX`) | drawn and labelled since issue #77, but placement-only like the rest of the block's signals: their bulk rails are separate stubs (#180) |
 | Current-sized supply and output wiring | the router uses one wire width |
 
 T1 item 2 (analog) is claimed as **provenance only**: the committed GDS is
 reproducibly generated (`verification/signoff/check-driver-pad-gds.sh`), and
 the envelope cited as `2.analog` in `manifests/sky130-lvds-tx.json` is
-`item-2-layout-analog-r5.json`, produced by `klt signoff --attest 2` under
-the pinned pair (issue #104; r3, r4 and earlier are kept as history). Since
+`item-2-layout-analog-r7.json`, produced by `klt signoff --attest 2` under
+the pinned pair (issue #104; earlier revisions are kept as history). Since
 issue #165 the item 3 DRC, item 4 LVS and item 11 ERC reports cited in the
 manifest are all re-run on and hash-bound to the committed GDS
-(`input_verified: true`). Neither DRC nor LVS is claimed clean: the DRC row
+(`input_verified: true`); issue #77 re-ran them on the regenerated GDS as
+`item-3-drc-analog-r6.json`, `item-4-lvs-analog-r5-scale-expanded.json` and
+`item-11-erc-analog-r4.json`. Neither DRC nor LVS is claimed clean: the DRC row
 is `met` through the disclosed foundry-cell exception below, not a `clean`
 report.
 

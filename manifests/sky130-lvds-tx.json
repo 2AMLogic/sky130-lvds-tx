@@ -23,16 +23,16 @@
       "content_hash": "sha256:b17a43aee8c8ebbe52d5ed1e076f1cf31a90bddf37189dcfed8b8b824a3788fd"
     },
     "2.analog": {
-      "file": "verification/signoff/evidence/item-2-layout-analog-r5.json",
-      "content_hash": "sha256:32ef46268d7243f6284fd466c884820dfd317f416826d5304189050fc67f7e45"
+      "file": "verification/signoff/evidence/item-2-layout-analog-r7.json",
+      "content_hash": "sha256:eccbf4b393298d57a35ff7c6fab0819bd59b3c11f0b8d928c1a9d0b4d8b5b010"
     },
     "2.digital": {
       "file": "verification/signoff/evidence/item-2-layout-digital-r3.json",
       "content_hash": "sha256:f5de09887d17301b9e8fe89fbdf97f84ec97d78ce362900790783e058d158f25"
     },
     "3.analog": {
-      "file": "verification/signoff/evidence/item-3-drc-analog-r4.json",
-      "content_hash": "sha256:32ef46268d7243f6284fd466c884820dfd317f416826d5304189050fc67f7e45",
+      "file": "verification/signoff/evidence/item-3-drc-analog-r6.json",
+      "content_hash": "sha256:eccbf4b393298d57a35ff7c6fab0819bd59b3c11f0b8d928c1a9d0b4d8b5b010",
       "foundry_cell_exceptions": [
         {
           "cell": "sky130_ef_io__simple_pad_and_busses",
@@ -55,8 +55,8 @@
       "content_hash": "sha256:f5de09887d17301b9e8fe89fbdf97f84ec97d78ce362900790783e058d158f25"
     },
     "4.analog": {
-      "file": "verification/signoff/evidence/item-4-lvs-analog-r3-scale-expanded.json",
-      "content_hash": "sha256:32ef46268d7243f6284fd466c884820dfd317f416826d5304189050fc67f7e45"
+      "file": "verification/signoff/evidence/item-4-lvs-analog-r5-scale-expanded.json",
+      "content_hash": "sha256:eccbf4b393298d57a35ff7c6fab0819bd59b3c11f0b8d928c1a9d0b4d8b5b010"
     },
     "4.digital": {
       "file": "verification/signoff/evidence/item-4-lvs-digital-r4.json",
@@ -68,12 +68,12 @@
     },
     "11.analog": [
       {
-        "file": "verification/signoff/evidence/item-11-erc-analog-r2.json",
-        "content_hash": "sha256:32ef46268d7243f6284fd466c884820dfd317f416826d5304189050fc67f7e45"
+        "file": "verification/signoff/evidence/item-11-erc-analog-r4.json",
+        "content_hash": "sha256:eccbf4b393298d57a35ff7c6fab0819bd59b3c11f0b8d928c1a9d0b4d8b5b010"
       },
       {
-        "file": "verification/signoff/evidence/item-4-lvs-analog-r3-scale-expanded.json",
-        "content_hash": "sha256:32ef46268d7243f6284fd466c884820dfd317f416826d5304189050fc67f7e45"
+        "file": "verification/signoff/evidence/item-4-lvs-analog-r5-scale-expanded.json",
+        "content_hash": "sha256:eccbf4b393298d57a35ff7c6fab0819bd59b3c11f0b8d928c1a9d0b4d8b5b010"
       }
     ],
     "11.digital": [

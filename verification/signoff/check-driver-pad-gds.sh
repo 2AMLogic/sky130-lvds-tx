@@ -195,7 +195,7 @@ def netlist_devices(path):
         par = dict(t.split("=", 1) for t in tok if "=" in t)
         out.append((tok[0], int(par.get("m", "1"))))
     return out
-for blk, expect in (("ddr_mux", 18), ("predriver", 50)):
+for blk, expect in (("ddr_mux", 18), ("predriver", 90)):
     devs = netlist_devices("design/%s/%s.spice" % (blk, blk))
     if len(devs) != expect:
         sys.exit("%s.spice has %d devices, check expects %d: update the check" % (blk, len(devs), expect))

@@ -10,11 +10,17 @@ Environment: PDK_ROOT (default ~/.ciel), PDK (default sky130A), KLT (default
 Stages 1-3 (see layout/README.md): the pad-cell frame, the grounded-gate
 ESD clamp, the `driver` (flattened from design/driver/driver.spice, placed and
 routed, issue #48) and the placement-only `ddr_mux` and `predriver` cells
-(design/<block>/<block>.spice).
+(design/<block>/<block>.spice). Each floating well net (FLOATING_WELL_NETS)
+carries a rail label, and the stock pad body's tap rings are tied to this
+design's rails (tie_pad_body).
 The stock sky130_ef_io__analog_noesd_pad is read from the PDK
 (DR-001), never redrawn. Output is byte-reproducible: fixed cell names, no
 timestamps, and every generated cell comes from `klt gen`, which is itself
 deterministic.
+
+With GEN_WELL_SIDECAR set, main() also writes the n-well selector boxes of
+every PMOS leaf (cell, bulk net, absolute box) to that path as JSON, for
+verification/signoff/erc/derive-analog-ties.py.
 """
 import heapq
 import json
@@ -55,6 +61,9 @@ NETLISTS = {"ddr_mux": "design/ddr_mux/ddr_mux.spice",
 SHELF_WIDTH_UM = 150.0
 BLOCK_START_GAP_UM = 20.0  # pair to first block: room for the spines and extensions
 BLOCK_GAP_UM = 20.0        # between blocks: room for the gateway pads
+FLOATING_WELL_NETS = ("WELL", "XMPW", "PWM", "PWE", "PWN", "PWX")
+PAD_BODY_RAILS = {"VDDA": "VDDIO", "VSSA": "VSSIO", "VSSIO": "VSSIO"}
+WELL_SELECTORS = []
 
 def die(msg):
     sys.stderr.write("gen_driver_pad: %s\n" % msg)
@@ -465,6 +474,24 @@ def build_routed(ly, name, path, top, tag, gates, route_nets=None):
         x0, x1, y = nets[p][0]
         i = Router.rail_nodes(x0, x1, y)[0][1]
         cell.shapes(lbl).insert(pya.Text(p, int(round(i * PITCH_UM / ly.dbu)), int(round(y / ly.dbu))))
+    for n in sorted(nets):
+        if n not in top_ports and n.rsplit("/", 1)[-1] in FLOATING_WELL_NETS:
+            x0, x1, y = nets[n][0]
+            i = Router.rail_nodes(x0, x1, y)[0][1]
+            cell.shapes(lbl).insert(pya.Text(n, int(round(i * PITCH_UM / ly.dbu)), int(round(y / ly.dbu))))
+    nw = ly.layer(64, 20)
+    for dev, ox, oy, rails in placed:
+        if dev["kind"] != "p":
+            continue
+        bulk = dev["nets"][3]
+        if bulk not in top_ports and bulk.rsplit("/", 1)[-1] not in FLOATING_WELL_NETS:
+            die("%s: PMOS %s has bulk %s, neither a port nor a FLOATING_WELL_NETS net" % (name, dev["cell"], bulk))
+        for p in pya.Region(LEAVES[dev["cell"]][0].begin_shapes_rec(nw)).merged().each():
+            b = p.bbox()
+            WELL_SELECTORS.append({"block": name, "cell": dev["cell"], "net": bulk,
+                                   "routed": route_nets is None or bulk in route_nets,
+                                   "box": [round(ox + b.left * ly.dbu, 3), round(oy + b.bottom * ly.dbu, 3),
+                                           round(ox + b.right * ly.dbu, 3), round(oy + b.top * ly.dbu, 3)]})
     return cell, out
 
 # ---- supply distribution: stock pad-frame rails -> straps -> block gateways ----
@@ -480,16 +507,16 @@ EXT_UM = 3.6             # met4/met5 extension beyond a free pair edge
 SPINE_W_UM = 1.6
 L_MET5, L_VIA4 = (72, 20), (71, 44)
 
-def frame_bands(frame, ly):
-    """{net: [y_um]} of the stock stub labels (met5, left edge) for the three supplies."""
+def frame_bands(frame, ly, names=("VCCD", "VDDIO", "VSSIO")):
+    """{net: [y_um]} of the stock stub labels (met5, left edge) for `names`."""
     out = {}
     it = frame.begin_shapes_rec(ly.layer(72, 5))
     while not it.at_end():
         sh = it.shape()
-        if sh.is_text() and sh.text_string in ("VCCD", "VDDIO", "VSSIO") and sh.text_trans.disp.x * ly.dbu < 1.0:
+        if sh.is_text() and sh.text_string in names and sh.text_trans.disp.x * ly.dbu < 1.0:
             out.setdefault(sh.text_string, []).append(sh.text_trans.disp.y * ly.dbu)
         it.next()
-    for n in ("VCCD", "VDDIO", "VSSIO"):
+    for n in names:
         if n not in out:
             die("stock frame has no %s label on met5" % n)
         out[n].sort()
@@ -576,6 +603,64 @@ def complete_met5_edges(ly, top, frame, pair_w):
                         box(ly, top, L_MET5, pair_w, b.bottom * ly.dbu, pair_w + e, b.top * ly.dbu)
         it.next()
 
+PICKUP_SPAN_UM = 2.5
+PICKUP_REACH_UM = 2.0
+
+def pad_body_pickups(frame, ly, band_ys):
+    """[x0, y0, x1, y1] (um, frame coordinates) of the stock frame tree's
+    interior met4 pickups centred within PICKUP_SPAN_UM of any y in
+    `band_ys`. Shapes touching the cell's left or right edge are excluded:
+    those are the cell's own rail pins, not tub or ring pickups."""
+    out = []
+    cell_w = 75.0 / ly.dbu
+    it = frame.begin_shapes_rec(ly.layer(*L_MET4))
+    while not it.at_end():
+        sh = it.shape()
+        if not sh.is_text():
+            b = sh.bbox().transformed(it.trans())
+            yc = (b.bottom + b.top) / 2.0 * ly.dbu
+            if b.left > 0 and b.right < cell_w and any(abs(yc - y) < PICKUP_SPAN_UM for y in band_ys):
+                out.append([b.left * ly.dbu, b.bottom * ly.dbu, b.right * ly.dbu, b.top * ly.dbu])
+        it.next()
+    return sorted(out)
+
+def tie_pad_body(ly, top, frame, rails, pitch):
+    """Tie the stock pad body's three tap rings to this design's rails, per
+    pad cell, with parent-level met4 and via4 only.
+
+    The stock `analog_noesd_pad` brings each ring out on two interior met4
+    pickups, each in the band the foundry labelled for it: the deep n-well's
+    n-well ring on `VDDA`, the p-substrate ring around it on `VSSIO`, and the
+    p-tub inside the deep n-well on `VSSA`. The frame has no via4, so none of
+    them reaches a rail on its own. `PAD_BODY_RAILS` maps each band to the
+    rail this design has (DR-002: VCCD, VDDIO and VSSIO only). A pickup that
+    already sits under its rail's met5 strap gets via4; one that does not gets
+    a met4 bar into the strap, then via4. Each bar spans the full pickup
+    width to avoid a step at the junction (native rule m4.5ab).
+    The stock cell and the pad-facing n-wells of DR-008 keep their original
+    geometry (DR-001)."""
+    plan = []
+    bands = frame_bands(frame, ly, tuple(sorted(set(rails) | set(rails.values()))))
+    for band, rail in sorted(rails.items()):
+        pickups = pad_body_pickups(frame, ly, bands[band])
+        if len(pickups) != 2:
+            die("stock frame: expected two %s-band pickups, found %d" % (band, len(pickups)))
+        plan.extend((p, rail) for p in pickups)
+    for (x0, y0, x1, y1), rail in plan:
+        xc = (int(round(x0 / ly.dbu)) + int(round(x1 / ly.dbu))) // 10 * 5 * ly.dbu
+        yc = round(min(bands[rail], key=lambda y: abs(y - (y0 + y1) / 2.0)) / 0.005) * 0.005
+        if y0 <= yc - 1.0 and y1 >= yc + 1.0:
+            bar = None
+        elif y0 > yc:
+            bar = (x0, yc - PICKUP_REACH_UM, x1, y0 + 0.5)
+        else:
+            bar = (x0, y1 - 0.5, x1, yc + PICKUP_REACH_UM)
+        for ox in (0.0, pitch * ly.dbu):
+            if bar is not None:
+                box(ly, top, L_MET4, ox + bar[0], bar[1], ox + bar[2], bar[3])
+            for dy in (-1.0, 1.0):
+                square(ly, top, L_VIA4, ox + xc, yc + dy, 0.8)
+
 def main():
     ly = pya.Layout()
     ly.dbu = 0.001
@@ -611,14 +696,27 @@ def main():
     x = 2 * pitch * ly.dbu + BLOCK_START_GAP_UM
     gateways = {}
     for name, path, topname, tag, supplies, route in blocks:
+        first = len(WELL_SELECTORS)
         cell, gate = build_routed(ly, name, path, topname, tag, {n: gate_y(n) for n in supplies}, route)
         dx = snap_up(x - cell.dbbox().left, PITCH_UM)
+        for sel in WELL_SELECTORS[first:]:
+            sel["box"][0] = round(sel["box"][0] + dx, 3)
+            sel["box"][2] = round(sel["box"][2] + dx, 3)
         top.insert(pya.CellInstArray(cell.cell_index(), pya.Trans(int(round(dx / ly.dbu)), 0)))
         for n, (gx, gy) in gate.items():
             gateways.setdefault(n, []).append((dx + gx, gy))
         x = dx + cell.dbbox().right + BLOCK_GAP_UM
     build_supplies(ly, top, bands, gateways, 2 * PAD_PITCH_UM)
     complete_met5_edges(ly, top, frame, 2 * PAD_PITCH_UM)
+    tie_pad_body(ly, top, frame, PAD_BODY_RAILS, pitch)
+
+    if os.environ.get("GEN_WELL_SIDECAR"):
+        ring = pya.Region(frame.begin_shapes_rec(ly.layer(64, 20))).merged().bbox()
+        rings = [[round(ring.left * ly.dbu + ox, 3), round(ring.bottom * ly.dbu, 3),
+                  round(ring.right * ly.dbu + ox, 3), round(ring.top * ly.dbu, 3)]
+                 for ox in (0.0, pitch * ly.dbu)]
+        with open(os.environ["GEN_WELL_SIDECAR"], "w") as fh:
+            json.dump({"wells": WELL_SELECTORS, "pad_rings": rings}, fh, indent=1, sort_keys=True)
 
     opts = pya.SaveLayoutOptions()
     opts.format = "GDS2"
