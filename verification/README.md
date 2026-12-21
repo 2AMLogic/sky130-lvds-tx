@@ -117,7 +117,7 @@ block; print it with:
         print(os.path.basename(f), p["klt_version"], p["deck"]["content_hash"], p["deck"]["released"], (p.get("pdk") or {}).get("name"))
     EOF
 
-The manifest cites `item-3-drc-analog-r6.json` and `item-3-drc-digital-r3.json`;
+The manifest cites `item-3-drc-analog-r7.json` and `item-3-drc-digital-r3.json`;
 the earlier reports are kept append-only. `item-3-drc-analog-r2.json`
 records `gf180mcuA` (uncited by the manifest, not investigated).
 
@@ -133,8 +133,8 @@ full-deck runs must not subset rules, and the pinned `klt 0.9.1` needs a satisfi
 `klayout>=0.30` floor for `drc` — the repo runs them under `.venv-pnr`):
 
     klt drc --deck sky130 --pdk-root "$PDK_ROOT" --top sky130_lvds_tx_driver_pad --format json \
-        layout/sky130_lvds_tx_driver_pad.gds > verification/signoff/evidence/item-3-drc-analog-r6.json
-    klt drc --check verification/signoff/evidence/item-3-drc-analog-r6.json --pdk-root "$PDK_ROOT"
+        layout/sky130_lvds_tx_driver_pad.gds > verification/signoff/evidence/item-3-drc-analog-r7.json
+    klt drc --check verification/signoff/evidence/item-3-drc-analog-r7.json --pdk-root "$PDK_ROOT"
     klt drc --deck sky130 --pdk-root "$PDK_ROOT" --top bare_pad_frame --format json \
         layout/bare_pad_frame.gds > verification/signoff/evidence/item-3-drc-analog-r4-bare.json
 
@@ -173,12 +173,12 @@ full-deck runs must not subset rules, and the pinned `klt 0.9.1` needs a satisfi
 classification of what the findings are (issue #44) and the exception's full
 record are in
 [`layout/README.md`](../layout/README.md#foundry-cell-drc-exception-applied-issue-165).
-The earlier reports through `item-3-drc-analog-r5.json`
-are kept (append-only); the manifest now cites `item-3-drc-analog-r6.json`, the
-full-deck re-run with klt 0.9.1 on the GDS issue #77 regenerated with the
-floating-well labels and pad-body ties
-(`sha256:eccbf4b3…b010`, the committed file; same 458, same five rules, every
-`source_cell` still the stock frame). The upstream gap that no `klt`
+The earlier reports through `item-3-drc-analog-r6.json`
+are kept (append-only); the manifest now cites `item-3-drc-analog-r7.json`, the
+full-deck re-run with klt 0.9.1 on the GDS issue #180 regenerated with the
+predriver routed and its wells tied
+(`sha256:67fd2a4f…0bd7`, the committed file; same 458, same five rules, every
+`source_cell` still the stock frame, `coverage` block identical to `r6`). The upstream gap that no `klt`
 subcommand prints a cell's geometry digest is filed as
 2AMLogic/klayout-tools#6946.
 
@@ -224,21 +224,26 @@ jq -es 'all(.[]; .provenance.deck.name == "sky130A.lydrc" and .violation_count =
 
 ## T1 item 4: LVS (`klt lvs`): digital `match`, analog `match` (scale-expanded reference)
 
-Two probe runs, one per partition, `engine: klayout` with the curated `sky130`
-deck. Requests: `verification/signoff/lvs/item-4-{analog,digital}.request.json`;
-reports: `verification/signoff/evidence/item-4-lvs-{analog,digital}.json`.
-The manifest cites `item-4-lvs-digital-r4.json` (`4.digital`) and
-`item-4-lvs-analog-r5-scale-expanded.json` (`4.analog`). Both grade `met`.
+Three probe runs with `engine: klayout` and the curated `sky130` deck: the
+analog driver, the analog predriver (issue #180) and the digital serializer.
+Requests: `verification/signoff/lvs/item-4-{analog,predriver,digital}.request.json`
+(the analog citation uses `item-4-analog-scale-expanded.request.json`);
+reports: `verification/signoff/evidence/item-4-lvs-{analog,predriver,digital}*.json`.
+The manifest cites `item-4-lvs-digital-r4.json` (`4.digital`) and, as a list,
+`item-4-lvs-analog-r6-scale-expanded.json` and `item-4-lvs-predriver.json`
+(`4.analog`). All grade `met`; the item is `met` only when every cited report
+matches.
 **The analog citation compares against a derived netlist, not `design/driver/driver.spice`:**
 `verification/signoff/lvs/expand-scale.py` substitutes the `SCALE=11` value into `m={SCALE}`
 because the converter does not evaluate it (klayout-tools#4406). The unmodified-netlist report
 `item-4-lvs-analog-r2.json` stays `mismatch` (8 unmatched devices, all the `SCALE` slice) and is
-kept as append-only evidence. The pad/ESD devices are outside the driver top and are not covered
-by this LVS. Reports are append-only; earlier ones are kept.
+kept as append-only evidence. The pad/ESD devices are outside both analog tops
+and are not covered by this LVS. Reports are append-only; earlier ones are kept.
 
 | Partition | `status` | `power_connectivity.status` | Why |
 |---|---|---|---|
-| Analog (`sky130_lvds_tx_driver` vs `design/driver/driver.spice`) | `mismatch` unmodified netlist; `match` scale-expanded (cited) | `unchecked` (not applicable to `subckt-call`) | `item-4-lvs-analog.json` (placement-only layout): 309 devices and 500 nets extracted against 11 and 29, 0 matched. Re-run as `item-4-lvs-analog-r2.json` after routing (#48), with `flatten_*`, `combine_devices` and `compare_mos_flavour`: 89/89 devices, 50/50 nets, 81 and 37 matched; the 8 unmatched are the `SCALE=11` slice, whose `m={SCALE}` the converter does not evaluate (klayout-tools#4406). With the scale substituted into a derived netlist (`item-4-lvs-analog-r2-scale-expanded.json`) the same layout is `match` (89/89, 50/50, 18/18 pins). Issue #165 re-ran it on the met5-completed GDS as `item-4-lvs-analog-r3-scale-expanded.json` (klt `0.9.1` under `.venv-pnr`), same `match`, hash-bound to that GDS (`input_verified: true`). Issue #77 re-ran it on the regenerated GDS against the scale-expanded current `driver.spice` as `item-4-lvs-analog-r5-scale-expanded.json`: `match`, 137/137 devices, 58/58 nets, 26 layout pin labels against 18 reference pins (the extra eight name the driver's floating-well rails; `strict_top_level_pin_count` is false), `body_verification: verified`; the manifest cites the `r5` report. |
+| Analog (`sky130_lvds_tx_driver` vs `design/driver/driver.spice`) | `mismatch` unmodified netlist; `match` scale-expanded (cited) | `unchecked` (not applicable to `subckt-call`) | `item-4-lvs-analog.json` (placement-only layout): 309 devices and 500 nets extracted against 11 and 29, 0 matched. Re-run as `item-4-lvs-analog-r2.json` after routing (#48), with `flatten_*`, `combine_devices` and `compare_mos_flavour`: 89/89 devices, 50/50 nets, 81 and 37 matched; the 8 unmatched are the `SCALE=11` slice, whose `m={SCALE}` the converter does not evaluate (klayout-tools#4406). With the scale substituted into a derived netlist (`item-4-lvs-analog-r2-scale-expanded.json`) the same layout is `match` (89/89, 50/50, 18/18 pins). Issue #165 re-ran it on the met5-completed GDS as `item-4-lvs-analog-r3-scale-expanded.json` (klt `0.9.1` under `.venv-pnr`), same `match`, hash-bound to that GDS (`input_verified: true`). Issue #77 re-ran it on the regenerated GDS against the scale-expanded current `driver.spice` as `item-4-lvs-analog-r5-scale-expanded.json`: `match`, 137/137 devices, 58/58 nets, 26 layout pin labels against 18 reference pins (the extra eight name the driver's floating-well rails; `strict_top_level_pin_count` is false), `body_verification: verified`; the manifest cited the `r5` report. Issue #180 re-ran it on the GDS with the routed predriver as `item-4-lvs-analog-r6-scale-expanded.json`: the same `match` and counts, hash-bound to that GDS. |
+| Analog, predriver (`sky130_lvds_tx_predriver` vs `design/predriver/predriver.spice`) | `match` (cited) | `unchecked` (not applicable to `subckt-call`) | `item-4-lvs-predriver.json`, the first LVS of the predriver cell (issue #180, klt `0.9.1` under `.venv-pnr`, schema 3), on the GDS with the block routed completely: 90/90 devices, 48/48 nets, `body_verification: verified`, 19 layout pin labels against 15 reference pins (the extra four name `PWM`, `PWE`, `PWN` and `PWX`). Details and negative controls: "Predriver LVS" below. |
 | Digital (`serializer_routed.gds` vs `serializer_routed.v`, `gate-level-verilog`) | `match` | `match` | `item-4-lvs-digital-r4.json` (re-run on the issue-#119 re-closure GDS against the same P&R run's routed verilog, klt `0.9.1` under `.venv-pnr`, schema 3): signal compare matches, `power_connectivity.status: "match"`, no error findings, `reference.form: "gate-level-verilog"`. The `VNB`/`VPB` well-layer LEF pins (274 instances each) are **excluded and disclosed** by the tool, not verified: substrate continuity is not modelled in abstract-cell extraction. The `r3` report (the issue-#98 netlist, 275 instances), the first report `item-4-lvs-digital.json` (`mismatch`, `VNB` finding) and the `r2` report (the #4363-fix re-run, 248 instances) are kept as append-only evidence. |
 
 **Digital `VNB` finding: diagnosed (#49), tool gap, not a flow defect.** Record:
@@ -255,19 +260,20 @@ stays `true`. #4363 has since landed (klayout-tools PR #4366, `6f28dd6`; no PyPI
 Warnings only, digital: `topology` x3 (empty `nfet`/`pfet`/`pnp` classes, not real),
 `topology.power_only_pruned`, `topology.reference_port_alias_joined` x3
 (`word_clk`, `dout[0]`, `dout[1]`), `topology.top_level_pins_anchored`.
-Analog, r5: `device.body_unverified` is gone (the floating-well rail labels name
-the PMOS bodies); `device.geometry_not_compared` and `device.placeholder_value`
-(`res_high_po`) remain, with three `topology` pairing notes and
-`topology.flattened`.
+Analog driver, r5 and r6: `device.body_unverified` is gone (the floating-well rail
+labels name the PMOS bodies); `device.geometry_not_compared` and
+`device.placeholder_value` (`res_high_po`) remain, with three `topology` pairing
+notes and `topology.flattened`. Predriver: one `topology` warning (an empty
+`pnp` class, not real) and nothing else.
 
 The deck does distinguish `g5v0d10v5` from `01v8` (`compare_mos_flavour`: a
 swapped reference card gives `device.class`). Pad/ESD devices (the clamp, `D1`,
-the pad frame) are outside the driver top and remain not established; the
-`met` grade for item 4 covers the driver and serializer partitions only. The
+the pad frame) are outside both analog tops and remain not established; the
+`met` grade for item 4 covers the driver, the predriver and the serializer. The
 unmodified-netlist analog `r2` report is `mismatch` only because of the
 converter gap above (klayout-tools#4406); the manifest cites the scale-expanded
-`match` report instead (the `r5` report on the issue-#77 GDS), and grades
-`4.analog` and `4.digital` `met`.
+`match` report instead (the `r6` report on the issue-#180 GDS) beside the
+predriver `match`, and grades `4.analog` and `4.digital` `met`.
 
 Digital needs `layout.abstract_cells` (`sky130_fd_sc_hd__*`) plus the library LEF;
 without it the routed GDS extracts 719 flat transistors against a 0-device
@@ -282,6 +288,57 @@ The digital `r2` report was produced with
 (0.8.1.dev350), since the fix is not yet in a release.
 
 The digital request names the LEF by absolute path; edit it for your `PDK_ROOT`.
+
+### Predriver LVS (issue #180)
+
+`item-4-lvs-predriver.json` compares `sky130_lvds_tx_predriver` with
+`design/predriver/predriver.spice` (`verification/signoff/lvs/item-4-predriver.request.json`,
+the driver request's options), klt `0.9.1` under `.venv-pnr`:
+
+    klt lvs --format json verification/signoff/lvs/item-4-predriver.request.json \
+        > verification/signoff/evidence/item-4-lvs-predriver.json
+    klt lvs --check verification/signoff/evidence/item-4-lvs-predriver.json   # layout and reference hashes
+
+What it is bound to, by hash (`environment.layout_sha256` and
+`environment.reference_sha256`, both re-verified by `--check`):
+
+- Layout: the committed `layout/sky130_lvds_tx_driver_pad.gds`,
+  `sha256:67fd2a4f7be4c51bf197a75e31c71764e4149e5ccd0c225ab03604bf64230bd7`.
+- Reference netlist: `design/predriver/predriver.spice`,
+  `sha256:2f6e4f0c4e9cdcef1d030f94da94fd213b546a4624b8c7c9948e4daed8fa047c`.
+- Reference schematic: `design/predriver/predriver.sch`,
+  `sha256:19dc27fc219da37fcdd9040355655e35d9f777abc49002f43c41a54c2898b74b`.
+  Both files were last changed in `304428e` (the N-side isolation, 2026-11-21)
+  and carry the same bytes on `main` at `d63ddf4`, the base of issue #180; the
+  netlist is the one the item-1 inventory derives from the schematic.
+
+Before #180 the block routed only its supplies, and this compare on that GDS
+(`eccbf4b3…b010`) pairs nothing: 90 devices against 90 and 218 layout nets
+against 48, 0 matched (`mismatch`, 356 errors), so it could not have said
+anything about the wells. Routing the four well nets alone was tried too and
+still pairs 0 devices (174 nets against 48, `mismatch`, 312 errors), because
+every device keeps an unrouted signal terminal. With the block routed
+completely the report is `match`: 90/90 devices, 48/48 nets, `body_verification: verified`, and 19
+layout pin labels against 15 reference pins (`strict_top_level_pin_count` is
+false; the extra four name the wells). That is the statement the issue asks
+for: the devices, bodies and well connections of the DR-010 schematic as
+netlisted are what the GDS draws, and `PWM`, `PWE`, `PWN` and `PWX` are distinct
+from each other and from `VCCD` and `VSSIO`.
+
+Negative controls. `check-pad-well-ties.py --short OUT.gds A B` writes a copy
+of the GDS whose predriver has a met3 path between the labelled rails of `A`
+and `B`; the compare runs on a copy of the request with absolute layout and
+reference paths (a scratch request's relative paths resolve against its own
+directory):
+
+| Scratch layout | `status` | Errors | What it shows |
+|---|---|---:|---|
+| `PWM` joined to `PWE` | `mismatch` | 16 | `net.merged` for `PWM` and `PWE`; 14 devices unmatched |
+| `PWM` joined to `VCCD` | `mismatch` | 165 | the path crosses other met3 wires on its way (41 nets merged, 37 split): LVS fails, but not as a `PWM`-`VCCD` diagnosis in particular |
+
+The specific form of the second control is the geometric check's own
+(`check-pad-well-ties.py`: `PWM and VCCD are one island`), which
+`check-driver-pad-gds.sh` runs with its negative controls on every pass.
 
 ## T1 item 9: testbenches shipped (`klt signoff` attestation)
 
@@ -310,19 +367,20 @@ which prints nothing while the inventory is complete.
 
 ## T1 item 11: power delivery (`klt erc` supply spec)
 
-Specs: `verification/signoff/erc/{analog,digital}.supply-spec.json`. Reports: `verification/signoff/evidence/item-11-erc-{analog,digital}*.json` (the analog `r4` report is the issue-#77 run with full-width pad-body bars on the regenerated GDS: same verdict, the same ten `erc.floating_gate`, no `erc.missing_tie`; the analog `r2` report is the issue-#165 re-run on the met5-completed GDS with klt `0.9.1` under `.venv-pnr` — same verdict, same ten `erc.floating_gate` findings, hash-bound to the #165 GDS; the first analog report and the earlier digital one were produced with `klayout-tools==0.8.0`, where `klt erc --check` passes; the digital `r2` report is the re-run on the issue-#98 netlist with klt `0.9.2.dev1029+g76f47afa48f1`; the cited digital `r3` report is the issue-#119 re-run on the re-closure GDS with klt `0.9.1` under `.venv-pnr`, same verdict and the same 7.3 % uncovered tap fraction).
+Specs: `verification/signoff/erc/{analog,digital}.supply-spec.json`. Reports: `verification/signoff/evidence/item-11-erc-{analog,digital}*.json` (the analog `r5` report is the issue-#180 run on the GDS with the predriver routed and its four wells declared: same verdict, the same ten `erc.floating_gate`, no `erc.missing_tie` in 17 ties; the analog `r4` report is the issue-#77 run with full-width pad-body bars on the regenerated GDS: same verdict, the same ten `erc.floating_gate`, no `erc.missing_tie`; the analog `r2` report is the issue-#165 re-run on the met5-completed GDS with klt `0.9.1` under `.venv-pnr` — same verdict, same ten `erc.floating_gate` findings, hash-bound to the #165 GDS; the first analog report and the earlier digital one were produced with `klayout-tools==0.8.0`, where `klt erc --check` passes; the digital `r2` report is the re-run on the issue-#98 netlist with klt `0.9.2.dev1029+g76f47afa48f1`; the cited digital `r3` report is the issue-#119 re-run on the re-closure GDS with klt `0.9.1` under `.venv-pnr`, same verdict and the same 7.3 % uncovered tap fraction).
 
 - **Digital: met.** Serializer `VCCD` and `VSS` each resolve to one island, zero findings, `erc_coverage.skipped` empty.
   Ties: `nwell_tap` (drawn n-well, dedicated tap layer) and `p_substrate_tap` (native substrate, four asserted
   `well_boxes` strips, so it is named in `checked_by_well_assertion`; 7.3 % of drawn tap area falls outside the boxes).
   Negative control: moving that tie's `tap_boxes` away gives `erc.missing_tie` per strip. LVS `power_connectivity` is `match`; P&R `pdn: true`.
-- **Analog: met, one declared gap below (issue #77).** `item-11-erc-analog-r4.json` (klt `0.9.1` under `.venv-pnr`, on the
-  regenerated GDS `sha256:eccbf4b3…b010`): the top `sky130_lvds_tx_driver_pad` has one island each for `VCCD`, `VDDIO` and `VSSIO`
+- **Analog: met.** `item-11-erc-analog-r5.json` (klt `0.9.1` under `.venv-pnr`, on the
+  GDS with the predriver routed `sha256:67fd2a4f…0bd7`): the top `sky130_lvds_tx_driver_pad` has one island each for `VCCD`, `VDDIO` and `VSSIO`
   (no `erc.unconnected_net`, no `erc.supply_short`), `erc_coverage.skipped` is empty, and no tie reports `erc.missing_tie`. The spec
-  is derived from the generator (`layout/README.md`, "Floating wells and pad-body ties"), and its 13 ties partition the n-well layer:
+  is derived from the generator (`layout/README.md`, "Floating wells and pad-body ties"), and its 17 ties partition the n-well layer:
   `nwell_vccd` (1.8 V PMOS bodies: predriver, `ddr_mux`, `drv_sel_XMP_sb`; 37 boxes) and `nwell_vddio` (thick-oxide PMOS bodies on
   VDDIO; 15 boxes); one tie per DR-008 floating well, each on its own labelled rail (`xsl_{main,e0,e1a,e1b}/WELL`, 16 boxes each,
-  and `…/XMPW`, 3 each); and the pad body as the stock frame draws it: `pad_dnw_ring_vddio` (the n-well ring around each pad cell's
+  and `…/XMPW`, 3 each); one per DR-010 predriver well (`PWE`, `PWM`, `PWN`, `PWX`, 7 boxes each, issue #180); and the pad body
+  as the stock frame draws it: `pad_dnw_ring_vddio` (the n-well ring around each pad cell's
   deep n-well, tied to VDDIO), `pad_ptub_vssio` (the p-tub inside the deep n-well, `64/18`, p+ taps only: `tap ∩ psdm`, because the
   deep n-well's edge also carries the ring's n+ taps) and `substrate_vssio` (the complement of `64/20` and `64/18`, the pad pair
   included; it replaces `p_substrate_blocks`). The box-selected ties are named in `checked_by_well_assertion`. The class selection
@@ -330,13 +388,16 @@ Specs: `verification/signoff/erc/{analog,digital}.supply-spec.json`. Reports: `v
   `degenerate_tap_declaration` by klt 0.9.1 on this layout, because every tap in those wells is already n+.
   The tool gap that the p-tub tie exposes only through a negative control is filed as
   2AMLogic/klayout-tools#10120.
-  Negative controls: a scratch GDS without the pad-body geometry gives four `erc.missing_tie` (`pad_dnw_ring_vddio` 2,
+  Negative controls, measured on the issue-#77 GDS: a scratch GDS without the pad-body geometry gives four `erc.missing_tie` (`pad_dnw_ring_vddio` 2,
   `pad_ptub_vssio` 2); re-pointing a tie at another net gives `nwell_xsl_e0_WELL` 16, `nwell_xsl_main_XMPW` 3,
   `pad_dnw_ring_vddio` 2, `pad_ptub_vssio` 2, `substrate_vssio` 1.
-  - **Gap, predriver isolation wells not declared.** `PWM`, `PWE`, `PWN` and `PWX` (DR-010) are drawn and labelled since the
-    regeneration, but the predriver routes only `VCCD` and `VSSIO`: their bulk rails are separate stubs, so a tie would report six of
-    seven leaves per net (24 `erc.missing_tie`, measured on a scratch spec). They are left undeclared until #180 routes them; the
-    derive script names them and fails if any other n-well is undeclared.
+  - **Predriver wells (issue #180).** Until #180 the predriver routed only `VCCD` and `VSSIO`, so its four DR-010 wells were left
+    undeclared: with ties for them added to the spec, the pre-#180 GDS (`eccbf4b3…b010`) reports 24 `erc.missing_tie`, six of
+    seven leaves per well (reproduced before the change). The block is now routed completely and each well is one island of its
+    seven bodies and the well-switch terminals; `item-11-erc-analog-r5.json` reports none, and the derive script now refuses a
+    floating well the generator has not routed instead of leaving it undeclared. The report's `gate_count` fell from 140 to 104
+    because the routing joins the predriver's gate stubs into nets. The predriver's supplies and wells are also checked
+    geometrically by `check-pad-well-ties.py` (`layout/README.md`, "Predriver wells").
 - The ten `erc.floating_gate` findings in the analog report are the two ESD clamps' gate fingers (five per pad cell), whose
   grounded-gate connection is not drawn; they are not this item's subject.
 
