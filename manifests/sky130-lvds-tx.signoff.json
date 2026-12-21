@@ -300,11 +300,11 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "verification/signoff/evidence/item-2-layout-analog-r6.json",
+        "file": "verification/signoff/evidence/item-2-layout-analog-r7.json",
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:7f0bd0b03d18f08fa3fe420b786cf44246eeb66f02df60876e1c41508762ca6d",
+        "content_hash": "sha256:eccbf4b393298d57a35ff7c6fab0819bd59b3c11f0b8d928c1a9d0b4d8b5b010",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -313,7 +313,7 @@
             "path": "layout/sky130_lvds_tx_driver_pad.gds",
             "scope": "repo"
           },
-          "content_hash": "sha256:7f0bd0b03d18f08fa3fe420b786cf44246eeb66f02df60876e1c41508762ca6d",
+          "content_hash": "sha256:eccbf4b393298d57a35ff7c6fab0819bd59b3c11f0b8d928c1a9d0b4d8b5b010",
           "input_verified": true,
           "summary": "T1 item 2 (Layout): 3/3 attestation checks passed (klt signoff --attest)",
           "source": "layout/sky130_lvds_tx_driver_pad.gds",
@@ -325,7 +325,7 @@
           },
           "regeneration": {
             "generator": "sh verification/signoff/check-driver-pad-gds.sh (layout/gen_driver_pad.py under .venv: klt 0.9.1, klayout 0.28.17.post1, CPython 3.12.3)",
-            "regenerated_hash": "sha256:7f0bd0b03d18f08fa3fe420b786cf44246eeb66f02df60876e1c41508762ca6d",
+            "regenerated_hash": "sha256:eccbf4b393298d57a35ff7c6fab0819bd59b3c11f0b8d928c1a9d0b4d8b5b010",
             "executed_by_klt": false
           }
         }
@@ -386,11 +386,11 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "verification/signoff/evidence/item-3-drc-analog-r5.json",
+        "file": "verification/signoff/evidence/item-3-drc-analog-r6.json",
         "command": null,
         "kind": "drc",
         "check_status": "violations",
-        "content_hash": "sha256:7f0bd0b03d18f08fa3fe420b786cf44246eeb66f02df60876e1c41508762ca6d",
+        "content_hash": "sha256:eccbf4b393298d57a35ff7c6fab0819bd59b3c11f0b8d928c1a9d0b4d8b5b010",
         "input_verified": true,
         "exit_status": 0,
         "coverage": {
@@ -617,11 +617,11 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "verification/signoff/evidence/item-4-lvs-analog-r4-scale-expanded.json",
+        "file": "verification/signoff/evidence/item-4-lvs-analog-r5-scale-expanded.json",
         "command": null,
         "kind": "lvs",
         "check_status": "match",
-        "content_hash": "sha256:7f0bd0b03d18f08fa3fe420b786cf44246eeb66f02df60876e1c41508762ca6d",
+        "content_hash": "sha256:eccbf4b393298d57a35ff7c6fab0819bd59b3c11f0b8d928c1a9d0b4d8b5b010",
         "input_verified": true,
         "exit_status": 0
       }
@@ -944,29 +944,29 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "verification/signoff/evidence/item-11-erc-analog-r3.json",
+        "file": "verification/signoff/evidence/item-11-erc-analog-r4.json",
         "command": null,
         "kind": "erc",
         "check_status": "violations",
-        "content_hash": "sha256:7f0bd0b03d18f08fa3fe420b786cf44246eeb66f02df60876e1c41508762ca6d",
+        "content_hash": "sha256:eccbf4b393298d57a35ff7c6fab0819bd59b3c11f0b8d928c1a9d0b4d8b5b010",
         "input_verified": true,
         "exit_status": 0,
         "parts": [
           {
-            "file": "verification/signoff/evidence/item-11-erc-analog-r3.json",
+            "file": "verification/signoff/evidence/item-11-erc-analog-r4.json",
             "command": null,
             "kind": "erc",
             "check_status": "violations",
-            "content_hash": "sha256:7f0bd0b03d18f08fa3fe420b786cf44246eeb66f02df60876e1c41508762ca6d",
+            "content_hash": "sha256:eccbf4b393298d57a35ff7c6fab0819bd59b3c11f0b8d928c1a9d0b4d8b5b010",
             "input_verified": true,
             "exit_status": 0
           },
           {
-            "file": "verification/signoff/evidence/item-4-lvs-analog-r4-scale-expanded.json",
+            "file": "verification/signoff/evidence/item-4-lvs-analog-r5-scale-expanded.json",
             "command": null,
             "kind": "lvs",
             "check_status": "match",
-            "content_hash": "sha256:7f0bd0b03d18f08fa3fe420b786cf44246eeb66f02df60876e1c41508762ca6d",
+            "content_hash": "sha256:eccbf4b393298d57a35ff7c6fab0819bd59b3c11f0b8d928c1a9d0b4d8b5b010",
             "input_verified": true,
             "exit_status": 0
           }

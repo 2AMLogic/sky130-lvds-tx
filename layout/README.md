@@ -117,7 +117,7 @@ Checked on the routed layout (`klt lvs` / `klt drc`, `sky130` deck):
   internal, unlabeled well nets), `res_high_po` geometry not compared. Both
   reports are in `verification/signoff/evidence/` (`item-4-lvs-analog-r2*.json`).
   On the issue-#77 GDS the same scale-expanded compare
-  (`item-4-lvs-analog-r4-scale-expanded.json`) is `match` with 137/137 devices,
+  (`item-4-lvs-analog-r5-scale-expanded.json`) is `match` with 137/137 devices,
   58/58 nets and `body_verification: verified`: the floating-well labels now
   name those bodies. The 18 reference pins meet 26 layout labels, the extra
   eight being the driver's floating-well rails (`strict_top_level_pin_count` is
@@ -196,10 +196,12 @@ in the band the foundry labelled for it:
 The frame has no via4, so none of the three reached a rail. This design has no
 `VDDA`/`VSSA` rail (`DR-002` decision 1: `VCCD`, `VDDIO`, `VSSIO`), so the ring
 takes `VDDIO` and the tub `VSSIO`: the foundry's own assignment, on the rails
-this design has. Per pad cell that is four met4 bars and twelve via4 in the top
-cell; the stock cell is not modified, and nothing touches a well, a tap or the
-DR-008 floating n-wells. `klt drc`: 458 violations, the same five stock `met4`
-rules as before, none from this geometry.
+this design has. Each pad uses four met4 bars and twelve via4 in the top cell.
+Each bar follows both x edges of its stock pickup through the junction. The
+stock cell and the DR-008 floating n-wells keep their original geometry. The
+curated deck reports 458 stock-frame findings. The default native deck reports
+the same 235 markers as the base layout, including 20 for `m4.5ab`.
+[Pad-body DRC comparison](../verification/README.md#pad-body-drc-comparison)
 
 **ERC spec.** `verification/signoff/erc/analog.supply-spec.json` is derived, not
 hand-kept:
@@ -210,7 +212,7 @@ hand-kept:
 
 The script writes one tie per n-well class and fails unless the classes, with
 the floating wells that are not routed, partition the n-well layer of the GDS.
-`klt erc` on the committed GDS (`item-11-erc-analog-r3.json`): ten
+`klt erc` on the committed GDS (`item-11-erc-analog-r4.json`): ten
 `erc.floating_gate` (the ESD clamps' gates), no `erc.missing_tie`, one island
 per rail. Negative controls: a scratch copy of the GDS without the pad-body
 geometry reports four `erc.missing_tie` (one ring and one tub per pad cell);
@@ -240,13 +242,13 @@ taps), so those eight via4 are geometry, not a graded claim.
 T1 item 2 (analog) is claimed as **provenance only**: the committed GDS is
 reproducibly generated (`verification/signoff/check-driver-pad-gds.sh`), and
 the envelope cited as `2.analog` in `manifests/sky130-lvds-tx.json` is
-`item-2-layout-analog-r6.json`, produced by `klt signoff --attest 2` under
-the pinned pair (issue #104; r3 to r5 and earlier are kept as history). Since
+`item-2-layout-analog-r7.json`, produced by `klt signoff --attest 2` under
+the pinned pair (issue #104; earlier revisions are kept as history). Since
 issue #165 the item 3 DRC, item 4 LVS and item 11 ERC reports cited in the
 manifest are all re-run on and hash-bound to the committed GDS
 (`input_verified: true`); issue #77 re-ran them on the regenerated GDS as
-`item-3-drc-analog-r5.json`, `item-4-lvs-analog-r4-scale-expanded.json` and
-`item-11-erc-analog-r3.json`. Neither DRC nor LVS is claimed clean: the DRC row
+`item-3-drc-analog-r6.json`, `item-4-lvs-analog-r5-scale-expanded.json` and
+`item-11-erc-analog-r4.json`. Neither DRC nor LVS is claimed clean: the DRC row
 is `met` through the disclosed foundry-cell exception below, not a `clean`
 report.
 

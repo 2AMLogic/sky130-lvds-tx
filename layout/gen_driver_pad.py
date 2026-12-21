@@ -604,16 +604,13 @@ def complete_met5_edges(ly, top, frame, pair_w):
         it.next()
 
 PICKUP_SPAN_UM = 2.5
-PICKUP_BAR_HALF_UM = 1.0
 PICKUP_REACH_UM = 2.0
 
 def pad_body_pickups(frame, ly, band_ys):
     """[x0, y0, x1, y1] (um, frame coordinates) of the stock frame tree's
     interior met4 pickups centred within PICKUP_SPAN_UM of any y in
     `band_ys`. Shapes touching the cell's left or right edge are excluded:
-    those are the cell's own rail pins, not tub or ring pickups. A pickup is
-    joined to its rail by a met4 bar PICKUP_BAR_HALF_UM wide that reaches
-    PICKUP_REACH_UM into the rail's met5 strap, past a pair of via4."""
+    those are the cell's own rail pins, not tub or ring pickups."""
     out = []
     cell_w = 75.0 / ly.dbu
     it = frame.begin_shapes_rec(ly.layer(*L_MET4))
@@ -638,9 +635,10 @@ def tie_pad_body(ly, top, frame, rails, pitch):
     them reaches a rail on its own. `PAD_BODY_RAILS` maps each band to the
     rail this design has (DR-002: VCCD, VDDIO and VSSIO only). A pickup that
     already sits under its rail's met5 strap gets via4; one that does not gets
-    a met4 bar into the strap, then via4. Nothing touches a well, a tap or
-    the pad-facing n-wells of DR-008, and the stock cell is left as read
-    (DR-001)."""
+    a met4 bar into the strap, then via4. Each bar spans the full pickup
+    width to avoid a step at the junction (native rule m4.5ab).
+    The stock cell and the pad-facing n-wells of DR-008 keep their original
+    geometry (DR-001)."""
     plan = []
     bands = frame_bands(frame, ly, tuple(sorted(set(rails) | set(rails.values()))))
     for band, rail in sorted(rails.items()):
@@ -654,9 +652,9 @@ def tie_pad_body(ly, top, frame, rails, pitch):
         if y0 <= yc - 1.0 and y1 >= yc + 1.0:
             bar = None
         elif y0 > yc:
-            bar = (xc - PICKUP_BAR_HALF_UM, yc - PICKUP_REACH_UM, xc + PICKUP_BAR_HALF_UM, y0 + 0.5)
+            bar = (x0, yc - PICKUP_REACH_UM, x1, y0 + 0.5)
         else:
-            bar = (xc - PICKUP_BAR_HALF_UM, y1 - 0.5, xc + PICKUP_BAR_HALF_UM, yc + PICKUP_REACH_UM)
+            bar = (x0, y1 - 0.5, x1, yc + PICKUP_REACH_UM)
         for ox in (0.0, pitch * ly.dbu):
             if bar is not None:
                 box(ly, top, L_MET4, ox + bar[0], bar[1], ox + bar[2], bar[3])
