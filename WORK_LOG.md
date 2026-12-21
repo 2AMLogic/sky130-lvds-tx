@@ -10,6 +10,9 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ### 2026-12-21
 
+- **PR #303**: docs: refresh the roadmap to 2026-12-21
+- **PR #301**: feat(layout): route the predriver and tie its DR-010 floating wells
+- **Issue #180** (closed): Implement the predriver isolation wells in layout and refresh analog signoff evidence
 - **PR #299**: feat(layout): label floating wells, tie the pad body to its rails and refresh analog signoff evidence
 - **Issue #77** (closed): layout: label the DR-008 floating WELL net and tie the pad-pair substrate to VSSIO so item 11 analog ERC can declare both
 - **Issue #114** (closed): Document (and file upstream) the two klt/host toolchain frictions worked around in PR #111
