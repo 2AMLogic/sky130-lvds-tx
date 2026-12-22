@@ -198,6 +198,14 @@ GDS's 237 cells, so it could not regenerate the artifact at all (issue #104).
 For a new attestation, replace `N` in each `-rN` output path you use with
 the next unused revision for that envelope. Keep the earlier files.
 
+After writing a new envelope and before running `klt signoff --manifest`,
+update [`sky130-lvds-tx.json`](sky130-lvds-tx.json) so that it cites the new
+path. Change the `file` of every evidence entry that names the earlier
+revision; an LVS report can be cited under both item 4 and item 11. For the
+bare-cell DRC report, change `bare_cell_report`. Do this even when the
+`content_hash` stays the same. Until then the manifest, the CI `--check`
+steps and the rendered record still select the earlier envelope.
+
 ```console
 KLT="uvx --from klayout-tools==0.9.1 klt"
 $KLT signoff --attest 9 --inventory verification/signoff/item-9-inventory.json \
