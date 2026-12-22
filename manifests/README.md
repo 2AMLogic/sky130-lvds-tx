@@ -6,22 +6,29 @@ record**, produced by the regeneration command below. Never hand-edit it.
 
 ## Files
 
-- **`sky130-lvds-tx.json`** — block manifest: `kind: mixed-signal`, plus
+- [**`sky130-lvds-tx.json`**](sky130-lvds-tx.json) — block manifest: `kind: mixed-signal`, plus
   per-item evidence citations. `partition_boundary` is the boundary sentence of
   the PROPOSED spec (`spec/target-spec.md`), used for both partitions; it moves
-  at ratification (#2).
-  - **Item 1, analog (`1.analog`)** cites
-    [`verification/signoff/evidence/item-1-analog-design-sources-r6.json`](../verification/signoff/evidence/item-1-analog-design-sources-r6.json),
-    produced by `klt signoff --attest 1` from
+  at ratification (#2). From the repository root, print each evidence key
+  and the path of each file it cites.
+
+  ```sh
+  python3 -I -c 'import json
+  for key, value in json.load(open("manifests/sky130-lvds-tx.json"))["evidence"].items():
+      for entry in value if isinstance(value, list) else [value]:
+          print(key, entry["file"])'
+  ```
+
+  - **Item 1, analog (`evidence."1.analog"`)** cites the design-source
+    attestation produced by `klt signoff --attest 1` from
     [`verification/signoff/item-1-analog-inventory.json`](../verification/signoff/item-1-analog-inventory.json)
     (schematics, symbols, derived netlists; see [`design/README.md`](../design/README.md)).
     The manifest's `content_hash` is the envelope's `provenance.input.content_hash`
     (the input-set digest over the inventoried files; klt 0.9.1 expands an
     `--inventory` into `provenance.input.paths` and pins the set digest, no longer
     the inventory file's own sha256).
-  - **Item 1, digital (`1.digital`)** cites
-    [`verification/signoff/evidence/item-1-design-sources-digital-r3.json`](../verification/signoff/evidence/item-1-design-sources-digital-r3.json),
-    produced by `klt signoff --attest 1` from
+  - **Item 1, digital (`evidence."1.digital"`)** cites the design-source
+    attestation produced by `klt signoff --attest 1` from
     [`verification/signoff/item-1-digital-inventory.json`](../verification/signoff/item-1-digital-inventory.json)
     (serializer RTL, synthesis request, committed gate-level netlist) with the
     direct freshness argv, under the pinned `yowasp-yosys` (#236; the
@@ -31,8 +38,7 @@ record**, produced by the regeneration command below. Never hand-edit it.
     re-closure whose freshness leg ran through a `$HOME/.local/bin` `PATH`
     wrapper, and `item-1-design-sources-digital.json`, bound to a host-yosys
     netlist build.
-  - **Item 2, digital (`2.digital`)** cites
-    [`verification/signoff/evidence/item-2-layout-digital-r3.json`](../verification/signoff/evidence/item-2-layout-digital-r3.json),
+  - **Item 2, digital (`evidence."2.digital"`)** cites the layout attestation
     produced by `klt signoff --attest 2 --input flow/serializer/serializer_routed.gds`
     (the item 2 producer, klayout-tools#4188) under the pinned attest pair
     (`klt 0.9.1` + `klayout 0.28.17.post1`), bound to the routed GDS
@@ -52,10 +58,7 @@ record**, produced by the regeneration command below. Never hand-edit it.
     (`item-2-layout-digital-r2.json`, bound to the pre-#115 netlist's
     `sha256:1cecbc447…`) stays as history.
     `flow/serializer/RECORD.md` carries the netlist-regeneration context.
-  - **Item 2, analog (`2.analog`)** cites
-    [`verification/signoff/evidence/item-2-layout-analog-r8.json`](../verification/signoff/evidence/item-2-layout-analog-r8.json)
-    (append-only; the earlier `item-2-layout-analog.json`, `-r2.json` to `-r7.json`
-    are kept as history, bound to earlier GDS revisions and tool pins),
+  - **Item 2, analog (`evidence."2.analog"`)** cites the layout attestation
     produced by `klt signoff --attest 2 --input layout/sky130_lvds_tx_driver_pad.gds`
     (the item 2 producer, klayout-tools#4188) under the pinned pair
     (`klt 0.9.1` + `klayout 0.28.17.post1`, issue #104), bound to
@@ -63,22 +66,19 @@ record**, produced by the regeneration command below. Never hand-edit it.
     predriver routed and its floating wells tied). Its `regeneration` claim is backed by
     `verification/signoff/check-driver-pad-gds.sh` (`local_only`); see
     [`layout/README.md`](../layout/README.md). The manifest's `content_hash` is the
-    sha256 of the GDS, not of the envelope. The driver (#48) and the predriver (#180) are routed; `ddr_mux` is placement-only.
-  - **Item 3, digital (`3.digital`)** cites
-    [`verification/signoff/evidence/item-3-drc-digital-r3.json`](../verification/signoff/evidence/item-3-drc-digital-r3.json),
-    the `klt drc --deck sky130` report on `flow/serializer/serializer_routed.gds`
-    (`status: clean`, 0 violations; re-run under `.venv-pnr` on the #119
-    re-closure GDS; the r2 report on the previous implementation is kept as
-    history). The manifest's `content_hash` is the sha256 of the GDS.
+    sha256 of the GDS. Earlier envelopes retain the GDS hashes and tool pins
+    from those runs. The driver (#48) and the predriver (#180) are routed, and
+    `ddr_mux` is placement-only.
+  - **Item 3, digital (`evidence."3.digital"`)** cites the `klt drc --deck sky130`
+    report on `flow/serializer/serializer_routed.gds`. The run under `.venv-pnr`
+    on the #119 re-closure GDS reports `status: clean` with 0 violations.
+    The manifest's `content_hash` is the sha256 of the GDS.
     Coverage disclosure (verbatim from the report's `coverage` block) is in
     [`verification/README.md`](../verification/README.md#item-3-drc).
-  - **Item 3, analog (`3.analog`)** cites
-    [`verification/signoff/evidence/item-3-drc-analog-r7.json`](../verification/signoff/evidence/item-3-drc-analog-r7.json)
-    (re-run with klt `0.9.1` under `.venv-pnr` on the GDS issue #180 regenerated with
-    the predriver routed and its wells tied: same 458 stock-frame findings; the earlier
-    reports through `item-3-drc-analog-r6.json` are kept as history), the
-    `klt drc --deck sky130 --top sky130_lvds_tx_driver_pad`
-    report on `layout/sky130_lvds_tx_driver_pad.gds`: **`status: violations`,
+  - **Item 3, analog (`evidence."3.analog"`)** cites the
+    `klt drc --deck sky130 --top sky130_lvds_tx_driver_pad` report on
+    `layout/sky130_lvds_tx_driver_pad.gds`. The run with klt `0.9.1` under
+    `.venv-pnr` on the #180 GDS (predriver routed and wells tied) reports **`status: violations`,
     458 violations**, all `met4` inside `sky130_ef_io__simple_pad_and_busses`,
     zero `met5` (the stock cells' free-end met5 findings are removed in the
     design, issue #165). The row grades **`met` through the disclosed
@@ -89,28 +89,32 @@ record**, produced by the regeneration command below. Never hand-edit it.
     160 / `met4.holes_area.1` 40 / `met4.width.1` 40 / `met4.area.1` 2,
     `bare_cell_layout` `layout/bare_pad_frame.gds` (two unmodified stock
     instances at the 75 um pitch, generated by `layout/gen_bare_pad_frame.py`),
-    `bare_cell_report`
-    [`item-3-drc-analog-r4-bare.json`](../verification/signoff/evidence/item-3-drc-analog-r4-bare.json)
-    (458, identical per-rule counts, input hash = the bare layout's sha256).
+    and `bare_cell_report` (458 violations, identical per-rule counts, input
+    hash = the bare layout's sha256).
     Nothing is waived beyond geometry inside that unmodified cell; the report is
     cited as evidence, not declared clean. Full record and grading conditions:
     [`layout/README.md`](../layout/README.md#foundry-cell-drc-exception-applied-issue-165).
   - **Item 4 (LVS)** is cited per partition with `klt lvs` reports (`engine: klayout`, `status: match`); the manifest's `content_hash` is the sha256 of the layout GDS.
-    `4.digital` cites [`item-4-lvs-digital-r4.json`](../verification/signoff/evidence/item-4-lvs-digital-r4.json)
-    (`gate-level-verilog`, `power_connectivity.status: "match"`; `VNB`/`VPB` are excluded and disclosed, not verified;
-    re-run under `.venv-pnr` on the #119 re-closure GDS against the same run's routed verilog; the r3 report on the
-    previous implementation is kept as history).
-    `4.analog` cites, as a list,
-    [`item-4-lvs-analog-r6-scale-expanded.json`](../verification/signoff/evidence/item-4-lvs-analog-r6-scale-expanded.json)
-    (the issue-#180 re-run on the GDS with the predriver routed, against the scale-expanded current `driver.spice`: `match`, 137/137 devices, 58/58 nets, `body_verification: verified`, klt `0.9.1` under `.venv-pnr`, `input_verified: true`; the `r5` issue-#77 re-run, the `r4` narrow-bar layout, the `r3` issue-#165 re-run, the `r2` re-run on the earlier GDS and the unmodified-netlist `item-4-lvs-analog-r2.json`, `mismatch`, are kept as history),
-    which compares against a derived netlist with `SCALE` substituted (klayout-tools#4406), not `design/driver/driver.spice`;
-    and [`item-4-lvs-predriver.json`](../verification/signoff/evidence/item-4-lvs-predriver.json)
+    `evidence."4.digital"` cites the `gate-level-verilog` comparison of the
+    #119 re-closure GDS against the same run's routed Verilog under `.venv-pnr`.
+    It reports `power_connectivity.status: "match"` and excludes `VNB` and `VPB` from verification.
+    `evidence."4.analog"` lists the driver and predriver reports. The driver
+    comparison uses the #180 GDS with the predriver routed and a reference
+    derived from `design/driver/driver.spice` by substituting `SCALE` (klayout-tools#4406).
+    Under `.venv-pnr`, klt `0.9.1` reports `match` for 137/137 devices and
+    58/58 nets, with `body_verification: verified` and `input_verified: true`.
+    The historical `item-4-lvs-analog-r2.json` records the `mismatch` against
+    the unmodified netlist. The second report is
+    [`item-4-lvs-predriver.json`](../verification/signoff/evidence/item-4-lvs-predriver.json)
     (issue #180: `sky130_lvds_tx_predriver` against `design/predriver/predriver.spice`, `match`, 90/90 devices, 48/48 nets, `body_verification: verified`, 19 layout pin labels against 15 reference pins, the extra four naming the DR-010 wells).
     The item is `met` only when every cited report matches. Pad/ESD devices are outside both analog tops.
     Details: [`verification/README.md`](../verification/README.md#t1-item-4-lvs-klt-lvs-digital-match-analog-match-scale-expanded-reference)
     and its "Predriver LVS" section.
   - **Item 11 (power delivery, structural)** is cited per partition as an array (`klt erc` supply report + LVS report, digital also the P&R response).
-    `11.digital` is **met**: [`item-11-erc-digital-r3.json`](../verification/signoff/evidence/item-11-erc-digital-r3.json) (`VCCD`, `VSS` one island each; n-well and asserted p-substrate ties checked), `item-4-lvs-digital-r4.json` (`power_connectivity: match`) and `flow/serializer/pnr.response.json` (`pdn: true`, tapcell named).
+    `evidence."11.digital"` is **met**. The ERC report finds one island each
+    for `VCCD` and `VSS` and checks n-well and asserted p-substrate ties.
+    The digital LVS report records `power_connectivity: match`, and
+    `flow/serializer/pnr.response.json` records `pdn: true` and names the tapcell.
     The P&R response citation is current: #119 re-ran P&R from the committed
     netlist, so the response's `provenance.input.content_hash` names
     `serializer_synth.v`
@@ -118,31 +122,17 @@ record**, produced by the regeneration command below. Never hand-edit it.
     and `klt place-and-route --check` reports `match`. The earlier r2
     envelopes and response (bound to the pre-#115 netlist,
     `sha256:a353a87b…`) stay as history.
-    `11.analog` is **met**: [`item-11-erc-analog-r5.json`](../verification/signoff/evidence/item-11-erc-analog-r5.json)
-    (the issue-#180 run on the GDS with the predriver routed, with klt `0.9.1` under
-    `.venv-pnr`: no `erc.missing_tie` in any of the 17 derived ties, the predriver's four DR-010 wells now among them; earlier analog ERC reports through `r4` are kept as history) plus
-    `item-4-lvs-analog-r6-scale-expanded.json`. No supply-spec gap is declared any more
+    `evidence."11.analog"` is **met**. It pairs the analog ERC report with
+    the scale-expanded driver LVS report from item 4. The #180 ERC run on
+    the GDS with the predriver routed (klt `0.9.1` under `.venv-pnr`) finds
+    no `erc.missing_tie` among the 17 derived ties, including the predriver's
+    four DR-010 wells. No supply-spec gap is declared any more
     (until #180 the predriver's isolation wells were labelled but unrouted); see [`verification/README.md`](../verification/README.md#t1-item-11-power-delivery-klt-erc-supply-spec).
-  - **Item 10 (repo hygiene)** is cited for both partitions. It cites
-    [`verification/signoff/evidence/item-10-repo-hygiene-r38.json`](../verification/signoff/evidence/item-10-repo-hygiene-r38.json),
-    produced by `klt signoff --attest 10` from
+  - **Item 10 (repo hygiene, `evidence."10"`)** cites one attestation for both
+    partitions, produced by `klt signoff --attest 10` from
     [`verification/signoff/item-10-inventory.json`](../verification/signoff/item-10-inventory.json).
-    Item 10 is re-attested whenever a hygiene file changes; revision 38
-    records the `README.md` status correction (issue #304), which brings its
-    T1 met count, `ss_n40C_1v60` slack and analog DRC position back in line
-    with this record and `flow/serializer/STA.md`. Only the `README.md` hash
-    moved; the inventory is unchanged, so the manifest's `content_hash` for
-    item 10 is unchanged.
-    Revision 37
-    records the `spec/README.md` index edit that adds `DR-014` (issue #285).
-    Revision 36 is named by the open PR #279, so it is skipped here.
-    Revision 35
-    records the `spec/README.md` index edit that adds `DR-013` (issue #278).
-    Revision 34
-    records the workflow edit whose attest steps take their `--check` envelope
-    from this manifest (issue #269), so an item 1 or item 9 re-attestation no
-    longer edits the workflow and no longer forces an item-10 re-attestation.
-    Earlier envelopes remain available.
+    When an inventoried file changes, keep the earlier envelopes and commit
+    a new attestation with a message explaining why it changed.
     The original r19 filename holds the version from #195 on main. The other
     r19 envelopes came from [#175](../verification/signoff/evidence/item-10-repo-hygiene-r19-issue-167.json)
     and [#187](../verification/signoff/evidence/item-10-repo-hygiene-r19-issue-178.json).
@@ -151,52 +141,24 @@ record**, produced by the regeneration command below. Never hand-edit it.
     preserves the five-check inventory used before the branches were reconciled.
     The manifest's `content_hash` for item 10 is the sha256 of the inventory
     file (`item-10-inventory.json`), not of the envelope.
-  - **Item 9 (testbenches shipped)** is the second cited item. It cites
-    [`verification/signoff/evidence/item-9-testbenches-r17.json`](../verification/signoff/evidence/item-9-testbenches-r17.json),
+  - **Item 9 (testbenches shipped, `evidence."9"`)** cites the attestation
     produced by `klt signoff --attest 9` from
     [`verification/signoff/item-9-inventory.json`](../verification/signoff/item-9-inventory.json)
     for the corrected transient measurements, stimulus metadata, grading
     regression test and nominal mux and pad waveform checks.
-    Revision 17 re-hashes `sim/driver-tran/compare_isolation.py` and
-    `sim/driver-tran/test_compare.py` after making `request_sha256` hash the
-    request each leg was loaded for grading instead of re-reading the request
-    file, so a request regenerated between the two reads cannot put a digest in
-    the pairing that no leg was graded by; the inventory is unchanged from
-    revision 16 (issue #254).
-    Revision 16 re-hashes `sim/driver-tran/summarize.py`,
-    `sim/driver-tran/compare_isolation.py`, `sim/driver-tran/test_summarize.py`
-    and `sim/driver-tran/test_compare.py` after moving the strict VVCCD/VVDDIO
-    pairing and ordered grid expansion into one `condition_grid` function that
-    both graders use, so the isolation comparator rejects an unpaired supply
-    voltage instead of dropping it; the inventory is unchanged from revision 15
-    (issue #251).
-    Revision 15 re-hashes `sim/driver-tran/compare_isolation.py` and
-    `sim/driver-tran/test_compare.py` after reserving the four occupied JSON
-    keys (`before`, `condition`, `height_delta_v`, `width_delta_s`) in
-    `--after-label`; the inventory is unchanged from revision 14 (issue #243).
-    Revision 14 re-hashes `verification/serializer/runner.py` without its
-    `--good-only` / `--broken-only` flags, under which a leg was skipped and the
-    run still reported `OVERALL: PASS`; both legs now run unconditionally, and
-    the inventory is unchanged from revision 13 (issue #227).
-    Revision 13 inventories the three `sim/driver-tran/*.py` files the list had
-    skipped -- `compare_isolation.py`, `test_compare.py` and `test_gen_bench.py`
-    -- settling the scope rule that every `.py` file in that directory is
-    hashed (issue #224; the rule is stated in
-    [`verification/README.md`](../verification/README.md#t1-item-9-testbenches-shipped-klt-signoff-attestation)).
-    Revision 12 lists the cold-start wrapper `cold-start.sh` in `testbenches`,
-    so the script's own bytes are hashed and an edit to it is evidence drift
-    (issue #220). Revision 11 records the driver transient bench regenerated
-    without the dead VSW window gate and its saved vector (issue #214).
-    Revisions 2 through 16 remain available.
+    When an inventoried file changes, keep the earlier envelopes and commit
+    a new attestation with a message explaining why it changed.
     Item 9 is kind-independent: the bare key `"9"` serves both partitions, so
     one inventory lists the analog and digital benches together. The
     `content_hash` is the sha256 of the inventory file. Its `cold_start` is
     [`verification/signoff/cold-start.sh`](../verification/signoff/cold-start.sh)
     (digital serializer bench with negative control, then the analog smoke through
     `klt sim`, which goes to the batch fleet on a dispatch worker).
-    The cold start is `local_only`, so CI re-hashes the inventory -- the
-    wrapper included, since revision 12 -- but does not re-run it.
-  - **Item 5, digital (`5.digital`)** cites
+    The cold start is `local_only`. CI skips its execution and re-hashes the
+    inventoried files, including the wrapper and every `.py` file in `sim/driver-tran/`.
+    [Item 9 verification](../verification/README.md#t1-item-9-testbenches-shipped-klt-signoff-attestation)
+    documents the inventory scope.
+  - **Item 5, digital (`evidence."5.digital"`)** cites
     [`verification/serializer/rtl.report.json`](../verification/serializer/rtl.report.json),
     a `klt functional-verification` report of the serializer bit-exact suite
     (4/4 pass, seed 21, `environment.sdf: null` — the RTL, unannotated run;
@@ -233,21 +195,32 @@ GDS's 237 cells, so it could not regenerate the artifact at all (issue #104).
 
 ## Regenerate
 
+For a new attestation, replace `N` in each `-rN` output path you use with
+the next unused revision for that envelope. Keep the earlier files.
+
+After writing a new envelope and before running `klt signoff --manifest`,
+update [`sky130-lvds-tx.json`](sky130-lvds-tx.json) so that it cites the new
+path. Change the `file` of every evidence entry that names the earlier
+revision; an LVS report can be cited under both item 4 and item 11. For the
+bare-cell DRC report, change `bare_cell_report`. Do this even when the
+`content_hash` stays the same. Until then the manifest, the CI `--check`
+steps and the rendered record still select the earlier envelope.
+
 ```console
 KLT="uvx --from klayout-tools==0.9.1 klt"
 $KLT signoff --attest 9 --inventory verification/signoff/item-9-inventory.json \
-             -o verification/signoff/evidence/item-9-testbenches-r17.json   # runs the cold start using KLT_SIM_BACKEND
+             -o verification/signoff/evidence/item-9-testbenches-rN.json   # runs the cold start using KLT_SIM_BACKEND
 $KLT signoff --attest 10 --inventory verification/signoff/item-10-inventory.json \
-             -o verification/signoff/evidence/item-10-repo-hygiene-r38.json
+             -o verification/signoff/evidence/item-10-repo-hygiene-rN.json
 # if the inventory changed, copy its sha256 (provenance.input.content_hash) into the manifest
 $KLT signoff --attest 1 --inventory verification/signoff/item-1-analog-inventory.json \
-             -o verification/signoff/evidence/item-1-analog-design-sources-r6.json
+             -o verification/signoff/evidence/item-1-analog-design-sources-rN.json
 # item 1 digital: the freshness leg runs `yosys` by name, and klt strips its own
 # venv's bin from the child PATH -- so the pinned .venv must be active and klt
 # must come from uvx, not from .venv (verification/README.md)
 source .venv/bin/activate
 TMPDIR=/tmp $KLT signoff --attest 1 --inventory verification/signoff/item-1-digital-inventory.json \
-             -o verification/signoff/evidence/item-1-design-sources-digital-r3.json
+             -o verification/signoff/evidence/item-1-design-sources-digital-rN.json
 deactivate
 # item 2 analog (producer from klayout-tools#4188; run it with the repo's pinned
 # .venv klt so the recorded versions are the pins -- the regeneration claim it
