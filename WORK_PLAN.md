@@ -3,7 +3,7 @@
 Roadmap generated from GitHub label state by the Guide role. Only the region between the markers is machine-generated. **Those rows are a point-in-time snapshot from when the region was last regenerated, not live state — some may since have closed or changed label. To recover the generation time, run `git log -1 --format=%cI -- WORK_PLAN.md`; the live labels are authoritative.**
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-21T19:14:05Z (snapshot; compare against live labels)_
+_Generated: 2026-12-22T09:10:21Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -41,7 +41,6 @@ Issues currently being built (`loom:building`).
 
 - **#211**: spec: row P4a's junction enumeration does not name the n+/p-substrate class the bench grades under it
 - **#277**: spec: enumerate P4a's reachable junctions and probe every one per device
-- **#304**: README.md: T1 met count (13 of 22) and ss_n40C_1v60 slack (+0.093 ns) are behind the signoff and STA records
 
 ## PRs Awaiting Review
 
@@ -53,7 +52,7 @@ PRs waiting on Judge (`loom:review-requested`).
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-- **#305**: docs: align README status with the signoff and STA records — closes #304
+_None._
 
 ## Proposed
 
@@ -66,7 +65,6 @@ Issues carrying `loom:curated`.
 - **#181**: Update the klt pin when serializer SDF evidence is portable *(curated)* *(held)*
 - **#211**: spec: row P4a's junction enumeration does not name the n+/p-substrate class the bench grades under it *(curated)*
 - **#277**: spec: enumerate P4a's reachable junctions and probe every one per device *(curated)*
-- **#304**: README.md: T1 met count (13 of 22) and ss_n40C_1v60 slack (+0.093 ns) are behind the signoff and STA records *(curated)*
 
 ## Proposed (Architect / Hermit)
 
@@ -84,11 +82,11 @@ _None._
 | Very important | 1 |
 | Important | 1 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 3 |
+| In Progress (`loom:building`) | 2 |
 | Held, no other bucket | 4 |
 | PRs awaiting review | 1 |
-| Approved PRs awaiting merge | 1 |
-| Curated | 8 |
+| Approved PRs awaiting merge | 0 |
+| Curated | 7 |
 | Architect / Hermit proposals | 0 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
