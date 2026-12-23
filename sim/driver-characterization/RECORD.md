@@ -25,12 +25,12 @@ DC grades span both data states. A corner fails if either state fails and passes
 
 ## Working-tree design revisions vs recorded artifacts
 
-| Design netlist | Working-tree SHA-256 prefix | Recorded DUT SHA-256 prefix | Current? |
-|---|---|---|---|
-| `design/driver/driver.spice` | `74661ac9a742` | `a8972a3e2c18` (#193 DC) | **No (historical)** |
-| `design/lvds_tx_analog.spice` | `4acd14d64231` | `1885eec57623` (r3 transient) | **No (historical)** |
-| `design/lvds_tx_analog.spice` | `4acd14d64231` | `b90b61fd221b` (r2 transient) | **No (historical)** |
-| `design/pad_cell/pad_cell.spice` | `11be4ca2e27e` | `11be4ca2e27e` (pad-only) | **Yes** |
+| Design netlist | Recorded DUT SHA-256 prefix | Current? |
+|---|---|---|
+| `design/driver/driver.spice` | `a8972a3e2c18` (#193 DC) | **No (historical)** |
+| `design/lvds_tx_analog.spice` | `1885eec57623` (r3 transient) | **No (historical)** |
+| `design/lvds_tx_analog.spice` | `b90b61fd221b` (r2 transient) | **No (historical)** |
+| `design/pad_cell/pad_cell.spice` | `11be4ca2e27e` (pad-only) | **Yes** |
 
 ## Nominal pad-loaded DC cross-check (`tt`, 27 °C, VCCD 1.80 V, VDDIO 3.30 V)
 
@@ -64,7 +64,7 @@ Cross-checked directly against the raw pad-loaded DC report `sim/driver-dc/resul
 
 - **Attachment / Load**: `core-only` — 100 Ω differential (core driver outputs, no pad_cell)
 - **Rate / Mode**: static DC (state 1 & state 0, EM0=EM1=0)
-- **Design revision**: design/driver/driver.spice `5f008c909faf` (deck `4e747a4881b5`, job `klt-sim-b415b94ced6d`) (historical (HEAD `74661ac9a742`))
+- **Design revision**: design/driver/driver.spice `5f008c909faf` (deck `4e747a4881b5`, job `klt-sim-b415b94ced6d`) (historical)
 - **Source**: `sim/driver-dc/RECORD.md`
 - **E1/E2/D2 applicability**: Applicable (DC deterministic half only; core-only without pad_cell; no MC, no D2 AC)
 - **Record note**: Original core-only G75 table (lines 381-457, 0.1 mV printed precision). `sim/driver-dc/results/report.json.gz` was overwritten in #116 (`811507e`) by the pad-loaded run (`klt-sim-0dc289f63be9`), so no core-only raw JSON report remains in the working tree.
@@ -83,7 +83,7 @@ Cross-checked directly against the raw pad-loaded DC report `sim/driver-dc/resul
 
 - **Attachment / Load**: `pad-loaded` — 100 Ω differential + 4× pad_cell (shunt-only)
 - **Rate / Mode**: static DC (state 1 & state 0, EM0=EM1=0)
-- **Design revision**: design/driver/driver.spice `5f008c909faf`, pad_cell `11be4ca2e27e` (job `klt-sim-0dc289f63be9`) (historical (HEAD `74661ac9a742`))
+- **Design revision**: design/driver/driver.spice `5f008c909faf`, pad_cell `11be4ca2e27e` (job `klt-sim-0dc289f63be9`) (historical)
 - **Source**: `sim/driver-dc/results/report.json.gz`
 - **E1/E2/D2 applicability**: Applicable (DC deterministic half at pad node; no MC, no D2 AC)
 - **Record note**: Overwrote the original core-only `report.json.gz` in #116 (`811507e`). `sim/driver-dc/results/issue-167-regression/report.json.gz` (`klt-sim-9907ae717d56`) covers the same netlist closure (`5f008c909faf` + `11be4ca2e27e`) with matching extrema.
@@ -102,7 +102,7 @@ Cross-checked directly against the raw pad-loaded DC report `sim/driver-dc/resul
 
 - **Attachment / Load**: `pad-loaded` — 100 Ω differential + 4× pad_cell (shunt-only)
 - **Rate / Mode**: static DC (state 1 & state 0, EM0=EM1=0)
-- **Design revision**: design/driver/driver.spice `7f862a88ce15`, pad_cell `11be4ca2e27e` (job `klt-sim-ae89befc54f3`) (historical (HEAD `74661ac9a742`))
+- **Design revision**: design/driver/driver.spice `7f862a88ce15`, pad_cell `11be4ca2e27e` (job `klt-sim-ae89befc54f3`) (historical)
 - **Source**: `sim/driver-dc/results/issue-178-regression/report.json`
 - **E1/E2/D2 applicability**: Applicable (DC deterministic half at pad node; no MC, no D2 AC)
 - **Record note**: PR #187 intermediate netlist (`XMQT`/`XMPW` added, `XMPS` bulk still tied to `VDDIO`).
@@ -121,7 +121,7 @@ Cross-checked directly against the raw pad-loaded DC report `sim/driver-dc/resul
 
 - **Attachment / Load**: `pad-loaded` — 100 Ω differential + 4× pad_cell (shunt-only)
 - **Rate / Mode**: static DC (state 1 & state 0, EM0=EM1=0)
-- **Design revision**: design/driver/driver.spice `a8972a3e2c18`, pad_cell `11be4ca2e27e` (job `klt-sim-fe3f223d7a67`) (historical (HEAD `74661ac9a742`))
+- **Design revision**: design/driver/driver.spice `a8972a3e2c18`, pad_cell `11be4ca2e27e` (job `klt-sim-fe3f223d7a67`) (historical)
 - **Source**: `sim/driver-dc/results/issue-193-regression/report.json`
 - **E1/E2/D2 applicability**: Applicable (DC deterministic half at pad node; no MC, no D2 AC)
 - **Record note**: Latest committed DC G75 run (`XMPS` bulk wired to floating well `XMPW`, PR #187); still predates #202 diffusion annotation scaling (`74661ac9a742`). Report also records 10 `nonconvergence` warnings on passing corners (homotopy recovery; all 75 corners complete).
@@ -140,7 +140,7 @@ Cross-checked directly against the raw pad-loaded DC report `sim/driver-dc/resul
 
 - **Attachment / Load**: `pad-loaded` — 100 Ω differential + 1 pF/pad (pad-loaded via lvds_tx_analog)
 - **Rate / Mode**: 1 Gb/s PRBS-7, UI=1.0 ns, 360 ps phase, G75
-- **Design revision**: design/lvds_tx_analog.spice `b90b61fd221b` (commit `e27999f`, pre-isolation, pre-#166, job `klt-sim-4df82c75d805`) (historical (HEAD `4acd14d64231`))
+- **Design revision**: design/lvds_tx_analog.spice `b90b61fd221b` (commit `e27999f`, pre-isolation, pre-#166, job `klt-sim-4df82c75d805`) (historical)
 - **Source**: `sim/driver-tran/results/r2/fleet-attempt/report-1g.json.gz` (step `seq`)
 - **E1/E2/D2 applicability**: Partial/indirect: E1 static V_OD and E2/D2 static V_OS are missing; eye height (E9), 9-bit signed samples, and V_OS(PP) (E4 dynamic) have distinct definitions.
 - **Record note**: Report status `error` (0 pass, 41 fail, 34 errored corners). Step `seq` has 621 missing measurements, including 621 E5 edge cards. Request: `sim/driver-tran/results/r2/fleet-attempt/request-1g.json`.
@@ -157,7 +157,7 @@ Cross-checked directly against the raw pad-loaded DC report `sim/driver-dc/resul
 
 - **Attachment / Load**: `pad-loaded` — 100 Ω differential + 1 pF/pad (pad-loaded via lvds_tx_analog)
 - **Rate / Mode**: 400 Mb/s PRBS-7, UI=2.5 ns, 360 ps phase, G75
-- **Design revision**: design/lvds_tx_analog.spice `b90b61fd221b` (commit `e27999f`, pre-isolation, pre-#166, job `klt-sim-1f98a90710b4`) (historical (HEAD `4acd14d64231`))
+- **Design revision**: design/lvds_tx_analog.spice `b90b61fd221b` (commit `e27999f`, pre-isolation, pre-#166, job `klt-sim-1f98a90710b4`) (historical)
 - **Source**: `sim/driver-tran/results/r2/fleet-attempt/report-400m.json.gz` (step `seq`)
 - **E1/E2/D2 applicability**: Partial/indirect: E1 static V_OD and E2/D2 static V_OS are missing; eye height (E9), 9-bit signed samples, and V_OS(PP) (E4 dynamic) have distinct definitions.
 - **Record note**: Report status `error` (0 pass, 39 fail, 36 errored corners). Step `seq` has 1373 missing measurements, including 1373 E5 edge cards. Request: `sim/driver-tran/results/r2/fleet-attempt/request-400m.json`.
@@ -174,7 +174,7 @@ Cross-checked directly against the raw pad-loaded DC report `sim/driver-dc/resul
 
 - **Attachment / Load**: `pad-loaded` — 100 Ω differential + 2 pF/pad (pad-loaded via lvds_tx_analog) [NON-DESIGN CONTROL LOAD]
 - **Rate / Mode**: 400 Mb/s PRBS-7, nominal TT/27C/1.80V/3.30V only (control reference)
-- **Design revision**: design/lvds_tx_analog.spice `b90b61fd221b` (commit `e27999f`, pre-isolation, pre-#166, job `klt-sim-3c3a4015e044`) (historical (HEAD `4acd14d64231`))
+- **Design revision**: design/lvds_tx_analog.spice `b90b61fd221b` (commit `e27999f`, pre-isolation, pre-#166, job `klt-sim-3c3a4015e044`) (historical)
 - **Source**: `sim/driver-tran/results/r2/fleet-attempt/report-control.json.gz` (step `ref`)
 - **E1/E2/D2 applicability**: Partial/indirect: E1 static V_OD and E2/D2 static V_OS are missing; eye height (E9), 9-bit signed samples, and V_OS(PP) (E4 dynamic) have distinct definitions.
 - **Record note**: Report status `error` (0 pass, 0 fail, 1 errored corners). Step `ref` has 5 missing measurements, including 5 E5 edge cards. Request: `sim/driver-tran/results/r2/fleet-attempt/request-control.json`.
@@ -191,7 +191,7 @@ Cross-checked directly against the raw pad-loaded DC report `sim/driver-dc/resul
 
 - **Attachment / Load**: `pad-loaded` — 100 Ω differential + 22 pF/pad (pad-loaded via lvds_tx_analog) [NON-DESIGN CONTROL LOAD]
 - **Rate / Mode**: 400 Mb/s PRBS-7, nominal TT/27C/1.80V/3.30V only (22 pF slow-edge control)
-- **Design revision**: design/lvds_tx_analog.spice `b90b61fd221b` (commit `e27999f`, pre-isolation, pre-#166, job `klt-sim-3c3a4015e044`) (historical (HEAD `4acd14d64231`))
+- **Design revision**: design/lvds_tx_analog.spice `b90b61fd221b` (commit `e27999f`, pre-isolation, pre-#166, job `klt-sim-3c3a4015e044`) (historical)
 - **Source**: `sim/driver-tran/results/r2/fleet-attempt/report-control.json.gz` (step `ctl`)
 - **E1/E2/D2 applicability**: Partial/indirect: E1 static V_OD and E2/D2 static V_OS are missing; eye height (E9), 9-bit signed samples, and V_OS(PP) (E4 dynamic) have distinct definitions.
 - **Record note**: Report status `error` (0 pass, 0 fail, 1 errored corners). Step `ctl` has 0 missing measurements, including 0 E5 edge cards. Request: `sim/driver-tran/results/r2/fleet-attempt/request-control.json`.
@@ -208,7 +208,7 @@ Cross-checked directly against the raw pad-loaded DC report `sim/driver-dc/resul
 
 - **Attachment / Load**: `pad-loaded` — 100 Ω differential + 1 pF/pad (pad-loaded via lvds_tx_analog)
 - **Rate / Mode**: 1 Gb/s PRBS-7, UI=1.0 ns, fixed 360 ps phase, G75
-- **Design revision**: design/lvds_tx_analog.spice `1885eec57623` (commit `45ebd2d`, DR-010 isolation gates, pre-#166, job `klt-sim-23c387e2a2b9`) (historical (HEAD `4acd14d64231`))
+- **Design revision**: design/lvds_tx_analog.spice `1885eec57623` (commit `45ebd2d`, DR-010 isolation gates, pre-#166, job `klt-sim-23c387e2a2b9`) (historical)
 - **Source**: `sim/driver-tran/results/r3-isolation/report-1g.json.gz` (step `seq`)
 - **E1/E2/D2 applicability**: Partial/indirect: E1 static V_OD and E2/D2 static V_OS are missing; eye height (E9), 9-bit signed samples, and V_OS(PP) (E4 dynamic) have distinct definitions.
 - **Record note**: Report status `error` (0 pass, 41 fail, 34 errored corners). Step `seq` has 630 missing measurements, including 630 E5 edge cards. Request: `sim/driver-tran/results/r2/fleet-attempt/request-1g.json`.
@@ -225,7 +225,7 @@ Cross-checked directly against the raw pad-loaded DC report `sim/driver-dc/resul
 
 - **Attachment / Load**: `pad-loaded` — 100 Ω differential + 1 pF/pad (pad-loaded via lvds_tx_analog)
 - **Rate / Mode**: 1 Gb/s PRBS-7, UI=1.0 ns, re-centred 409 ps phase, G75
-- **Design revision**: design/lvds_tx_analog.spice `1885eec57623` (commit `45ebd2d`, DR-010 isolation gates, pre-#166, job `klt-sim-a9eacf891cfa`) (historical (HEAD `4acd14d64231`))
+- **Design revision**: design/lvds_tx_analog.spice `1885eec57623` (commit `45ebd2d`, DR-010 isolation gates, pre-#166, job `klt-sim-a9eacf891cfa`) (historical)
 - **Source**: `sim/driver-tran/results/r3-isolation/rephase-409ps/report-1g.json.gz` (step `seq`)
 - **E1/E2/D2 applicability**: Partial/indirect: E1 static V_OD and E2/D2 static V_OS are missing; eye height (E9), 9-bit signed samples, and V_OS(PP) (E4 dynamic) have distinct definitions.
 - **Record note**: Report status `error` (0 pass, 41 fail, 34 errored corners). Step `seq` has 630 missing measurements, including 630 E5 edge cards. Request: `sim/driver-tran/results/r3-isolation/rephase-409ps/request-1g.json`.

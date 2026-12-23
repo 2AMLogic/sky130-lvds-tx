@@ -1431,8 +1431,8 @@ def render_markdown(data: dict[str, Any]) -> str:
             "**Yes**" if group["matches_working_tree_head"] else "**No (historical)**"
         )
         return (
-            f"| `{group['dut_path']}` | `{group['working_tree_head_sha256'][:12]}` | "
-            f"`{group['dut_sha256'][:12]}` ({run}) | {current} |"
+            f"| `{group['dut_path']}` | `{group['dut_sha256'][:12]}` ({run}) | "
+            f"{current} |"
         )
 
     lines: list[str] = [
@@ -1465,8 +1465,8 @@ def render_markdown(data: dict[str, Any]) -> str:
         "",
         "## Working-tree design revisions vs recorded artifacts",
         "",
-        "| Design netlist | Working-tree SHA-256 prefix | Recorded DUT SHA-256 prefix | Current? |",
-        "|---|---|---|---|",
+        "| Design netlist | Recorded DUT SHA-256 prefix | Current? |",
+        "|---|---|---|",
         revision_row(latest_dc, "#193 DC"),
         revision_row(g_t1g_r3_409, "r3 transient"),
         revision_row(g_t1g_r2, "r2 transient"),
@@ -1521,11 +1521,7 @@ def render_markdown(data: dict[str, Any]) -> str:
     )
 
     for g in groups:
-        rev_flag = (
-            "matches HEAD"
-            if g["matches_working_tree_head"]
-            else f"historical (HEAD `{g['working_tree_head_sha256'][:12]}`)"
-        )
+        rev_flag = "matches HEAD" if g["matches_working_tree_head"] else "historical"
         lines.extend(
             [
                 f"### {g['title']}",

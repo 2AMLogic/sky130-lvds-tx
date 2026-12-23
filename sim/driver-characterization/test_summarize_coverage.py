@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parents[1]
@@ -267,8 +268,6 @@ class DriverCharacterizationCoverageTests(unittest.TestCase):
             "PROPOSED",
             "provisional",
             "a8972a3e",
-            "74661ac9",
-            "4acd14d6",
             "Monte Carlo",
             "phase margin",
             "loop gain",
@@ -587,6 +586,61 @@ class DriverCharacterizationCoverageTests(unittest.TestCase):
             rendered = sc.render_markdown(sc.collect_coverage(root))
             self.assertIn("(pad-only) | **No (historical)**", rendered)
             self.assertIn("`pad-dc` passes `14 / 15`", rendered)
+
+    def test_check_passes_for_comment_only_edits_to_design_netlists(self):
+        for netlist in ("driver/driver.spice", "lvds_tx_analog.spice"):
+            with self.subTest(netlist=netlist), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                copy_inputs(root)
+                with (root / "design" / netlist).open("a") as spice:
+                    spice.write("* comment-only working-tree edit\n")
+                proc = subprocess.run(
+                    [
+                        sys.executable,
+                        str(SCRIPT),
+                        "--repo-root",
+                        str(root),
+                        "--check",
+                        "--out",
+                        str(RECORD),
+                    ],
+                    check=False,
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+
+    def test_revision_flag_reads_yes_only_for_a_matching_netlist(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            copy_inputs(root)
+            pad = root / "design/pad_cell/pad_cell.spice"
+            with pad.open("a") as spice:
+                spice.write("* edited working-tree revision\n")
+            rendered = sc.render_markdown(sc.collect_coverage(root))
+            self.assertIn(
+                "| `design/pad_cell/pad_cell.spice` | `11be4ca2e27e` (pad-only) "
+                "| **No (historical)** |",
+                rendered,
+            )
+            self.assertIn("(historical)", rendered)
+            self.assertNotIn("historical (HEAD", rendered)
+
+            real_sha256_file = sc.sha256_file
+
+            def recorded_pad_digest(path: Path) -> str:
+                if Path(path).resolve() == pad.resolve():
+                    return sc.PAD_CELL
+                return real_sha256_file(path)
+
+            with mock.patch.object(sc, "sha256_file", recorded_pad_digest):
+                rendered = sc.render_markdown(sc.collect_coverage(root))
+            self.assertIn(
+                "| `design/pad_cell/pad_cell.spice` | `11be4ca2e27e` (pad-only) "
+                "| **Yes** |",
+                rendered,
+            )
+            self.assertIn("(matches HEAD)", rendered)
 
 
 if __name__ == "__main__":
