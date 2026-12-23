@@ -10,6 +10,8 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ### 2026-12-22
 
+- **PR #313**: docs: look up signoff evidence revisions in the block manifest
+- **Issue #312** (closed): manifests/README.md: read the cited envelope revisions from the block manifest instead of restating them
 - **PR #310**: chore(loom): resync installed Loom to v0.20.165
 - **PR #308**: chore(loom): resync installed Loom to v0.20.164
 
