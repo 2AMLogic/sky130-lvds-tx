@@ -10,6 +10,8 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ### 2026-12-24
 
+- **PR #320**: feat: add --check to expand-scale.py and gate derived netlists in CI
+- **Issue #318** (closed): CI does not check that derived netlists (trace decks, scale-expanded LVS reference) are current
 - **PR #183**: analog: raise CM sense resistors 10x to cut unpowered pad-to-pad current; trace the residual paths
 - **Issue #177** (closed): Bring differential and hot-corner unpowered pad currents within the P4 limit
 
@@ -339,9 +341,4 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 - **Issue #23** (closed): T1 item 2 (layout, digital): place-and-route the serializer to a committed routed GDS with a PDN
 - **Issue #20** (closed): T1 item 1 (design sources, analog): schematics and derived netlists for the DDR mux, predriver, current-steering driver and pad cell
 - **Issue #21** (closed): T1 item 1 (design sources, digital): serializer RTL (8:1→2:1 reduction, ÷4 word counter) and its synthesized netlist
-
-### 2026-10-24
-
-- **PR #8**: ci: add T1 signoff manifest, item 10 attestation and freshness workflow
-- **Issue #5** (closed): Signoff scaffolding: block manifest, committed klt signoff record, and CI (T1 item 10)
 
