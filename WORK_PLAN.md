@@ -3,7 +3,7 @@
 Roadmap generated from GitHub label state by the Guide role. Only the region between the markers is machine-generated. **Those rows are a point-in-time snapshot from when the region was last regenerated, not live state — some may since have closed or changed label. To recover the generation time, run `git log -1 --format=%cI -- WORK_PLAN.md`; the live labels are authoritative.**
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-24T03:35:12Z (snapshot; compare against live labels)_
+_Generated: 2026-12-24T08:06:31Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -21,6 +21,7 @@ Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human 
 `loom:important`; taken before unlabelled work.
 
 - **#181**: Update the klt pin when serializer SDF evidence is portable
+- **#185**: layout: rework driver pad layout for the #166 sizing closure (XMPS x9.7, XMNS x5, N-switches x1.67) and refresh analog layout evidence *(held)*
 
 ## Ready
 
@@ -32,7 +33,7 @@ _None._
 
 `loom:issue` issues an open linked PR already holds — native admission would refuse them (`OPEN_PR`); listed with the PR and its stage, not counted above.
 
-- **#166**: design: close driver V_OD / V_OS (spec rows E1, E2, D2) at the 24 G75 conditions the driver-dc bench records as misses — open PR #186 (fix in progress)
+- **#166**: design: close driver V_OD / V_OS (spec rows E1, E2, D2) at the 24 G75 conditions the driver-dc bench records as misses — open PR #186 (held)
 
 ## In Progress
 
@@ -80,7 +81,7 @@ _None._
 |------|-------|
 | Operator merge-risk holds | 1 |
 | Very important | 1 |
-| Important | 1 |
+| Important | 2 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
 | In Progress (`loom:building`) | 3 |
 | Held, no other bucket | 2 |
