@@ -1,0 +1,42 @@
+{
+ "circuit": "V9 (variant-v9.patch) on the committed export; local single-corner probes",
+ "recipe": "each request is request-probe-<deck>-base.json with its `corners` object replaced by {\"process\": [<process>], \"temperature_c\": [<temperature_c>]}, serialised with json.dump(indent=1); request_sha256 is the SHA-256 of that file",
+ "runs": [
+  {
+   "deck": "b",
+   "variant": "v9",
+   "process": "ff",
+   "temperature_c": 125,
+   "request_sha256": "90cc0e23eab17bd17a60176a35634120cb7db55d0ca06fc57309edabc421b695",
+   "report": "report-probe-b-v9-ff125.json.gz",
+   "unit_status": "pass"
+  },
+  {
+   "deck": "b",
+   "variant": "v9",
+   "process": "ss",
+   "temperature_c": -40,
+   "request_sha256": "c653533b18de10de4ec7fcd880ef588fb3183288e46df37677cb4a3930e77cbf",
+   "report": "report-probe-b-v9-ss-40.json.gz",
+   "unit_status": "error"
+  },
+  {
+   "deck": "a",
+   "variant": "v9",
+   "process": "ss",
+   "temperature_c": 125,
+   "request_sha256": "953abf29024d5f976619b86df2f203dc72126af75532ad56d5e254030fe1fb2b",
+   "report": "report-probe-a-v9-ss125.json.gz",
+   "unit_status": "inconclusive"
+  },
+  {
+   "deck": "a",
+   "variant": "v9",
+   "process": "sf",
+   "temperature_c": 125,
+   "request_sha256": "46653c44fa2ad6ba0992ac1e2850a2112cb071bdf19d921cc78ab951b1c97e9c",
+   "report": "report-probe-a-v9-sf125.json.gz",
+   "unit_status": "inconclusive"
+  }
+ ]
+}

@@ -2804,3 +2804,462 @@ draws them at L=15 µm. No layout was regenerated here.
   revision. Whether a 150 µm resistor, folded or not, fits the 75 × 200 µm P3
   pad slot has not been checked.
 - The layout refresh is #185.
+
+## Addendum 2026-12-24 — the P4 residual on the merged circuit: two floors, one candidate at the hot corners, nothing adopted (issue #174)
+
+**Simulated, not measured; graded against the PROPOSED rows (DR-008, DR-010).**
+No netlist change is adopted. The circuit is `main` at `a9c6ac0`; `design/` is
+unchanged since `b8f92b5`, and the exports hash as the December 7 addendum
+records them (top level `57d2db97…`, driver `3adb16c4…`). PR #186 had not
+landed. One arrangement tried below (V9) meets ±20 µA with every P4a and P4b
+row passing at the hot corners probed, but only as single-corner probes: it
+has no deck grade, it turns a unit that converges and passes today
+inconclusive, and it lengthens the pad switch, whose powered cost no bench
+here measures. So the second acceptance criterion of #174 applies in this
+form: the results and the candidate are recorded here, and a ruling is
+requested (#325) on whether to adopt it. Nothing in `spec/` or any DR was
+edited, and no limit was changed.
+
+### Verdict in one paragraph
+
+Row P4 still fails on the merged circuit, and the trace now says why. **Sweep
+A** (pads together) misses only at `fs`/125 °C, 31.0905 µA per pad. Of that,
+28.630 µA is the sub-threshold channel current of the pad-facing thin-oxide
+switches `XMSPA`/`XMSPB` with their gates already at their own pads,
+discharging into `TOP`, which `XMPS` holds near 0.85 V. No pad-to-pad path is
+involved, so no change to the tracking network moves it; only the switch's
+channel length does (L = 0.3 µm gives 3.19 µA). **Sweep B** (differential)
+misses at every unit because the DR-008 tracking devices that tie nodes
+together (`XMWPA`/`XMWPB`, `XMGTA`/`XMGTB`, `XMGT2A`/`XMGT2B`, and the
+predriver's `XMWP_PWM_*`/`XMWP_PWE_*`) all have their gates on `VCCD`, so at
+`VCCD = 0 V` each one is on and the two pads, the two switch
+gates and the shared wells form one resistive mesh. P4b's two 0.3 V windows
+(well within 0.3 V of the higher pad, gate within 0.3 V of its well) then
+force the lower pad's switch gate at least 0.1 V above its pad at the 0.7 V
+differential pattern, and the gate tie `XMGT2` turns that into a pad-to-pad
+current. Weakening the tracking devices one group at a time brings Sweep B
+to 129.0 µA with P4a and P4b intact, or 21.9 µA with the P4b gate-to-well
+reading at 0.424 V. Weakening all three groups together and lengthening the
+pad switch (V9) is the first arrangement that meets ±20 µA with every P4a and
+P4b row passing: 14.07 / −12.28 µA in Sweep B and 3.19 µA per pad in Sweep A
+at `fs`/125 °C, and 13.42 / −12.17 µA at `ff`/125 °C in Sweep B. It is a
+single-corner probe, not a deck grade, and it costs convergence: with it the
+`ss`/125 °C Sweep A unit, which converges and passes today, is inconclusive.
+
+### Provenance
+
+| Field | Value |
+|---|---|
+| Repo base commit | `a9c6ac0` (`main`); `design/` unchanged since `b8f92b5` |
+| PDK | sky130A, pinned install (`~/.ciel`), open_pdks `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`; model library SHA-256 `17c208a699228f5acb87bf59c09c22a4c4d3937b6766b4957737d34e8e075f64` |
+| Design netlist SHA-256 | top-level export `57d2db973e4f67b9ff6a7c9fda1764e604d7ec6ac2db3bcbad02fd9829cdb0ff`; standalone driver `3adb16c4c04b6bef80de236ced8c4cafa47c7c5a41aa0892614c6e21673b96aa` |
+| Request SHA-256 | `request-sweep-a.json` `ebea37d8…a8b6cc`, `request-sweep-b.json` `ad84aea8…123`, `request-ramp.json` `29376173700c081a8f76854f443e1254e6835c41ec97464403a96a1cae5c3e13`, `sim/driver-dc/request.json` `ae71cd45…bfed3` (the first two and the last are the December 7 values) |
+| Client / engine | klt `0.10.11.dev996+gb83f9a0a2bd5` for the fleet jobs and the base to V6 probes; klt `0.10.11.dev1058+g3d01e30f3077` for the V7 to V9 probes, a second pass the same day. All probes ran `--backend local` on ngspice 47 (binary SHA-256 `39ca1adb826660324c3626f72bd946ec40704f0f3fc8e243c623f76e24b3eee2`); the fleet jobs ran ngspice 47 build `b53a1e335ff21d2f…` |
+| Probes | `results/issue-174/probes/`: one request, node map, report and patch per variant, `summary.csv`, and `extra-corners-v9.json` for the V9 runs away from `fs`/125 °C |
+| Jobs (batch) | see "Fleet receipts" below |
+
+### The shared-node topology, measured at `fs`/125 °C
+
+The probes are the production sweep requests (every P4, P4a and P4b
+measurement and limit kept) with the corners reduced to `fs`/125 °C and one
+extra `pv_*` measurement per listed node (the maximum over a ±2 mV window at
+each listed sweep point; the map from `pv_<tag>_<index>` to node is the
+request's `.nodes.json`). Voltages in V, main slice unless named.
+
+| Node | Sweep A, pad at 2.400 | Sweep B, PADP / PADN = 1.600 / 0.900 |
+|---|---:|---:|
+| `GPA` / `GPB` (switch gates, main slice) | 2.4000 / 2.4000 | 1.4784 (high side) / 1.2008 (low side) |
+| `XPA` / `XPB` (switch gates, three emphasis slices) | 2.4000 / 2.4000 | 1.4838 / 1.1924 |
+| `PWM` / `PWE` (predriver floating wells) | 2.3999 / 2.3999 | 1.3526 / 1.3523 |
+| `WELL` (slice well) | 2.4000 | 1.3529 |
+| `TOP` (pad-switch source, `XMPW`) | 0.8451 (emphasis slices 0.8623) | 0.8133 |
+| `BOT` = `GNA` = `GNB` (N-side gates) | 1.5623 | 0.9848 |
+| `PGM` / `NGM` (main switch and tail gates) | 0.0000 at all six probed points | 0.0000 |
+
+In Sweep A the gates sit at the pad and the well at the pad: there is no
+differential drive, and 28.63 µA of the 31.09 µA pad current is what the OFF
+switches conduct at `V_sg = 0` with their other terminals 1.55 V lower. In
+Sweep B every shared node lands between the two pads: the predriver wells at
+1.353 V, the slice well at 1.353 V, the high-side gate 0.12 V under its pad
+and the low-side gate 0.30 V over its pad.
+
+The branch currents at the same two points are the December 7 endpoint table
+(same circuit, same requests): per pad in Sweep A `XMSP` 28.630, `XMQT`
+2.361, `XMGT2` 0.003, `XMWP` 0.001, other 0.096 µA; in Sweep B the high pad
+`XMGT2` 123.502, `XMSP` 39.619, `XMWP` 33.580, `XRS` 9.484 µA and the low pad
+`XMGT2` −119.195, `XMWP` −37.650, `XRS` −9.484 µA. Read together, the two
+tables place the Sweep B `XMGT2` current here: pad → `XMGT2` → switch gate →
+the predriver's on well clamps (`XMWP_PWM_*`, `XMWP_PWE_*`) and the slice's
+on gate-to-well ties (`XMGTA`/`XMGTB`) → the other switch gate → `XMGT2` →
+partner pad. No ammeter sits on the gate-net terminals of those predriver and
+tie devices, so the split between the two routes is inferred from the V2 and
+V3 results below, not metered. The `XMWP` pair is the pad → `WELL` → pad path
+the November 21 addendum named.
+
+### What was tried — single-corner probes on the production bench
+
+Each variant is a hand edit of `design/lvds_tx_analog.spice`, saved as a patch
+against the committed export. All are `fs`/125 °C, the worst hot corner of
+both decks, except the four V9 rows marked otherwise. Currents in µA; Sweep B
+gives the high pad's maximum and the low pad's minimum. "P4a/P4b" lists every
+graded row that failed other than the four pad currents.
+
+| Variant | Change | Sweep A, per pad | Sweep B, high / low pad | P4a / P4b |
+|---|---|---:|---:|---|
+| base | none (`main`) | 31.0905 | 206.324 / −166.319 | pass |
+| V2 | six well clamps `XMWPA`/`XMWPB` (slice) and `XMWP_PWM_GPA`/`XMWP_PWM_GPB`/`XMWP_PWE_XPA`/`XMWP_PWE_XPB` (predriver) L 0.5 → 8 µm | not run (no pad-to-pad current to remove) | 164.718 / −127.966 | pass |
+| V3 | V2 + the two gate-to-well ties `XMGTA`/`XMGTB` L 0.5 → 8 µm | 31.0918 | 36.288 / −20.446 | **fail**: `gw_*` 0.4236 V (limit 0.3), all four slices, both gates |
+| V4 | pad switches `XMSPA`/`XMSPB` L 0.15 → 0.3 µm | **3.1884 (pass)** | not run | pass |
+| V5 | V3 + V4 | (as V4) | 21.898 / −20.784 | **fail**: `gw_*` 0.4236 V |
+| V6 | V2 + V4 | (as V4) | 129.034 / −127.976 | pass |
+| V7 | the two gate-to-pad ties `XMGT2A`/`XMGT2B` L 0.5 → 8 µm, W 4 → 0.5 µm | not run | 165.886 / −46.686 | pass |
+| V8 | V7 + V2 | not run | 107.838 / −12.282 | pass |
+| V9 | V8 + V4 | **3.1887 (pass)** | **14.073 / −12.282 (pass)** | pass |
+| V9, `ff`/125 °C | same circuit | not run | **13.419 / −12.173 (pass)** | pass |
+| V9, `ss`/125 °C | same circuit | 1.433, **inconclusive** (base: converged, 1.485, pass) | not run | no row over limit (untrusted) |
+| V9, `sf`/125 °C | same circuit | 1.758, inconclusive (base: inconclusive) | not run | untrusted `gw_main_*` 0.327 V |
+| V9, `ss`/−40 °C | same circuit | not run | not solved within 900 s (base: inconclusive) | — |
+
+What each one shows:
+
+- **V2.** Weakening the clamps that tie the wells to the pads and gate nets
+  removes 41.6 µA of the 206.3 µA and moves neither the slice well (1.358 V,
+  was 1.353 V) nor the low-side gate (1.192 V, was 1.201 V) by more than
+  10 mV. The remaining current does not need those
+  clamps: with the gate-to-well ties still strong, the pad → `XMGT2` → gate →
+  tie → `WELL` → tie → other gate → `XMGT2` → pad route still closes.
+- **V3.** Weakening the gate-to-well ties too cuts the differential current
+  to 36.3 µA, and breaks P4b exactly as the criterion predicts: the
+  low-side gate now stays 0.05 V above its own pad (0.9508 V) while the well
+  stays 0.23 V under the high pad (1.3744 V), so the gate-to-well reading is
+  0.4236 V. The well-to-pad reading (0.2256 V) still passes. This is the
+  P4-versus-P4b conflict stated as a measurement.
+- **V4.** Doubling the pad switch's channel length cuts the Sweep A pad
+  current 9.8× (31.0905 → 3.1884 µA; `TOP` falls to 0.619 V) and leaves every
+  P4a and P4b row passing (`tox_main_ox` rises to 1.7807 V against 1.98 V
+  because `TOP` is lower). That is what identifies the Sweep A residual as
+  channel current rather than junction current: a junction term would follow
+  area, not channel length. The branch split inside V4 was not traced.
+- **V5, V6.** The two levers are independent and add. V6 (Sweep B 129.0 µA,
+  Sweep A inherited from V4) is the best arrangement that weakens only the
+  well clamps: the V2 clamps move Sweep A by 0.001 µA (V3 against base). V5
+  is the lowest Sweep B current of the first six (21.9 µA) and still misses
+  both the limit and P4b. None of V2 to V6 was run at a second corner.
+- **V7.** Weakening the gate tie `XMGT2` itself, the 123.5 µA branch, with
+  the gate-to-well ties left strong: both gates go and sit on the well
+  (1.338 and 1.335 V against a well at 1.336 V, `gw` 0.0019 V) and the
+  pad-to-pad current through the ties falls to 46.7 µA at the low pad. But the
+  high-side gate now sits 0.262 V under its pad, and the high-side switch
+  conducts: `TOP` rises to 0.910 V and VDDIO receives 118.99 µA, where the
+  base circuit sends it 39.7 µA. P4a and P4b pass, so this is a P4 miss with
+  the current re-routed, not removed.
+- **V8.** Adding V2's weak clamps (V7 + V2): the pad-to-pad current through
+  the well and the gates is down to 2.8 µA beyond the sense divider's 9.48 µA
+  (low pad −12.28 µA), but 95.27 µA still leaves through the switch into
+  VDDIO (high pad 107.8 µA).
+- **V9.** Adding V4's channel length (V8 + V4) is what closes it at
+  `fs`/125 °C: Sweep B 14.07 / −12.28 µA and Sweep A 3.19 µA per pad, every
+  row passing and no convergence diagnostic (`wt_main` 0.238 V, `gw_main`
+  0.0018 V, `tox_main_ox` 0.982 V, `ja_tg_m` 0.002 V in `summary.csv`). The
+  split is not metered in the probe deck; read against V7 and V8 it is 9.48 µA
+  through the sense divider, about 2.8 µA through the weakened well and gate
+  paths, and 1.51 µA into VDDIO, the high-side switch's residue. Sweep A is
+  V4's to 0.001 µA. Its `wt_main` and `gw_main` read 0.086 V and 0.130 V over
+  the whole sweep against 0.010 V and 0.075 V in the base, so the weaker
+  clamps and ties cost tracking margin somewhere below 1.0 V of pad (at the
+  probed 1.0, 1.5 and 2.4 V points the gates sit within 1 mV of the pad).
+- **V9 away from `fs`/125 °C** (one corner per run, the same recipe):
+  Sweep B at `ff`/125 °C passes at 13.42 / −12.17 µA. Sweep A at `ss`/125 °C
+  reports "Dynamic gmin stepping failed" and is graded inconclusive, where
+  the base unit converges and passes; at `sf`/125 °C it is inconclusive as in
+  the base, with an untrusted `gw` of 0.327 V. Sweep B at `ss`/−40 °C did not
+  finish in the request's 900 s and has no values (the base unit is
+  inconclusive there). So the candidate's cold and `ss`/`sf` behaviour is
+  not graded, and its weaker DC paths go against the cold-start
+  convergence #176 traced.
+
+### Why the floors are where they are
+
+**Sweep A: the switch's own off current.** With the gate tied to the pad the
+switch sits at `V_sg = 0`, and a 0.15 µm thin-oxide device 201.6 µm wide
+(3.6 µm × 4 fingers per slice, times 14: the main slice at ×11 plus three
+emphasis slices) conducts 28.63 µA at `fs`/125 °C into a `TOP` held low.
+Nothing in the tracking network can make `V_sg` negative unpowered: no
+potential above the pad exists to drive the gate with, and the well cannot
+sit above the pad. At −40 °C the same deck peaks at 0.75–1.26 µA per pad
+(those units are inconclusive, so the values are untrusted), which is why
+only the 125 °C units miss and why the miss is not a topology defect.
+`XMQT` adds 2.361 µA at 2.4 V. The floor for the present switch is therefore
+about 31 µA at the hot `fs` corner, whatever is done around it.
+
+**Sweep B: a shared well puts each switch gate between two masters.** At
+PADP / PADN = 0.9 / 1.6 V, `wt` requires `WELL ≥ 1.3 V` and `gw` requires
+each switch gate ≥ `WELL` − 0.3 V, so the low-side gate must sit at least
+0.1 V above its own pad. Its only path to that pad is the gate tie `XMGT2`,
+and the tie carries (its gate-to-pad voltage ÷ its resistance). V2 measures
+that resistance at this bias: the low-side gate sits 0.292 V above its pad
+while 127.97 µA leaves it, 2.3 kΩ for the four slices in parallel. In the
+other direction the high-side gate needs to be at its pad, because the
+high-side switch conducts into `TOP` and so into VDDIO as soon as its gate
+sits under its pad: 39.6 µA at 0.122 V under (base), 118.99 µA at 0.262 V
+under (V7), 95.27 µA at 0.237 V under (V8). The base circuit splits the
+difference (high-side gate 0.122 V under its pad and 0.126 V over its well)
+and pays in both directions; the measured floor is about 43 µA at the
+pattern's ends with `XMGT2` at its present size, before the well clamp's own
+pad → `WELL` → pad term (33.6 µA in the base circuit) and the sense
+divider's 9.5 µA. This floor is resistive, so unlike the Sweep A floor it
+does not freeze away: the cold Sweep B units read 61–156 µA in the fleet run
+below. Letting the gate nets off the well instead (V3, V5) breaks P4b, with
+`gw` at 0.4236 V.
+
+**The sense divider** is a third, independent pad-to-pad term (9.484 µA at
+0.7 V and `fs`/125 °C, 10.367 µA at `fs`/−40 °C in the fleet trace) that none
+of the variants touch.
+
+### The candidate that meets the limit at the hot corners, and what it costs
+
+V9 is the first arrangement in this record inside ±20 µA on both pads with
+P4a and P4b passing at every probed hot point. It keeps the DR-008 shared
+well and its topology: no device is added or removed. Ten devices change
+size: the six well clamps and the two gate ties go from L = 0.5 to 8 µm, the
+gate ties also from W = 4 to 0.5 µm, and the pad switches from L = 0.15 to
+0.3 µm. Nothing is adopted here, for four reasons, each a measurement or a
+missing one:
+
+- **Not a deck grade.** V9 exists at five single corners: `fs`/125 °C (both
+  sweeps), `ff`/125 °C, `ss`/125 °C, `sf`/125 °C and `ss`/−40 °C. The ten-unit
+  Sweep A and Sweep B decks and the ramp have not been run on it, so the
+  criterion "every unit that converges is within ±20 µA" is not tested.
+- **It costs a converged unit.** With V9 the `ss`/125 °C Sweep A unit reports
+  "Dynamic gmin stepping failed", where the base unit converges and passes.
+  Lengthening the tracking devices removes DC paths from the gate and well
+  nodes, which is the direction #176 traced for the cold-start
+  nonconvergence; the `ss`/−40 °C Sweep B unit did not finish in 900 s.
+  Adoption would trade pad current for graded coverage unless convergence is
+  recovered too.
+- **Thinner tracking margin.** In Sweep A at `fs`/125 °C V9's `wt_main` is
+  0.086 V (base 0.010 V) and `gw_main` 0.130 V (base 0.075 V) against the
+  0.3 V limit; at `sf`/125 °C the untrusted `gw` reads 0.327 V.
+- **An unmeasured powered cost.** Doubling `XMSPA`/`XMSPB`'s channel length
+  doubles their on-resistance in the 1 Gb/s path. The powered G75 grid and
+  the transient benches (#166, #168) have not been run on V9; no bench here
+  measures what it costs.
+
+Adopting it would also carry the netlist chain PR #186 carries for its own
+resize: `drv_slice.sch` and `predriver.sch`, the `klt netlist` exports, the
+trace decks, the LVS scale-expanded reference, the manifest and signoff
+evidence, then the fleet decks, the G75 grid and the powered transient
+benches, and the layout refresh of #185. PR #186 edits the same devices, so
+the two must be based on one revision. A route that leaves the pad switch
+alone would have to stop sharing one well between the two pads, which the
+P4b well-tracking row does not read for (it names one well within 0.3 V of
+the higher pad); nothing of that kind is probed here.
+
+These four reasons are the question put to the operator in #325.
+
+### Reproducing the probes
+
+From the checkout root with `PDK_ROOT` set to the pinned installation. Each
+request's netlist path is relative to the request file. Apply a patch, run,
+restore:
+
+```sh
+git apply sim/unpowered-pad/results/issue-174/probes/variant-v6.patch
+klt sim sim/unpowered-pad/results/issue-174/probes/request-probe-b-v6.json \
+  --backend local --report-out /tmp/report.json.gz
+git checkout design/lvds_tx_analog.spice
+```
+
+`request-probe-a-base.json` and `request-probe-b-base.json` need no patch and
+reproduce the December 7 endpoint pad currents to the printed digit (31.0905,
+206.324 and −166.319 µA). The sixteen probe reports are local runs; their
+`environment.ngspice_binary` (a host pathname) is blanked before publication,
+as on December 7, and the engine is identified by
+`environment.engine_build.binary_sha256` instead. The variant exports hash (first 16 hex) `cb3c4f67dd277d92` (V2),
+`06de06f36381730a` (V3), `585a6e8be00c2d64` (V4), `d692a2f422ad51ea` (V5),
+`7108e36bf2886f81` (V6), `c5864143c1afc9df` (V7), `bf090b7a7e744471` (V8) and
+`8833e5fba1cb76aa` (V9), the `dut_sha256_16` column of `summary.csv`.
+
+The four V9 runs away from `fs`/125 °C use the same two requests with only
+the `corners` object replaced, one corner per request. Their requests are
+not committed as separate files;
+[extra-corners-v9.json](results/issue-174/probes/extra-corners-v9.json) gives
+each corner, the SHA-256 of the request as serialised for the run, and the
+report name. To repeat one: copy the base request the manifest names for that
+deck, set `"corners"` to that process and temperature, then run the three
+lines above with the V9 patch and that request.
+
+The reports carry the same two closure hashes as the `fs`/125 °C probes
+(`tb_unpowered.spice` `80edfed1…`, the variant export per `dut_sha256_16`).
+
+### Fleet receipts for the final circuit
+
+The final circuit is the unchanged merged driver, so these runs are also the
+production receipts #177 owed. Each ran from the checkout root with `PDK_ROOT`
+set to the pinned installation, `--backend batch --wait-for-capacity 600`
+(Sweep B and trace B with `--timeout-s 1200`), as the December 7 recipe
+writes them. A receipt's `state` reads `failed` whenever the runner exits
+non-zero for a report with failing or inconclusive units; `unit_count` and
+the report show that every unit completed.
+
+The fleet sat at its vCPU ceiling through most of this pass. Each refused
+launch reported `batch_no_capacity` ("32–48 vCPU already running + up to
+288 vCPU in flight … exceeds BATCH_MAX_VCPU=224"). A refused job was
+resubmitted under the same flags; no deck was run locally.
+
+| Deck | Job that ran | Capacity wait / run | Refused submissions (each a full 600 s wait) | Report and receipt |
+|---|---|---|---|---|
+| Sweep B (10 units) | `klt-sim-dd19a6ece3c3` | 334 s / 273 s | `klt-sim-91056c96b98b` | [report](results/issue-174/report-sweep-b.json.gz), [receipt](results/issue-174/batch-sweep-b/batch-receipt.json) |
+| Trace B (10 units) | `klt-sim-d2263b82d807` | 155 s / 236 s | `klt-sim-de0a97d22fe8` | [report](results/issue-174/report-trace-b.json.gz), [receipt](results/issue-174/batch-trace-b/batch-receipt.json) |
+| Ramp (10 units) | `klt-sim-65c23bc3bf62` | 402 s / 48 s | `klt-sim-5b39a7c9c7d5`, `klt-sim-c3b406ca6d05` | [report](results/issue-174/report-ramp.json.gz), [receipt](results/issue-174/batch-ramp/batch-receipt.json) |
+| G75 (75 conditions) | `klt-sim-3421020fe25f` | 165 s / 145 s | none | [report](../driver-dc/results/issue-174/report.json.gz), [receipt](../driver-dc/results/issue-174/batch-g75/batch-receipt.json) |
+| Sweep A (10 units) | `klt-sim-cc33ced2a3c8` | 72 s / 169 s | `klt-sim-baffc6d8e464`, `klt-sim-0a813a8f1f6f`, `klt-sim-7844327f12bb` | [report](results/issue-174/report-sweep-a.json.gz), [receipt](results/issue-174/batch-sweep-a/batch-receipt.json) |
+| Trace A (10 units) | not run in this pass | — | `klt-sim-a4505fcf1079`, `klt-sim-020e29d731b3`, `klt-sim-d9b664542a71`, `klt-sim-2f3e8f4b3c53` | none; see below |
+
+Every report's netlist closure carries the committed hashes
+(`tb_unpowered.spice` `80edfed1…`, `design/lvds_tx_analog.spice` `57d2db97…`).
+
+#### Sweep B — 0 pass, 5 fail, 5 inconclusive (December 7: identical)
+
+Each entry is the P4 grade from the four pad-current extrema, the peak |i_pad|
+in µA and the pad carrying it. P/N is a tie at the reported precision. INC is
+a reported convergence diagnostic; those values are kept for comparison and
+excluded from the trusted range.
+
+| Process / °C | Grade | Peak \|i_pad\| (µA) | Pad | High pad max / low pad min (µA) | Rows failing besides the four pad currents |
+|---|---|---:|---|---:|---|
+| tt / −40 | INC | 101.545 | P/N | 101.545 / −101.545 | none (unconverged) |
+| tt / 125 | FAIL | 127.375 | P/N | 127.375 / −123.107 | none |
+| sf / −40 | INC | 61.588 | N | 61.582 / −61.467 | `ja_pre_gpa`, `ja_pre_xpa`, `ja_pre_xpb`, `ja_mpx_t` (unconverged) |
+| sf / 125 | FAIL | 86.436 | P/N | 86.436 / −86.175 | none |
+| ff / −40 | INC | 142.218 | P/N | 142.218 / −142.206 | none (unconverged) |
+| ff / 125 | FAIL | 178.934 | P/N | 178.934 / −157.199 | none |
+| ss / −40 | INC | 69.508 | P | 69.508 / −69.508 | `ja_mpx_t`, `ja_ntg_e` (unconverged) |
+| ss / 125 | FAIL | 93.498 | P/N | 93.498 / −93.011 | none |
+| fs / −40 | INC | 156.352 | P/N | 156.352 / −156.307 | `ja_mpx_t`, `ja_mpx_v`, `ja_mpx_n` (unconverged) |
+| fs / 125 | FAIL | 206.324 | P/N | 206.324 / −166.319 | none |
+
+All five converged units fail P4 on both pads and pass every P4a and P4b row.
+The extrema equal the December 7 report's to the printed digit.
+
+#### Branch currents at the endpoints (trace B, fleet)
+
+`summarize_endpoints.py` on the two fleet reports gives
+[endpoints-b.csv](results/issue-174/endpoints-b.csv): 40 pad readings, each
+the sum of the pad's branch ammeters beside the independent pad ammeter at
+the same point. The largest pad-minus-sum residual is 0.471 nA (`fs`/−40 °C).
+At `fs`/125 °C the rows reproduce the December 7 endpoint table: high pad
+`XMGT2` 123.502, `XMSP` 39.619, `XMWP` 33.580, `XRS` 9.484, `XMQT` 0.127 µA,
+206.324 µA in all; low pad −119.195, 0.008, −37.650, −9.484 µA, −166.319 µA
+in all; VDDIO receives 39.736 µA. At `fs`/−40 °C, where the production solve
+is inconclusive but the trace solve converged, the proportions are the same:
+high pad `XMGT2` 113.262, `XMWP` 32.680, `XRS` 10.367, `XMSP` 0.043 µA,
+156.352 µA in all, and VDDIO receives 0.044 µA. The differential current is
+the same mesh at both temperatures; only the `XMSP` term freezes away. At
+`tt`/125 °C the high pad reads `XMGT2` 91.476, `XMWP` 22.175, `XRS` 9.484,
+`XMSP` 4.105 µA, 127.375 µA in all.
+
+#### Sweep A — 3 pass, 1 fail, 6 inconclusive (December 7: identical)
+
+Same grading as the Sweep B table.
+
+| Process / °C | Grade | Peak \|i_pad\| (µA) | Pad | Rows failing besides the pad currents |
+|---|---|---:|---|---|
+| tt / −40 | INC | 1.104 | P/N | `ja_pre_xpa`, `ja_pre_xpb`, `ja_mpx_t` (unconverged) |
+| tt / 125 | PASS | 3.722 | P/N | none |
+| sf / −40 | INC | 0.747 | P/N | 32 `ja_*` rows, all four slices (unconverged) |
+| sf / 125 | INC | 1.761 | P/N | none (unconverged) |
+| ff / −40 | INC | 1.059 | P/N | none (unconverged) |
+| ff / 125 | PASS | 15.660 | P/N | none |
+| ss / −40 | INC | 1.172 | P/N | 26 `ja_*` rows (unconverged) |
+| ss / 125 | PASS | 1.485 | P/N | none |
+| fs / −40 | INC | 1.260 | P/N | none (unconverged) |
+| fs / 125 | FAIL | 31.091 | P/N | none |
+
+The one miss is `fs`/125 °C. All four converged units pass every P4a and
+P4b row; the pad-current maxima equal the December 7 report's to the printed
+digit. The trace deck for this sweep was refused four times for capacity and
+did not run here, so the Sweep A endpoint branch currents remain the
+December 7 [endpoints-a.csv](results/issue-177-final/endpoints-a.csv): same
+circuit, same request, and a pad current this run reproduces exactly.
+
+#### Ramp — 8 pass, 0 fail, 2 inconclusive
+
+The ramp's graded quantity is the ±1 mA pad-current excursion. Peak |i_pad|
+in µA over the four extrema, from [report-ramp.json.gz](results/issue-174/report-ramp.json.gz):
+`ff` 0.544 / 21.875, `fs` 0.007 / 7.160, `sf` 0.387 (INC) / 13.630, `ss`
+0.004 / 5.304, `tt` 0.918 (INC) / 11.477 at −40 / 125 °C. This is the first
+ramp on the merged circuit with the L = 150 µm sense resistors. Against the
+last committed ramp evidence (`results/issue-271/report-ramp.json.gz`, also a
+batch run, but on an earlier export, `4acd14d6…`) the grades are the same ten;
+the 125 °C extrema differ by at most 0.38 µA (`sf`/125 °C: 13.177 →
+13.554 µA) and the −40 °C extrema by at most 0.08 µA (`tt`/−40 °C: 0.838 →
+0.918 µA). Every extremum is at least 45× inside the ±1 mA limit.
+
+### Inconclusive units and their dispositions
+
+`fail_on_diagnostic: nonconvergence` stays. An inconclusive unit is not
+counted as a pass, here or in any deck grade above. "Untrusted" means the
+unit's values are retained for comparison only.
+
+| Deck | Unit | Diagnostic | Disposition |
+|---|---|---|---|
+| Sweep B | `tt`/−40 °C | `nonconvergence` (dynamic gmin stepping failed) | Still ungraded. Both decks inconclusive. Untrusted P4 peak 101.545 µA. |
+| Sweep B | `sf`/−40 °C | `nonconvergence` | Still ungraded. Both decks inconclusive. Untrusted P4 peak 61.588 µA; the unit's `ja_pre_*` and `ja_mpx_t` rows also read over limit and are ungraded with it. |
+| Sweep B | `ff`/−40 °C | `nonconvergence` (production) | Still ungraded in production. The trace deck converged at this unit and reads the same pad extrema (142.218 µA), so a converged solve exists and misses P4; the production grade is not changed by that. |
+| Sweep B | `ss`/−40 °C | `nonconvergence` | Still ungraded. Both decks inconclusive. Untrusted P4 peak 69.508 µA. |
+| Sweep B | `fs`/−40 °C | `nonconvergence` (production) | Still ungraded in production. The trace deck converged and reads the same pad extrema (156.352 µA); see above. |
+| Ramp | `tt`/−40 °C | `nonconvergence`, `singular_matrix` | Still ungraded. Untrusted peak 0.918 µA against the ±1 mA excursion limit; not counted as a pass. |
+| Ramp | `sf`/−40 °C | `nonconvergence`, `singular_matrix` | Still ungraded. Untrusted peak 0.387 µA; not counted as a pass. |
+| Sweep A | `tt`/−40 °C | `nonconvergence` | Still ungraded. Untrusted P4 peak 1.104 µA; `ja_pre_xpa`, `ja_pre_xpb`, `ja_mpx_t` read over limit and are ungraded with it. |
+| Sweep A | `sf`/−40 °C | `nonconvergence` | Still ungraded. Untrusted P4 peak 0.747 µA; 32 `ja_*` rows read over limit and are ungraded with it. |
+| Sweep A | `sf`/125 °C | `nonconvergence` | Still ungraded, and the only 125 °C unit that does not converge in any deck. Untrusted P4 peak 1.761 µA; no other row over limit. |
+| Sweep A | `ff`/−40 °C | `nonconvergence` | Still ungraded. Untrusted P4 peak 1.059 µA; no other row over limit. |
+| Sweep A | `ss`/−40 °C | `nonconvergence` | Still ungraded. Untrusted P4 peak 1.172 µA; 26 `ja_*` rows read over limit and are ungraded with it. |
+| Sweep A | `fs`/−40 °C | `nonconvergence` | Still ungraded. Untrusted P4 peak 1.260 µA; no other row over limit. |
+
+What was ruled out, and what was not. For the P4 question these units are
+not hiding a pass: the differential current is a resistive mesh current, so
+it does not depend on the solve's temperature path, and where the trace deck
+did converge (`ff`, `fs` at −40 °C) the miss is 7–8×. For the convergence
+itself nothing was closed here: #176's cause (cold starts on nodes with no
+unpowered DC path) stands. Of the variants, only V9 was run at −40 °C
+(`ss`, Sweep B): it did not solve within 900 s. Weakening the well clamps,
+the gate ties and the gate-to-well ties (V2, V3, V7) removes DC paths from
+exactly such nodes, and V9, which weakens all three, turns the converged
+`ss`/125 °C Sweep A unit inconclusive; lengthening the pad switches (V4)
+touches no floating node and is the only lever here that does not go against
+this diagnostic.
+
+### Powered common-mode regression at G75
+
+The powered driver is unchanged, and the fleet run reproduces the pre-change
+report exactly: 51 of 75 conditions pass, the same 24 miss, and V_OS and V_OD
+move 0 mV. The numbers are in the `sim/driver-dc` record,
+["G75 on the fleet for the unchanged driver"](../driver-dc/RECORD.md).
+
+### What this does not close
+
+- **Row P4.** Not met on the committed circuit, by 1.55× in Sweep A and
+  10.3× in Sweep B at the hot `fs` corner, and at every converged Sweep B
+  unit. The limit was not edited. The ruling #174's second acceptance
+  criterion asks for is requested as a ranked operator decision in #325,
+  whose question is now whether to adopt and deck-grade the V9 candidate, to
+  direct a redesign that leaves the pad switch alone, or to re-rule the
+  limit.
+- **A deck grade for any variant.** V2–V8 exist at `fs`/125 °C only and V9
+  at five single corners. Before V9 or any other variant is adopted it needs
+  the two ten-unit sweeps and the ramp on the fleet, the powered G75 grid and
+  the powered transient benches (#166, #168): doubling the pad switch's
+  channel length doubles its on-resistance, and no bench here measures what
+  that costs. V9 also has to recover the `ss`/125 °C Sweep A unit it makes
+  inconclusive.
+- **Layout and analog signoff.** Untouched, because no netlist changed. The
+  #185 and L=150 µm sense-resistor caveats in the addendum above still stand.
+- **The cold-start nonconvergence** (#176), unchanged: five Sweep B units and
+  two ramp units here.
+- **Fleet capacity.** The three production decks and the G75 grid each
+  needed one to four submissions before the fleet admitted them; the job
+  that ran is the one named above, and every refused submission waited its
+  full 600 s. The Sweep A trace deck was refused four times and did not run.
+  No deck was run on this host.
