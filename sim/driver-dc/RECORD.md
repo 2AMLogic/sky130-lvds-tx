@@ -895,3 +895,33 @@ reaches 2.482044 V against the 1.375 V upper limit. The #177 record compares
 both temperature extremes and the earlier floating-well driver.
 [Current-balance and powered results](../unpowered-pad/RECORD.md#powered-common-mode-regression-at-g75)
 and [G75 report](results/issue-177-final/report.json.gz).
+
+## Addendum 2026-12-24 — G75 on the fleet for the unchanged driver (#174)
+
+The driver is the #177 revision unchanged (`3adb16c4…`); PR #186 had not
+landed, and nothing in this pass edits `design/`. The run exists because
+#174's final powered regression was owed on the batch fleet, with a receipt.
+Batch job `klt-sim-3421020fe25f` (Spot `m6i.4xlarge`, `us-east-1`, 75 units,
+145 s of run after a 165 s capacity wait) passes **51 of 75** conditions. The
+receipt's `state` reads `failed` because the runner exits 3 when a graded
+measurement fails; all 75 units completed.
+
+Compared with the pre-change report on the same base
+(`results/issue-177-final/report.json.gz`, taken with the `local-parallel`
+backend on the same netlists), the miss set is identical: no condition that
+passed now fails and none is fixed. Every V_OS and V_OD reading is equal to
+the pre-change reading, so the movement is 0 mV for both. At nominal `tt`,
+1.80 V / 3.30 V, 27 °C, both data states: V_OS = 1.253748 V and
+V_OD = 354.1443 mV. The largest V_OS is still 2.482044 V at `fs`, 1.62 V /
+3.63 V, 125 °C, against the 1.375 V upper limit (the #166 sizing miss).
+V_OS spans 1.247141–1.773940 V at −40 °C and 1.248912–2.482044 V at 125 °C;
+V_OD spans 118.5850–373.1120 mV across G75.
+
+Ten passing conditions carry the `nonconvergence` warning ("Dynamic gmin
+stepping failed"), the same ten as the pre-change run; the powered request
+does not grade on that diagnostic. The fleet client (klt 0.10.11) also
+records an informational `dc_homotopy_recovery` entry on 65 conditions, which
+the earlier local client (0.9.2) did not report.
+
+[G75 report](results/issue-174/report.json.gz) and
+[batch receipt](results/issue-174/batch-g75/batch-receipt.json).

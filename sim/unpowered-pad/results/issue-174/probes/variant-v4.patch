@@ -1,0 +1,16 @@
+diff --git a/design/lvds_tx_analog.spice b/design/lvds_tx_analog.spice
+index 3105535..9906612 100644
+--- a/design/lvds_tx_analog.spice
++++ b/design/lvds_tx_analog.spice
+@@ -394,9 +394,9 @@ XMNP NG ENH VCMFB VSSIO sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=4 nf=2 ad=0.58 as=1
+ *.iopin VSSIO
+ XMPS TOP PG VDDIO XMPW sky130_fd_pr__pfet_g5v0d10v5 L=1 W=12.8 nf=2 ad=1.856 as=3.712 pd=13.38 ps=26.76 nrd=0.0227 nrs=0.0227 sa=0
+ + sb=0 sd=0 mult={SCALE} m={SCALE}
+-XMSPA OUTP GPA TOP WELL sky130_fd_pr__pfet_01v8 L=0.15 W=3.6 nf=4 ad=0.522 as=0.783 pd=4.76 ps=7.14 nrd=0.0806 nrs=0.0806 sa=0 sb=0
++XMSPA OUTP GPA TOP WELL sky130_fd_pr__pfet_01v8 L=0.3 W=3.6 nf=4 ad=0.522 as=0.783 pd=4.76 ps=7.14 nrd=0.0806 nrs=0.0806 sa=0 sb=0
+ + sd=0 mult={SCALE} m={SCALE}
+-XMSPB OUTN GPB TOP WELL sky130_fd_pr__pfet_01v8 L=0.15 W=3.6 nf=4 ad=0.522 as=0.783 pd=4.76 ps=7.14 nrd=0.0806 nrs=0.0806 sa=0 sb=0
++XMSPB OUTN GPB TOP WELL sky130_fd_pr__pfet_01v8 L=0.3 W=3.6 nf=4 ad=0.522 as=0.783 pd=4.76 ps=7.14 nrd=0.0806 nrs=0.0806 sa=0 sb=0
+ + sd=0 mult={SCALE} m={SCALE}
+ XMSNA OUTP GNA BOT VSSIO sky130_fd_pr__nfet_01v8 L=0.15 W=2.7 nf=3 ad=0.522 as=0.522 pd=4.76 ps=4.76 nrd=0.1074 nrs=0.1074 sa=0 sb=0
+ + sd=0 mult={SCALE} m={SCALE}
