@@ -2839,8 +2839,9 @@ force the lower pad's switch gate at least 0.1 V above its pad at the 0.7 V
 differential pattern, and the gate tie `XMGT2` turns that into a pad-to-pad
 current. Weakening the tracking devices one group at a time brings Sweep B
 to 129.0 µA with P4a and P4b intact, or 21.9 µA with the P4b gate-to-well
-reading at 0.424 V. Weakening all three groups together and lengthening the
-pad switch (V9) is the first arrangement that meets ±20 µA with every P4a and
+reading at 0.424 V. Weakening the well clamps and the gate-to-pad ties
+together and lengthening the pad switch (V9) is the first arrangement that
+meets ±20 µA with every P4a and
 P4b row passing: 14.07 / −12.28 µA in Sweep B and 3.19 µA per pad in Sweep A
 at `fs`/125 °C, and 13.42 / −12.17 µA at `ff`/125 °C in Sweep B. It is a
 single-corner probe, not a deck grade, and it costs convergence: with it the
@@ -3019,7 +3020,8 @@ of the variants touch.
 ### The candidate that meets the limit at the hot corners, and what it costs
 
 V9 is the first arrangement in this record inside ±20 µA on both pads with
-P4a and P4b passing at every probed hot point. It keeps the DR-008 shared
+P4a and P4b passing at every probed hot point that converged (`fs`/125 °C in
+both sweeps, `ff`/125 °C in Sweep B). It keeps the DR-008 shared
 well and its topology: no device is added or removed. Ten devices change
 size: the six well clamps and the two gate ties go from L = 0.5 to 8 µm, the
 gate ties also from W = 4 to 0.5 µm, and the pad switches from L = 0.15 to
@@ -3031,11 +3033,12 @@ missing one:
   Sweep A and Sweep B decks and the ramp have not been run on it, so the
   criterion "every unit that converges is within ±20 µA" is not tested.
 - **It costs a converged unit.** With V9 the `ss`/125 °C Sweep A unit reports
-  "Dynamic gmin stepping failed", where the base unit converges and passes.
-  Lengthening the tracking devices removes DC paths from the gate and well
-  nodes, which is the direction #176 traced for the cold-start
-  nonconvergence; the `ss`/−40 °C Sweep B unit did not finish in 900 s.
-  Adoption would trade pad current for graded coverage unless convergence is
+  "Dynamic gmin stepping failed", where the base unit converges and passes,
+  and the `ss`/−40 °C Sweep B unit did not finish in 900 s. Lengthening the
+  tracking devices removes DC paths from the gate and well nodes, the kind of
+  change #176 found behind the cold-start nonconvergence; whether this
+  125 °C unit fails for the same reason was not investigated. Adoption
+  would trade pad current for graded coverage unless convergence is
   recovered too.
 - **Thinner tracking margin.** In Sweep A at `fs`/125 °C V9's `wt_main` is
   0.086 V (base 0.010 V) and `gw_main` 0.130 V (base 0.075 V) against the
@@ -3226,10 +3229,10 @@ itself nothing was closed here: #176's cause (cold starts on nodes with no
 unpowered DC path) stands. Of the variants, only V9 was run at −40 °C
 (`ss`, Sweep B): it did not solve within 900 s. Weakening the well clamps,
 the gate ties and the gate-to-well ties (V2, V3, V7) removes DC paths from
-exactly such nodes, and V9, which weakens all three, turns the converged
-`ss`/125 °C Sweep A unit inconclusive; lengthening the pad switches (V4)
-touches no floating node and is the only lever here that does not go against
-this diagnostic.
+exactly such nodes, and V9, which weakens the first two and lengthens the
+switch, turns the converged `ss`/125 °C Sweep A unit inconclusive;
+lengthening the pad switches (V4) touches no floating node and is the only
+lever here that does not go against this diagnostic.
 
 ### Powered common-mode regression at G75
 
