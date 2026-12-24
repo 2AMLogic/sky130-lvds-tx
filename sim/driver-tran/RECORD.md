@@ -207,3 +207,124 @@ python3 compare_isolation.py results/r2/fleet-attempt/report-1g.json.gz \
     --after-label after_409ps \
     --after-desc "results/r3-isolation/rephase-409ps/report-1g.json.gz (isolation commit 45ebd2d3, sample phase re-centred to 409 ps)"
 ```
+
+## Paired run for the row-P4 candidate (r4, issue #325)
+
+**Simulated, not measured; graded against the PROPOSED rows E5, E9, E4 and
+W1. Append-only.** These are the powered transient legs #325 asked for beside
+its unpowered grade: the V9 candidate (`design/lvds_tx_analog.spice`
+`14cd1e4c…`, `sim/unpowered-pad/RECORD.md`, same day) against its base
+`d714b3c` (`57d2db97…`, the `main` with the #166 sizing and the DR-010
+isolation gates), on the live bench at both rates. Both legs of a pair share
+one request, the 360 ps sample phase, the PRBS-7 stimulus, the 100 Ω ‖ 1 pF
+per side load, IREF 54.3 µA and VCMREF 1.25 V; only `design/` differs. Nothing
+is adopted and `design/` on `main` is unchanged. #325's criterion for this
+bench is that no row passing on the base fails on the candidate, and that the
+cost of doubling the pad switch's channel length is stated as numbers.
+
+Four fleet decks make the comparison, both legs at both rates. The fleet
+admitted one of them.
+
+| Leg | `design/lvds_tx_analog.spice` | Outcome on the fleet |
+|---|---|---|
+| Base, 1 Gb/s | `57d2db97…` | ran: `klt-sim-26ef5c79bd38`, 75 units |
+| Candidate, 1 Gb/s | `14cd1e4c…` | not admitted: 5 submissions, 19 refused launches |
+| Base, 400 Mb/s | `57d2db97…` | not admitted: 5 submissions, 13 refused launches |
+| Candidate, 400 Mb/s | `14cd1e4c…` | not admitted: 5 submissions, 20 refused launches |
+
+So the G75 comparison is **not graded at either rate**, and "no row that
+passes on the base fails on the candidate" is not tested over G75. What this
+section carries is the base leg at 1 Gb/s, which the next attempt needs
+anyway, and a paired single-condition probe at nominal.
+
+### Base leg, 1 Gb/s, on the fleet
+
+The first G75 run of the transient bench on `d714b3c`: batch job
+`klt-sim-26ef5c79bd38` (Spot `m6i.4xlarge`, `us-east-1`, 75 units, 595 s of
+run after a 26 s capacity wait; 55–62 s per unit), request `27f7dc02…`, the
+runner's usual `error` with every analysis step `ok`.
+
+| Measure (1 Gb/s, fixed 360 ps phase) | Base, `d714b3c` |
+|---|---:|
+| E5 conditions passing all 128 pad edges | 0 / 75 (at most 104 in band at any one) |
+| E5 edges in band (100–400 ps) | 4968 |
+| E5 edges below 100 ps | 2764 |
+| E5 edges above 400 ps | 1053 |
+| E5 edges unmeasurable | 815 |
+| E9 height passes (≥ 150 mV) | 65 / 75 |
+| E9 width passes (≥ 750 ps) | 75 / 75 |
+| E4 dynamic passes | 0 / 75 |
+| E5 minimum | 0.3 ps at `ff/27C/1.98/3.63`, `m_e5_nf171` |
+| E5 maximum | 826.7 ps at `tt/27C/1.62/3.63`, `m_e5_nf196` |
+| E9 height minimum | −272.78 mV at `ss/-40C/1.62/3.63` |
+| E9 width minimum | 819.1 ps at `sf/-40C/1.62/2.97` |
+| E4 maximum | 2161.3 mV at `sf/-40C/1.98/2.97` |
+| W1 analog subtotal, any corner | 14.995 mW at `ff/125C/1.98/3.63` (+15.005 against 30 mW) |
+| W1 analog subtotal, nominal | 12.747 mW at `tt/27C/1.80/3.30` (+7.253 against 20 mW) |
+
+The nine PRBS observers matched the expected bits at 671 of 675
+corner/sample combinations; the four misses are the two conditions whose eye
+height is negative, `ss/-40C/1.62/2.97` (−112.27 mV) and `ss/-40C/1.62/3.63`
+(−272.78 mV). The other eight E9 height misses are `ss/-40C/1.98/2.97`
+(119.78 mV), `ss/27C/1.62/2.97` (61.98), `ss/27C/1.62/3.63` (52.41),
+`ss/125C/1.62/2.97` (93.09), `ss/125C/1.62/3.63` (87.50),
+`sf/-40C/1.62/2.97` (36.38), `sf/-40C/1.98/2.97` (67.28) and
+`sf/27C/1.62/2.97` (126.35 mV). E9 width passes at every condition.
+
+### Nominal paired probe, both rates (one condition, local)
+
+One condition per leg, `tt`, 27 °C, 1.80 V / 3.30 V, run locally
+(`--backend local`, one unit per run) because the fleet did not admit the
+candidate decks in time; it is a probe, not a G75 grade. Each request is the
+production G75 request with its corners reduced to that one condition, so
+every measurement card of the bench is kept ([requests, reports and
+`nominal-probe.json`](results/r4-v9/probe-nominal/)). The base probe's
+readings equal the fleet base leg's nominal condition to the printed digit
+(579.3448 mV, 967.0253 ps, 1.137543 V, 12.74738 mW), so the local solve
+stands for the fleet's here.
+
+| Measure | 1 Gb/s, base | 1 Gb/s, candidate | 400 Mb/s, base | 400 Mb/s, candidate |
+|---|---:|---:|---:|---:|
+| E9 eye height | 579.34 mV | 539.61 mV (−39.73) | 580.72 mV | 546.35 mV (−34.37) |
+| E9 folded width | 967.03 ps | 969.99 ps (+2.96) | 2461.79 ps | 2464.78 ps (+2.99) |
+| E4 dynamic V_OS(PP) | 1137.5 mV | 1260.2 mV (+122.7) | 1096.7 mV | 1277.0 mV (+180.3) |
+| W1 analog subtotal | 12.747 mW | 12.423 mW (−0.325) | 12.300 mW | 11.963 mW (−0.337) |
+| E5 edges in band | 75 | 88 | 42 | 41 |
+| E5 edges below 100 ps | 48 | 34 | 42 | 37 |
+| E5 edges above the maximum | 3 | 2 | 31 | 36 |
+| E5 edges unmeasurable | 2 | 4 | 13 | 14 |
+| Rows (E5, E9, E4) | fail, pass, fail | fail, pass, fail | fail, pass, fail | fail, pass, fail |
+
+The candidate's cost at nominal, as numbers: the eye is 39.7 mV lower at
+1 Gb/s and 34.4 mV lower at 400 Mb/s, the dynamic common-mode excursion is
+122.7 and 180.3 mV larger, and the crossing phase moves 20.9 ps and 17.9 ps
+later at 1 Gb/s (0.4358 / 0.4688 → 0.4567 / 0.4867 UI) and 20.5 ps and
+17.5 ps at 400 Mb/s. Edges lengthen: over the edges measurable on both legs
+the median paired edge moves +13.5 ps at 1 Gb/s (122 edges; 68 slower, 54
+faster; −292.4 to +383.3 ps) and +8.9 ps at 400 Mb/s (105 edges; 56 slower,
+49 faster; −1276.6 to +1424.4 ps). At 1 Gb/s that moves more edges into the
+band than out of it: 30 fast and 2 slow edges come into band and 2
+unmeasurable ones resolve, against 17 that leave for the fast side, 1 for the
+slow side and 3 that become unmeasurable. At 400 Mb/s, 25 in-band edges leave
+(8 fast, 14 slow, 3 unmeasurable) and 24 enter, so the count is unchanged.
+No row passes on the base and fails on the
+candidate at this condition. E5, E9 and E4 read the same verdicts on both
+legs.
+
+Fleet evidence for the base leg: [report](results/r4-v9/base-1g/report-1g.json.gz),
+[summary](results/r4-v9/base-1g/summary-1g.json) and
+[receipt](results/r4-v9/base-1g/batch-receipt.json), 75 units, 815 unmeasurable
+edges out of 9,600. The three unadmitted legs left no report; their job
+records were cancelled.
+
+Reproduce a leg from its checkout with `PDK_ROOT` at the pinned install:
+`klt sim request-<rate>.json --backend batch --wait-for-capacity 600 -o
+<dir> --report-out <dir>/report-<rate>.json.gz`, accepting runner exit 3 or
+4; grade with `python3 summarize.py <report> stim_meta_<rate>.json <rate>
+<summary>`; pair two G75 legs with `python3 compare_isolation.py <base
+report> <candidate report> <comparison.json> --before-request request-<rate>.json
+--request request-<rate>.json --before-meta stim_meta_<rate>.json --meta
+stim_meta_<rate>.json --after-label candidate` (`compare_isolation.py` refuses
+a request whose grid is not the 75-tuple G75 set, so the nominal probe is read
+from its summaries instead). Fleet submissions are in
+[fleet-submissions.json](../../unpowered-pad/results/issue-325/fleet-submissions.json).
