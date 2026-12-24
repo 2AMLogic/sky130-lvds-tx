@@ -10,6 +10,8 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ### 2026-12-24
 
+- **PR #331**: sim: deck-grade the V9 candidate for row P4 on the fleet — met at every converged unit, not adopted (#325)
+- **Issue #325** (closed): Unpowered pad: grade the V9 sizes on the full decks and adopt them only if row P4 holds
 - **PR #329**: docs: record the V9 candidate's fleet submission, not admitted for capacity (follow-up to #328)
 - **PR #328**: docs(sim): trace the unpowered pad-current miss (row P4), add fleet receipts and a hot-corner candidate (#174)
 - **PR #317**: Bump Repo Skills 0.29.20 -> 0.29.29
