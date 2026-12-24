@@ -8,6 +8,17 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ## Entries
 
+### 2026-12-24
+
+- **PR #183**: analog: raise CM sense resistors 10x to cut unpowered pad-to-pad current; trace the residual paths
+- **Issue #177** (closed): Bring differential and hot-corner unpowered pad currents within the P4 limit
+
+### 2026-12-23
+
+- **PR #316**: refactor(sim): drop live netlist hashes from coverage record
+- **Issue #157** (closed): layout: tie the pad-cell p-tub and deep-n-well ring (the 4 erc.missing_tie DR-009 defers), and fix DR-009's #24 cross-reference
+- **Issue #315** (closed): simplify: stop writing live design-netlist hashes into the generated driver coverage record
+
 ### 2026-12-22
 
 - **PR #313**: docs: look up signoff evidence revisions in the block manifest
