@@ -10,6 +10,8 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ### 2026-12-24
 
+- **PR #322**: test: add negative controls for the trace-deck freshness gate
+- **Issue #321** (closed): generate_trace.py --check is a CI gate with no negative-control test
 - **PR #320**: feat: add --check to expand-scale.py and gate derived netlists in CI
 - **Issue #318** (closed): CI does not check that derived netlists (trace decks, scale-expanded LVS reference) are current
 - **PR #183**: analog: raise CM sense resistors 10x to cut unpowered pad-to-pad current; trace the residual paths
