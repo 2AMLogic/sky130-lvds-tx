@@ -3288,3 +3288,275 @@ move 0 mV. The numbers are in the `sim/driver-dc` record,
   full 600 s. The Sweep A trace deck was refused four times and did not run.
   The V9 candidate decks were refused or left pending in the same way (see
   above) and have no fleet results. No deck was run on this host.
+
+## Addendum 2026-12-24 — the V9 candidate deck-graded on the fleet: P4 met at every converged unit, four converged units and two G75 conditions lost, not adopted (issue #325)
+
+**Simulated, not measured; graded against the PROPOSED rows (DR-008, DR-010).
+Append-only.** This is the deck grade #325's route asked for: the V9 sizes as
+a candidate, graded on the production decks at one base revision. **No netlist
+change is adopted and `design/` on `main` is unchanged.** The candidate brings
+row P4 inside ±20 µA at every unit that converges, and fails three of the
+issue's acceptance criteria: the Sweep A `ss`/125 °C unit, which converges and
+passes on the base, is inconclusive; three more units that converge on the
+base do not on the candidate; and two powered G75 conditions that pass on the
+base miss E1 on the candidate. Four more decks (the standoff and three
+transient legs) were not admitted by the fleet. The route was auto-selected under `--yolo`
+(confidence 73 %), not an operator ruling. Nothing in `spec/` or any decision
+record was edited, and no limit, criterion or `fail_on_diagnostic` setting was
+changed. All three unpowered decks below ran with `fail_on_diagnostic:
+nonconvergence` as committed.
+
+### Verdict in one paragraph
+
+On the fleet decks the V9 candidate meets the pad-current limit wherever it
+converges, and pays for it in convergence and in the powered driver. **Sweep
+A**: 3 pass, 0 fail, 7 inconclusive (base 3 / 1 / 6); the `fs`/125 °C miss
+falls from 31.0905 µA to 3.189 µA and `ff`/125 °C from 15.660 to 3.583 µA, but
+`ss`/125 °C, which converges and passes on the base at 1.485 µA, is
+`inconclusive` ("Dynamic gmin stepping failed", untrusted 1.433 µA). **Sweep
+B**: 5 pass, 0 fail, 5 inconclusive (base 0 / 5 / 5); the four hot units that
+fail on the base pass at 11.995 / −11.592, 11.160 / −10.940, 13.418 / −12.173
+and 14.073 / −12.282 µA, `fs`/−40 °C converges and passes where the base is
+inconclusive, and `ss`/125 °C, which converges and fails on the base, is
+`inconclusive`. Every P4a and P4b row passes on every converged unit of both
+decks. **Ramp**: 7 pass, 0 fail, 3 inconclusive (base 8 / 0 / 2); the largest
+excursion is 43.855 µA at `ff`/125 °C against ±1 mA, and the `ss`/−40 °C and
+`fs`/−40 °C units that pass on the base are `inconclusive`. **Powered G75**
+(`sim/driver-dc`): 53 of 75 conditions pass every row (base 51), and two
+conditions that pass on the base miss E1, by 1.8 and 3.0 mV. **Powered
+transient** (`sim/driver-tran`): the base 1 Gb/s G75 leg is on the fleet; the
+candidate legs and the 400 Mb/s base leg were not admitted, so that
+comparison is not graded, and a paired single-condition probe at nominal
+gives the cost as numbers (eye height −39.7 mV at 1 Gb/s and −34.4 mV at
+400 Mb/s, no row changed). **Row P4c** was not re-read: its deck was not
+admitted. So the candidate meets the pad-current limit and is not adopted. A
+single-corner probe names the `ss`/125 °C loss and a way back that is a bench
+change rather than a limit change (below); the powered cost is in the two
+powered records.
+
+### Provenance
+
+| Field | Value |
+|---|---|
+| Repo base commit | `d714b3c274b666823a26be6b2cdc5147af4f09e9` (`main`, the merge of #329), posted on #325 and #186 before the netlist edit; #186 was open and unmerged throughout |
+| Candidate | the V9 sizes as ten instance edits: `drv_slice.sch` `MSPA`/`MSPB` L = 0.3 µm, `MWPA`/`MWPB` L = 8 µm, `MGT2A`/`MGT2B` L = 8 µm W = 0.5 µm; `predriver.sch` `MWP_PWM_GPA`/`MWP_PWM_GPB`/`MWP_PWE_XPA`/`MWP_PWE_XPB` L = 8 µm. `MGT2A/B` carry the #202 `W = 0.5` annotations (`ad=as=0.145 pd=ps=1.58 nrd=nrs=0.58`), not the probed patch's `W = 4` set, so the graded netlist is not the one the December 24 probes ran. Exports regenerated with `klt netlist --block --backend local` at the repo pins (`predriver.spice` klt 0.8.0, `driver.spice` and `lvds_tx_analog.spice` klt 0.9.1). The whole change is [candidate.patch](results/issue-325/candidate.patch), which reproduces these hashes from the base tree and reverses cleanly |
+| Design netlist SHA-256 | candidate: top-level export `14cd1e4cc8ace27eb82d8184706f1f96e8242e5e2d60cbb6a11b964ecfb3a7ce`, standalone driver `fa2255fba8d8d9281bf065c487e78e03e5ebb9b74ad9ecc01d6076461a75a432`, predriver `84869073b6a8d0d12872c2629b98f99df0f086c38a3839be504e243751780c96`. Base (`main`): `57d2db97…`, `3adb16c4…` |
+| Request SHA-256 | the production requests, unedited: `request-sweep-a.json` `ebea37d81455f6bc96d3138f784a8ba9d69631b03d33fdb31e342801e4a8b6cc`, `request-sweep-b.json` `ad84aea8a70477ed070fcdbbf8ed0cc0f6babf41ff8e0b240200a28e9e6123b3`, `request-ramp.json` `29376173700c081a8f76854f443e1254e6835c41ec97464403a96a1cae5c3e13`, `request-standoff.json` `09362f03b3f230639353830515e249ae82ba1ef24decb7e786644cdbc80ceaef` |
+| Testbench SHA-256s | unchanged: `tb_unpowered.spice` `80edfed1…`, `tb_sweep_a.spice` `f6c6e439…`, `tb_sweep_b.spice` `3dd141d7…`, `tb_ramp.spice` `8f45d4ac…`, `tb_standoff.spice` `fbc959e3…` |
+| PDK / models | sky130A, open_pdks `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`; model library SHA-256 `17c208a699228f5acb87bf59c09c22a4c4d3937b6766b4957737d34e8e075f64`; model inputs staged with every job (`options.stage_model_inputs`) |
+| Client / engine | klt `0.10.11.dev1159+gdfacaa51dee3` (every fleet job and every probe), runner klt `0.10.0` (`runner_compatibility: match`); ngspice 47 on the fleet (binary SHA-256 `b53a1e335ff21d2f…`) and on the dispatch host for the probes (`39ca1adb8266…`) |
+| Base legs | the December 24 fleet runs above (`results/issue-174/`), same base revision, same requests, same bench: `design/` is unchanged between them |
+| Results | `results/issue-325/`: one report and one receipt per deck that ran, the submission ledger of every deck, `candidate.patch`, and `probes/` |
+| Jobs (batch) | see "Fleet receipts" below |
+| Grading tool | [summarize_p4.py](summarize_p4.py) reads each unit's P4 grade from its four pad-current extrema and joins base and candidate per unit; it reproduces the December 24 tables to the printed digit (`python3 -m unittest discover -s sim/unpowered-pad`) |
+
+Every candidate report's netlist closure carries the committed testbench and
+the candidate export `14cd1e4c…`; the base reports carry `57d2db97…`.
+
+#### Sweep A — candidate: 3 pass, 0 fail, 7 inconclusive (base: 3 pass, 1 fail, 6 inconclusive)
+
+Both pads swept together 0–2.4 V. "Base" and "Candidate" are each unit's
+klt grade over every P4, P4a and P4b row; the peak is the largest |i_pad| of
+the four extrema in µA. INC is a reported convergence diagnostic; an INC
+row's values are kept for comparison and are not a pass.
+
+| Process / °C | Base | Base peak (µA) | Candidate | Candidate peak (µA) | Pad | Candidate high pad max / low pad min (µA) | Candidate rows failing besides the four pad currents |
+|---|---|---:|---|---:|---|---:|---|
+| tt / −40 | INC | 1.104 | INC | 0.807 | P/N | 0.807 / −0.670 | 23 rows: 19 `ja_*`, 4 `wt_*` (unconverged) |
+| tt / 125 | PASS | 3.722 | PASS | 2.275 | P/N | 2.275 / 0.000 | none |
+| sf / −40 | INC | 0.747 | INC | 1.626 | P/N | 1.626 / −0.409 | 23 rows: 19 `ja_*`, 4 `wt_*` (unconverged) |
+| sf / 125 | INC | 1.761 | INC | 1.758 | P/N | 1.758 / 0.000 | `gw_main_a`, `gw_main_b` (unconverged; 0.3278 V) |
+| ff / −40 | INC | 1.059 | INC | 1.054 | P/N | 1.054 / −0.683 | 17 rows: 14 `ja_*`, 3 `wt_*` (unconverged) |
+| ff / 125 | PASS | 15.660 | PASS | 3.583 | P/N | 3.583 / −0.000 | none |
+| ss / −40 | INC | 1.172 | INC | 1.292 | P/N | 1.292 / −0.920 | 22 rows: 18 `ja_*`, 4 `wt_*` (unconverged) |
+| ss / 125 | PASS | 1.485 | **INC** | 1.433 | P/N | 1.433 / −0.000 | none (unconverged) |
+| fs / −40 | INC | 1.260 | INC | 1.228 | P/N | 1.228 / −1.144 | 17 rows: 14 `ja_*`, 3 `wt_*` (unconverged) |
+| fs / 125 | FAIL | 31.091 | **PASS** | 3.189 | P/N | 3.189 / 0.000 | none |
+
+The one miss on the base is gone: the pad switch's own hot off-current falls
+9.8× with its channel length doubled, as the V4 and V9 probes said. No
+candidate unit fails. The cost is the `ss`/125 °C unit, the only unit that
+changes from a base pass: it reports "Dynamic gmin stepping failed" and is
+recovered by true gmin stepping, which `fail_on_diagnostic` grades
+inconclusive. On the three converged units the well-tracking reading
+`wt_main` is 0.104, 0.167 and 0.086 V (base 0.012, 0.013, 0.010 V) and the
+gate-to-well reading `gw_main` 0.217, 0.176 and 0.130 V (base 0.174, 0.131,
+0.075 V), all inside the 0.3 V limit.
+
+#### Sweep B — candidate: 5 pass, 0 fail, 5 inconclusive (base: 0 pass, 5 fail, 5 inconclusive)
+
+The differential partner pattern. The high pad's maximum and the low pad's
+minimum are the two differential currents.
+
+| Process / °C | Base | Base peak (µA) | Candidate | Candidate peak (µA) | Pad | Candidate high pad max / low pad min (µA) | Candidate rows failing besides the four pad currents |
+|---|---|---:|---|---:|---|---:|---|
+| tt / −40 | INC | 101.545 | INC | 70.641 | N | 65.686 / −12.245 | 9 rows: `gw_main_*`, `wt_*`, 6 `ja_*` (unconverged) |
+| tt / 125 | FAIL | 127.375 | **PASS** | 11.995 | P/N | 11.995 / −11.592 | none |
+| sf / −40 | INC | 61.588 | INC | 19.594 | N | 14.450 / −11.621 | 11 rows: `gw_main_*`, `wt_*`, 8 `ja_*` (unconverged) |
+| sf / 125 | FAIL | 86.436 | **PASS** | 11.160 | P/N | 11.160 / −10.940 | none |
+| ff / −40 | INC | 142.218 | INC | 12.973 | P/N | 12.973 / −12.970 | none (unconverged) |
+| ff / 125 | FAIL | 178.934 | **PASS** | 13.418 | P/N | 13.418 / −12.173 | none |
+| ss / −40 | INC | 69.508 | INC | 13.307 | P | 13.307 / −13.059 | `ja_ntg_e`, `ja_ntg_m`, `ja_pre_xna`, `ja_pre_xnb` (unconverged) |
+| ss / 125 | FAIL | 93.498 | **INC** | 11.217 | P/N | 11.217 / −11.047 | none (unconverged) |
+| fs / −40 | INC | 156.352 | **PASS** | 13.192 | P/N | 13.192 / −13.187 | none |
+| fs / 125 | FAIL | 206.324 | **PASS** | 14.073 | P/N | 14.073 / −12.282 | none |
+
+Every unit that fails on the base and converges on the candidate passes, and
+so does `fs`/−40 °C, which is inconclusive on the base; the candidate's
+converged readings are 11.2 to 14.1 µA on the high pad and −10.9 to −13.2 µA
+on the low pad. The `fs`/125 °C values equal the V9 probe's to the printed
+digit (14.073 / −12.282 µA), so the #202 annotations on `MGT2A/B` do not move
+the reading there. `ss`/125 °C is the one unit the candidate loses: it
+converges on the base (93.498 / −93.011 µA, a P4 miss with every P4a and P4b
+row passing) and is inconclusive on the candidate. On the five converged
+units the gate-to-well reading `gw_main` is 0.0014 to 0.0018 V (base 0.133 to
+0.152 V): with the weaker gate tie `XMGT2` each switch gate sits on the well
+instead of between the well and its pad, which is what removes the pad-to-pad
+current. The well-tracking reading `wt_main` is 0.160 to 0.238 V (base 0.202
+to 0.247 V) and the worst oxide reading, `tox_main_ox` at `sf`/125 °C, is
+1.5265 V against 1.98 V.
+
+#### Ramp — candidate: 7 pass, 0 fail, 3 inconclusive (base: 8 pass, 0 fail, 2 inconclusive)
+
+The graded quantity is the ±1 mA pad-current excursion over the 2.4 ms supply
+ramp.
+
+| Process / °C | Base | Base peak (µA) | Candidate | Candidate peak (µA) | Pad | Candidate high pad max / low pad min (µA) | Candidate rows failing besides the four pad currents |
+|---|---|---:|---|---:|---|---:|---|
+| tt / −40 | INC | 0.918 | **PASS** | 0.008 | P | 0.008 / −0.000 | none |
+| tt / 125 | PASS | 11.477 | PASS | 11.955 | N | 11.955 / 0.002 | none |
+| sf / −40 | INC | 0.387 | INC | 0.498 | N | 0.020 / −0.498 | none (unconverged) |
+| sf / 125 | PASS | 13.630 | PASS | 3.385 | N | 3.353 / 0.023 | none |
+| ff / −40 | PASS | 0.544 | PASS | 0.067 | N | 0.067 / −0.004 | none |
+| ff / 125 | PASS | 21.875 | PASS | 43.855 | N | 43.854 / 0.029 | none |
+| ss / −40 | PASS | 0.004 | **INC** | 0.004 | P | 0.004 / −0.000 | none (unconverged) |
+| ss / 125 | PASS | 5.304 | PASS | 2.467 | N | 2.422 / 0.004 | none |
+| fs / −40 | PASS | 0.007 | **INC** | 0.005 | P | 0.005 / −0.000 | none (unconverged) |
+| fs / 125 | PASS | 7.160 | PASS | 3.870 | N | 3.870 / −0.000 | none |
+
+No converged unit is within a factor of 20 of ±1 mA: the largest excursion is
+43.855 µA at `ff`/125 °C, double the base's 21.875 µA there. The ramp gains
+`tt`/−40 °C and loses the `ss`/−40 °C and `fs`/−40 °C units, both of which
+pass on the base; all three are microampere-level cold-start solves.
+
+### Units that converge on the base and not on the candidate
+
+`fail_on_diagnostic: nonconvergence` stays. Each of these is named for the
+issue's third criterion and none is counted as a pass.
+
+| Deck | Unit | Base | Candidate | Candidate diagnostic | Untrusted candidate reading |
+|---|---|---|---|---|---:|
+| Sweep A | `ss`/125 °C | converged, pass, 1.485 µA | inconclusive | `nonconvergence`: dynamic gmin stepping failed; recovered via true gmin stepping | 1.433 µA per pad |
+| Sweep B | `ss`/125 °C | converged, P4 fail at 93.498 / −93.011 µA | inconclusive | `nonconvergence`: dynamic gmin stepping failed; recovered via true gmin stepping | 11.217 / −11.047 µA |
+| Ramp | `ss`/−40 °C | converged, pass, 0.004 µA | inconclusive | `nonconvergence`: dynamic gmin stepping failed; recovered via true gmin stepping | 0.004 µA |
+| Ramp | `fs`/−40 °C | converged, pass, 0.007 µA | inconclusive | `nonconvergence`: dynamic gmin stepping failed; recovered via true gmin stepping | 0.005 µA |
+
+The other eleven inconclusive candidate units are inconclusive on the base
+too: Sweep A `tt`/−40, `sf`/−40, `sf`/125, `ff`/−40, `ss`/−40 and `fs`/−40 °C;
+Sweep B `tt`/−40, `sf`/−40, `ff`/−40 and `ss`/−40 °C; ramp `sf`/−40 °C
+(`nonconvergence` and `singular_matrix`, as on the base). Their untrusted P4
+readings are in the three tables. On the cold Sweep B units the candidate's
+untrusted pad currents (12.97 to 70.64 µA) are lower than the base's (61.59
+to 142.22 µA), which is what a resistive mesh current does when its ties are
+weakened; it is not a grade.
+
+Units that converge on the candidate and not on the base: Sweep B `fs`/−40 °C
+(pass, 13.192 / −13.187 µA) and ramp `tt`/−40 °C (pass, 0.008 µA).
+
+### The `ss`/125 °C loss, and what recovers it
+
+Local single-corner probes on the production Sweep A request at `ss`/125 °C,
+one unit each, `--backend local` ([probes/](results/issue-325/probes/), with
+the requests and `probes.json`). They are probes, not deck grades, and they
+change no request that a deck ran.
+
+| Circuit | `options.ngspice_options` | Unit | Pad current (µA) | Diagnostic |
+|---|---|---|---:|---|
+| candidate | none (the deck's) | inconclusive | 1.4332 | dynamic gmin stepping failed |
+| candidate | `gminsteps: 100` | inconclusive | 1.4338 | gmin stepping failed, recovered by source stepping |
+| candidate | `gminsteps: 100`, `srcsteps: 100` | inconclusive | 1.4332 | gmin stepping failed |
+| candidate | `itl1: 400` | **pass** | 1.4332 | none: the direct solve converges |
+| base | none (the deck's, fleet) | pass | 1.485 | none |
+| base | `itl1: 400` | pass | 1.4854 | none |
+| base | `itl1: 400`, `sf`/125 °C | inconclusive | 1.7609 | dynamic gmin stepping failed |
+| candidate | `itl1: 400`, `sf`/125 °C | inconclusive | 1.7580 | dynamic gmin stepping failed |
+
+With ngspice's DC iteration limit raised from its default 100 to 400 the
+candidate's `ss`/125 °C unit converges directly, with no stepping and no
+diagnostic, at the same 1.4332 µA the untrusted reading gives; more gmin or
+source steps do not help. So this unit's loss is not a floating node with no
+DC path (#176's cold-start mechanism): the Newton solve at one sweep point
+runs out of iterations, and the homotopy that follows is what the bench
+refuses to trust. The same setting leaves the base's converged `ss`/125 °C
+reading at 1.485 µA and does not recover `sf`/125 °C on either circuit, and on
+the base's `tt`/−40 °C unit it did not finish inside the deck's 600 s. It is
+therefore a candidate bench change, to be made on its own with both circuits
+re-graded, not part of this grade; it is recorded here because the route
+needs "a way back for the convergence it costs" and this is one.
+
+Two more probes read the adopted-form netlist in Sweep B at hot corners the
+deck then confirmed: `fs`/125 °C 14.0728 / −12.2816 µA and `sf`/125 °C
+11.1596 / −10.9399 µA, both passing every row.
+
+### Row P4c (standoff): not re-read
+
+`request-standoff.json` was submitted seven times and refused at every launch
+(30 refusals, all `batch_no_capacity`); the fleet did not admit it, and a
+single-corner probe does not substitute for the deck. Row P4c therefore stands
+as last read, on the base circuit (the addendum of 2026-12-07: 8 of 10 units
+passing, none failing). The candidate changes the geometry of one pad-facing
+junction the row reads, `XMGT2A/B` at their sources (diffusion area 1.16 →
+0.145 µm² each), and leaves every other pad-facing junction's area and
+perimeter as they are; whether that moves the row is what the deck would have
+read.
+
+### Fleet receipts
+
+Every deck was submitted from the checkout root with `PDK_ROOT` at the pinned
+install, `--backend batch --wait-for-capacity 600`, as the December 24 recipe
+writes them. A refused launch (`batch_no_capacity`, shared vCPU budget) was
+resubmitted under the same flags with a fresh 600 s budget; no deck was run
+locally. The fleet held six launch reservations from more than 31 hours
+earlier, 192 of its 224 vCPU, when the pass began, and thirteen holding
+416 vCPU with no instance running when it was stopped, so it admitted five of
+the nine decks: 120 launches were refused over 33 submissions. The 28 job
+records that were never launched were cancelled afterwards. Every submission,
+with its job id and refusal count, is in
+[fleet-submissions.json](results/issue-325/fleet-submissions.json).
+
+| Deck | Job that ran | Refused submissions before it | Capacity wait / run | Report and receipt |
+|---|---|---|---|---|
+| Sweep A (10 units) | `klt-sim-37d2227c39d2` | `klt-sim-d16b99d5acae` (its whole 600 s), then 3 refusals | 185 s / 159 s | [report](results/issue-325/report-sweep-a.json.gz), [receipt](results/issue-325/batch-sweep-a/batch-receipt.json) |
+| Sweep B (10 units) | `klt-sim-8b5eaa5a85ef` | three earlier submissions, refused | 19 s / 340 s | [report](results/issue-325/report-sweep-b.json.gz), [receipt](results/issue-325/batch-sweep-b/batch-receipt.json) |
+| Ramp (10 units) | `klt-sim-547fd2993d24` | `klt-sim-c3a355effc06` (its whole 600 s), then 3 refusals | 335 s / 83 s | [report](results/issue-325/report-ramp.json.gz), [receipt](results/issue-325/batch-ramp/batch-receipt.json) |
+| Standoff (10 units) | not admitted | seven submissions, 30 refusals | — | none |
+| G75 (75 conditions), candidate | `klt-sim-c4cf0af6e736` | `klt-sim-c4f0002e9f58` (its whole 600 s), then 5 refusals | 404 s / 149 s | [report](../driver-dc/results/issue-325/report.json.gz), [receipt](../driver-dc/results/issue-325/batch-g75/batch-receipt.json) |
+| Transient base, 1 Gb/s (75 conditions) | `klt-sim-26ef5c79bd38` | 1 refusal, in the same attempt | 26 s / 595 s | [report](../driver-tran/results/r4-v9/base-1g/report-1g.json.gz), [receipt](../driver-tran/results/r4-v9/base-1g/batch-receipt.json) |
+| Transient candidate, 1 Gb/s; base and candidate, 400 Mb/s | not admitted | 5, 5 and 5 submissions; 19, 13 and 20 refusals | — | none |
+
+A receipt's `state` reads `failed` whenever the runner exits non-zero for a
+report with failing or inconclusive units; `unit_count` and the report show
+that every unit completed.
+
+### What this does not close
+
+- **Row P4.** Still not met on the committed circuit, which is unchanged. The
+  candidate meets ±20 µA on both pads at all eight units of the two sweeps
+  that converge on it, and fails three acceptance criteria of #325: the
+  Sweep A `ss`/125 °C unit (criterion 3), the named Sweep B `ss`/125 °C and
+  ramp `ss`/−40 °C and `fs`/−40 °C units (criterion 3), and the two powered G75
+  conditions (criterion 5). The limit was not edited.
+- **The G75 transient comparison and row P4c.** Not graded on the candidate:
+  the fleet did not admit those four decks. The transient base leg at 1 Gb/s
+  and a paired nominal probe are what `sim/driver-tran/RECORD.md` carries.
+- **A decision on the way forward.** The evidence now says the limit is
+  reachable at every hot corner without touching the pad switch's topology
+  and at a measured powered cost, and that three things stand between the
+  candidate and adoption: a DC iteration limit in the bench, two `sf`/125 °C
+  E1 margins of 1.8 and 3.0 mV, and a transient cost stated so far at one
+  condition. Each is a new decision or a new bench change; none is made here.
+- **The cold-start nonconvergence** (#176), unchanged: eleven units here are
+  inconclusive on both circuits.
+- **Layout and analog signoff.** Untouched, because no netlist changed.
+- **Fleet capacity.** The stale reservations above refused or delayed every
+  deck in this pass; they are reported as harness friction.

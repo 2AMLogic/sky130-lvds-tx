@@ -1,0 +1,242 @@
+{
+ "circuit": "issue #325: the V9 candidate as adopted-form exports (candidate.patch on d714b3c; MGT2A/B carry the #202 W=0.5 annotations) and the base d714b3c. Local single-corner probes (--backend local), not deck grades.",
+ "recipe": "Each request is the production deck's request (sweep-a or sweep-b) with its corners object reduced to one unit. The cand requests carry the deck's netlist path relative to this directory; the base requests carry the production path and run from sim/unpowered-pad/ on the base revision (copy the request there first). Run with PDK_ROOT at the pinned install: klt sim <request> --backend local --report-out <report>. environment.ngspice_binary (a host pathname) is blanked before publication; the engine is environment.engine_build.binary_sha256.",
+ "runs": [
+  {
+   "report": "report-probe-a-base-sf125-itl1.json.gz",
+   "request": "request-probe-a-base-sf125-itl1.json",
+   "request_sha256": "5c50a98341b01a8122896c93d7ce3b3a8051990f758282d60d594aba380ed203",
+   "circuit": "base d714b3c",
+   "deck": "sweep a",
+   "corner": "sf/novdd/125C",
+   "unit_status": "inconclusive",
+   "ngspice_options": {
+    "itl1": 400
+   },
+   "dut_sha256_16": "57d2db973e4f67b9",
+   "pad_currents_ua": {
+    "ipadp_max": 1.7609,
+    "ipadp_min": 0.0,
+    "ipadn_max": 1.7609,
+    "ipadn_min": 0.0
+   },
+   "rows_over_limit": [],
+   "diagnostics": [
+    "nonconvergence"
+   ],
+   "runtime_s": 25.248,
+   "engine_binary_sha256": "39ca1adb826660324c3626f72bd946ec40704f0f3fc8e243c623f76e24b3eee2"
+  },
+  {
+   "report": "report-probe-a-base-ss125-itl1.json.gz",
+   "request": "request-probe-a-base-ss125-itl1.json",
+   "request_sha256": "421828b660a3d4ac52b101d67239dbca44902092b04fe50244db0afb20f54ea2",
+   "circuit": "base d714b3c",
+   "deck": "sweep a",
+   "corner": "ss/novdd/125C",
+   "unit_status": "pass",
+   "ngspice_options": {
+    "itl1": 400
+   },
+   "dut_sha256_16": "57d2db973e4f67b9",
+   "pad_currents_ua": {
+    "ipadp_max": 1.4854,
+    "ipadp_min": 0.0,
+    "ipadn_max": 1.4854,
+    "ipadn_min": 0.0
+   },
+   "rows_over_limit": [],
+   "diagnostics": [],
+   "runtime_s": 18.204,
+   "engine_binary_sha256": "39ca1adb826660324c3626f72bd946ec40704f0f3fc8e243c623f76e24b3eee2"
+  },
+  {
+   "report": "report-probe-a-base-ttn40-itl1.json.gz",
+   "request": "request-probe-a-base-ttn40-itl1.json",
+   "request_sha256": "e5bb8efe4b29e1f55eb97fe03f01002e38b10ce73999b67a41424a717f09708e",
+   "circuit": "base d714b3c",
+   "deck": "sweep a",
+   "corner": "tt/novdd/-40C",
+   "unit_status": "error",
+   "ngspice_options": {
+    "itl1": 400
+   },
+   "dut_sha256_16": "57d2db973e4f67b9",
+   "pad_currents_ua": {},
+   "rows_over_limit": [],
+   "diagnostics": [
+    "measurement",
+    "timeout"
+   ],
+   "runtime_s": 600.042,
+   "engine_binary_sha256": "39ca1adb826660324c3626f72bd946ec40704f0f3fc8e243c623f76e24b3eee2"
+  },
+  {
+   "report": "report-probe-a-cand-sf125-itl1.json.gz",
+   "request": "request-probe-a-cand-sf125-itl1.json",
+   "request_sha256": "3467c86577407ad8c94fe9a93c6c16581d755eccfa369028332b37c3522e4ed7",
+   "circuit": "candidate (candidate.patch on d714b3c)",
+   "deck": "sweep a",
+   "corner": "sf/novdd/125C",
+   "unit_status": "inconclusive",
+   "ngspice_options": {
+    "itl1": 400
+   },
+   "dut_sha256_16": "14cd1e4cc8ace27e",
+   "pad_currents_ua": {
+    "ipadp_max": 1.758,
+    "ipadp_min": 0.0,
+    "ipadn_max": 1.758,
+    "ipadn_min": 0.0
+   },
+   "rows_over_limit": [
+    "gw_main_a",
+    "gw_main_b"
+   ],
+   "diagnostics": [
+    "nonconvergence"
+   ],
+   "runtime_s": 24.242,
+   "engine_binary_sha256": "39ca1adb826660324c3626f72bd946ec40704f0f3fc8e243c623f76e24b3eee2"
+  },
+  {
+   "report": "report-probe-a-cand-ss125-gminsteps100-srcsteps100.json.gz",
+   "request": "request-probe-a-cand-ss125-gminsteps100-srcsteps100.json",
+   "request_sha256": "5eb41024989de4e3404f2c748dadc0731b1aae0702d4d8c8a372e06e02ee4577",
+   "circuit": "candidate (candidate.patch on d714b3c)",
+   "deck": "sweep a",
+   "corner": "ss/novdd/125C",
+   "unit_status": "inconclusive",
+   "ngspice_options": {
+    "gminsteps": 100,
+    "srcsteps": 100
+   },
+   "dut_sha256_16": "14cd1e4cc8ace27e",
+   "pad_currents_ua": {
+    "ipadp_max": 1.4332,
+    "ipadp_min": -0.0,
+    "ipadn_max": 1.4332,
+    "ipadn_min": -0.0
+   },
+   "rows_over_limit": [],
+   "diagnostics": [
+    "nonconvergence"
+   ],
+   "runtime_s": 28.131,
+   "engine_binary_sha256": "39ca1adb826660324c3626f72bd946ec40704f0f3fc8e243c623f76e24b3eee2"
+  },
+  {
+   "report": "report-probe-a-cand-ss125-gminsteps100.json.gz",
+   "request": "request-probe-a-cand-ss125-gminsteps100.json",
+   "request_sha256": "44c5dc9324667da0d3581c3b61185a02d8626a3ed7c6f7a95a2f6aaec902638e",
+   "circuit": "candidate (candidate.patch on d714b3c)",
+   "deck": "sweep a",
+   "corner": "ss/novdd/125C",
+   "unit_status": "inconclusive",
+   "ngspice_options": {
+    "gminsteps": 100
+   },
+   "dut_sha256_16": "14cd1e4cc8ace27e",
+   "pad_currents_ua": {
+    "ipadp_max": 1.4338,
+    "ipadp_min": -0.0,
+    "ipadn_max": 1.4338,
+    "ipadn_min": -0.0
+   },
+   "rows_over_limit": [],
+   "diagnostics": [
+    "nonconvergence"
+   ],
+   "runtime_s": 20.731,
+   "engine_binary_sha256": "39ca1adb826660324c3626f72bd946ec40704f0f3fc8e243c623f76e24b3eee2"
+  },
+  {
+   "report": "report-probe-a-cand-ss125-itl1.json.gz",
+   "request": "request-probe-a-cand-ss125-itl1.json",
+   "request_sha256": "96865e9e18da0da98f74f00000c9a071bacdf973527e0041a8a38f405464de37",
+   "circuit": "candidate (candidate.patch on d714b3c)",
+   "deck": "sweep a",
+   "corner": "ss/novdd/125C",
+   "unit_status": "pass",
+   "ngspice_options": {
+    "itl1": 400
+   },
+   "dut_sha256_16": "14cd1e4cc8ace27e",
+   "pad_currents_ua": {
+    "ipadp_max": 1.4332,
+    "ipadp_min": -0.0,
+    "ipadn_max": 1.4332,
+    "ipadn_min": -0.0
+   },
+   "rows_over_limit": [],
+   "diagnostics": [],
+   "runtime_s": 16.272,
+   "engine_binary_sha256": "39ca1adb826660324c3626f72bd946ec40704f0f3fc8e243c623f76e24b3eee2"
+  },
+  {
+   "report": "report-probe-a-cand-ss125.json.gz",
+   "request": "request-probe-a-cand-ss125.json",
+   "request_sha256": "8f73784db745ef43e67cb332187e25682317ea52d3862a94f2d04801836f0df5",
+   "circuit": "candidate (candidate.patch on d714b3c)",
+   "deck": "sweep a",
+   "corner": "ss/novdd/125C",
+   "unit_status": "inconclusive",
+   "ngspice_options": null,
+   "dut_sha256_16": "14cd1e4cc8ace27e",
+   "pad_currents_ua": {
+    "ipadp_max": 1.4332,
+    "ipadp_min": -0.0,
+    "ipadn_max": 1.4332,
+    "ipadn_min": -0.0
+   },
+   "rows_over_limit": [],
+   "diagnostics": [
+    "nonconvergence"
+   ],
+   "runtime_s": 19.073,
+   "engine_binary_sha256": "39ca1adb826660324c3626f72bd946ec40704f0f3fc8e243c623f76e24b3eee2"
+  },
+  {
+   "report": "report-probe-b-cand-fs125.json.gz",
+   "request": "request-probe-b-cand-fs125.json",
+   "request_sha256": "0c65f428962ec0279f81ce13b64eaedf16e06f44859ad5eccf6d68b633bfd398",
+   "circuit": "candidate (candidate.patch on d714b3c)",
+   "deck": "sweep b",
+   "corner": "fs/novdd/125C",
+   "unit_status": "pass",
+   "ngspice_options": null,
+   "dut_sha256_16": "14cd1e4cc8ace27e",
+   "pad_currents_ua": {
+    "ipadp_max": 14.0728,
+    "ipadp_min": -12.2816,
+    "ipadn_max": 14.0728,
+    "ipadn_min": -12.2816
+   },
+   "rows_over_limit": [],
+   "diagnostics": [],
+   "runtime_s": 25.626,
+   "engine_binary_sha256": "39ca1adb826660324c3626f72bd946ec40704f0f3fc8e243c623f76e24b3eee2"
+  },
+  {
+   "report": "report-probe-b-cand-sf125.json.gz",
+   "request": "request-probe-b-cand-sf125.json",
+   "request_sha256": "ba44c6c4c0a92876cb7f3393b7042910ec4febc9911777fdd1179ff8d01dab1d",
+   "circuit": "candidate (candidate.patch on d714b3c)",
+   "deck": "sweep b",
+   "corner": "sf/novdd/125C",
+   "unit_status": "pass",
+   "ngspice_options": null,
+   "dut_sha256_16": "14cd1e4cc8ace27e",
+   "pad_currents_ua": {
+    "ipadp_max": 11.1596,
+    "ipadp_min": -10.9399,
+    "ipadn_max": 11.1596,
+    "ipadn_min": -10.9399
+   },
+   "rows_over_limit": [],
+   "diagnostics": [],
+   "runtime_s": 18.868,
+   "engine_binary_sha256": "39ca1adb826660324c3626f72bd946ec40704f0f3fc8e243c623f76e24b3eee2"
+  }
+ ]
+}
