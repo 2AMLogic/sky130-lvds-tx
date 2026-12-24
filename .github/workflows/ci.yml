@@ -27,6 +27,12 @@ jobs:
         run: python3 -m unittest discover -s sim/driver-characterization
       - name: Unpowered-pad sweep request regressions
         run: python3 -m unittest discover -s sim/unpowered-pad
+      - name: LVS scale-expansion regressions
+        run: python3 -m unittest discover -s verification/signoff/lvs
+      - name: Scale-expanded LVS reference is current
+        run: python3 -I verification/signoff/lvs/expand-scale.py --check
+      - name: Unpowered-pad trace decks are current
+        run: python3 -I sim/unpowered-pad/generate_trace.py --check
       - name: Install simulators
         run: |
           sudo apt-get update
