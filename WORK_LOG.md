@@ -10,6 +10,11 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ### 2026-12-24
 
+- **PR #329**: docs: record the V9 candidate's fleet submission, not admitted for capacity (follow-up to #328)
+- **PR #328**: docs(sim): trace the unpowered pad-current miss (row P4), add fleet receipts and a hot-corner candidate (#174)
+- **PR #317**: Bump Repo Skills 0.29.20 -> 0.29.29
+- **PR #326**: chore(loom): resync installed Loom to v0.20.176
+- **Issue #174** (closed): Unpowered pad: bring P4 pad current within ±20 µA on the merged driver (residual after #177)
 - **PR #322**: test: add negative controls for the trace-deck freshness gate
 - **Issue #321** (closed): generate_trace.py --check is a CI gate with no negative-control test
 - **PR #320**: feat: add --check to expand-scale.py and gate derived netlists in CI
