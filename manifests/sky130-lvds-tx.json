@@ -7,8 +7,8 @@
   },
   "evidence": {
     "1.analog": {
-      "file": "verification/signoff/evidence/item-1-analog-design-sources-r6.json",
-      "content_hash": "sha256:4b7bf4fd789a3487d3838e27215c73d80bdb87a7d547215ee87ab1dbb227a0be"
+      "file": "verification/signoff/evidence/item-1-analog-design-sources-r7.json",
+      "content_hash": "sha256:740ec9bf114184a4873446b86b8864d4997f38189eef26efc5b0b323705b2f94"
     },
     "1.digital": {
       "file": "verification/signoff/evidence/item-1-design-sources-digital-r3.json",
@@ -19,7 +19,7 @@
       "content_hash": "sha256:810993b4b0bdf67db7fc9a1d672af8183b8d39a842decb984ab71d20be92a064"
     },
     "10": {
-      "file": "verification/signoff/evidence/item-10-repo-hygiene-r38.json",
+      "file": "verification/signoff/evidence/item-10-repo-hygiene-r39.json",
       "content_hash": "sha256:b17a43aee8c8ebbe52d5ed1e076f1cf31a90bddf37189dcfed8b8b824a3788fd"
     },
     "2.analog": {
@@ -56,7 +56,7 @@
     },
     "4.analog": [
       {
-        "file": "verification/signoff/evidence/item-4-lvs-analog-r6-scale-expanded.json",
+        "file": "verification/signoff/evidence/item-4-lvs-analog-r7-scale-expanded.json",
         "content_hash": "sha256:67fd2a4f7be4c51bf197a75e31c71764e4149e5ccd0c225ab03604bf64230bd7"
       },
       {

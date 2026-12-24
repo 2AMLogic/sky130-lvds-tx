@@ -9,8 +9,10 @@ on the analog side and Yosys/OpenROAD on the digital side.
 
 **Status: design and verification in progress; the spec is drafted but not
 yet ratified.** The serializer RTL is synthesized, placed and routed with
-post-route STA recorded, the analog driver and pad-cell layout is committed and
-LVS-clean on both partitions, and 14 of the 22 T1 checklist items are met.
+post-route STA recorded, and the analog driver and pad-cell layout is committed.
+The digital partition is LVS-clean; the driver layout still draws the sense
+resistors at their pre-#177 length, so analog LVS mismatches. 13 of the 22 T1
+checklist items are met.
 `manifests/sky130-lvds-tx.signoff.json` is the graded verdict of record;
 `WORK_PLAN.md` tracks what is open.
 

@@ -26,8 +26,8 @@ Pin names are the ones layout and LVS should use.
 Known open points, not decided here: the previous-bit tap assumes the
 serializer holds `D1` through the following `CLK`-high phase (the digital
 interface to the mux is the serializer issue's); the tap polarity is set at the
-top by swapping `PREV`/`PREVB`; the sense resistors, compensation and the
-non-overlap of `CLK`/`CLKB` are unsized.
+top by swapping `PREV`/`PREVB`; compensation and the non-overlap of `CLK`/
+`CLKB` are unsized. The CMFB sense resistors RS1 and RS2 use `L=150` (#177).
 
 ## Regenerate the netlists
 
@@ -66,7 +66,7 @@ re-attest and re-render the record (`manifests/README.md`):
 
 ```console
 klt signoff --attest 1 --inventory verification/signoff/item-1-analog-inventory.json \
-            -o verification/signoff/evidence/item-1-analog-design-sources-r6.json
+            -o verification/signoff/evidence/item-1-analog-design-sources-r7.json
 ```
 
 Unresolved symbols make xschem emit auto-named nets (`net1`, ...) with no

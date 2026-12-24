@@ -133,6 +133,11 @@ record**, produced by the regeneration command below. Never hand-edit it.
     [`verification/signoff/item-10-inventory.json`](../verification/signoff/item-10-inventory.json).
     When an inventoried file changes, keep the earlier envelopes and commit
     a new attestation with a message explaining why it changed.
+    The #177 envelopes superseded in that branch are archived under
+    issue-specific names:
+    [analog r4](../verification/signoff/evidence/item-1-analog-design-sources-r4-issue-177.json),
+    [hygiene r17](../verification/signoff/evidence/item-10-repo-hygiene-r17-issue-177.json)
+    and [hygiene r34](../verification/signoff/evidence/item-10-repo-hygiene-r34-issue-177.json).
     The original r19 filename holds the version from #195 on main. The other
     r19 envelopes came from [#175](../verification/signoff/evidence/item-10-repo-hygiene-r19-issue-167.json)
     and [#187](../verification/signoff/evidence/item-10-repo-hygiene-r19-issue-178.json).
@@ -148,6 +153,11 @@ record**, produced by the regeneration command below. Never hand-edit it.
     regression test and nominal mux and pad waveform checks.
     When an inventoried file changes, keep the earlier envelopes and commit
     a new attestation with a message explaining why it changed.
+    The #177 envelopes superseded in that branch are archived under
+    issue-specific names:
+    [analog r4](../verification/signoff/evidence/item-1-analog-design-sources-r4-issue-177.json),
+    [hygiene r17](../verification/signoff/evidence/item-10-repo-hygiene-r17-issue-177.json)
+    and [hygiene r34](../verification/signoff/evidence/item-10-repo-hygiene-r34-issue-177.json).
     Item 9 is kind-independent: the bare key `"9"` serves both partitions, so
     one inventory lists the analog and digital benches together. The
     `content_hash` is the sha256 of the inventory file. Its `cold_start` is
@@ -320,10 +330,13 @@ Moved here when `manifests/design-evidence-tiers.md` was unvendored
 
 ## Current verdict
 
-Not T1: 14 of 22 T1 items met (item 10 once per partition; item 9, both partitions;
+Not T1: 13 of 22 T1 items met (item 10 once per partition; item 9, both partitions;
 item 1, both partitions; item 2, both partitions; item 3, both partitions —
 analog through the disclosed foundry-cell exception of issue #165; item 4,
-both partitions; item 11, both partitions). Item 5 digital is cited but
+digital only; item 11, both partitions). Item 4 analog is `unmet` /
+`check_failed`: the driver layout draws `XRS1`/`XRS2` at L=15 µm and the #177
+netlist has L=150 µm. Analog items 2, 3 and 11 are still graded `met` but cite
+evidence that predates that change; they are not fresh for it. Item 5 digital is cited but
 `unmet` / `partial_coverage` (the STA half and spec S3 ratification are
 pending, above); item 7 digital is uncited pending the klt pin bump
 (`flow/serializer/SDF.md`). All others are `unmet` /
