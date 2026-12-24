@@ -222,7 +222,7 @@ jq -es 'all(.[]; .provenance.deck.name == "sky130A.lydrc" and .violation_count =
         and (.[0].violations | sort) == (.[1].violations | sort)' "$scratch/base.json" "$scratch/current.json"
 ```
 
-## T1 item 4: LVS (`klt lvs`): digital `match`, analog `match` (scale-expanded reference)
+## T1 item 4: LVS (`klt lvs`): digital `match`, analog `mismatch` (sense-resistor length)
 
 Three probe runs with `engine: klayout` and the curated `sky130` deck: the
 analog driver, the analog predriver (issue #180) and the digital serializer.
@@ -230,9 +230,19 @@ Requests: `verification/signoff/lvs/item-4-{analog,predriver,digital}.request.js
 (the analog citation uses `item-4-analog-scale-expanded.request.json`);
 reports: `verification/signoff/evidence/item-4-lvs-{analog,predriver,digital}*.json`.
 The manifest cites `item-4-lvs-digital-r4.json` (`4.digital`) and, as a list,
-`item-4-lvs-analog-r6-scale-expanded.json` and `item-4-lvs-predriver.json`
-(`4.analog`). All grade `met`; the item is `met` only when every cited report
-matches.
+`item-4-lvs-analog-r7-scale-expanded.json` and `item-4-lvs-predriver.json`
+(`4.analog`). The item is `met` only when every cited report matches.
+
+**Analog item 4 is `unmet` since #177.** The netlist raises the sense resistors
+`XRS1`/`XRS2` to L=150 µm and the committed driver GDS still draws L=15 µm.
+`klt lvs` does not compare resistor geometry by default (a default-options run
+of the same two files reports `match`), so the request now names
+`compare_parameters: {"res_high_po": ["L"]}`. The `r7` report (klt `0.9.1`,
+klayout `0.30.13`) is `mismatch`: 135/137 devices matched, and both sense
+resistors differ in `l_um`. `R` is excluded from the compare and `W` is not
+compared. Earlier `match` reports, including `r6` still cited by item 11,
+never compared resistor length. The layout refresh is #185. The table below
+describes the reports up to `r6`.
 **The analog citation compares against a derived netlist, not `design/driver/driver.spice`:**
 `verification/signoff/lvs/expand-scale.py` substitutes the `SCALE=11` value into `m={SCALE}`
 because the converter does not evaluate it (klayout-tools#4406). The unmodified-netlist report

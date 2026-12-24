@@ -318,8 +318,8 @@ XML2 VCMFB N1 VDDIO VDDIO sky130_fd_pr__pfet_g5v0d10v5 L=1 W=4 nf=1 ad=1.16 as=1
 + sb=0 sd=0 mult=1 m=1
 XCC VSSIO VCMFB VSSIO VSSIO sky130_fd_pr__nfet_g5v0d10v5 L=2 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0
 + sb=0 sd=0 mult=1 m=1
-XRS1 VCMS OUTP VSSIO sky130_fd_pr__res_high_po_1p41 L=15 mult=1 m=1
-XRS2 VCMS OUTN VSSIO sky130_fd_pr__res_high_po_1p41 L=15 mult=1 m=1
+XRS1 VCMS OUTP VSSIO sky130_fd_pr__res_high_po_1p41 L=150 mult=1 m=1
+XRS2 VCMS OUTN VSSIO sky130_fd_pr__res_high_po_1p41 L=150 mult=1 m=1
 xsel_en EN BIASP VCMFB PGM NGM VCCD VDDIO VSSIO drv_sel
 xsel_e0 EM0 BIASP VCMFB PGE0 NGE0 VCCD VDDIO VSSIO drv_sel
 xsel_e1 EM1 BIASP VCMFB PGE1 NGE1 VCCD VDDIO VSSIO drv_sel
