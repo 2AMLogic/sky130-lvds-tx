@@ -3031,7 +3031,8 @@ missing one:
 - **Not a deck grade.** V9 exists at five single corners: `fs`/125 °C (both
   sweeps), `ff`/125 °C, `ss`/125 °C, `sf`/125 °C and `ss`/−40 °C. The ten-unit
   Sweep A and Sweep B decks and the ramp have not been run on it, so the
-  criterion "every unit that converges is within ±20 µA" is not tested.
+  criterion "every unit that converges is within ±20 µA" is not tested. They
+  were submitted to the fleet and not admitted (next section).
 - **It costs a converged unit.** With V9 the `ss`/125 °C Sweep A unit reports
   "Dynamic gmin stepping failed", where the base unit converges and passes,
   and the `ss`/−40 °C Sweep B unit did not finish in 900 s. Lengthening the
@@ -3059,6 +3060,26 @@ P4b well-tracking row does not read for (it names one well within 0.3 V of
 the higher pad); nothing of that kind is probed here.
 
 These four reasons are the question put to the operator in #325.
+
+### The candidate's decks on the fleet: submitted, not admitted
+
+With the V9 patch applied to both exports in the working tree, uncommitted
+(top level `8833e5fb…`, the hash of the V9 probes; standalone driver
+`12be69a9…`, from [the same six `drv_slice` changes](results/issue-174/probes/variant-v9-driver-export.patch)),
+the production Sweep A, Sweep B and ramp requests and the G75 request were
+submitted to the batch fleet on 2026-12-24, 08:51 to 09:48 UTC, each with
+`--wait-for-capacity 600`. The fleet was at its vCPU ceiling throughout
+("N vCPU in flight … exceeds BATCH_MAX_VCPU=224").
+
+| Deck | Submission | Outcome |
+|---|---|---|
+| Sweep B (10 units), `--timeout-s 1200` | `klt-sim-ccc6caa5cc12` | `batch_no_capacity` at every attempt across the full 600 s wait; client exit 1 after 10.5 min |
+| Sweep A, ramp and G75 (75 conditions) as one `--batch-set`, `--capacity-retries 3` | twelve shard jobs, ids in [set-manifest.json](results/issue-174/candidate-v9/set/set-manifest.json) | each shard "accepted but did not launch within 600s (still pending)" on all four attempts; client exit 4 after 46 min |
+
+No unit ran, so V9 still has no deck grade. The thirteen job records were
+cancelled with `klt sim --cancel` so they do not take fleet capacity later.
+No deck was run locally. The exports were restored to the committed hashes
+afterwards (`57d2db97…`, `3adb16c4…`).
 
 ### Reproducing the probes
 
@@ -3265,4 +3286,5 @@ move 0 mV. The numbers are in the `sim/driver-dc` record,
   needed one to four submissions before the fleet admitted them; the job
   that ran is the one named above, and every refused submission waited its
   full 600 s. The Sweep A trace deck was refused four times and did not run.
-  No deck was run on this host.
+  The V9 candidate decks were refused or left pending in the same way (see
+  above) and have no fleet results. No deck was run on this host.
