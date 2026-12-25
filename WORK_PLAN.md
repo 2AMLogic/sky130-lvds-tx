@@ -3,7 +3,7 @@
 Roadmap generated from GitHub label state by the Guide role. Only the region between the markers is machine-generated. **Those rows are a point-in-time snapshot from when the region was last regenerated, not live state — some may since have closed or changed label. To recover the generation time, run `git log -1 --format=%cI -- WORK_PLAN.md`; the live labels are authoritative.**
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-24T15:45:40Z (snapshot; compare against live labels)_
+_Generated: 2026-12-25T04:31:18Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -27,7 +27,9 @@ _None._
 
 Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
 
-_None._
+- **#333**: Add a CMFB loop-gain and phase-margin bench for spec row D2
+- **#335**: Measure output impedance (E6) and short-circuit current (E7): neither spec row has a bench
+- **#336**: Measure the DDR mux input timing so the serializer output ports can be constrained in STA
 
 ## Issues with Open PRs (Not Dispatchable)
 
@@ -64,6 +66,10 @@ Issues carrying `loom:curated`.
 - **#181**: Update the klt pin when serializer SDF evidence is portable *(curated)*
 - **#211**: spec: row P4a's junction enumeration does not name the n+/p-substrate class the bench grades under it *(curated)*
 - **#277**: spec: enumerate P4a's reachable junctions and probe every one per device *(curated)*
+- **#333**: Add a CMFB loop-gain and phase-margin bench for spec row D2 *(curated)*
+- **#334**: Exercise the four pre-emphasis codes and grade D3, E1 and E2 at each one *(curated)*
+- **#335**: Measure output impedance (E6) and short-circuit current (E7): neither spec row has a bench *(curated)*
+- **#336**: Measure the DDR mux input timing so the serializer output ports can be constrained in STA *(curated)*
 
 ## Proposed (Architect / Hermit)
 
@@ -80,12 +86,12 @@ _None._
 | Operator merge-risk holds | 0 |
 | Very important | 1 |
 | Important | 2 |
-| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
+| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 3 |
 | In Progress (`loom:building`) | 2 |
 | Held, no other bucket | 1 |
 | PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 0 |
-| Curated | 6 |
+| Curated | 10 |
 | Architect / Hermit proposals | 0 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
