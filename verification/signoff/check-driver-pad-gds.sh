@@ -2,9 +2,13 @@
 # Freshness + footprint check for layout/sky130_lvds_tx_driver_pad.gds
 # (issue #22): regenerate with layout/gen_driver_pad.py, require the result to
 # be byte-identical to the committed GDS, and require each pad cell to fit the
-# 75 x 200 um slot (P3) and the pair to be two slots wide, and require every
+# 75 x 200 um slot (P3) and the pair to be two slots wide; require every
 # driver.spice device (stage 2) and every ddr_mux.spice / predriver.spice device
-# (stage 3) to be present with the right m / SCALE.
+# (stage 3) to be PLACED under its block with the right multiplicity (instances
+# x unit gates: a leaf placed twice or not at all fails naming the device);
+# and require the wells and supplies of the stage-3 blocks to be tied as their
+# cards say (stage 4: verification/signoff/check-pad-well-ties.py, issue #180).
+# Each stage that compares something carries its own negative controls.
 #
 # Needs the provisioned .venv (scripts/setup-env.sh: the pinned `klt` and the
 # pinned `klayout` module) and the pinned sky130A PDK (PDK_ROOT); local_only.
@@ -180,38 +184,90 @@ b = box(drv)
 print("driver %.1f x %.1f um (%.0f um^2) vs one 75 x 200 slot (15000 um^2)" % (b.width(), b.height(), b.width() * b.height()))
 print("driver devices match design/driver/driver.spice (m / SCALE)")
 
-# Stage 3: ddr_mux and predriver. Device lists come from the netlists (X cards,
-# m= multiplier); each device is one leaf cell "<block>_<device>".
+# Stage 3: ddr_mux and predriver. Each block's device list is its netlist's X
+# cards (device, m); every device must be placed under its block exactly m
+# times over -- instances x unit gates (a leaf cell labels each unit's gate
+# U<i>_G). Counting the instances, not just the cell definitions, is what
+# makes a duplicated or missing placement visible.
 def netlist_devices(path):
+    """{device: m} of a flat block netlist; '+' continuations joined"""
     lines = []
     for raw in open(path).read().splitlines():
         if raw.startswith("+") and lines:
             lines[-1] += " " + raw[1:]
         elif raw.startswith("X"):
             lines.append(raw)
-    out = []
+    out = {}
     for ln in lines:
         tok = ln.split()
-        par = dict(t.split("=", 1) for t in tok if "=" in t)
-        out.append((tok[0], int(par.get("m", "1"))))
+        if tok[0] in out:
+            sys.exit("%s names device %s twice" % (path, tok[0]))
+        out[tok[0]] = int(dict(t.split("=", 1) for t in tok if "=" in t).get("m", "1"))
+    if not out:
+        sys.exit("%s lists no device" % path)
     return out
-for blk, expect in (("ddr_mux", 18), ("predriver", 50)):
-    devs = netlist_devices("design/%s/%s.spice" % (blk, blk))
-    if len(devs) != expect:
-        sys.exit("%s.spice has %d devices, check expects %d: update the check" % (blk, len(devs), expect))
-    bad = []
-    for name, m in devs:
-        leaf = [c for c in ly.each_cell() if c.name == "%s_%s" % (blk, name)]
-        got = mult(leaf[0]) if leaf else 0
-        if got != m:
-            bad.append("%s: %d != %d" % (name, got, m))
+def placed_devices(layout, block):
+    """{device: instances x unit gates} of the leaves `<block>_<device>` under the block's cell"""
+    out = {}
+    def walk(c, placements):
+        for inst in c.each_inst():
+            ch = inst.cell
+            copies = placements * (inst.na * inst.nb if inst.is_regular_array() else 1)
+            if ch.name.startswith(block + "_"):
+                dev = ch.name[len(block) + 1:]
+                out[dev] = out.get(dev, 0) + copies * mult(ch)
+            else:
+                walk(ch, copies)
+    walk(layout.cell("sky130_lvds_tx_" + block), 1)
+    return out
+def device_mismatches(layout, block, path):
+    """one line per device whose placed multiplicity differs from its netlist card"""
+    want, got = netlist_devices(path), placed_devices(layout, block)
+    return ["%s: placed %d, netlist m %d" % (d, got.get(d, 0), m) for d, m in sorted(want.items()) if got.get(d, 0) != m] + \
+           ["%s: placed %d, not in the netlist" % (d, m) for d, m in sorted(got.items()) if d not in want]
+blocks = (("ddr_mux", "design/ddr_mux/ddr_mux.spice"), ("predriver", "design/predriver/predriver.spice"))
+for blk, path in blocks:
+    bad = device_mismatches(ly, blk, path)
     if bad:
-        sys.exit("%s device mismatch vs design/%s/%s.spice: %s" % (blk, blk, blk, "; ".join(bad)))
+        sys.exit("%s device mismatch vs %s: %s" % (blk, path, "; ".join(bad)))
     b = box("sky130_lvds_tx_" + blk)
-    print("%s %.1f x %.1f um (%.0f um^2); %d devices match design/%s/%s.spice" % (blk, b.width(), b.height(), b.width() * b.height(), len(devs), blk, blk))
+    devs = netlist_devices(path)
+    print("%s %.1f x %.1f um (%.0f um^2); %d devices placed as %s says (instances x m)" % (blk, b.width(), b.height(), b.width() * b.height(), len(devs), path))
+# Negative controls (issue #180): an extra reference, a two-element array and
+# a missing reference must each produce a mismatch naming the device.
+def duplicate(layout):
+    c = layout.cell("sky130_lvds_tx_predriver")
+    c.insert(pya.CellInstArray(layout.cell("predriver_XMP_enb").cell_index(), pya.Trans()))
+def array(layout):
+    c = layout.cell("sky130_lvds_tx_predriver")
+    inst = next(inst for inst in c.each_inst() if inst.cell.name == "predriver_XMP_enb")
+    c.insert(pya.CellInstArray(inst.cell_index, inst.trans, pya.Vector(20000, 0), pya.Vector(), 2, 1))
+    c.erase(inst)
+def remove(layout):
+    c = layout.cell("sky130_lvds_tx_predriver")
+    for inst in list(c.each_inst()):
+        if inst.cell.name == "predriver_XMP_enb":
+            c.erase(inst)
+for control, expect in (
+    (duplicate, "XMP_enb: placed 2, netlist m 1"),
+    (array, "XMP_enb: placed 2, netlist m 1"),
+    (remove, "XMP_enb: placed 0, netlist m 1"),
+):
+    scratch = pya.Layout()
+    scratch.read(os.environ["GDS"])
+    control(scratch)
+    bad = device_mismatches(scratch, "predriver", "design/predriver/predriver.spice")
+    if expect not in bad:
+        sys.exit("negative control passed: a %s placement is not reported as %r (got %s)" % (control.__name__, expect, bad or "nothing"))
+    print("  control: %s placement -> %s" % (control.__name__, expect))
 t = box("sky130_lvds_tx_driver_pad")
 tot = sum(box(n).width() * box(n).height() for n in ("sky130_lvds_tx_driver", "sky130_lvds_tx_ddr_mux", "sky130_lvds_tx_predriver"))
 print("analog blocks total %.0f um^2 vs one slot 15000, pair 30000; top cell %.1f x %.1f um" % (tot, t.width(), t.height()))
 PY
 GDS="$committed" "$venv_py" "$probe"
-echo "$committed matches a fresh run, fits the slot, and carries the driver, ddr_mux and predriver devices"
+
+# Stage 4: well ties and supply connections of ddr_mux and predriver, read from
+# the committed GDS against the netlist cards (its own negative controls run
+# inside). Needs the pinned klayout module only.
+"$venv_py" verification/signoff/check-pad-well-ties.py "$committed"
+echo "$committed matches a fresh run, fits the slot, carries the driver, ddr_mux and predriver devices as placed, and ties every well and supply as the cards say"

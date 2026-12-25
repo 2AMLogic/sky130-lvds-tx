@@ -1,0 +1,307 @@
+{
+ "bench": "sim/driver-tran, one G75 condition (tt, 27 C, VCCD 1.80 V, VDDIO 3.30 V) per leg",
+ "what": "Paired single-condition local probes (--backend local, one unit per run) of the V9 candidate against its base d714b3c at 1 Gb/s and 400 Mb/s. Not a G75 grade. Each request is the production G75 request with its corners object reduced to the one condition; every measurement card of the G75 bench is kept.",
+ "recipe": "From sim/driver-tran of the leg's checkout: klt sim results/r4-v9/probe-nominal/request-single-nominal-<rate>.json --backend local --report-out results/r4-v9/probe-nominal/report-<leg>-<rate>.json.gz (the request's netlist path is relative to the probes directory). Grade a report with summarize.py (it reads the live request-<rate>.json and stim_meta_<rate>.json; the 74 conditions the probe did not run read as missing) and take the tt/27C/1.80/3.30 entry. Edge categories follow summarize.py: 100 ps to 400 ps at 1 Gb/s, 100 ps to 1000 ps at 400 Mb/s.",
+ "legs": {
+  "base-1g": {
+   "report": "report-base-1g.json.gz",
+   "request": "request-single-nominal-1g.json",
+   "request_sha256": "4087f8a54a8bccac7cc955bbe87349e41b0c64b93699cd8c0b6557a112387d35",
+   "netlist_closure": [
+    "b258e87d9e6e64baa14357019f7348f73a30057303741d689ae889e37a68e692",
+    "57d2db973e4f67b9ff6a7c9fda1764e604d7ec6ac2db3bcbad02fd9829cdb0ff",
+    "88ea06d7c6da053098d1ac82758a60642ecb6e895b33bed86a1cb3ae537ad9c1"
+   ],
+   "unit_status": "error",
+   "runtime_s": 119.802,
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "e5_edges": {
+    "fast": 48,
+    "missing": 2,
+    "pass": 75,
+    "slow": 3
+   },
+   "e5_measurements": {
+    "pass": 75,
+    "fail": 51,
+    "missing": 2
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "metrics": {
+    "E9.height": {
+     "value": 0.5793448,
+     "limit": 0.15,
+     "margin": 0.42934479999999997,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.670253e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.1702529999999997e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 1.137543,
+     "limit": 0.15,
+     "margin": -0.987543,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "analog_subtotal_mw": 12.74738,
+   "crossing_phase_ui": [
+    0.4357828,
+    0.4687575
+   ]
+  },
+  "candidate-1g": {
+   "report": "report-candidate-1g.json.gz",
+   "request": "request-single-nominal-1g.json",
+   "request_sha256": "4087f8a54a8bccac7cc955bbe87349e41b0c64b93699cd8c0b6557a112387d35",
+   "netlist_closure": [
+    "b258e87d9e6e64baa14357019f7348f73a30057303741d689ae889e37a68e692",
+    "14cd1e4cc8ace27eb82d8184706f1f96e8242e5e2d60cbb6a11b964ecfb3a7ce",
+    "88ea06d7c6da053098d1ac82758a60642ecb6e895b33bed86a1cb3ae537ad9c1"
+   ],
+   "unit_status": "error",
+   "runtime_s": 209.58,
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "e5_edges": {
+    "fast": 34,
+    "missing": 4,
+    "pass": 88,
+    "slow": 2
+   },
+   "e5_measurements": {
+    "pass": 88,
+    "fail": 36,
+    "missing": 4
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "metrics": {
+    "E9.height": {
+     "value": 0.5396101,
+     "limit": 0.15,
+     "margin": 0.38961009999999996,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.699876e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.1998759999999984e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 1.260201,
+     "limit": 0.15,
+     "margin": -1.110201,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "analog_subtotal_mw": 12.42282,
+   "crossing_phase_ui": [
+    0.4566888,
+    0.4867012
+   ]
+  },
+  "base-400m": {
+   "report": "report-base-400m.json.gz",
+   "request": "request-single-nominal-400m.json",
+   "request_sha256": "65e9c999f1c7aa29b6df6ad7375733e68064bd9ec2f1d5724d72c23612eeaec3",
+   "netlist_closure": [
+    "9717577e518de492dfa825ecd9f36add1fab6394f2439983d86b4a97936aa361",
+    "57d2db973e4f67b9ff6a7c9fda1764e604d7ec6ac2db3bcbad02fd9829cdb0ff",
+    "9f0b3822e50cf9e3020e1e515765b528e998436b4ed70b1084c174e3a2f803b8"
+   ],
+   "unit_status": "error",
+   "runtime_s": 98.652,
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "e5_edges": {
+    "fast": 42,
+    "missing": 13,
+    "pass": 42,
+    "slow": 31
+   },
+   "e5_measurements": {
+    "pass": 42,
+    "fail": 73,
+    "missing": 13
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "metrics": {
+    "E9.height": {
+     "value": 0.5807192,
+     "limit": 0.12,
+     "margin": 0.4607192,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 2.461787e-09,
+     "limit": 1.5e-09,
+     "margin": 9.61787e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 1.096701,
+     "limit": 0.15,
+     "margin": -0.9467009999999999,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "analog_subtotal_mw": 12.29977,
+   "crossing_phase_ui": [
+    0.1809497,
+    0.1962347
+   ]
+  },
+  "candidate-400m": {
+   "report": "report-candidate-400m.json.gz",
+   "request": "request-single-nominal-400m.json",
+   "request_sha256": "65e9c999f1c7aa29b6df6ad7375733e68064bd9ec2f1d5724d72c23612eeaec3",
+   "netlist_closure": [
+    "9717577e518de492dfa825ecd9f36add1fab6394f2439983d86b4a97936aa361",
+    "14cd1e4cc8ace27eb82d8184706f1f96e8242e5e2d60cbb6a11b964ecfb3a7ce",
+    "9f0b3822e50cf9e3020e1e515765b528e998436b4ed70b1084c174e3a2f803b8"
+   ],
+   "unit_status": "error",
+   "runtime_s": 99.423,
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "e5_edges": {
+    "fast": 37,
+    "missing": 14,
+    "pass": 41,
+    "slow": 36
+   },
+   "e5_measurements": {
+    "pass": 41,
+    "fail": 73,
+    "missing": 14
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "metrics": {
+    "E9.height": {
+     "value": 0.5463541,
+     "limit": 0.12,
+     "margin": 0.42635409999999996,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 2.46478e-09,
+     "limit": 1.5e-09,
+     "margin": 9.647799999999998e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 1.277004,
+     "limit": 0.15,
+     "margin": -1.1270040000000001,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "analog_subtotal_mw": 11.96256,
+   "crossing_phase_ui": [
+    0.1891621,
+    0.2032502
+   ]
+  }
+ },
+ "rates": {
+  "1g": {
+   "paired_edges": 128,
+   "e5_category_transitions_base_to_candidate": {
+    "fast->fast": 17,
+    "fast->missing": 1,
+    "fast->pass": 30,
+    "missing->pass": 2,
+    "pass->fast": 17,
+    "pass->missing": 3,
+    "pass->pass": 54,
+    "pass->slow": 1,
+    "slow->pass": 2,
+    "slow->slow": 1
+   },
+   "edge_duration_delta_ps": {
+    "median": 13.5,
+    "min": -292.4,
+    "max": 383.3,
+    "slower": 68,
+    "faster": 54
+   },
+   "eye_height_delta_v": -0.03973470000000001,
+   "eye_width_delta_s": 2.9622999999998627e-12,
+   "e4_delta_v": 0.12265799999999993,
+   "analog_subtotal_delta_mw": -0.32455999999999996
+  },
+  "400m": {
+   "paired_edges": 128,
+   "e5_category_transitions_base_to_candidate": {
+    "fast->fast": 23,
+    "fast->missing": 3,
+    "fast->pass": 10,
+    "fast->slow": 6,
+    "missing->fast": 1,
+    "missing->missing": 4,
+    "missing->pass": 5,
+    "missing->slow": 3,
+    "pass->fast": 8,
+    "pass->missing": 3,
+    "pass->pass": 17,
+    "pass->slow": 14,
+    "slow->fast": 5,
+    "slow->missing": 4,
+    "slow->pass": 9,
+    "slow->slow": 13
+   },
+   "edge_duration_delta_ps": {
+    "median": 8.900000000000002,
+    "min": -1276.6000000000001,
+    "max": 1424.3999999999999,
+    "slower": 56,
+    "faster": 49
+   },
+   "eye_height_delta_v": -0.03436510000000004,
+   "eye_width_delta_s": 2.9929999999999296e-12,
+   "e4_delta_v": 0.1803030000000001,
+   "analog_subtotal_delta_mw": -0.3372100000000007
+  }
+ }
+}

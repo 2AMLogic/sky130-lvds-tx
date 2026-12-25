@@ -1,0 +1,52 @@
+diff --git a/design/lvds_tx_analog.spice b/design/lvds_tx_analog.spice
+index 3105535..a0c3edb 100644
+--- a/design/lvds_tx_analog.spice
++++ b/design/lvds_tx_analog.spice
+@@ -213,19 +213,19 @@ XMTN_3peb XPB VCCD IN_3peb VSSIO sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=10 nf=1 ad
+ + sa=0 sb=0 sd=0 mult=1 m=1
+ XMWV_PWM_GPA PWM GPA VCCD PWM sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=0.5 nf=1 ad=0.145 as=0.145 pd=1.58 ps=1.58 nrd=0.58 nrs=0.58
+ + sa=0 sb=0 sd=0 mult=1 m=1
+-XMWP_PWM_GPA PWM VCCD GPA PWM sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=0.5 nf=1 ad=0.145 as=0.145 pd=1.58 ps=1.58 nrd=0.58 nrs=0.58
++XMWP_PWM_GPA PWM VCCD GPA PWM sky130_fd_pr__pfet_g5v0d10v5 L=8 W=0.5 nf=1 ad=0.145 as=0.145 pd=1.58 ps=1.58 nrd=0.58 nrs=0.58
+ + sa=0 sb=0 sd=0 mult=1 m=1
+ XMWV_PWM_GPB PWM GPB VCCD PWM sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=0.5 nf=1 ad=0.145 as=0.145 pd=1.58 ps=1.58 nrd=0.58 nrs=0.58
+ + sa=0 sb=0 sd=0 mult=1 m=1
+-XMWP_PWM_GPB PWM VCCD GPB PWM sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=0.5 nf=1 ad=0.145 as=0.145 pd=1.58 ps=1.58 nrd=0.58 nrs=0.58
++XMWP_PWM_GPB PWM VCCD GPB PWM sky130_fd_pr__pfet_g5v0d10v5 L=8 W=0.5 nf=1 ad=0.145 as=0.145 pd=1.58 ps=1.58 nrd=0.58 nrs=0.58
+ + sa=0 sb=0 sd=0 mult=1 m=1
+ XMWV_PWE_XPA PWE XPA VCCD PWE sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=0.5 nf=1 ad=0.145 as=0.145 pd=1.58 ps=1.58 nrd=0.58 nrs=0.58
+ + sa=0 sb=0 sd=0 mult=1 m=1
+-XMWP_PWE_XPA PWE VCCD XPA PWE sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=0.5 nf=1 ad=0.145 as=0.145 pd=1.58 ps=1.58 nrd=0.58 nrs=0.58
++XMWP_PWE_XPA PWE VCCD XPA PWE sky130_fd_pr__pfet_g5v0d10v5 L=8 W=0.5 nf=1 ad=0.145 as=0.145 pd=1.58 ps=1.58 nrd=0.58 nrs=0.58
+ + sa=0 sb=0 sd=0 mult=1 m=1
+ XMWV_PWE_XPB PWE XPB VCCD PWE sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=0.5 nf=1 ad=0.145 as=0.145 pd=1.58 ps=1.58 nrd=0.58 nrs=0.58
+ + sa=0 sb=0 sd=0 mult=1 m=1
+-XMWP_PWE_XPB PWE VCCD XPB PWE sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=0.5 nf=1 ad=0.145 as=0.145 pd=1.58 ps=1.58 nrd=0.58 nrs=0.58
++XMWP_PWE_XPB PWE VCCD XPB PWE sky130_fd_pr__pfet_g5v0d10v5 L=8 W=0.5 nf=1 ad=0.145 as=0.145 pd=1.58 ps=1.58 nrd=0.58 nrs=0.58
+ + sa=0 sb=0 sd=0 mult=1 m=1
+ XMGI_P_GIM GIM VCCD PWM PWM sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=0.5 nf=1 ad=0.145 as=0.145 pd=1.58 ps=1.58 nrd=0.58 nrs=0.58 sa=0
+ + sb=0 sd=0 mult=1 m=1
+@@ -408,9 +408,9 @@ XMWVA WELL OUTP VCCD WELL sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=0.5 nf=1 ad=0.145
+ + sb=0 sd=0 mult=1 m=1
+ XMWVB WELL OUTN VCCD WELL sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=0.5 nf=1 ad=0.145 as=0.145 pd=1.58 ps=1.58 nrd=0.58 nrs=0.58 sa=0
+ + sb=0 sd=0 mult=1 m=1
+-XMWPA WELL VCCD OUTP WELL sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=0.5 nf=1 ad=0.145 as=0.145 pd=1.58 ps=1.58 nrd=0.58 nrs=0.58 sa=0
++XMWPA WELL VCCD OUTP WELL sky130_fd_pr__pfet_g5v0d10v5 L=8 W=0.5 nf=1 ad=0.145 as=0.145 pd=1.58 ps=1.58 nrd=0.58 nrs=0.58 sa=0
+ + sb=0 sd=0 mult=1 m=1
+-XMWPB WELL VCCD OUTN WELL sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=0.5 nf=1 ad=0.145 as=0.145 pd=1.58 ps=1.58 nrd=0.58 nrs=0.58 sa=0
++XMWPB WELL VCCD OUTN WELL sky130_fd_pr__pfet_g5v0d10v5 L=8 W=0.5 nf=1 ad=0.145 as=0.145 pd=1.58 ps=1.58 nrd=0.58 nrs=0.58 sa=0
+ + sb=0 sd=0 mult=1 m=1
+ XMGTA GPA VCCD WELL WELL sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=4 nf=1 ad=1.16 as=1.16 pd=8.58 ps=8.58 nrd=0.0725 nrs=0.0725 sa=0
+ + sb=0 sd=0 mult=1 m=1
+@@ -428,9 +428,9 @@ XMGNA GNA VCCD BOT WELL sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=2 nf=1 ad=0.58 as=0
+ + sd=0 mult=1 m=1
+ XMGNB GNB VCCD BOT WELL sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=2 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58 nrd=0.145 nrs=0.145 sa=0 sb=0
+ + sd=0 mult=1 m=1
+-XMGT2A GPA VCCD OUTP WELL sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=4 nf=1 ad=1.16 as=1.16 pd=8.58 ps=8.58 nrd=0.0725 nrs=0.0725 sa=0
++XMGT2A GPA VCCD OUTP WELL sky130_fd_pr__pfet_g5v0d10v5 L=8 W=0.5 nf=1 ad=1.16 as=1.16 pd=8.58 ps=8.58 nrd=0.0725 nrs=0.0725 sa=0
+ + sb=0 sd=0 mult=1 m=1
+-XMGT2B GPB VCCD OUTN WELL sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=4 nf=1 ad=1.16 as=1.16 pd=8.58 ps=8.58 nrd=0.0725 nrs=0.0725 sa=0
++XMGT2B GPB VCCD OUTN WELL sky130_fd_pr__pfet_g5v0d10v5 L=8 W=0.5 nf=1 ad=1.16 as=1.16 pd=8.58 ps=8.58 nrd=0.0725 nrs=0.0725 sa=0
+ + sb=0 sd=0 mult=1 m=1
+ XMQTA TOP TOP OUTP WELL sky130_fd_pr__pfet_g5v0d10v5 L=8 W=0.5 nf=1 ad=0.145 as=0.145 pd=1.58 ps=1.58 nrd=0.58 nrs=0.58 sa=0 sb=0
+ + sd=0 mult=1 m=1

@@ -94,6 +94,13 @@ report, and `test_p4a_evidence.py` holds this record to it.
   fitted through them is a property of the floor, not the junction. The limit at −40 °C therefore bounds every
   diffusion to a few picoamperes. At typical process, the hot/cold current ratio
   ranges from 358 at j12 to 1.8 × 10⁶ at j4, the ESD clamp.
+- **Cold is the adverse direction for the voltage screen.** The small current
+  at −40 °C is not a margin. I_S falls by several decades from 125 °C, so a
+  floating node held by a balance of leakage currents has to forward-bias
+  further to carry the same current. `DR-011` §5 gives the evidence: over-limit
+  readings at 3 of the 5 open −40 °C units of each sweep (up to 0.4246 V in A
+  and 0.6423 V in B) and none at the open 125 °C units. −40 °C is the expected
+  binding corner for P4a.
 
 ### 3. Conclusion
 
@@ -101,6 +108,12 @@ report, and `test_p4a_evidence.py` holds this record to it.
 For the 106 modelled pairs at 125 °C, the maximum is 2.19 µA per
 diffusion or 2.72 µA per pair. The largest sum over all 106 pairs at
 the imposed bias is 11.82 µA (`ss`), 59 % of the 20 µA per-pad limit.
+
+The 2.72 µA headline carries a caveat. **The pad-facing `VSSIO–PADx` pairs
+cannot be forward-biased under the P4 stimulus** (V_pad ≥ 0 with VSSIO = 0),
+as PR #234 notes. Their 2.72 µA is the model's statement about the junctions,
+not a bench reading, and matters to #278's reverse standoff only as context.
+The largest pair other than these two is 1.68 µA (`VSSIO–xsl_main.bot`).
 
 **P4 fails** on the same run. At 125 °C the common-mode sweep measures
 31.09 µA per pad at `fs`, also the value at the 2.40 V endpoint. The
@@ -129,10 +142,6 @@ every individual diffusion an iso-current bound at 1 µA (the lowest is
   the multi-terminal MOS currents, so nonnegative applied pad voltages
   alone do not prove a lower bound on these internal well voltages.
   Their bias at the open units still needs converged evidence.
-- **The pad-facing `VSSIO–PADx` pairs cannot be forward-biased under the
-  P4 stimulus** (V_pad ≥ 0 with VSSIO = 0), as PR #234 notes. Their 2.72 µA
-  is the model's statement about the junctions, not a bench reading, and
-  matters to #278's reverse standoff only as context.
 - **Gate-edge sidewall current.** The pinned ESD NFET card sets
   `permod=1` and supplies no separate gate-edge saturation-current density
   (`jswgs` or `jswgd`). BSIM4 removes the effective gate width from the
@@ -184,7 +193,7 @@ the committed report is from the corrected deck (`klt-sim-458302f91cd7`).
 - The iso-current bench is reproducible and guarded: `gen_isocurrent.py`
   renders the deck and request from the netlist, `test_gen_isocurrent.py`
   fails when they are stale, and `test_p4a_evidence.py` fails when this
-  record's appendix or `DR-011`'s binding corners drift from the committed
+  record's appendix or `RECORD.md`'s hot-half table drifts from the committed
   reports.
 - #278 (reverse standoff) is not touched.
 

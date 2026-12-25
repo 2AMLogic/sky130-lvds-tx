@@ -145,20 +145,29 @@ that predates this record and was examined, not removed, by #262).
 ### 5. Corners
 
 The grid evidence for this list is the addendum of 2026-12-07 in
-`sim/unpowered-pad/RECORD.md`; the per-junction binding corners are
-`results/issue-277/p4a-binding.json`, rendered from the committed reports by
-`p4a_binding_corners.py`. Only 125 °C units converged (4/10 in Sweep A,
-3/10 in Sweep B). The binding corners below are maxima over that measured
-subset. All 122 graded probes pass there. The binding corner is
-`ss`/125 °C for 41 of them in Sweep A and `sf`/125 °C for 66 in Sweep B; the
-largest converged forward bias is 0.0557 V (`ja_pre_xpa`, `ss`/125 °C,
-Sweep A) and 0.2472 V (`ja_main_mspa_d`, `fs`/125 °C, Sweep B) against the
-0.3 V limit, and the n+/p-substrate and n-well/p-substrate classes read
-zero to numerical noise at every converged unit. The open corners are all
-five −40 °C units of both sweeps, `sf`/125 °C in Sweep A and `tt`/125 °C and
-`ss`/125 °C in Sweep B. At `sf`/−40 °C the solver returned readings up
-to 0.4246 V in A and 0.6423 V in B before failing to converge. Those
-diagnostics cannot establish a binding corner or a verdict.
+`sim/unpowered-pad/RECORD.md`, with its committed reports
+`results/issue-277/report-sweep-{a,b}.json.gz`. Only 125 °C units converged
+(4/10 in Sweep A, 3/10 in Sweep B), so **no P4a corner verdict and no binding
+corner exists**: what follows are maxima over the hot half only. All 122
+graded probes pass at the converged units. The largest converged forward bias
+is 0.0557 V (`ja_pre_xpa`, `ss`/125 °C, Sweep A) and 0.2472 V
+(`ja_main_mspa_d`, `fs`/125 °C, Sweep B) against the 0.3 V limit, and the
+n+/p-substrate and n-well/p-substrate classes read zero to numerical noise at
+every converged unit. The open corners are all five −40 °C units of both
+sweeps, `sf`/125 °C in Sweep A and `tt`/125 °C and `ss`/125 °C in Sweep B.
+
+**Cold is the adverse direction for this screen, and −40 °C is the expected
+binding corner.** I_S falls by several decades from 125 °C to −40 °C, so a
+floating node held by a balance of leakage currents has to forward-bias
+further to carry the same current. The reports are consistent with this: at
+every process corner a large share of the probes reads higher at −40 °C than at
+125 °C (41–46 of 122 in Sweep A, 59–76 in Sweep B),
+and 3 of the 5 open cold units of each sweep carry over-limit readings (A:
+`tt` 4, `sf` 22, `ss` 24 probes, largest 0.4246 V; B: `sf` 6, `ss` 12, `fs` 9,
+largest 0.6423 V). The 3 open 125 °C units carry none, so the elevation tracks
+temperature and is not explained by non-convergence alone. These readings are
+from unconverged solutions: they establish neither a binding corner nor a
+verdict, and they do mean that P4a's remaining risk is at −40 °C.
 
 ## Alternatives considered
 

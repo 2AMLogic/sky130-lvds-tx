@@ -7,8 +7,8 @@
   },
   "evidence": {
     "1.analog": {
-      "file": "verification/signoff/evidence/item-1-analog-design-sources-r6.json",
-      "content_hash": "sha256:4b7bf4fd789a3487d3838e27215c73d80bdb87a7d547215ee87ab1dbb227a0be"
+      "file": "verification/signoff/evidence/item-1-analog-design-sources-r7.json",
+      "content_hash": "sha256:740ec9bf114184a4873446b86b8864d4997f38189eef26efc5b0b323705b2f94"
     },
     "1.digital": {
       "file": "verification/signoff/evidence/item-1-design-sources-digital-r3.json",
@@ -19,20 +19,20 @@
       "content_hash": "sha256:810993b4b0bdf67db7fc9a1d672af8183b8d39a842decb984ab71d20be92a064"
     },
     "10": {
-      "file": "verification/signoff/evidence/item-10-repo-hygiene-r36.json",
+      "file": "verification/signoff/evidence/item-10-repo-hygiene-r40.json",
       "content_hash": "sha256:b17a43aee8c8ebbe52d5ed1e076f1cf31a90bddf37189dcfed8b8b824a3788fd"
     },
     "2.analog": {
-      "file": "verification/signoff/evidence/item-2-layout-analog-r5.json",
-      "content_hash": "sha256:32ef46268d7243f6284fd466c884820dfd317f416826d5304189050fc67f7e45"
+      "file": "verification/signoff/evidence/item-2-layout-analog-r8.json",
+      "content_hash": "sha256:67fd2a4f7be4c51bf197a75e31c71764e4149e5ccd0c225ab03604bf64230bd7"
     },
     "2.digital": {
       "file": "verification/signoff/evidence/item-2-layout-digital-r3.json",
       "content_hash": "sha256:f5de09887d17301b9e8fe89fbdf97f84ec97d78ce362900790783e058d158f25"
     },
     "3.analog": {
-      "file": "verification/signoff/evidence/item-3-drc-analog-r4.json",
-      "content_hash": "sha256:32ef46268d7243f6284fd466c884820dfd317f416826d5304189050fc67f7e45",
+      "file": "verification/signoff/evidence/item-3-drc-analog-r7.json",
+      "content_hash": "sha256:67fd2a4f7be4c51bf197a75e31c71764e4149e5ccd0c225ab03604bf64230bd7",
       "foundry_cell_exceptions": [
         {
           "cell": "sky130_ef_io__simple_pad_and_busses",
@@ -54,10 +54,16 @@
       "file": "verification/signoff/evidence/item-3-drc-digital-r3.json",
       "content_hash": "sha256:f5de09887d17301b9e8fe89fbdf97f84ec97d78ce362900790783e058d158f25"
     },
-    "4.analog": {
-      "file": "verification/signoff/evidence/item-4-lvs-analog-r3-scale-expanded.json",
-      "content_hash": "sha256:32ef46268d7243f6284fd466c884820dfd317f416826d5304189050fc67f7e45"
-    },
+    "4.analog": [
+      {
+        "file": "verification/signoff/evidence/item-4-lvs-analog-r7-scale-expanded.json",
+        "content_hash": "sha256:67fd2a4f7be4c51bf197a75e31c71764e4149e5ccd0c225ab03604bf64230bd7"
+      },
+      {
+        "file": "verification/signoff/evidence/item-4-lvs-predriver.json",
+        "content_hash": "sha256:67fd2a4f7be4c51bf197a75e31c71764e4149e5ccd0c225ab03604bf64230bd7"
+      }
+    ],
     "4.digital": {
       "file": "verification/signoff/evidence/item-4-lvs-digital-r4.json",
       "content_hash": "sha256:f5de09887d17301b9e8fe89fbdf97f84ec97d78ce362900790783e058d158f25"
@@ -68,12 +74,12 @@
     },
     "11.analog": [
       {
-        "file": "verification/signoff/evidence/item-11-erc-analog-r2.json",
-        "content_hash": "sha256:32ef46268d7243f6284fd466c884820dfd317f416826d5304189050fc67f7e45"
+        "file": "verification/signoff/evidence/item-11-erc-analog-r5.json",
+        "content_hash": "sha256:67fd2a4f7be4c51bf197a75e31c71764e4149e5ccd0c225ab03604bf64230bd7"
       },
       {
-        "file": "verification/signoff/evidence/item-4-lvs-analog-r3-scale-expanded.json",
-        "content_hash": "sha256:32ef46268d7243f6284fd466c884820dfd317f416826d5304189050fc67f7e45"
+        "file": "verification/signoff/evidence/item-4-lvs-analog-r6-scale-expanded.json",
+        "content_hash": "sha256:67fd2a4f7be4c51bf197a75e31c71764e4149e5ccd0c225ab03604bf64230bd7"
       }
     ],
     "11.digital": [

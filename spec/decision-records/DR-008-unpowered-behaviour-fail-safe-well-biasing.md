@@ -84,11 +84,11 @@ The technique is the standard fail-safe / "floating-well" I/O method
 (Pelgrom and Dijkstra, "A 3/5 V compatible I/O buffer", IEEE J. Solid-State
 Circuits, vol. 30, no. 7, 1995, is the public reference the reviewer knows
 for it; cited from memory, not re-read for this record). The leakage limit's
-public anchor is the SN65LVDS31 datasheet (TI SLLS261N §7.5): I_O(OFF) ±1 µA
-(SN65) to ±4 µA (SN55) at VCC = 0 V, V_O = 2.4 V. Whether TIA/EIA-644 itself
-sets a power-off limit was **not verified** (the standard's text is
-licensed); the P4 figure of 20 µA is this repo's own, loose against the
-datasheets by 5–20×.
+public anchor is TI SLLS261N (§7.6 for the SN65LVDS31, §7.5 for the SN55LVDS31;
+section attribution corrected by `DR-014`): I_O(OFF) ±1 µA (SN65) to ±4 µA
+(SN55) at VCC = 0 V, V_O = 2.4 V. Whether TIA/EIA-644 itself sets a power-off
+limit was **not verified** (the standard's text is licensed); the P4 figure of
+20 µA is this repo's own, loose against the datasheets by 5–20×.
 
 ## Verification (rows added to `target-spec.md`)
 
@@ -189,3 +189,10 @@ terminal pair" comment): gate-referenced and drain-source pairs are the
 P4b stress readings, and drain-bulk and source-bulk pairs are reported as
 junction measurements. The amendment makes the spec say what
 the bench grades; it changes no bench, request or recorded result.
+
+## Cross-reference: 2026-12-07 (issue #278, `DR-013` proposed)
+
+The n+/p-substrate junctions the amendment above grades by forward bias only
+carry a reverse-standoff bound of their own in row P4c (`DR-013`), read per
+device at V_pad = 2.4 V. Nothing in this record or in rows P4–P4b changes;
+widening row P4a's enumeration stays separate work.

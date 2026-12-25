@@ -885,3 +885,119 @@ the 15 E1 and 13 E2 misses above remain the sizing follow-up's input, and the
 E8 question at the three conditions above 1.98 V remains unresolved. This run
 covers the driver only — the bench does not include the predriver, whose
 powered behaviour the transmission gates of DR-010 were never corner-swept.
+
+## Addendum 2026-12-07 — G75 with the #177 sense resistors
+
+The final #177 driver (`3adb16c4…`) passes 51 of 75 static conditions. The
+24 failing conditions match the #175 baseline. At nominal supplies and 27 °C,
+V_OS is 1.253748 V. The limiting `fs` / 1.62 V / 3.63 V / 125 °C condition
+reaches 2.482044 V against the 1.375 V upper limit. The #177 record compares
+both temperature extremes and the earlier floating-well driver.
+[Current-balance and powered results](../unpowered-pad/RECORD.md#powered-common-mode-regression-at-g75)
+and [G75 report](results/issue-177-final/report.json.gz).
+
+## Addendum 2026-12-24 — G75 on the fleet for the unchanged driver (#174)
+
+The driver is the #177 revision unchanged (`3adb16c4…`); PR #186 had not
+landed, and nothing in this pass edits `design/`. The run exists because
+#174's final powered regression was owed on the batch fleet, with a receipt.
+Batch job `klt-sim-3421020fe25f` (Spot `m6i.4xlarge`, `us-east-1`, 75 units,
+145 s of run after a 165 s capacity wait) passes **51 of 75** conditions. The
+receipt's `state` reads `failed` because the runner exits 3 when a graded
+measurement fails; all 75 units completed.
+
+Compared with the pre-change report on the same base
+(`results/issue-177-final/report.json.gz`, taken with the `local-parallel`
+backend on the same netlists), the miss set is identical: no condition that
+passed now fails and none is fixed. Every V_OS and V_OD reading is equal to
+the pre-change reading, so the movement is 0 mV for both. At nominal `tt`,
+1.80 V / 3.30 V, 27 °C, both data states: V_OS = 1.253748 V and
+V_OD = 354.1443 mV. The largest V_OS is still 2.482044 V at `fs`, 1.62 V /
+3.63 V, 125 °C, against the 1.375 V upper limit (the #166 sizing miss).
+V_OS spans 1.247141–1.773940 V at −40 °C and 1.248912–2.482044 V at 125 °C;
+V_OD spans 118.5850–373.1120 mV across G75.
+
+Ten passing conditions carry the `nonconvergence` warning ("Dynamic gmin
+stepping failed"), the same ten as the pre-change run; the powered request
+does not grade on that diagnostic. The fleet client (klt 0.10.11) also
+records an informational `dc_homotopy_recovery` entry on 65 conditions, which
+the earlier local client (0.9.2) did not report.
+
+[G75 report](results/issue-174/report.json.gz) and
+[batch receipt](results/issue-174/batch-g75/batch-receipt.json).
+
+## Addendum 2026-12-24 — G75 on the V9 candidate for row P4 (#325): two base passes lost
+
+**Simulated, not measured; graded against the PROPOSED rows E1, E2 and D2.
+Append-only.** The driver is the #325 candidate: the ten V9 size edits
+(`sim/unpowered-pad/RECORD.md`, same day) applied to
+`design/driver/driver.spice` (`fa2255fba8d8…`) at base `d714b3c`. Nothing is
+adopted and `design/` on `main` is unchanged. Batch job `klt-sim-c4cf0af6e736`
+(Spot `m6i.4xlarge`, `us-east-1`, 75 units, 149 s of run after a 404 s
+capacity wait over five launch attempts) passes **53 of 75** conditions. The
+base on the same revision, `results/issue-174/report.json.gz` (driver
+`3adb16c4…`, job `klt-sim-3421020fe25f`), passes 51. The receipt's `state`
+reads `failed` because the runner exits 3 when a graded measurement fails; all
+75 units completed. #325's criterion for this deck is that no condition or
+graded row passing on the base fails on the candidate; it does not hold.
+
+| Row | Passing conditions, base | Passing conditions, candidate | Fail → pass | Pass → fail |
+|---|---:|---:|---:|---:|
+| E1, V_OD in both data states (247–454 mV) | 61 | 60 | 1 | **2** |
+| E2, V_OS window (1.125–1.375 V) | 62 | 67 | 5 | 0 |
+| D2, regulation band (1.175–1.325 V) | 62 | 66 | 4 | 0 |
+| Every row | 51 | 53 | 4 conditions | **2 conditions** |
+
+The two lost conditions, both E1 in both data states, at `sf` and 125 °C with
+VDDIO at its lower rail:
+
+| Condition | V_OD, base → candidate | E1 margin, base → candidate | V_OS, base → candidate |
+|---|---|---|---|
+| `sf`/125 °C, VCCD 1.62 V, VDDIO 2.97 V | 258.7014 → 245.1775 mV (−13.52 mV) | +11.70 → −1.82 mV | 1.262370 → 1.260988 V |
+| `sf`/125 °C, VCCD 1.98 V, VDDIO 2.97 V | 257.7162 → 244.0465 mV (−13.67 mV) | +10.72 → −2.96 mV | 1.259811 → 1.258927 V |
+
+The gains are rows that already missed on the base and move towards their
+windows where the candidate lowers V_OS at `ss` and `fs`: E2 and D2 at
+`tt`/125 °C (VCCD 1.62 V; VDDIO 2.97 V and 3.63 V), at `ss`/125 °C
+(1.80 V / 3.30 V), at `ss`/27 °C (1.62 V / 3.63 V) and at `fs`/125 °C
+(1.98 V / 2.97 V), and E1 at `ss`/125 °C (1.62 V / 3.63 V), where V_OD rises
+from 218.174 to 271.862 mV and V_OS falls from 2.337406 to 2.141901 V, still
+over its window.
+
+**V_OD and V_OS movement.** Candidate minus base, data state 1 (data state 0
+differs from it by at most 0.67 mV in V_OD and 4.6 mV in V_OS on the
+candidate, against 9 µV and 42 µV on the base; the `dv_od` and `dv_os` rows
+pass at every condition on both): V_OD moves −19.07 to
++58.81 mV, median magnitude 6.9 mV; V_OS moves −239.2 to +35.4 mV, median
+magnitude 0.4 mV. The movement is not uniform: by process the mean V_OS
+change is −20.9 mV at `tt`, −0.6 mV at `ff`, −53.2 mV at `ss`, −0.5 mV at
+`sf` and −47.3 mV at `fs`, and by rail pair it is −51.7 mV at 1.62 V / 2.97 V,
+−35.2 mV at 1.62 V / 3.63 V, −24.5 mV at 1.80 V / 3.30 V, −10.6 mV at
+1.98 V / 2.97 V and −0.4 mV at 1.98 V / 3.63 V. The largest single change is
+at `fs`, 1.62 V / 2.97 V, 125 °C: V_OD 166.713 → 225.525 mV and V_OS
+2.158209 → 2.008555 V; the largest V_OS change is at `ss`, 1.80 V / 3.30 V,
+125 °C: 1.537596 → 1.298380 V. At nominal `tt`, 1.80 V / 3.30 V, 27 °C, V_OS
+= 1.253748 V and V_OD = 354.1443 mV on the base and 1.253383 V and 345.9720 mV
+on the candidate (−0.4 mV and −8.2 mV).
+
+| Quantity (data state 1) | Base | Candidate |
+|---|---|---|
+| V_OS at −40 °C | 1.247141–1.773940 V | 1.247076–1.682068 V |
+| V_OS at 27 °C | 1.247292–1.964386 V | 1.247155–1.845503 V |
+| V_OS at 125 °C | 1.248912–2.482044 V | 1.248500–2.502389 V |
+| V_OD across G75 | 118.5850–373.1120 mV | 117.4870–367.1800 mV |
+| Smallest V_OD | 118.5850 mV at `sf`, 1.98 V / 2.97 V, −40 °C | 117.4870 mV at the same condition |
+| Largest V_OS | 2.482044 V at `fs`, 1.62 V / 3.63 V, 125 °C | 2.502389 V at the same condition |
+
+Twelve passing conditions carry the `nonconvergence` warning ("Dynamic gmin
+stepping failed"), against ten on the base; the powered request does not grade
+on that diagnostic.
+
+What this says for #325: the candidate is not free in the powered driver. The
+longer pad switch lowers V_OD by about 13.5 mV at `sf`/125 °C on the low I/O
+rail, which is more than the 11.7 and 10.7 mV the base has in hand there, so
+two conditions drop below the 247 mV floor. Any route that keeps the doubled
+channel length has to recover those two margins or accept the loss.
+
+[G75 report](results/issue-325/report.json.gz) and
+[batch receipt](results/issue-325/batch-g75/batch-receipt.json).

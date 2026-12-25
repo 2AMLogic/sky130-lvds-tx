@@ -2,8 +2,97 @@
 
 Chronological record of merged PRs and closed issues. Maintained by the Guide role.
 
+## Archives
+
+- [2026-10](work_log/WORK_LOG_2026-10.md)
+
+## Entries
+
+### 2026-12-24
+
+- **PR #331**: sim: deck-grade the V9 candidate for row P4 on the fleet — met at every converged unit, not adopted (#325)
+- **Issue #325** (closed): Unpowered pad: grade the V9 sizes on the full decks and adopt them only if row P4 holds
+- **PR #329**: docs: record the V9 candidate's fleet submission, not admitted for capacity (follow-up to #328)
+- **PR #328**: docs(sim): trace the unpowered pad-current miss (row P4), add fleet receipts and a hot-corner candidate (#174)
+- **PR #317**: Bump Repo Skills 0.29.20 -> 0.29.29
+- **PR #326**: chore(loom): resync installed Loom to v0.20.176
+- **Issue #174** (closed): Unpowered pad: bring P4 pad current within ±20 µA on the merged driver (residual after #177)
+- **PR #322**: test: add negative controls for the trace-deck freshness gate
+- **Issue #321** (closed): generate_trace.py --check is a CI gate with no negative-control test
+- **PR #320**: feat: add --check to expand-scale.py and gate derived netlists in CI
+- **Issue #318** (closed): CI does not check that derived netlists (trace decks, scale-expanded LVS reference) are current
+- **PR #183**: analog: raise CM sense resistors 10x to cut unpowered pad-to-pad current; trace the residual paths
+- **Issue #177** (closed): Bring differential and hot-corner unpowered pad currents within the P4 limit
+
+### 2026-12-23
+
+- **PR #316**: refactor(sim): drop live netlist hashes from coverage record
+- **Issue #157** (closed): layout: tie the pad-cell p-tub and deep-n-well ring (the 4 erc.missing_tie DR-009 defers), and fix DR-009's #24 cross-reference
+- **Issue #315** (closed): simplify: stop writing live design-netlist hashes into the generated driver coverage record
+
+### 2026-12-22
+
+- **PR #313**: docs: look up signoff evidence revisions in the block manifest
+- **Issue #312** (closed): manifests/README.md: read the cited envelope revisions from the block manifest instead of restating them
+- **PR #310**: chore(loom): resync installed Loom to v0.20.165
+- **PR #308**: chore(loom): resync installed Loom to v0.20.164
+
+### 2026-12-21
+
+- **PR #305**: docs: align README status with the signoff and STA records
+- **Issue #304** (closed): README.md: T1 met count (13 of 22) and ss_n40C_1v60 slack (+0.093 ns) are behind the signoff and STA records
+- **PR #303**: docs: refresh the roadmap to 2026-12-21
+- **PR #301**: feat(layout): route the predriver and tie its DR-010 floating wells
+- **Issue #180** (closed): Implement the predriver isolation wells in layout and refresh analog signoff evidence
+- **PR #299**: feat(layout): label floating wells, tie the pad body to its rails and refresh analog signoff evidence
+- **Issue #77** (closed): layout: label the DR-008 floating WELL net and tie the pad-pair substrate to VSSIO so item 11 analog ERC can declare both
+- **Issue #114** (closed): Document (and file upstream) the two klt/host toolchain frictions worked around in PR #111
+
+### 2026-12-17
+
+- **PR #297**: Bump Repo Skills 0.26.1 -> 0.29.20
+
+### 2026-12-16
+
+- **PR #295**: chore(loom): resync installed Loom to v0.20.144
+
+### 2026-12-13
+
+- **PR #290**: chore(loom): resync installed Loom to v0.20.125
+- **PR #292**: feat(sim): add driver E1/E2/D2 coverage table generator by load
+- **Issue #291** (closed): T1 item 8 — summarize differential swing and common-mode coverage by load
+
+### 2026-12-10
+
+- **PR #289**: fix(verification): fail RTL lint when rtl/ has no Verilog sources
+- **Issue #172** (closed): Retire the RTL lint harness's empty-directory success path
+
+### 2026-12-08
+
+- **PR #287**: chore(loom): resync installed Loom to v0.20.112
+- **PR #284**: docs(spec): cite SLLS261N §7.6 for the SN65LVDS31 power-off leakage in DR-013
+- **PR #286**: docs(spec): cite SLLS261N §7.6 for the SN65LVDS31 in DR-008 and target-spec, recorded as DR-014
+- **Issue #282** (closed): Correct the SN65LVDS31 leakage citation in DR-013
+- **Issue #285** (closed): Correct the SN65LVDS31 SLLS261N section citation in DR-008 and target-spec (ratified text)
+- **PR #281**: feat(sim): add row P4c, a per-device reverse-standoff bench for the pad junctions (DR-013)
+- **Issue #278** (closed): spec: reverse-standoff row and per-device bench for pad n+/p-substrate junctions (split out of P4a)
+
 ### 2026-12-07
 
+- **PR #280**: chore(loom): resync installed Loom to v0.20.108
+- **PR #276**: chore(loom): resync installed Loom to v0.20.103
+- **PR #275**: docs(unpowered-pad): record TOP-to-WELL sharing as not adopted
+- **PR #274**: fix(signoff): retire the hand-kept deck-provenance copy and its check
+- **PR #273**: refactor(sim): share slice terminal-pair reductions as .func
+- **PR #272**: fix(signoff): read the attest --check envelopes from the block manifest (item-10 r34)
+- **PR #267**: chore(sim): generate the unpowered-pad Sweep B request from Sweep A
+- **PR #268**: fix(signoff): derive the check-driver-pad-gds stage-2 device table from driver.spice
+- **Issue #262** (closed): Share TOP-to-WELL calculations across P4a device reports
+- **Issue #270** (closed): verification/README.md: retire the hand-kept deck-provenance restatement and the 85-line hygiene check that re-derives it
+- **Issue #271** (closed): Share the P4b terminal-pair formulas across driver slices
+- **Issue #269** (closed): signoff.yml: read the four --check envelope paths from the block manifest instead of restating them
+- **Issue #266** (closed): check-driver-pad-gds.sh: derive the stage-2 driver device table from driver.spice instead of hand-syncing it
+- **Issue #264** (closed): unpowered-pad: generate the Sweep B request from Sweep A instead of hand-syncing two 1,151-line files
 - **PR #263**: chore(loom): resync installed Loom to v0.20.101
 
 ### 2026-12-05
@@ -262,26 +351,3 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 - **Issue #20** (closed): T1 item 1 (design sources, analog): schematics and derived netlists for the DDR mux, predriver, current-steering driver and pad cell
 - **Issue #21** (closed): T1 item 1 (design sources, digital): serializer RTL (8:1→2:1 reduction, ÷4 word counter) and its synthesized netlist
 
-### 2026-10-24
-
-- **PR #8**: ci: add T1 signoff manifest, item 10 attestation and freshness workflow
-- **Issue #5** (closed): Signoff scaffolding: block manifest, committed klt signoff record, and CI (T1 item 10)
-
-### 2026-10-21
-
-- **PR #15**: Bump Repo Skills 0.24.3 -> 0.24.7
-- **PR #14**: build: wire pnpm lint/test/check scripts to RTL lint and smoke bench
-- **Issue #13** (closed): Wire package.json check:ci/check:all/test/lint to the real verification checks (currently vacuous exit-0 stubs)
-
-### 2026-10-20
-
-- **PR #9**: docs(spec): propose LVDS transmitter target spec and decision records
-- **Issue #2** (closed): Draft and ratify the target spec
-
-### 2026-10-17
-
-- **PR #10**: feat: pin sky130 environment and commit analog and digital PDK smoke runs
-- **PR #7**: feat(verification): cocotb/Icarus smoke harness with negative control, lint and CI
-- **PR #1**: chore(loom): Install Loom 0.19.1180
-- **Issue #4** (closed): Test harness skeleton: adopt-or-record gf180-tmds-tx's cocotb runner and negative-control pattern, plus RTL lint and CI (T1 item 9)
-- **Issue #3** (closed): Pin the sky130 environment (adopt sky130-modexp's setup, include sky130_fd_io) and commit analog and digital smoke runs
