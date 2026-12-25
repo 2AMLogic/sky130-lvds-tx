@@ -91,7 +91,8 @@ def nominal_rows(report):
 
 def control(rows):
     """Code 0, data state 1, against the committed driver DC bench."""
-    ref_path = (gb.ROOT / "sim/driver-dc/results/issue-174/report.json.gz")
+    ref_path = (gb.ROOT /
+                "sim/driver-dc/results/issue-166-merged/resized-g75.json.gz")
     ref = next(values(c) for c in read(ref_path)["corners"]
                if condition(c) == NOMINAL)
     got = rows[(NOMINAL, 0)]
@@ -101,10 +102,23 @@ def control(rows):
 
 
 def span(items):
-    """Min and max of (value, condition) pairs."""
-    lo, hi = min(items), max(items)
-    return {"min": lo[0], "min_at": label(lo[1]),
-            "max": hi[0], "max_at": label(hi[1])}
+    """Min and max of (value, condition) pairs. A None value (a dB reading of a
+    non-positive V_OD) is left out of min/max and counted as "undefined"."""
+    defined = [i for i in items if i[0] is not None]
+    out = {"min": None, "min_at": None, "max": None, "max_at": None}
+    if defined:
+        lo, hi = min(defined), max(defined)
+        out = {"min": lo[0], "min_at": label(lo[1]),
+               "max": hi[0], "max_at": label(hi[1])}
+    if len(defined) < len(items):
+        out["undefined"] = len(items) - len(defined)
+    return out
+
+
+def reaches_ceiling(v):
+    """Whether both data states of the aiding level reach the D3 ceiling."""
+    got = [db(v[f"v_od_a{s}"], NOMINAL_V_OD) for s in (1, 0)]
+    return all(x is not None and x >= D3_DB[1] for x in got)
 
 
 def grade_static(rows):
@@ -126,6 +140,8 @@ def grade_static(rows):
                                        for s in (1, 0)]
             vod = [v[f"v_od_{k}"] for k in gb.INSTANCES]
             vos = [v[f"v_os_{k}"] for k in gb.INSTANCES]
+            r["v_od_not_positive"] = [k for k in gb.INSTANCES
+                                      if v[f"v_od_{k}"] <= 0]
             r["e1_pass"] = all(E1[0] <= x <= E1[1] for x in vod)
             r["e2_pass"] = all(E2[0] <= x <= E2[1] for x in vos)
             r["e2_band_pass"] = all(E2_BAND[0] <= x <= E2_BAND[1] for x in vos)
@@ -157,10 +173,12 @@ def grade_static(rows):
             if any(b <= a for a, b in zip(seq, seq[1:])):
                 non_monotonic.append({"condition": label(cond), "state": state,
                                       "v_od": seq})
-    reaches = sum(
-        min(db(rows[(c, 3)][f"v_od_a{s}"], NOMINAL_V_OD) for s in (1, 0))
-        >= D3_DB[1] for c in conditions)
+    reaches = sum(reaches_ceiling(rows[(c, 3)]) for c in conditions)
+    not_positive = [{"condition": r["condition"], "code": r["code"],
+                     "instances": r["v_od_not_positive"]}
+                    for r in table if r["v_od_not_positive"]]
     return {"per_code": per_code, "non_monotonic": non_monotonic,
+            "v_od_not_positive": not_positive,
             "conditions_where_code3_reaches_2db": reaches,
             "rows": table}
 

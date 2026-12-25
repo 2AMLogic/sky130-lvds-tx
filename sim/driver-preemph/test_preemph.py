@@ -68,6 +68,23 @@ class Grader(unittest.TestCase):
         with self.assertRaises(ValueError):
             summarize.static_rows(report)
 
+    def test_non_positive_v_od_is_graded_not_raised(self):
+        good = {f"{q}_{k}": x for k in gb.INSTANCES
+                for q, x in (("v_od", 0.35), ("v_os", 1.25))}
+        rows = {(summarize.NOMINAL, c): dict(good) for c in gb.CODES}
+        rows[(summarize.NOMINAL, 3)].update(v_od_a1=-0.001, v_od_o0=0.0)
+        out = summarize.grade_static(rows)
+        entry = out["per_code"]["3"]
+        self.assertEqual(entry["boost_db"]["undefined"], 1)
+        self.assertEqual(entry["e1_passing"], 0)
+        self.assertEqual(entry["d3_range_passing"], 0)
+        self.assertEqual(out["conditions_where_code3_reaches_2db"], 0)
+        self.assertEqual(out["v_od_not_positive"][0]["instances"], ["a1", "o0"])
+
+    def test_boost_undefined_everywhere(self):
+        span = summarize.span([(None, summarize.NOMINAL)])
+        self.assertEqual((span["min"], span["undefined"]), (None, 1))
+
 
 if __name__ == "__main__":
     unittest.main()

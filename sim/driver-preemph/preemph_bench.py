@@ -283,7 +283,9 @@ def tran_request(variant):
             "timeout_s": 3000,
             "stage_model_inputs": True,
             "ngspice_init": ["set wnflag=1", "set num_threads=1"],
-            "node_voltage_bounds": {"min": -0.5, "max": 4.0},
+            # the samples are signed differentials, so the floor must admit
+            # a full negative swing
+            "node_voltage_bounds": {"min": -1.5, "max": 4.0},
         },
     }
 

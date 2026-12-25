@@ -11,16 +11,24 @@ closes D3, E1 or E2.
 
 ## Verdict at nominal (tt, 27 °C, 1.80 V / 3.30 V)
 
+These results are for the driver **after the #166 resize** (`main` at
+`81ca36f`, merged into this branch). The results first taken on the earlier
+driver are kept unchanged in [`results/pre-166/`](results/pre-166/) and are
+superseded.
+
 | Row | Code 0 | Code 1 | Code 2 | Code 3 |
 |---|---|---|---|---|
-| D3 boost within 0 to 2 dB (static) | pass | pass | pass | **miss** (2.17 dB) |
+| D3 boost within 0 to 2 dB (static) | **miss** (−0.01 dB) | pass | pass | **miss** (2.06 dB) |
 | E1, static aiding and opposing levels | pass | pass | pass | pass |
-| E1, transient sampled levels | pass | pass | **miss** | **miss** |
+| E1, transient sampled levels | **miss** | **miss** | **miss** | **miss** |
 | E2 window and 1.25 V ± 75 mV band (static) | pass | pass | pass | pass |
 
 E1 and E2 are not graded at any other G75 condition. D3 as a whole is a
-**miss** at nominal: code 3 exceeds the range, and E1 does not hold at codes 2
-and 3 in the transient. E2 is graded from DC levels only.
+**miss** at nominal. Code 0 misses the graded formula only because its level,
+349.47 mV, is 0.53 mV under the 350 mV design nominal; code 3 exceeds the
+2 dB ceiling. E1 does not hold at any code in the transient, **including
+code 0, so that miss is not caused by pre-emphasis**. E2 is graded from DC
+levels only.
 
 ## Codes
 
@@ -30,25 +38,29 @@ and 3 in the transient. E2 is graded from DC levels only.
 ## Static levels
 
 "Aid" is the transition bit (pre-emphasis legs switched like the main slice);
-"oppose" is the repeated bit (the complement). Both data states were run and
-agree to within 1 µV.
+"oppose" is the repeated bit (the complement). Both data states were run.
 
 | Code | V_OD aid, mV | V_OD oppose, mV | V_OS aid, V | V_OS oppose, V |
 |---|---:|---:|---:|---:|
-| 0 | 354.14 | 354.14 | 1.253748 | 1.253748 |
-| 1 | 385.97 | 321.64 | 1.253752 | 1.253737 |
-| 2 | 417.72 | 289.22 | 1.253756 | 1.253728 |
-| 3 | 449.40 | 256.87 | 1.253760 | 1.253722 |
+| 0 | 349.47 | 349.47 | 1.245395 | 1.245395 |
+| 1 | 380.99 | 317.81 | 1.245394 | 1.245397 |
+| 2 | 412.46 | 286.10 | 1.245394 | 1.245399 |
+| 3 | 443.89 | 254.34 | 1.245393 | 1.245400 |
 
 The boost steps are monotonic with code at nominal, in both data states.
 Monotonicity at other G75 conditions is **not established**. At code 3 the
-aiding level is 4.6 mV under the 454 mV ceiling and the opposing level is
-9.9 mV over the 247 mV floor.
+aiding level is 10.1 mV under the 454 mV ceiling and the opposing level is
+7.3 mV over the 247 mV floor.
 
-**Control.** Code 0, data state 1, reads V_OD = 354.1443 mV and
-V_OS = 1.253748 V. `sim/driver-dc/results/issue-174/report.json.gz` reads the
-same two values at nominal on the same `driver.spice` (difference 0 at the
-reported precision).
+**Control.** Code 0, data state 1, reads V_OD = 349.4693 mV and
+V_OS = 1.245395 V.
+`sim/driver-dc/results/issue-166-merged/resized-g75.json.gz` reads the same
+two values at nominal on the same `driver.spice` (difference 0 at the reported
+precision).
+
+A non-positive V_OD has no dB value. The grader counts it as `undefined` in
+the dB spans, fails E1 and D3 for that row, and lists it under
+`v_od_not_positive`. None occurs at nominal.
 
 ## Boost in dB
 
@@ -58,10 +70,10 @@ readings are reported beside it and are not graded.
 
 | Code | **Aid over 350 mV (graded)** | Aid over code 0 | Aid over oppose |
 |---|---:|---:|---:|
-| 0 | **0.10** | 0.00 | 0.00 |
-| 1 | **0.85** | 0.75 | 1.58 |
-| 2 | **1.54** | 1.43 | 3.19 |
-| 3 | **2.17** | 2.07 | 4.86 |
+| 0 | **−0.01** | 0.00 | 0.00 |
+| 1 | **0.74** | 0.75 | 1.57 |
+| 2 | **1.43** | 1.44 | 3.18 |
+| 3 | **2.06** | 2.08 | 4.84 |
 
 Code 3 also exceeds 2 dB under the other two readings, and code 2 exceeds it
 under "aid over oppose". The row and its definition are unchanged; changing
@@ -97,7 +109,8 @@ One deck per variant holds four copies of `lvds_tx_analog`, one per code, on
 shared ideal rails and stimulus. Each differential sample is sign-aligned to its
 bit. Bits 127 to 253 are used (64 transition bits, 63 repeated). Sample points
 are at 0.25, 0.5 and 0.75 UI of the pad bit, taking a 360 ps pad latency (the
-committed 1 Gb/s sample phase, so 0.5 is that strobe).
+committed 1 Gb/s sample phase, so 0.5 is that strobe). The latency was not
+re-centred for the resized driver.
 
 `Δ` is the change in a bit's sample from code 0 to code k. The strict check is:
 every transition bit gains more than every repeated bit, and the two means
@@ -107,54 +120,72 @@ are positive and negative.
 
 | Code | Phase, UI | Mean Δ transition / repeated, mV | Transition raised | Repeated lowered | Strict check |
 |---|---|---:|---:|---:|---|
-| 1 | 0.25 | +17.9 / −15.3 | 45/64 | 47/63 | fail |
-| 1 | 0.50 | +29.3 / −27.6 | 63/64 | 62/63 | fail |
-| 1 | 0.75 | +34.1 / −30.7 | 64/64 | 62/63 | pass |
-| 2 | 0.25 | +36.1 / −32.1 | 49/64 | 46/63 | fail |
-| 2 | 0.50 | +59.8 / −56.7 | 64/64 | 63/63 | pass |
-| 2 | 0.75 | +69.4 / −63.2 | 64/64 | 63/63 | pass |
-| 3 | 0.25 | +50.2 / −47.5 | 46/64 | 46/63 | fail |
-| 3 | 0.50 | +84.7 / −84.5 | 64/64 | 63/63 | pass |
-| 3 | 0.75 | +100.6 / −94.8 | 64/64 | 63/63 | pass |
+| 1 | 0.25 | +7.0 / −8.7 | 29/64 | 42/63 | fail |
+| 1 | 0.50 | +20.5 / −24.6 | 30/64 | 43/63 | fail |
+| 1 | 0.75 | +28.8 / −30.9 | 34/64 | 46/63 | fail |
+| 2 | 0.25 | +23.0 / −23.2 | 35/64 | 44/63 | fail |
+| 2 | 0.50 | +50.5 / −53.5 | 38/64 | 47/63 | fail |
+| 2 | 0.75 | +65.6 / −66.1 | 40/64 | 47/63 | fail |
+| 3 | 0.25 | +40.9 / −39.1 | 39/64 | 43/63 | fail |
+| 3 | 0.50 | +79.3 / −82.5 | 43/64 | 48/63 | fail |
+| 3 | 0.75 | +99.9 / −99.1 | 46/64 | 51/63 | fail |
 
-The boost lands on the first bit after a transition from mid-bit on: every bit
-at codes 2 and 3, and all but one or two at code 1. Early in the bit (0.25 UI)
-it does not separate. The mean change grows with code at all three points.
+On average the boost goes to the right bits and grows with code. **Bit by bit
+it does not**: many individual bits move the wrong way at every code and
+phase. On the earlier driver the check passed from mid-bit on at codes 2
+and 3.
 
 ### Negative control: tap inverted
 
 `lvds_tx_analog_tapinv.spice` is the committed top cell with `PREV`/`PREVB`
-swapped at the predriver; `design/` is unchanged. Same stimulus. The strict
-check **fails at every nonzero code and phase**, and both means change sign
-(at 0.75 UI: −28.7 / +35.7, −58.6 / +68.3 and −91.4 / +102.7 mV for codes 1
-to 3).
+swapped at the predriver; `design/` is unchanged. Same stimulus. Both means
+change sign at every nonzero code and phase (at 0.75 UI: −32.9 / +34.5,
+−61.8 / +66.8 and −90.7 / +95.8 mV for codes 1 to 3). The control therefore
+discriminates on the **means**. The strict check fails with the tap inverted
+and also with it correct, so it does not discriminate on this driver.
 
 ### Committed stimulus
 
-The strict check fails at every nonzero code and phase except code 3 at
-0.25 UI. Transition bits still rise on average, but many individual bits move
-the wrong way (at code 3, 0.75 UI, only 37 of 64 transition bits rise).
+The strict check fails at every nonzero code and phase. The means still have
+the right signs, but many individual bits move the wrong way (at code 3,
+0.75 UI, only 42 of 64 transition bits rise).
 
 ### E1 on the sampled transient levels (edge-aligned)
 
 | Code | Min / max, mV (0.5 UI) | Bits below 247 / above 454 (0.5 UI) | Min / max, mV (0.75 UI) | Bits below / above (0.75 UI) |
 |---|---|---|---|---|
-| 0 | 283.0 / 377.9 | 0 / 0 | 283.8 / 377.9 | 0 / 0 |
-| 1 | 266.6 / 410.1 | 0 / 0 | 264.9 / 411.4 | 0 / 0 |
-| 2 | 245.4 / 445.7 | 1 / 0 | 243.0 / 447.4 | 1 / 0 |
-| 3 | 222.0 / 482.3 | 3 / 26 | 219.4 / 483.1 | 5 / 46 |
+| 0 | 134.2 / 513.5 | 33 / 26 | 138.4 / 516.4 | 32 / 26 |
+| 1 | 120.9 / 534.8 | 34 / 22 | 128.3 / 551.4 | 31 / 23 |
+| 2 | 123.4 / 593.4 | 29 / 26 | 123.9 / 576.5 | 27 / 28 |
+| 3 | 110.3 / 621.4 | 30 / 31 | 107.0 / 612.5 | 28 / 33 |
 
-These are 127 bits of one PRBS period at one corner. The static bench passes E1
-at all four codes, so it understates what the switching driver does.
+These are 127 bits of one PRBS period at one corner. No sample has the wrong
+sign. About half the bits are outside E1 at code 0, although the static bench
+passes there.
+
+### What changed with the resize
+
+The same stimulus and sample points on the earlier driver gave 283.0 to
+377.9 mV at code 0, 0.5 UI (`results/pre-166/`). To check that this is the
+driver and not this bench, the committed eye bench
+(`../driver-tran/request-nominal-1g.json`) was run at nominal on the resized
+netlist: E9 eye height **264.96 mV** and width 953.2 ps
+(`results/report-driver-tran-nominal-1g.json.gz`), against 579.34 mV and
+967.03 ps recorded for the pre-resize netlist in `../driver-tran/RECORD.md`.
+E9 still passes (at least 150 mV). The cause of the added inter-symbol spread
+was not investigated here.
+
+The differential samples now reach −0.62 V, so the transient requests'
+plausibility floor was widened from −0.5 V to −1.5 V. No measurement limit
+changed.
 
 ## G75 grid
 
 `request-dc.json` expands to 300 units (G75 × 4 codes). It was submitted to the
-Spot batch fleet with `--wait-for-capacity 600`, repeatedly, on 2026-12-25
-between about 08:00 and 10:45 UTC (as three jobs, then as one with
-`--hosts 1 --timeout-s 11`). Every launch was refused
-(`batch_no_capacity`, then `batch_concurrency_cap`). No unit ran, and the grid
-was not run locally. To finish it:
+Spot batch fleet with `--wait-for-capacity`, repeatedly, on 2026-12-25: between
+about 08:00 and 10:45 UTC, and again from 21:43 UTC on the resized driver.
+Every launch was refused (`batch_no_capacity` or `batch_concurrency_cap`). No
+unit ran, and the grid was not run locally. To finish it:
 
 ```console
 cd sim/driver-preemph
@@ -167,12 +198,12 @@ python3 -B preemph_summarize.py     # fills static_g75 in results/summary.json
 
 | Input | SHA-256 |
 |---|---|
-| `design/driver/driver.spice` (static DUT) | `3adb16c4c04b6bef80de236ced8c4cafa47c7c5a41aa0892614c6e21673b96aa` |
-| `design/lvds_tx_analog.spice` (transient DUT) | `57d2db973e4f67b9ff6a7c9fda1764e604d7ec6ac2db3bcbad02fd9829cdb0ff` |
+| `design/driver/driver.spice` (static DUT) | `f478e74d71d625e560f0f289af3fac3681d5714233b1d2666e5ecefeaffd6811` |
+| `design/lvds_tx_analog.spice` (transient DUT) | `0a9d14f8c920b8f8bec74aafd5126d26602ae014872e7e21eb9d18d32e851e33` |
 | `design/pad_cell/pad_cell.spice` | `11be4ca2e27e2f1fa4968792dd61a3af6a8bad9f7f755e344a306ff54f18e116` |
 | `sky130.lib.spice` (open_pdks `f6eeac7d…`) | `17c208a699228f5acb87bf59c09c22a4c4d3937b6766b4957737d34e8e075f64` |
 
-All four reports: ngspice 47, klt `0.10.12.dev16+g9ff9a5764e1a`, local backend,
+All five reports: ngspice 47, klt `0.10.12.dev16+g9ff9a5764e1a`, local backend,
 one unit each. The host rules allow a single-corner run locally; holding the
 four codes in one deck makes each run one unit. Each report records its full
 netlist closure.
@@ -183,6 +214,7 @@ netlist closure.
 | `report-aligned.json.gz` | `request-aligned.json` |
 | `report-committed.json.gz` | `request-committed.json` |
 | `report-tapinv.json.gz` | `request-tapinv.json` |
+| `report-driver-tran-nominal-1g.json.gz` | `../driver-tran/request-nominal-1g.json` |
 
 [`results/summary.json`](results/summary.json) holds every graded figure.
 
