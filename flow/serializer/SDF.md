@@ -81,6 +81,98 @@ and the STA request are available for the next item-7 run. The pin bump to a
 release carrying #6434 and the #5784 fix is tracked in
 [#181](https://github.com/2AMLogic/sky130-lvds-tx/issues/181).
 
+## Pin candidate 0.10.0: both portability gaps closed, bump held (2026-12-05)
+
+The first PyPI release carrying both capabilities is `klayout-tools==0.10.0`
+(wheel `klayout_tools-0.10.0-py3-none-any.whl`, sha256
+`7318120b43cbb86075d43ce064bf6aac7be2610bc732004a91fd20a62e0d9393`; the
+hashed `environment.sdf.file` envelope is 2AMLogic/klayout-tools#5784, PR
+#5999, and the `pdk` block is 2AMLogic/klayout-tools#6434). It was probed
+before pinning, as #181 requires.
+
+**Probe.** Two clones of `5bbf8c4`, at
+`/tmp/probe-181/ck/a/deep/nested/sky130-lvds-tx` and `/tmp/p181-b`, each
+carrying the same two request files
+(`verification/serializer/gate-ss_n40C_1v76.request.json` and
+`gate-ff_n40C_1v95.request.json`, byte-identical in both). The `ss` request,
+relative to that directory:
+
+```json
+{
+  "schema": "klt.functional_verification.request/1",
+  "engine": "icarus",
+  "sources": ["../../flow/serializer/serializer_routed.v"],
+  "hdl_toplevel": "serializer",
+  "testbench": {"module": "test_serializer", "search_path": "."},
+  "pdk": {"variant": "sky130A", "cell_library": "sky130_fd_sc_hd"},
+  "options": {
+    "timescale": ["1ns", "1ps"],
+    "random_seed": 21,
+    "build_args": ["-g2005"],
+    "sdf": {
+      "file": "../../flow/serializer/serializer_routed.ss_n40C_1v76.sdf",
+      "corner": "max"
+    }
+  }
+}
+```
+
+The `ff` request differs only in `options.sdf`: file
+`../../flow/serializer/serializer_routed.ff_n40C_1v95.sdf`, `corner: "min"`.
+Environment: a venv holding step 2's packages of `scripts/setup-env.sh` at
+the candidate pin (klt 0.10.0 installed `--no-deps` on
+`klayout==0.28.17.post1`, with `jsonschema`, `pyyaml` and cocotb 2.1.0;
+CPython 3.12.3; Icarus 13.0), PDK sky130A at open_pdks
+`f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`. Command, once per corner from
+each clone's root:
+
+```console
+klt functional-verification verification/serializer/gate-ss_n40C_1v76.request.json \
+    --pdk-root <root> --format json -o verification/serializer/.klt/gate-ss_n40C_1v76
+```
+
+`<root>` is the installed sky130A: `$HOME/.ciel` in the first clone and a
+second path to the same install in the second, so the two runs differ in
+checkout path, checkout depth and PDK root path.
+
+| Run | Exit | Tests | `annotated` | `partial` | `environment.sdf.file` (`scope: repo`) |
+|---|---|---|---|---|---|
+| clone 1, `ss_n40C_1v76`, `max` | 0 | 4/4 pass | `true` | `true` | `flow/serializer/serializer_routed.ss_n40C_1v76.sdf`, sha256 `de1cdf64…eb1d` |
+| clone 1, `ff_n40C_1v95`, `min` | 0 | 4/4 pass | `true` | `true` | `flow/serializer/serializer_routed.ff_n40C_1v95.sdf`, sha256 `793efb7f…46d2` |
+| clone 2, `ss_n40C_1v76`, `max` | 0 | 4/4 pass | `true` | `true` | same as clone 1 |
+| clone 2, `ff_n40C_1v95`, `min` | 0 | 4/4 pass | `true` | `true` | same as clone 1 |
+
+- The reports were read as emitted. Each `environment.sdf.file` names the
+  committed SDF by repository path, and its `sha256` equals that file's (the
+  per-corner `sdf.content_hash` in `sdf.response.json`). No raw report
+  contains the clone's path or the PDK root.
+- `environment.sources` carries the models as two `scope: external` entries
+  whose digests are the installed `primitives.v` and `sky130_fd_sc_hd.v`, then
+  `flow/serializer/serializer_routed.v` (`0ee679da…`, the committed netlist).
+- Dropped classes, identical in the four reports: `timingcheck` 20,
+  `zero_delay_alias_port_interconnect` 2,
+  `zero_delay_bus_port_source_interconnect` 8 and
+  `zero_delay_internal_bus_net_interconnect` 24 (a fourth class, absent from
+  the 0.9.1 record above). `entries: all`; SDF `timescale` and HDL `time_unit`
+  are both 1 ns.
+- Two things a re-run should know. The probe host carries a second sky130A
+  install, so discovery without a pinned root refuses `pdk_ambiguous_install`
+  (exit 1); `PDK_ROOT` alone does not pin it, `--pdk-root` or
+  `request.pdk.root` does. And `provenance.input.content_hash` differs
+  between the clones for identical inputs (`97ac8159…` and `a9b78132…`):
+  `--check` of one clone's report from the other reports `drifted` on that
+  field alone, because the combined digest concatenates per-file digests in
+  absolute-path order (2AMLogic/klayout-tools#9036).
+
+**The pin is not moved yet.** At 0.10.0 the item-9 cold start cannot pass on
+the batch fleet. Its `klt sim` leg is refused by the fleet runner, which runs
+klt 0.9.0 and accepts only 0.9.x clients (`batch_job_failed`, job exit 87);
+the same request passes from a 0.9.1 client (job `klt-sim-15a3b606e701`). So
+`klt signoff --attest 9` has no passing envelope at 0.10.0 and the `signoff`
+job would be red. The bump waits on 2AMLogic/2am#9238 (the runner image
+re-baked at 0.10.0 or later), and its remaining steps stay on #181. The
+reports above are still not committed: publishing them is #169's.
+
 ## Negative control
 
 The control is the RTL pair (`rtl.report.json` pass, 4/4;

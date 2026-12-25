@@ -1,0 +1,612 @@
+{
+ "what": "Every batch-fleet submission made for issue #325 on 2026-12-24, in order. A refused launch (batch_no_capacity, shared vCPU budget) ended an attempt after its 600 s capacity wait and the deck was resubmitted under the same flags; no deck was run locally. Job ids listed under unlaunched_job_ids were uploaded but never launched; they hold no fleet capacity. Every job record that was never launched was cancelled with klt sim --cancel at the end of the pass. Attempts of the transient decks paused between 13:47 and 14:22 UTC were held with SIGSTOP so the unpowered decks took the next free slot.",
+ "decks": [
+  {
+   "deck": "sweep-a",
+   "request": "sim/unpowered-pad/request-sweep-a.json",
+   "unit_count": 10,
+   "flags": "--backend batch --wait-for-capacity 600",
+   "attempts": [
+    {
+     "attempt": 1,
+     "submitted_at": "2026-12-24T13:38:21Z",
+     "ended_at": "2026-12-24T13:48:51Z",
+     "client_exit_code": 1,
+     "job_id": [
+      "klt-sim-d16b99d5acae"
+     ],
+     "launch_refusals": 4,
+     "launched": false
+    },
+    {
+     "attempt": 2,
+     "submitted_at": "2026-12-24T13:48:51Z",
+     "ended_at": "2026-12-24T13:57:04Z",
+     "client_exit_code": 4,
+     "job_id": [
+      "klt-sim-37d2227c39d2"
+     ],
+     "launch_refusals": 3,
+     "launched": true
+    }
+   ],
+   "report": "sim/unpowered-pad/results/issue-325/report-sweep-a.json.gz",
+   "job_that_ran": "klt-sim-37d2227c39d2",
+   "fleet_state": "failed",
+   "fleet_exit_code": "4",
+   "elapsed_seconds": 159,
+   "capacity_wait": {
+    "requested_s": 600.0,
+    "source": "flag",
+    "waited_s": 184.837,
+    "attempts": 3
+   },
+   "instance_type": "m6i.4xlarge",
+   "refused_submissions": 1,
+   "refused_launches": 7,
+   "unlaunched_job_ids": [
+    "klt-sim-d16b99d5acae"
+   ],
+   "cancelled_job_records": [
+    "klt-sim-d16b99d5acae"
+   ]
+  },
+  {
+   "deck": "sweep-b",
+   "request": "sim/unpowered-pad/request-sweep-b.json",
+   "unit_count": 10,
+   "flags": "--backend batch --wait-for-capacity 600",
+   "attempts": [
+    {
+     "attempt": 1,
+     "submitted_at": "2026-12-24T13:38:33Z",
+     "ended_at": "2026-12-24T13:49:35Z",
+     "client_exit_code": 1,
+     "job_id": [
+      "klt-sim-84a4ae7eab9e"
+     ],
+     "launch_refusals": 4,
+     "launched": false
+    },
+    {
+     "attempt": 2,
+     "submitted_at": "2026-12-24T13:49:35Z",
+     "ended_at": "2026-12-24T14:00:59Z",
+     "client_exit_code": 1,
+     "job_id": [
+      "klt-sim-09cf7899ef5a"
+     ],
+     "launch_refusals": 5,
+     "launched": false
+    },
+    {
+     "attempt": 3,
+     "submitted_at": "2026-12-24T14:00:59Z",
+     "ended_at": "2026-12-24T14:11:37Z",
+     "client_exit_code": 1,
+     "job_id": [
+      "klt-sim-91a931a4c182"
+     ],
+     "launch_refusals": 4,
+     "launched": false
+    },
+    {
+     "attempt": 4,
+     "submitted_at": "2026-12-24T14:11:37Z",
+     "ended_at": "2026-12-24T14:20:28Z",
+     "client_exit_code": 4,
+     "job_id": [
+      "klt-sim-8b5eaa5a85ef"
+     ],
+     "launch_refusals": 1,
+     "launched": true
+    }
+   ],
+   "report": "sim/unpowered-pad/results/issue-325/report-sweep-b.json.gz",
+   "job_that_ran": "klt-sim-8b5eaa5a85ef",
+   "fleet_state": "failed",
+   "fleet_exit_code": "4",
+   "elapsed_seconds": 340,
+   "capacity_wait": {
+    "requested_s": 600.0,
+    "source": "flag",
+    "waited_s": 19.222,
+    "attempts": 1
+   },
+   "instance_type": "m6i.4xlarge",
+   "refused_submissions": 3,
+   "refused_launches": 14,
+   "unlaunched_job_ids": [
+    "klt-sim-09cf7899ef5a",
+    "klt-sim-84a4ae7eab9e",
+    "klt-sim-91a931a4c182"
+   ],
+   "cancelled_job_records": [
+    "klt-sim-09cf7899ef5a",
+    "klt-sim-84a4ae7eab9e",
+    "klt-sim-91a931a4c182"
+   ]
+  },
+  {
+   "deck": "ramp",
+   "request": "sim/unpowered-pad/request-ramp.json",
+   "unit_count": 10,
+   "flags": "--backend batch --wait-for-capacity 600",
+   "attempts": [
+    {
+     "attempt": 1,
+     "submitted_at": "2026-12-24T13:38:45Z",
+     "ended_at": "2026-12-24T13:49:20Z",
+     "client_exit_code": 1,
+     "job_id": [
+      "klt-sim-c3a355effc06"
+     ],
+     "launch_refusals": 4,
+     "launched": false
+    },
+    {
+     "attempt": 2,
+     "submitted_at": "2026-12-24T13:49:20Z",
+     "ended_at": "2026-12-24T13:59:54Z",
+     "client_exit_code": 4,
+     "job_id": [
+      "klt-sim-547fd2993d24"
+     ],
+     "launch_refusals": 4,
+     "launched": true
+    }
+   ],
+   "report": "sim/unpowered-pad/results/issue-325/report-ramp.json.gz",
+   "job_that_ran": "klt-sim-547fd2993d24",
+   "fleet_state": "failed",
+   "fleet_exit_code": "4",
+   "elapsed_seconds": 83,
+   "capacity_wait": {
+    "requested_s": 600.0,
+    "source": "flag",
+    "waited_s": 335.113,
+    "attempts": 4
+   },
+   "instance_type": "m6i.4xlarge",
+   "refused_submissions": 1,
+   "refused_launches": 8,
+   "unlaunched_job_ids": [
+    "klt-sim-c3a355effc06"
+   ],
+   "cancelled_job_records": [
+    "klt-sim-c3a355effc06"
+   ]
+  },
+  {
+   "deck": "standoff",
+   "request": "sim/unpowered-pad/request-standoff.json",
+   "unit_count": 10,
+   "flags": "--backend batch --wait-for-capacity 600",
+   "attempts": [
+    {
+     "attempt": 1,
+     "submitted_at": "2026-12-24T13:38:57Z",
+     "ended_at": "2026-12-24T13:49:30Z",
+     "client_exit_code": 1,
+     "job_id": [
+      "klt-sim-70b78e99ebab"
+     ],
+     "launch_refusals": 4,
+     "launched": false
+    },
+    {
+     "attempt": 2,
+     "submitted_at": "2026-12-24T13:49:30Z",
+     "ended_at": "2026-12-24T14:00:51Z",
+     "client_exit_code": 1,
+     "job_id": [
+      "klt-sim-34f787b792ce"
+     ],
+     "launch_refusals": 5,
+     "launched": false
+    },
+    {
+     "attempt": 3,
+     "submitted_at": "2026-12-24T14:00:51Z",
+     "ended_at": "2026-12-24T14:11:47Z",
+     "client_exit_code": 1,
+     "job_id": [
+      "klt-sim-0cebcb54f496"
+     ],
+     "launch_refusals": 5,
+     "launched": false
+    },
+    {
+     "attempt": 4,
+     "submitted_at": "2026-12-24T14:11:48Z",
+     "ended_at": "2026-12-24T14:23:55Z",
+     "client_exit_code": 1,
+     "job_id": [
+      "klt-sim-95bcc2ee833e"
+     ],
+     "launch_refusals": 4,
+     "launched": false
+    },
+    {
+     "attempt": 5,
+     "submitted_at": "2026-12-24T14:23:55Z",
+     "ended_at": "2026-12-24T14:34:59Z",
+     "client_exit_code": 1,
+     "job_id": [
+      "klt-sim-0e8fc7151163"
+     ],
+     "launch_refusals": 4,
+     "launched": false
+    },
+    {
+     "attempt": 6,
+     "submitted_at": "2026-12-24T14:34:59Z",
+     "ended_at": "2026-12-24T14:45:49Z",
+     "client_exit_code": 1,
+     "job_id": [
+      "klt-sim-3f699ca38e0a"
+     ],
+     "launch_refusals": 4,
+     "launched": false
+    },
+    {
+     "attempt": 7,
+     "submitted_at": "2026-12-24T14:45:49Z",
+     "job_id": [
+      "klt-sim-290d70a6a69f"
+     ],
+     "launch_refusals": 4,
+     "launched": false,
+     "outcome": "client stopped at the session's cut-off with the launch still refused"
+    }
+   ],
+   "report": null,
+   "job_that_ran": null,
+   "refused_submissions": 6,
+   "refused_launches": 30,
+   "unlaunched_job_ids": [
+    "klt-sim-0cebcb54f496",
+    "klt-sim-0e8fc7151163",
+    "klt-sim-290d70a6a69f",
+    "klt-sim-34f787b792ce",
+    "klt-sim-3f699ca38e0a",
+    "klt-sim-70b78e99ebab",
+    "klt-sim-95bcc2ee833e"
+   ],
+   "cancelled_job_records": [
+    "klt-sim-0cebcb54f496",
+    "klt-sim-0e8fc7151163",
+    "klt-sim-290d70a6a69f",
+    "klt-sim-34f787b792ce",
+    "klt-sim-3f699ca38e0a",
+    "klt-sim-70b78e99ebab",
+    "klt-sim-95bcc2ee833e"
+   ]
+  },
+  {
+   "deck": "g75-candidate",
+   "request": "sim/driver-dc/request.json",
+   "unit_count": 75,
+   "flags": "--backend batch --wait-for-capacity 600",
+   "attempts": [
+    {
+     "attempt": 1,
+     "submitted_at": "2026-12-24T13:39:09Z",
+     "ended_at": "2026-12-24T14:08:13Z",
+     "client_exit_code": 1,
+     "job_id": [
+      "klt-sim-c4f0002e9f58"
+     ],
+     "launch_refusals": 3,
+     "launched": false
+    },
+    {
+     "attempt": 2,
+     "submitted_at": "2026-12-24T14:08:13Z",
+     "ended_at": "2026-12-24T14:22:29Z",
+     "client_exit_code": 3,
+     "job_id": [
+      "klt-sim-c4cf0af6e736"
+     ],
+     "launch_refusals": 5,
+     "launched": true
+    }
+   ],
+   "report": "sim/driver-dc/results/issue-325/report.json.gz",
+   "job_that_ran": "klt-sim-c4cf0af6e736",
+   "fleet_state": "failed",
+   "fleet_exit_code": "3",
+   "elapsed_seconds": 149,
+   "capacity_wait": {
+    "requested_s": 600.0,
+    "source": "flag",
+    "waited_s": 404.363,
+    "attempts": 5
+   },
+   "instance_type": "m6i.4xlarge",
+   "refused_submissions": 1,
+   "refused_launches": 8,
+   "unlaunched_job_ids": [
+    "klt-sim-c4f0002e9f58"
+   ],
+   "cancelled_job_records": [
+    "klt-sim-c4f0002e9f58"
+   ]
+  },
+  {
+   "deck": "transient-base-1g",
+   "request": "sim/driver-tran/request-1g.json",
+   "unit_count": 75,
+   "flags": "--backend batch --wait-for-capacity 600",
+   "attempts": [
+    {
+     "attempt": 1,
+     "submitted_at": "2026-12-24T13:36:07Z",
+     "ended_at": "2026-12-24T13:48:59Z",
+     "client_exit_code": 4,
+     "job_id": [
+      "klt-sim-26ef5c79bd38"
+     ],
+     "launch_refusals": 1,
+     "launched": true
+    }
+   ],
+   "report": "sim/driver-tran/results/r4-v9/base-1g/report-1g.json.gz",
+   "job_that_ran": "klt-sim-26ef5c79bd38",
+   "fleet_state": "failed",
+   "fleet_exit_code": "4",
+   "elapsed_seconds": 595,
+   "capacity_wait": {
+    "requested_s": 600.0,
+    "source": "flag",
+    "waited_s": 26.295,
+    "attempts": 1
+   },
+   "instance_type": "m6i.4xlarge",
+   "refused_submissions": 0,
+   "refused_launches": 1,
+   "unlaunched_job_ids": [],
+   "cancelled_job_records": []
+  },
+  {
+   "deck": "transient-candidate-1g",
+   "request": "sim/driver-tran/request-1g.json",
+   "unit_count": 75,
+   "flags": "--backend batch --wait-for-capacity 600",
+   "attempts": [
+    {
+     "attempt": 1,
+     "submitted_at": "2026-12-24T13:35:43Z",
+     "ended_at": "2026-12-24T13:46:14Z",
+     "client_exit_code": 1,
+     "job_id": [
+      "klt-sim-1215179de2c8"
+     ],
+     "launch_refusals": 5,
+     "launched": false
+    },
+    {
+     "attempt": 2,
+     "submitted_at": "2026-12-24T13:46:14Z",
+     "ended_at": "2026-12-24T14:22:21Z",
+     "client_exit_code": 1,
+     "job_id": [
+      "klt-sim-a4c516adf6b3"
+     ],
+     "launch_refusals": 1,
+     "launched": false
+    },
+    {
+     "attempt": 3,
+     "submitted_at": "2026-12-24T14:22:21Z",
+     "ended_at": "2026-12-24T14:33:25Z",
+     "client_exit_code": 1,
+     "job_id": [
+      "klt-sim-a9c996dbe5b0"
+     ],
+     "launch_refusals": 5,
+     "launched": false
+    },
+    {
+     "attempt": 4,
+     "submitted_at": "2026-12-24T14:33:25Z",
+     "ended_at": "2026-12-24T14:44:07Z",
+     "client_exit_code": 1,
+     "job_id": [
+      "klt-sim-b46692251f9e"
+     ],
+     "launch_refusals": 4,
+     "launched": false
+    },
+    {
+     "attempt": 5,
+     "submitted_at": "2026-12-24T14:44:07Z",
+     "job_id": [
+      "klt-sim-594dde9586d8"
+     ],
+     "launch_refusals": 4,
+     "launched": false,
+     "outcome": "client stopped at the session's cut-off with the launch still refused"
+    }
+   ],
+   "report": null,
+   "job_that_ran": null,
+   "refused_submissions": 4,
+   "refused_launches": 19,
+   "unlaunched_job_ids": [
+    "klt-sim-1215179de2c8",
+    "klt-sim-594dde9586d8",
+    "klt-sim-a4c516adf6b3",
+    "klt-sim-a9c996dbe5b0",
+    "klt-sim-b46692251f9e"
+   ],
+   "cancelled_job_records": [
+    "klt-sim-1215179de2c8",
+    "klt-sim-594dde9586d8",
+    "klt-sim-a4c516adf6b3",
+    "klt-sim-a9c996dbe5b0",
+    "klt-sim-b46692251f9e"
+   ]
+  },
+  {
+   "deck": "transient-base-400m",
+   "request": "sim/driver-tran/request-400m.json",
+   "unit_count": 75,
+   "flags": "--backend batch --wait-for-capacity 600",
+   "attempts": [
+    {
+     "attempt": 1,
+     "submitted_at": "2026-12-24T13:36:19Z",
+     "ended_at": "2026-12-24T13:46:53Z",
+     "client_exit_code": 1,
+     "job_id": [
+      "klt-sim-b84fa460d43b"
+     ],
+     "launch_refusals": 2,
+     "launched": false
+    },
+    {
+     "attempt": 2,
+     "submitted_at": "2026-12-24T13:46:53Z",
+     "ended_at": "2026-12-24T14:23:18Z",
+     "client_exit_code": 1,
+     "job_id": [
+      "klt-sim-de4de4b9522e"
+     ],
+     "launch_refusals": 1,
+     "launched": false
+    },
+    {
+     "attempt": 3,
+     "submitted_at": "2026-12-24T14:23:18Z",
+     "ended_at": "2026-12-24T14:36:41Z",
+     "client_exit_code": 1,
+     "job_id": [
+      "klt-sim-5cff0badeabf"
+     ],
+     "launch_refusals": 5,
+     "launched": false
+    },
+    {
+     "attempt": 4,
+     "submitted_at": "2026-12-24T14:36:41Z",
+     "ended_at": "2026-12-24T14:48:29Z",
+     "client_exit_code": 1,
+     "job_id": [
+      "klt-sim-5b6919f7face"
+     ],
+     "launch_refusals": 3,
+     "launched": false
+    },
+    {
+     "attempt": 5,
+     "submitted_at": "2026-12-24T14:48:29Z",
+     "job_id": [
+      "klt-sim-3130ed4d3367"
+     ],
+     "launch_refusals": 2,
+     "launched": false,
+     "outcome": "client stopped at the session's cut-off with the launch still refused"
+    }
+   ],
+   "report": null,
+   "job_that_ran": null,
+   "refused_submissions": 4,
+   "refused_launches": 13,
+   "unlaunched_job_ids": [
+    "klt-sim-3130ed4d3367",
+    "klt-sim-5b6919f7face",
+    "klt-sim-5cff0badeabf",
+    "klt-sim-b84fa460d43b",
+    "klt-sim-de4de4b9522e"
+   ],
+   "cancelled_job_records": [
+    "klt-sim-3130ed4d3367",
+    "klt-sim-5b6919f7face",
+    "klt-sim-5cff0badeabf",
+    "klt-sim-b84fa460d43b",
+    "klt-sim-de4de4b9522e"
+   ]
+  },
+  {
+   "deck": "transient-candidate-400m",
+   "request": "sim/driver-tran/request-400m.json",
+   "unit_count": 75,
+   "flags": "--backend batch --wait-for-capacity 600",
+   "attempts": [
+    {
+     "attempt": 1,
+     "submitted_at": "2026-12-24T13:35:55Z",
+     "ended_at": "2026-12-24T13:46:25Z",
+     "client_exit_code": 1,
+     "job_id": [
+      "klt-sim-b5698fe811f7"
+     ],
+     "launch_refusals": 5,
+     "launched": false
+    },
+    {
+     "attempt": 2,
+     "submitted_at": "2026-12-24T13:46:25Z",
+     "ended_at": "2026-12-24T14:23:18Z",
+     "client_exit_code": 1,
+     "job_id": [
+      "klt-sim-80394d83add8"
+     ],
+     "launch_refusals": 2,
+     "launched": false
+    },
+    {
+     "attempt": 3,
+     "submitted_at": "2026-12-24T14:23:18Z",
+     "ended_at": "2026-12-24T14:34:18Z",
+     "client_exit_code": 1,
+     "job_id": [
+      "klt-sim-7ec3846f18fb"
+     ],
+     "launch_refusals": 5,
+     "launched": false
+    },
+    {
+     "attempt": 4,
+     "submitted_at": "2026-12-24T14:34:18Z",
+     "ended_at": "2026-12-24T14:46:50Z",
+     "client_exit_code": 1,
+     "job_id": [
+      "klt-sim-b74649f698bb"
+     ],
+     "launch_refusals": 5,
+     "launched": false
+    },
+    {
+     "attempt": 5,
+     "submitted_at": "2026-12-24T14:46:50Z",
+     "job_id": [
+      "klt-sim-5864fbaffe44"
+     ],
+     "launch_refusals": 3,
+     "launched": false,
+     "outcome": "client stopped at the session's cut-off with the launch still refused"
+    }
+   ],
+   "report": null,
+   "job_that_ran": null,
+   "refused_submissions": 4,
+   "refused_launches": 20,
+   "unlaunched_job_ids": [
+    "klt-sim-5864fbaffe44",
+    "klt-sim-7ec3846f18fb",
+    "klt-sim-80394d83add8",
+    "klt-sim-b5698fe811f7",
+    "klt-sim-b74649f698bb"
+   ],
+   "cancelled_job_records": [
+    "klt-sim-5864fbaffe44",
+    "klt-sim-7ec3846f18fb",
+    "klt-sim-80394d83add8",
+    "klt-sim-b5698fe811f7",
+    "klt-sim-b74649f698bb"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,281 @@
+{
+  "schema_version": 1,
+  "kind": "generic",
+  "status": "pass",
+  "t1_item": 9,
+  "summary": "T1 item 9 (Testbenches shipped): 34/34 attestation checks passed (klt signoff --attest)",
+  "source": "verification/signoff/item-9-inventory.json",
+  "attestation": {
+    "producer": "klt signoff --attest",
+    "inventory_schema_version": 1,
+    "hash_algorithm": "sha256-raw-bytes",
+    "check_count": 34,
+    "passed_count": 34,
+    "checks": [
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "flow/serializer/pnr.request.json",
+        "passed": true,
+        "content_hash": "sha256:d9abb44a4171540abbf8cbb872c791949e2dd97ae2b4c396105548f266ee85e3"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "flow/serializer/sdf.request.json",
+        "passed": true,
+        "content_hash": "sha256:65e8caf69ca83b2b0617420aa138fa7ce04fc8b189dde75ec183b6e5d575746e"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "flow/serializer/synth.request.json",
+        "passed": true,
+        "content_hash": "sha256:171e0671f11da3c97a8a26b510c64c3c6d475e6a603a1bd40429a13362ce5189"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-tran/compare_isolation.py",
+        "passed": true,
+        "content_hash": "sha256:cf3b88d7f33c700562a7ff3b397bc820caf0d19a130240c60921acaa00974b76"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-tran/driver_tran_1g.spice",
+        "passed": true,
+        "content_hash": "sha256:b258e87d9e6e64baa14357019f7348f73a30057303741d689ae889e37a68e692"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-tran/driver_tran_400m.spice",
+        "passed": true,
+        "content_hash": "sha256:9717577e518de492dfa825ecd9f36add1fab6394f2439983d86b4a97936aa361"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-tran/eye_plot.py",
+        "passed": true,
+        "content_hash": "sha256:c3f2293b041e1d1c7257697e203ef212049fce078caecf9c751fbedae7da5e88"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-tran/gen_bench.py",
+        "passed": true,
+        "content_hash": "sha256:2fa954a12d4e7fd0c72e133d42b3b220cfa8eb502e72e10e4686a54e8a44057c"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-tran/prbs7_stim_1g.spice",
+        "passed": true,
+        "content_hash": "sha256:88ea06d7c6da053098d1ac82758a60642ecb6e895b33bed86a1cb3ae537ad9c1"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-tran/prbs7_stim_400m.spice",
+        "passed": true,
+        "content_hash": "sha256:9f0b3822e50cf9e3020e1e515765b528e998436b4ed70b1084c174e3a2f803b8"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-tran/request-1g.json",
+        "passed": true,
+        "content_hash": "sha256:27f7dc0275661ec41f5e90e492b828ca71c797dd96b0565b2637d3dc36e689a0"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-tran/request-400m.json",
+        "passed": true,
+        "content_hash": "sha256:89384907dd8eeb3e54e2e509c5adf4e74fe72901c353bc5fde730d68984c9316"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-tran/request-control.json",
+        "passed": true,
+        "content_hash": "sha256:ffa3b6ae11c171d50a5c786ac1625dedd2851c54d566e5de00cf2c49cb8e95eb"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-tran/request-nominal-1g.json",
+        "passed": true,
+        "content_hash": "sha256:523d49cab79ff751d56d8c41486d36baadb2871cfd6d5f4e97eab130c03bfef6"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-tran/request-nominal-400m.json",
+        "passed": true,
+        "content_hash": "sha256:518c091f17a4cc5e665bf5c152180a1fe04d9ddc7affee803e9aaa6b34b62c7f"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-tran/request-wave-1g.json",
+        "passed": true,
+        "content_hash": "sha256:7e73e77b997f86a1d78367b5c5d15deb10af23ce3d84e7a53a9b917bc6071e10"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-tran/request-wave-400m.json",
+        "passed": true,
+        "content_hash": "sha256:668957b00c3036a5a041facfdbe5e2202cfb1d4312be5938103995a28e299530"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-tran/stim_meta_1g.json",
+        "passed": true,
+        "content_hash": "sha256:f64370be4de76b8cd9d22c7620085e113cbb7731dc9c73b167819a91dfadbc9e"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-tran/stim_meta_400m.json",
+        "passed": true,
+        "content_hash": "sha256:a21fa1401c0915590200d618823ac106ca5d040e4043de2a81c081697182f431"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-tran/summarize.py",
+        "passed": true,
+        "content_hash": "sha256:7031b44ce8b3477f96339d88cacf62a4c03716ac0e8d43811b2999dde9cadae5"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-tran/test_compare.py",
+        "passed": true,
+        "content_hash": "sha256:ea4ca578f3f0a2ca3f64375b4d24890c1023f78cd05b16fbf67eb2f799d67141"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-tran/test_gen_bench.py",
+        "passed": true,
+        "content_hash": "sha256:f94a526fca574c65508b3f957689f604f9b84d8cd4fc6e4c7739f2169d50978f"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-tran/test_summarize.py",
+        "passed": true,
+        "content_hash": "sha256:93d85302a2285b07b511a4b8c03bc47b3ee0e8229235fc442dceb3c5c2866a06"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/pdk-smoke/inverters.spice",
+        "passed": true,
+        "content_hash": "sha256:f60f32b82db5eff3e4e391dc4024d9b3dc2a20fee58f004f3c82bb4b72d9408a"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/pdk-smoke/request.json",
+        "passed": true,
+        "content_hash": "sha256:a3b156e3ab87f1be4b8fae9684fdfb29f0f0df47286af5af070a3c5dea9078dd"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "verification/serializer/negative-control.request.json",
+        "passed": true,
+        "content_hash": "sha256:39c273eae0625184a6a7d0ff10bd735cd49f803050d850b28b7cb8b9262f418a"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "verification/serializer/negative_control/serializer_broken.v",
+        "passed": true,
+        "content_hash": "sha256:4cc1c238da55b847db70d6c3ccc92e757e374803d2e163e3e67e726901acc7b4"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "verification/serializer/rtl.request.json",
+        "passed": true,
+        "content_hash": "sha256:9d4515d6b60bb1882ef7c779cffbf6a63cbe80e085257d5fb3a40001560db861"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "verification/serializer/runner.py",
+        "passed": true,
+        "content_hash": "sha256:37c7529037089e03fbfe2b7b932b2df8cd8e0164f5dba8b836d984cf9b6af961"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "verification/serializer/test_serializer.py",
+        "passed": true,
+        "content_hash": "sha256:55357619058a48b86b15b858f2c2a8f59e6c2bb6b2300aa4410c426c4eb936a1"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "verification/signoff/cold-start.sh",
+        "passed": true,
+        "content_hash": "sha256:26a5230e015b6c1ff932c1f66e7f1997b1b43744cdbc1e696dfc1b228c19f454"
+      },
+      {
+        "check": "command",
+        "role": "cold_start",
+        "argv": [
+          "sh",
+          "verification/signoff/cold-start.sh"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true,
+        "local_only": true
+      },
+      {
+        "check": "pin",
+        "role": "pdk",
+        "passed": true,
+        "value": {
+          "name": "sky130A",
+          "revision": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
+        }
+      },
+      {
+        "check": "pin",
+        "role": "tools",
+        "passed": true,
+        "value": {
+          "cocotb": "2.0.1",
+          "iverilog": "13.0",
+          "klt": "0.9.1",
+          "ngspice": "46",
+          "openroad": "26Q3-1510-g6cb3f2b704",
+          "yosys": "0.68.0.0.post1208"
+        }
+      }
+    ]
+  },
+  "provenance": {
+    "klt_version": "0.9.1",
+    "klayout_version": null,
+    "pdk": null,
+    "deck": null,
+    "input": {
+      "path": {
+        "path": "verification/signoff/item-9-inventory.json",
+        "scope": "repo"
+      },
+      "content_hash": "sha256:810993b4b0bdf67db7fc9a1d672af8183b8d39a842decb984ab71d20be92a064"
+    }
+  }
+}

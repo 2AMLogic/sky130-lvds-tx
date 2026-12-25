@@ -1,0 +1,2136 @@
+{
+ "netlist": "../../../tb_sweep_a.spice",
+ "netlist_source": "schematic",
+ "models": {
+  "pdk": "sky130A",
+  "lib": "libs.tech/ngspice/sky130.lib.spice"
+ },
+ "corners": {
+  "process": [
+   "fs"
+  ],
+  "temperature_c": [
+   125
+  ]
+ },
+ "analysis": {
+  "kind": "dc",
+  "args": "VPSRC 0 2.4 0.01"
+ },
+ "measurements": [
+  {
+   "name": "ipadp_max",
+   "spice": ".meas dc ipadp_max MAX i(vamp)",
+   "unit": "A",
+   "limits": {
+    "max": 2e-05
+   },
+   "spec_row": "P4"
+  },
+  {
+   "name": "ipadp_min",
+   "spice": ".meas dc ipadp_min MIN i(vamp)",
+   "unit": "A",
+   "limits": {
+    "min": -2e-05
+   },
+   "spec_row": "P4"
+  },
+  {
+   "name": "ipadn_max",
+   "spice": ".meas dc ipadn_max MAX i(vamn)",
+   "unit": "A",
+   "limits": {
+    "max": 2e-05
+   },
+   "spec_row": "P4"
+  },
+  {
+   "name": "ipadn_min",
+   "spice": ".meas dc ipadn_min MIN i(vamn)",
+   "unit": "A",
+   "limits": {
+    "min": -2e-05
+   },
+   "spec_row": "P4"
+  },
+  {
+   "name": "ivccd_max",
+   "spice": ".meas dc ivccd_max MAX i(vvccd)",
+   "unit": "A"
+  },
+  {
+   "name": "ivccd_min",
+   "spice": ".meas dc ivccd_min MIN i(vvccd)",
+   "unit": "A"
+  },
+  {
+   "name": "ivddio_max",
+   "spice": ".meas dc ivddio_max MAX i(vvddio)",
+   "unit": "A"
+  },
+  {
+   "name": "ivddio_min",
+   "spice": ".meas dc ivddio_min MIN i(vvddio)",
+   "unit": "A"
+  },
+  {
+   "name": "ivssio_max",
+   "spice": ".meas dc ivssio_max MAX i(vvssio)",
+   "unit": "A"
+  },
+  {
+   "name": "ivssio_min",
+   "spice": ".meas dc ivssio_min MIN i(vvssio)",
+   "unit": "A"
+  },
+  {
+   "name": "idiff_max",
+   "spice": ".meas dc idiff_max MAX par('(i(vamp) - i(vamn)) / 2')",
+   "unit": "A"
+  },
+  {
+   "name": "idiff_min",
+   "spice": ".meas dc idiff_min MIN par('(i(vamp) - i(vamn)) / 2')",
+   "unit": "A"
+  },
+  {
+   "name": "vcms_max",
+   "spice": ".meas dc vcms_max MAX v(xtb.xdrv.vcms)",
+   "unit": "V"
+  },
+  {
+   "name": "vcms_min",
+   "spice": ".meas dc vcms_min MIN v(xtb.xdrv.vcms)",
+   "unit": "V"
+  },
+  {
+   "name": "ja_main_mspa_d",
+   "spice": ".meas dc ja_main_mspa_d MAX par('v(PADP) - v(xtb.xdrv.xsl_main.well)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_main_mspb_d",
+   "spice": ".meas dc ja_main_mspb_d MAX par('v(PADN) - v(xtb.xdrv.xsl_main.well)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_main_msp_s",
+   "spice": ".meas dc ja_main_msp_s MAX par('v(xtb.xdrv.xsl_main.top) - v(xtb.xdrv.xsl_main.well)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_main_mwv_s",
+   "spice": ".meas dc ja_main_mwv_s MAX par('v(VCCD) - v(xtb.xdrv.xsl_main.well)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_main_mgta_d",
+   "spice": ".meas dc ja_main_mgta_d MAX par('v(xtb.GPA) - v(xtb.xdrv.xsl_main.well)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_main_mgtb_d",
+   "spice": ".meas dc ja_main_mgtb_d MAX par('v(xtb.GPB) - v(xtb.xdrv.xsl_main.well)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_main_nwsub",
+   "spice": ".meas dc ja_main_nwsub MAX par('v(VSSIO) - v(xtb.xdrv.xsl_main.well)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_e0_mspa_d",
+   "spice": ".meas dc ja_e0_mspa_d MAX par('v(PADP) - v(xtb.xdrv.xsl_e0.well)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_e0_mspb_d",
+   "spice": ".meas dc ja_e0_mspb_d MAX par('v(PADN) - v(xtb.xdrv.xsl_e0.well)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_e0_msp_s",
+   "spice": ".meas dc ja_e0_msp_s MAX par('v(xtb.xdrv.xsl_e0.top) - v(xtb.xdrv.xsl_e0.well)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_e0_mwv_s",
+   "spice": ".meas dc ja_e0_mwv_s MAX par('v(VCCD) - v(xtb.xdrv.xsl_e0.well)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_e0_mgta_d",
+   "spice": ".meas dc ja_e0_mgta_d MAX par('v(xtb.XPA) - v(xtb.xdrv.xsl_e0.well)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_e0_mgtb_d",
+   "spice": ".meas dc ja_e0_mgtb_d MAX par('v(xtb.XPB) - v(xtb.xdrv.xsl_e0.well)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_e0_nwsub",
+   "spice": ".meas dc ja_e0_nwsub MAX par('v(VSSIO) - v(xtb.xdrv.xsl_e0.well)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_e1a_mspa_d",
+   "spice": ".meas dc ja_e1a_mspa_d MAX par('v(PADP) - v(xtb.xdrv.xsl_e1a.well)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_e1a_mspb_d",
+   "spice": ".meas dc ja_e1a_mspb_d MAX par('v(PADN) - v(xtb.xdrv.xsl_e1a.well)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_e1a_msp_s",
+   "spice": ".meas dc ja_e1a_msp_s MAX par('v(xtb.xdrv.xsl_e1a.top) - v(xtb.xdrv.xsl_e1a.well)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_e1a_mwv_s",
+   "spice": ".meas dc ja_e1a_mwv_s MAX par('v(VCCD) - v(xtb.xdrv.xsl_e1a.well)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_e1a_mgta_d",
+   "spice": ".meas dc ja_e1a_mgta_d MAX par('v(xtb.XPA) - v(xtb.xdrv.xsl_e1a.well)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_e1a_mgtb_d",
+   "spice": ".meas dc ja_e1a_mgtb_d MAX par('v(xtb.XPB) - v(xtb.xdrv.xsl_e1a.well)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_e1a_nwsub",
+   "spice": ".meas dc ja_e1a_nwsub MAX par('v(VSSIO) - v(xtb.xdrv.xsl_e1a.well)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_e1b_mspa_d",
+   "spice": ".meas dc ja_e1b_mspa_d MAX par('v(PADP) - v(xtb.xdrv.xsl_e1b.well)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_e1b_mspb_d",
+   "spice": ".meas dc ja_e1b_mspb_d MAX par('v(PADN) - v(xtb.xdrv.xsl_e1b.well)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_e1b_msp_s",
+   "spice": ".meas dc ja_e1b_msp_s MAX par('v(xtb.xdrv.xsl_e1b.top) - v(xtb.xdrv.xsl_e1b.well)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_e1b_mwv_s",
+   "spice": ".meas dc ja_e1b_mwv_s MAX par('v(VCCD) - v(xtb.xdrv.xsl_e1b.well)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_e1b_mgta_d",
+   "spice": ".meas dc ja_e1b_mgta_d MAX par('v(xtb.XPA) - v(xtb.xdrv.xsl_e1b.well)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_e1b_mgtb_d",
+   "spice": ".meas dc ja_e1b_mgtb_d MAX par('v(xtb.XPB) - v(xtb.xdrv.xsl_e1b.well)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_e1b_nwsub",
+   "spice": ".meas dc ja_e1b_nwsub MAX par('v(VSSIO) - v(xtb.xdrv.xsl_e1b.well)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_nsub_padp",
+   "spice": ".meas dc ja_nsub_padp MAX par('v(VSSIO) - v(PADP)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_nsub_padn",
+   "spice": ".meas dc ja_nsub_padn MAX par('v(VSSIO) - v(PADN)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_pre_gpa",
+   "spice": ".meas dc ja_pre_gpa MAX par('v(xtb.xpre.in_3pma) - v(VCCD)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_pre_gpb",
+   "spice": ".meas dc ja_pre_gpb MAX par('v(xtb.xpre.in_3pmb) - v(VCCD)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_pre_gna",
+   "spice": ".meas dc ja_pre_gna MAX par('v(xtb.xpre.in_3nma) - v(VCCD)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_pre_gnb",
+   "spice": ".meas dc ja_pre_gnb MAX par('v(xtb.xpre.in_3nmb) - v(VCCD)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_pre_xpa",
+   "spice": ".meas dc ja_pre_xpa MAX par('v(xtb.xpre.in_3pea) - v(VCCD)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_pre_xpb",
+   "spice": ".meas dc ja_pre_xpb MAX par('v(xtb.xpre.in_3peb) - v(VCCD)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_pre_xna",
+   "spice": ".meas dc ja_pre_xna MAX par('v(xtb.xpre.in_3nea) - v(VCCD)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_pre_xnb",
+   "spice": ".meas dc ja_pre_xnb MAX par('v(xtb.xpre.in_3neb) - v(VCCD)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_tg_m",
+   "spice": ".meas dc ja_tg_m MAX par('max(max(v(xtb.GPA), v(xtb.GPB)), max(v(xtb.xpre.in_3pma), v(xtb.xpre.in_3pmb))) - v(xtb.xpre.pwm)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_tgn_m",
+   "spice": ".meas dc ja_tgn_m MAX par('v(VSSIO) - min(min(v(xtb.GPA), v(xtb.GPB)), min(v(xtb.xpre.in_3pma), v(xtb.xpre.in_3pmb)))')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "pw_m_max",
+   "spice": ".meas dc pw_m_max MAX v(xtb.xpre.pwm)",
+   "unit": "V"
+  },
+  {
+   "name": "ja_tg_e",
+   "spice": ".meas dc ja_tg_e MAX par('max(max(v(xtb.XPA), v(xtb.XPB)), max(v(xtb.xpre.in_3pea), v(xtb.xpre.in_3peb))) - v(xtb.xpre.pwe)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_tgn_e",
+   "spice": ".meas dc ja_tgn_e MAX par('v(VSSIO) - min(min(v(xtb.XPA), v(xtb.XPB)), min(v(xtb.xpre.in_3pea), v(xtb.xpre.in_3peb)))')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "pw_e_max",
+   "spice": ".meas dc pw_e_max MAX v(xtb.xpre.pwe)",
+   "unit": "V"
+  },
+  {
+   "name": "in_pre_max",
+   "spice": ".meas dc in_pre_max MAX par('max(max(v(xtb.xpre.in_3pma), v(xtb.xpre.in_3pmb)), max(v(xtb.xpre.in_3pea), v(xtb.xpre.in_3peb)))')",
+   "unit": "V"
+  },
+  {
+   "name": "wt_main",
+   "spice": ".meas dc wt_main MAX par('abs(v(xtb.xdrv.xsl_main.well) - v(VREFMAX))')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4b"
+  },
+  {
+   "name": "well_main_max",
+   "spice": ".meas dc well_main_max MAX v(xtb.xdrv.xsl_main.well)",
+   "unit": "V"
+  },
+  {
+   "name": "well_main_min",
+   "spice": ".meas dc well_main_min MIN v(xtb.xdrv.xsl_main.well)",
+   "unit": "V"
+  },
+  {
+   "name": "wt_e0",
+   "spice": ".meas dc wt_e0 MAX par('abs(v(xtb.xdrv.xsl_e0.well) - v(VREFMAX))')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4b"
+  },
+  {
+   "name": "well_e0_max",
+   "spice": ".meas dc well_e0_max MAX v(xtb.xdrv.xsl_e0.well)",
+   "unit": "V"
+  },
+  {
+   "name": "well_e0_min",
+   "spice": ".meas dc well_e0_min MIN v(xtb.xdrv.xsl_e0.well)",
+   "unit": "V"
+  },
+  {
+   "name": "wt_e1a",
+   "spice": ".meas dc wt_e1a MAX par('abs(v(xtb.xdrv.xsl_e1a.well) - v(VREFMAX))')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4b"
+  },
+  {
+   "name": "well_e1a_max",
+   "spice": ".meas dc well_e1a_max MAX v(xtb.xdrv.xsl_e1a.well)",
+   "unit": "V"
+  },
+  {
+   "name": "well_e1a_min",
+   "spice": ".meas dc well_e1a_min MIN v(xtb.xdrv.xsl_e1a.well)",
+   "unit": "V"
+  },
+  {
+   "name": "wt_e1b",
+   "spice": ".meas dc wt_e1b MAX par('abs(v(xtb.xdrv.xsl_e1b.well) - v(VREFMAX))')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4b"
+  },
+  {
+   "name": "well_e1b_max",
+   "spice": ".meas dc well_e1b_max MAX v(xtb.xdrv.xsl_e1b.well)",
+   "unit": "V"
+  },
+  {
+   "name": "well_e1b_min",
+   "spice": ".meas dc well_e1b_min MIN v(xtb.xdrv.xsl_e1b.well)",
+   "unit": "V"
+  },
+  {
+   "name": "gw_main_a",
+   "spice": ".meas dc gw_main_a MAX par('abs(v(xtb.GPA) - v(xtb.xdrv.xsl_main.well))')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4b"
+  },
+  {
+   "name": "gw_main_b",
+   "spice": ".meas dc gw_main_b MAX par('abs(v(xtb.GPB) - v(xtb.xdrv.xsl_main.well))')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4b"
+  },
+  {
+   "name": "gw_e0_a",
+   "spice": ".meas dc gw_e0_a MAX par('abs(v(xtb.XPA) - v(xtb.xdrv.xsl_e0.well))')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4b"
+  },
+  {
+   "name": "gw_e0_b",
+   "spice": ".meas dc gw_e0_b MAX par('abs(v(xtb.XPB) - v(xtb.xdrv.xsl_e0.well))')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4b"
+  },
+  {
+   "name": "gw_e1a_a",
+   "spice": ".meas dc gw_e1a_a MAX par('abs(v(xtb.XPA) - v(xtb.xdrv.xsl_e1a.well))')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4b"
+  },
+  {
+   "name": "gw_e1a_b",
+   "spice": ".meas dc gw_e1a_b MAX par('abs(v(xtb.XPB) - v(xtb.xdrv.xsl_e1a.well))')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4b"
+  },
+  {
+   "name": "gw_e1b_a",
+   "spice": ".meas dc gw_e1b_a MAX par('abs(v(xtb.XPA) - v(xtb.xdrv.xsl_e1b.well))')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4b"
+  },
+  {
+   "name": "gw_e1b_b",
+   "spice": ".meas dc gw_e1b_b MAX par('abs(v(xtb.XPB) - v(xtb.xdrv.xsl_e1b.well))')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4b"
+  },
+  {
+   "name": "tox_main_ox",
+   "spice": ".meas dc tox_main_ox MAX v(TOX_MAIN_OX)",
+   "unit": "V",
+   "limits": {
+    "max": 1.98
+   },
+   "spec_row": "P4b"
+  },
+  {
+   "name": "tox_main_ds",
+   "spice": ".meas dc tox_main_ds MAX v(TOX_MAIN_DS)",
+   "unit": "V",
+   "limits": {
+    "max": 1.98
+   },
+   "spec_row": "P4b"
+  },
+  {
+   "name": "tox_e0_ox",
+   "spice": ".meas dc tox_e0_ox MAX v(TOX_E0_OX)",
+   "unit": "V",
+   "limits": {
+    "max": 1.98
+   },
+   "spec_row": "P4b"
+  },
+  {
+   "name": "tox_e0_ds",
+   "spice": ".meas dc tox_e0_ds MAX v(TOX_E0_DS)",
+   "unit": "V",
+   "limits": {
+    "max": 1.98
+   },
+   "spec_row": "P4b"
+  },
+  {
+   "name": "tox_e1a_ox",
+   "spice": ".meas dc tox_e1a_ox MAX v(TOX_E1A_OX)",
+   "unit": "V",
+   "limits": {
+    "max": 1.98
+   },
+   "spec_row": "P4b"
+  },
+  {
+   "name": "tox_e1a_ds",
+   "spice": ".meas dc tox_e1a_ds MAX v(TOX_E1A_DS)",
+   "unit": "V",
+   "limits": {
+    "max": 1.98
+   },
+   "spec_row": "P4b"
+  },
+  {
+   "name": "tox_e1b_ox",
+   "spice": ".meas dc tox_e1b_ox MAX v(TOX_E1B_OX)",
+   "unit": "V",
+   "limits": {
+    "max": 1.98
+   },
+   "spec_row": "P4b"
+  },
+  {
+   "name": "tox_e1b_ds",
+   "spice": ".meas dc tox_e1b_ds MAX v(TOX_E1B_DS)",
+   "unit": "V",
+   "limits": {
+    "max": 1.98
+   },
+   "spec_row": "P4b"
+  },
+  {
+   "name": "tox_pre_ox",
+   "spice": ".meas dc tox_pre_ox MAX v(TOX_PRE_OX)",
+   "unit": "V",
+   "limits": {
+    "max": 1.98
+   },
+   "spec_row": "P4b"
+  },
+  {
+   "name": "tox_pre_ds",
+   "spice": ".meas dc tox_pre_ds MAX v(TOX_PRE_DS)",
+   "unit": "V",
+   "limits": {
+    "max": 1.98
+   },
+   "spec_row": "P4b"
+  },
+  {
+   "name": "tox_main_db",
+   "spice": ".meas dc tox_main_db MAX v(TOX_MAIN_DB)",
+   "unit": "V"
+  },
+  {
+   "name": "tox_e0_db",
+   "spice": ".meas dc tox_e0_db MAX v(TOX_E0_DB)",
+   "unit": "V"
+  },
+  {
+   "name": "tox_e1a_db",
+   "spice": ".meas dc tox_e1a_db MAX v(TOX_E1A_DB)",
+   "unit": "V"
+  },
+  {
+   "name": "tox_e1b_db",
+   "spice": ".meas dc tox_e1b_db MAX v(TOX_E1B_DB)",
+   "unit": "V"
+  },
+  {
+   "name": "tox_nsub_padp",
+   "spice": ".meas dc tox_nsub_padp MAX par('abs(v(PADP) - v(VSSIO))')",
+   "unit": "V"
+  },
+  {
+   "name": "tox_nsub_padn",
+   "spice": ".meas dc tox_nsub_padn MAX par('abs(v(PADN) - v(VSSIO))')",
+   "unit": "V"
+  },
+  {
+   "name": "core_max",
+   "spice": ".meas dc core_max MAX v(CORE_MAX)",
+   "unit": "V"
+  },
+  {
+   "name": "bot_main_max",
+   "spice": ".meas dc bot_main_max MAX v(xtb.xdrv.xsl_main.bot)",
+   "unit": "V"
+  },
+  {
+   "name": "bot_main_min",
+   "spice": ".meas dc bot_main_min MIN v(xtb.xdrv.xsl_main.bot)",
+   "unit": "V"
+  },
+  {
+   "name": "top_main_max",
+   "spice": ".meas dc top_main_max MAX v(xtb.xdrv.xsl_main.top)",
+   "unit": "V"
+  },
+  {
+   "name": "top_main_min",
+   "spice": ".meas dc top_main_min MIN v(xtb.xdrv.xsl_main.top)",
+   "unit": "V"
+  },
+  {
+   "name": "ja_main_mgna_d",
+   "spice": ".meas dc ja_main_mgna_d MAX par('v(xtb.GNA) - v(xtb.xdrv.xsl_main.well)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_main_mgnb_d",
+   "spice": ".meas dc ja_main_mgnb_d MAX par('v(xtb.GNB) - v(xtb.xdrv.xsl_main.well)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_main_mbta_d",
+   "spice": ".meas dc ja_main_mbta_d MAX par('v(xtb.xdrv.xsl_main.bot) - v(xtb.xdrv.xsl_main.well)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_main_mbn",
+   "spice": ".meas dc ja_main_mbn MAX par('v(VSSIO) - v(xtb.xdrv.xsl_main.bot)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_main_mqt_d",
+   "spice": ".meas dc ja_main_mqt_d MAX par('v(xtb.xdrv.xsl_main.top) - v(xtb.xdrv.xsl_main.well)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "bot_e0_max",
+   "spice": ".meas dc bot_e0_max MAX v(xtb.xdrv.xsl_e0.bot)",
+   "unit": "V"
+  },
+  {
+   "name": "bot_e0_min",
+   "spice": ".meas dc bot_e0_min MIN v(xtb.xdrv.xsl_e0.bot)",
+   "unit": "V"
+  },
+  {
+   "name": "top_e0_max",
+   "spice": ".meas dc top_e0_max MAX v(xtb.xdrv.xsl_e0.top)",
+   "unit": "V"
+  },
+  {
+   "name": "top_e0_min",
+   "spice": ".meas dc top_e0_min MIN v(xtb.xdrv.xsl_e0.top)",
+   "unit": "V"
+  },
+  {
+   "name": "ja_e0_mgna_d",
+   "spice": ".meas dc ja_e0_mgna_d MAX par('v(xtb.XNA) - v(xtb.xdrv.xsl_e0.well)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_e0_mgnb_d",
+   "spice": ".meas dc ja_e0_mgnb_d MAX par('v(xtb.XNB) - v(xtb.xdrv.xsl_e0.well)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_e0_mbta_d",
+   "spice": ".meas dc ja_e0_mbta_d MAX par('v(xtb.xdrv.xsl_e0.bot) - v(xtb.xdrv.xsl_e0.well)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_e0_mbn",
+   "spice": ".meas dc ja_e0_mbn MAX par('v(VSSIO) - v(xtb.xdrv.xsl_e0.bot)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_e0_mqt_d",
+   "spice": ".meas dc ja_e0_mqt_d MAX par('v(xtb.xdrv.xsl_e0.top) - v(xtb.xdrv.xsl_e0.well)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "bot_e1a_max",
+   "spice": ".meas dc bot_e1a_max MAX v(xtb.xdrv.xsl_e1a.bot)",
+   "unit": "V"
+  },
+  {
+   "name": "bot_e1a_min",
+   "spice": ".meas dc bot_e1a_min MIN v(xtb.xdrv.xsl_e1a.bot)",
+   "unit": "V"
+  },
+  {
+   "name": "top_e1a_max",
+   "spice": ".meas dc top_e1a_max MAX v(xtb.xdrv.xsl_e1a.top)",
+   "unit": "V"
+  },
+  {
+   "name": "top_e1a_min",
+   "spice": ".meas dc top_e1a_min MIN v(xtb.xdrv.xsl_e1a.top)",
+   "unit": "V"
+  },
+  {
+   "name": "ja_e1a_mgna_d",
+   "spice": ".meas dc ja_e1a_mgna_d MAX par('v(xtb.XNA) - v(xtb.xdrv.xsl_e1a.well)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_e1a_mgnb_d",
+   "spice": ".meas dc ja_e1a_mgnb_d MAX par('v(xtb.XNB) - v(xtb.xdrv.xsl_e1a.well)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_e1a_mbta_d",
+   "spice": ".meas dc ja_e1a_mbta_d MAX par('v(xtb.xdrv.xsl_e1a.bot) - v(xtb.xdrv.xsl_e1a.well)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_e1a_mbn",
+   "spice": ".meas dc ja_e1a_mbn MAX par('v(VSSIO) - v(xtb.xdrv.xsl_e1a.bot)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_e1a_mqt_d",
+   "spice": ".meas dc ja_e1a_mqt_d MAX par('v(xtb.xdrv.xsl_e1a.top) - v(xtb.xdrv.xsl_e1a.well)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "bot_e1b_max",
+   "spice": ".meas dc bot_e1b_max MAX v(xtb.xdrv.xsl_e1b.bot)",
+   "unit": "V"
+  },
+  {
+   "name": "bot_e1b_min",
+   "spice": ".meas dc bot_e1b_min MIN v(xtb.xdrv.xsl_e1b.bot)",
+   "unit": "V"
+  },
+  {
+   "name": "top_e1b_max",
+   "spice": ".meas dc top_e1b_max MAX v(xtb.xdrv.xsl_e1b.top)",
+   "unit": "V"
+  },
+  {
+   "name": "top_e1b_min",
+   "spice": ".meas dc top_e1b_min MIN v(xtb.xdrv.xsl_e1b.top)",
+   "unit": "V"
+  },
+  {
+   "name": "ja_e1b_mgna_d",
+   "spice": ".meas dc ja_e1b_mgna_d MAX par('v(xtb.XNA) - v(xtb.xdrv.xsl_e1b.well)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_e1b_mgnb_d",
+   "spice": ".meas dc ja_e1b_mgnb_d MAX par('v(xtb.XNB) - v(xtb.xdrv.xsl_e1b.well)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_e1b_mbta_d",
+   "spice": ".meas dc ja_e1b_mbta_d MAX par('v(xtb.xdrv.xsl_e1b.bot) - v(xtb.xdrv.xsl_e1b.well)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_e1b_mbn",
+   "spice": ".meas dc ja_e1b_mbn MAX par('v(VSSIO) - v(xtb.xdrv.xsl_e1b.bot)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_e1b_mqt_d",
+   "spice": ".meas dc ja_e1b_mqt_d MAX par('v(xtb.xdrv.xsl_e1b.top) - v(xtb.xdrv.xsl_e1b.well)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_mpx_t",
+   "spice": ".meas dc ja_mpx_t MAX v(JAMPX_T)",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_mpx_v",
+   "spice": ".meas dc ja_mpx_v MAX v(JAMPX_V)",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_mpx_n",
+   "spice": ".meas dc ja_mpx_n MAX v(JAMPX_N)",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "gna_max",
+   "spice": ".meas dc gna_max MAX v(xtb.GNA)",
+   "unit": "V"
+  },
+  {
+   "name": "gnb_max",
+   "spice": ".meas dc gnb_max MAX v(xtb.GNB)",
+   "unit": "V"
+  },
+  {
+   "name": "xna_max",
+   "spice": ".meas dc xna_max MAX v(xtb.XNA)",
+   "unit": "V"
+  },
+  {
+   "name": "xnb_max",
+   "spice": ".meas dc xnb_max MAX v(xtb.XNB)",
+   "unit": "V"
+  },
+  {
+   "name": "ja_ntg_m",
+   "spice": ".meas dc ja_ntg_m MAX par('max(max(v(xtb.GNA), v(xtb.GNB)), max(v(xtb.xpre.in_3nma), v(xtb.xpre.in_3nmb))) - v(xtb.xpre.pwn)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_ntgn_m",
+   "spice": ".meas dc ja_ntgn_m MAX par('v(VSSIO) - min(min(v(xtb.GNA), v(xtb.GNB)), min(v(xtb.xpre.in_3nma), v(xtb.xpre.in_3nmb)))')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "pw_n_max",
+   "spice": ".meas dc pw_n_max MAX v(xtb.xpre.pwn)",
+   "unit": "V"
+  },
+  {
+   "name": "ja_ntg_e",
+   "spice": ".meas dc ja_ntg_e MAX par('max(max(v(xtb.XNA), v(xtb.XNB)), max(v(xtb.xpre.in_3nea), v(xtb.xpre.in_3neb))) - v(xtb.xpre.pwx)')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "ja_ntgn_e",
+   "spice": ".meas dc ja_ntgn_e MAX par('v(VSSIO) - min(min(v(xtb.XNA), v(xtb.XNB)), min(v(xtb.xpre.in_3nea), v(xtb.xpre.in_3neb)))')",
+   "unit": "V",
+   "limits": {
+    "max": 0.3
+   },
+   "spec_row": "P4a"
+  },
+  {
+   "name": "pw_x_max",
+   "spice": ".meas dc pw_x_max MAX v(xtb.xpre.pwx)",
+   "unit": "V"
+  },
+  {
+   "name": "in_pre_n_max",
+   "spice": ".meas dc in_pre_n_max MAX par('max(max(v(xtb.xpre.in_3nma), v(xtb.xpre.in_3nmb)), max(v(xtb.xpre.in_3nea), v(xtb.xpre.in_3neb)))')",
+   "unit": "V"
+  },
+  {
+   "name": "pv_010_000",
+   "spice": ".meas dc pv_010_000 MAX v(xtb.GPA) FROM=0.098 TO=0.102",
+   "unit": "V"
+  },
+  {
+   "name": "pv_010_001",
+   "spice": ".meas dc pv_010_001 MAX v(xtb.GPB) FROM=0.098 TO=0.102",
+   "unit": "V"
+  },
+  {
+   "name": "pv_010_002",
+   "spice": ".meas dc pv_010_002 MAX v(xtb.XPA) FROM=0.098 TO=0.102",
+   "unit": "V"
+  },
+  {
+   "name": "pv_010_003",
+   "spice": ".meas dc pv_010_003 MAX v(xtb.XPB) FROM=0.098 TO=0.102",
+   "unit": "V"
+  },
+  {
+   "name": "pv_010_004",
+   "spice": ".meas dc pv_010_004 MAX v(xtb.GNA) FROM=0.098 TO=0.102",
+   "unit": "V"
+  },
+  {
+   "name": "pv_010_005",
+   "spice": ".meas dc pv_010_005 MAX v(xtb.GNB) FROM=0.098 TO=0.102",
+   "unit": "V"
+  },
+  {
+   "name": "pv_010_006",
+   "spice": ".meas dc pv_010_006 MAX v(xtb.xpre.pwm) FROM=0.098 TO=0.102",
+   "unit": "V"
+  },
+  {
+   "name": "pv_010_007",
+   "spice": ".meas dc pv_010_007 MAX v(xtb.xpre.pwe) FROM=0.098 TO=0.102",
+   "unit": "V"
+  },
+  {
+   "name": "pv_010_008",
+   "spice": ".meas dc pv_010_008 MAX v(xtb.xpre.pwn) FROM=0.098 TO=0.102",
+   "unit": "V"
+  },
+  {
+   "name": "pv_010_009",
+   "spice": ".meas dc pv_010_009 MAX v(xtb.xpre.pwx) FROM=0.098 TO=0.102",
+   "unit": "V"
+  },
+  {
+   "name": "pv_010_010",
+   "spice": ".meas dc pv_010_010 MAX v(xtb.xpre.gim) FROM=0.098 TO=0.102",
+   "unit": "V"
+  },
+  {
+   "name": "pv_010_011",
+   "spice": ".meas dc pv_010_011 MAX v(xtb.xpre.gie) FROM=0.098 TO=0.102",
+   "unit": "V"
+  },
+  {
+   "name": "pv_010_012",
+   "spice": ".meas dc pv_010_012 MAX v(xtb.xpre.gin) FROM=0.098 TO=0.102",
+   "unit": "V"
+  },
+  {
+   "name": "pv_010_013",
+   "spice": ".meas dc pv_010_013 MAX v(xtb.xpre.gix) FROM=0.098 TO=0.102",
+   "unit": "V"
+  },
+  {
+   "name": "pv_010_014",
+   "spice": ".meas dc pv_010_014 MAX v(xtb.xdrv.pgm) FROM=0.098 TO=0.102",
+   "unit": "V"
+  },
+  {
+   "name": "pv_010_015",
+   "spice": ".meas dc pv_010_015 MAX v(xtb.xdrv.ngm) FROM=0.098 TO=0.102",
+   "unit": "V"
+  },
+  {
+   "name": "pv_010_016",
+   "spice": ".meas dc pv_010_016 MAX v(xtb.xdrv.vcms) FROM=0.098 TO=0.102",
+   "unit": "V"
+  },
+  {
+   "name": "pv_010_017",
+   "spice": ".meas dc pv_010_017 MAX v(xtb.xdrv.xsl_main.top) FROM=0.098 TO=0.102",
+   "unit": "V"
+  },
+  {
+   "name": "pv_010_018",
+   "spice": ".meas dc pv_010_018 MAX v(xtb.xdrv.xsl_main.bot) FROM=0.098 TO=0.102",
+   "unit": "V"
+  },
+  {
+   "name": "pv_010_019",
+   "spice": ".meas dc pv_010_019 MAX v(xtb.xdrv.xsl_main.well) FROM=0.098 TO=0.102",
+   "unit": "V"
+  },
+  {
+   "name": "pv_010_020",
+   "spice": ".meas dc pv_010_020 MAX v(xtb.xdrv.xsl_main.xmpw) FROM=0.098 TO=0.102",
+   "unit": "V"
+  },
+  {
+   "name": "pv_010_021",
+   "spice": ".meas dc pv_010_021 MAX v(xtb.xdrv.xsl_e0.top) FROM=0.098 TO=0.102",
+   "unit": "V"
+  },
+  {
+   "name": "pv_010_022",
+   "spice": ".meas dc pv_010_022 MAX v(xtb.xdrv.xsl_e0.bot) FROM=0.098 TO=0.102",
+   "unit": "V"
+  },
+  {
+   "name": "pv_010_023",
+   "spice": ".meas dc pv_010_023 MAX v(xtb.xdrv.xsl_e0.well) FROM=0.098 TO=0.102",
+   "unit": "V"
+  },
+  {
+   "name": "pv_010_024",
+   "spice": ".meas dc pv_010_024 MAX v(xtb.xdrv.xsl_e0.xmpw) FROM=0.098 TO=0.102",
+   "unit": "V"
+  },
+  {
+   "name": "pv_010_025",
+   "spice": ".meas dc pv_010_025 MAX v(xtb.xdrv.xsl_e1a.top) FROM=0.098 TO=0.102",
+   "unit": "V"
+  },
+  {
+   "name": "pv_010_026",
+   "spice": ".meas dc pv_010_026 MAX v(xtb.xdrv.xsl_e1a.bot) FROM=0.098 TO=0.102",
+   "unit": "V"
+  },
+  {
+   "name": "pv_010_027",
+   "spice": ".meas dc pv_010_027 MAX v(xtb.xdrv.xsl_e1a.well) FROM=0.098 TO=0.102",
+   "unit": "V"
+  },
+  {
+   "name": "pv_010_028",
+   "spice": ".meas dc pv_010_028 MAX v(xtb.xdrv.xsl_e1a.xmpw) FROM=0.098 TO=0.102",
+   "unit": "V"
+  },
+  {
+   "name": "pv_010_029",
+   "spice": ".meas dc pv_010_029 MAX v(xtb.xdrv.xsl_e1b.top) FROM=0.098 TO=0.102",
+   "unit": "V"
+  },
+  {
+   "name": "pv_010_030",
+   "spice": ".meas dc pv_010_030 MAX v(xtb.xdrv.xsl_e1b.bot) FROM=0.098 TO=0.102",
+   "unit": "V"
+  },
+  {
+   "name": "pv_010_031",
+   "spice": ".meas dc pv_010_031 MAX v(xtb.xdrv.xsl_e1b.well) FROM=0.098 TO=0.102",
+   "unit": "V"
+  },
+  {
+   "name": "pv_010_032",
+   "spice": ".meas dc pv_010_032 MAX v(xtb.xdrv.xsl_e1b.xmpw) FROM=0.098 TO=0.102",
+   "unit": "V"
+  },
+  {
+   "name": "pv_025_000",
+   "spice": ".meas dc pv_025_000 MAX v(xtb.GPA) FROM=0.248 TO=0.252",
+   "unit": "V"
+  },
+  {
+   "name": "pv_025_001",
+   "spice": ".meas dc pv_025_001 MAX v(xtb.GPB) FROM=0.248 TO=0.252",
+   "unit": "V"
+  },
+  {
+   "name": "pv_025_002",
+   "spice": ".meas dc pv_025_002 MAX v(xtb.XPA) FROM=0.248 TO=0.252",
+   "unit": "V"
+  },
+  {
+   "name": "pv_025_003",
+   "spice": ".meas dc pv_025_003 MAX v(xtb.XPB) FROM=0.248 TO=0.252",
+   "unit": "V"
+  },
+  {
+   "name": "pv_025_004",
+   "spice": ".meas dc pv_025_004 MAX v(xtb.GNA) FROM=0.248 TO=0.252",
+   "unit": "V"
+  },
+  {
+   "name": "pv_025_005",
+   "spice": ".meas dc pv_025_005 MAX v(xtb.GNB) FROM=0.248 TO=0.252",
+   "unit": "V"
+  },
+  {
+   "name": "pv_025_006",
+   "spice": ".meas dc pv_025_006 MAX v(xtb.xpre.pwm) FROM=0.248 TO=0.252",
+   "unit": "V"
+  },
+  {
+   "name": "pv_025_007",
+   "spice": ".meas dc pv_025_007 MAX v(xtb.xpre.pwe) FROM=0.248 TO=0.252",
+   "unit": "V"
+  },
+  {
+   "name": "pv_025_008",
+   "spice": ".meas dc pv_025_008 MAX v(xtb.xpre.pwn) FROM=0.248 TO=0.252",
+   "unit": "V"
+  },
+  {
+   "name": "pv_025_009",
+   "spice": ".meas dc pv_025_009 MAX v(xtb.xpre.pwx) FROM=0.248 TO=0.252",
+   "unit": "V"
+  },
+  {
+   "name": "pv_025_010",
+   "spice": ".meas dc pv_025_010 MAX v(xtb.xpre.gim) FROM=0.248 TO=0.252",
+   "unit": "V"
+  },
+  {
+   "name": "pv_025_011",
+   "spice": ".meas dc pv_025_011 MAX v(xtb.xpre.gie) FROM=0.248 TO=0.252",
+   "unit": "V"
+  },
+  {
+   "name": "pv_025_012",
+   "spice": ".meas dc pv_025_012 MAX v(xtb.xpre.gin) FROM=0.248 TO=0.252",
+   "unit": "V"
+  },
+  {
+   "name": "pv_025_013",
+   "spice": ".meas dc pv_025_013 MAX v(xtb.xpre.gix) FROM=0.248 TO=0.252",
+   "unit": "V"
+  },
+  {
+   "name": "pv_025_014",
+   "spice": ".meas dc pv_025_014 MAX v(xtb.xdrv.pgm) FROM=0.248 TO=0.252",
+   "unit": "V"
+  },
+  {
+   "name": "pv_025_015",
+   "spice": ".meas dc pv_025_015 MAX v(xtb.xdrv.ngm) FROM=0.248 TO=0.252",
+   "unit": "V"
+  },
+  {
+   "name": "pv_025_016",
+   "spice": ".meas dc pv_025_016 MAX v(xtb.xdrv.vcms) FROM=0.248 TO=0.252",
+   "unit": "V"
+  },
+  {
+   "name": "pv_025_017",
+   "spice": ".meas dc pv_025_017 MAX v(xtb.xdrv.xsl_main.top) FROM=0.248 TO=0.252",
+   "unit": "V"
+  },
+  {
+   "name": "pv_025_018",
+   "spice": ".meas dc pv_025_018 MAX v(xtb.xdrv.xsl_main.bot) FROM=0.248 TO=0.252",
+   "unit": "V"
+  },
+  {
+   "name": "pv_025_019",
+   "spice": ".meas dc pv_025_019 MAX v(xtb.xdrv.xsl_main.well) FROM=0.248 TO=0.252",
+   "unit": "V"
+  },
+  {
+   "name": "pv_025_020",
+   "spice": ".meas dc pv_025_020 MAX v(xtb.xdrv.xsl_main.xmpw) FROM=0.248 TO=0.252",
+   "unit": "V"
+  },
+  {
+   "name": "pv_025_021",
+   "spice": ".meas dc pv_025_021 MAX v(xtb.xdrv.xsl_e0.top) FROM=0.248 TO=0.252",
+   "unit": "V"
+  },
+  {
+   "name": "pv_025_022",
+   "spice": ".meas dc pv_025_022 MAX v(xtb.xdrv.xsl_e0.bot) FROM=0.248 TO=0.252",
+   "unit": "V"
+  },
+  {
+   "name": "pv_025_023",
+   "spice": ".meas dc pv_025_023 MAX v(xtb.xdrv.xsl_e0.well) FROM=0.248 TO=0.252",
+   "unit": "V"
+  },
+  {
+   "name": "pv_025_024",
+   "spice": ".meas dc pv_025_024 MAX v(xtb.xdrv.xsl_e0.xmpw) FROM=0.248 TO=0.252",
+   "unit": "V"
+  },
+  {
+   "name": "pv_025_025",
+   "spice": ".meas dc pv_025_025 MAX v(xtb.xdrv.xsl_e1a.top) FROM=0.248 TO=0.252",
+   "unit": "V"
+  },
+  {
+   "name": "pv_025_026",
+   "spice": ".meas dc pv_025_026 MAX v(xtb.xdrv.xsl_e1a.bot) FROM=0.248 TO=0.252",
+   "unit": "V"
+  },
+  {
+   "name": "pv_025_027",
+   "spice": ".meas dc pv_025_027 MAX v(xtb.xdrv.xsl_e1a.well) FROM=0.248 TO=0.252",
+   "unit": "V"
+  },
+  {
+   "name": "pv_025_028",
+   "spice": ".meas dc pv_025_028 MAX v(xtb.xdrv.xsl_e1a.xmpw) FROM=0.248 TO=0.252",
+   "unit": "V"
+  },
+  {
+   "name": "pv_025_029",
+   "spice": ".meas dc pv_025_029 MAX v(xtb.xdrv.xsl_e1b.top) FROM=0.248 TO=0.252",
+   "unit": "V"
+  },
+  {
+   "name": "pv_025_030",
+   "spice": ".meas dc pv_025_030 MAX v(xtb.xdrv.xsl_e1b.bot) FROM=0.248 TO=0.252",
+   "unit": "V"
+  },
+  {
+   "name": "pv_025_031",
+   "spice": ".meas dc pv_025_031 MAX v(xtb.xdrv.xsl_e1b.well) FROM=0.248 TO=0.252",
+   "unit": "V"
+  },
+  {
+   "name": "pv_025_032",
+   "spice": ".meas dc pv_025_032 MAX v(xtb.xdrv.xsl_e1b.xmpw) FROM=0.248 TO=0.252",
+   "unit": "V"
+  },
+  {
+   "name": "pv_050_000",
+   "spice": ".meas dc pv_050_000 MAX v(xtb.GPA) FROM=0.498 TO=0.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_050_001",
+   "spice": ".meas dc pv_050_001 MAX v(xtb.GPB) FROM=0.498 TO=0.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_050_002",
+   "spice": ".meas dc pv_050_002 MAX v(xtb.XPA) FROM=0.498 TO=0.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_050_003",
+   "spice": ".meas dc pv_050_003 MAX v(xtb.XPB) FROM=0.498 TO=0.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_050_004",
+   "spice": ".meas dc pv_050_004 MAX v(xtb.GNA) FROM=0.498 TO=0.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_050_005",
+   "spice": ".meas dc pv_050_005 MAX v(xtb.GNB) FROM=0.498 TO=0.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_050_006",
+   "spice": ".meas dc pv_050_006 MAX v(xtb.xpre.pwm) FROM=0.498 TO=0.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_050_007",
+   "spice": ".meas dc pv_050_007 MAX v(xtb.xpre.pwe) FROM=0.498 TO=0.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_050_008",
+   "spice": ".meas dc pv_050_008 MAX v(xtb.xpre.pwn) FROM=0.498 TO=0.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_050_009",
+   "spice": ".meas dc pv_050_009 MAX v(xtb.xpre.pwx) FROM=0.498 TO=0.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_050_010",
+   "spice": ".meas dc pv_050_010 MAX v(xtb.xpre.gim) FROM=0.498 TO=0.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_050_011",
+   "spice": ".meas dc pv_050_011 MAX v(xtb.xpre.gie) FROM=0.498 TO=0.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_050_012",
+   "spice": ".meas dc pv_050_012 MAX v(xtb.xpre.gin) FROM=0.498 TO=0.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_050_013",
+   "spice": ".meas dc pv_050_013 MAX v(xtb.xpre.gix) FROM=0.498 TO=0.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_050_014",
+   "spice": ".meas dc pv_050_014 MAX v(xtb.xdrv.pgm) FROM=0.498 TO=0.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_050_015",
+   "spice": ".meas dc pv_050_015 MAX v(xtb.xdrv.ngm) FROM=0.498 TO=0.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_050_016",
+   "spice": ".meas dc pv_050_016 MAX v(xtb.xdrv.vcms) FROM=0.498 TO=0.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_050_017",
+   "spice": ".meas dc pv_050_017 MAX v(xtb.xdrv.xsl_main.top) FROM=0.498 TO=0.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_050_018",
+   "spice": ".meas dc pv_050_018 MAX v(xtb.xdrv.xsl_main.bot) FROM=0.498 TO=0.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_050_019",
+   "spice": ".meas dc pv_050_019 MAX v(xtb.xdrv.xsl_main.well) FROM=0.498 TO=0.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_050_020",
+   "spice": ".meas dc pv_050_020 MAX v(xtb.xdrv.xsl_main.xmpw) FROM=0.498 TO=0.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_050_021",
+   "spice": ".meas dc pv_050_021 MAX v(xtb.xdrv.xsl_e0.top) FROM=0.498 TO=0.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_050_022",
+   "spice": ".meas dc pv_050_022 MAX v(xtb.xdrv.xsl_e0.bot) FROM=0.498 TO=0.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_050_023",
+   "spice": ".meas dc pv_050_023 MAX v(xtb.xdrv.xsl_e0.well) FROM=0.498 TO=0.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_050_024",
+   "spice": ".meas dc pv_050_024 MAX v(xtb.xdrv.xsl_e0.xmpw) FROM=0.498 TO=0.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_050_025",
+   "spice": ".meas dc pv_050_025 MAX v(xtb.xdrv.xsl_e1a.top) FROM=0.498 TO=0.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_050_026",
+   "spice": ".meas dc pv_050_026 MAX v(xtb.xdrv.xsl_e1a.bot) FROM=0.498 TO=0.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_050_027",
+   "spice": ".meas dc pv_050_027 MAX v(xtb.xdrv.xsl_e1a.well) FROM=0.498 TO=0.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_050_028",
+   "spice": ".meas dc pv_050_028 MAX v(xtb.xdrv.xsl_e1a.xmpw) FROM=0.498 TO=0.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_050_029",
+   "spice": ".meas dc pv_050_029 MAX v(xtb.xdrv.xsl_e1b.top) FROM=0.498 TO=0.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_050_030",
+   "spice": ".meas dc pv_050_030 MAX v(xtb.xdrv.xsl_e1b.bot) FROM=0.498 TO=0.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_050_031",
+   "spice": ".meas dc pv_050_031 MAX v(xtb.xdrv.xsl_e1b.well) FROM=0.498 TO=0.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_050_032",
+   "spice": ".meas dc pv_050_032 MAX v(xtb.xdrv.xsl_e1b.xmpw) FROM=0.498 TO=0.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_100_000",
+   "spice": ".meas dc pv_100_000 MAX v(xtb.GPA) FROM=0.998 TO=1.002",
+   "unit": "V"
+  },
+  {
+   "name": "pv_100_001",
+   "spice": ".meas dc pv_100_001 MAX v(xtb.GPB) FROM=0.998 TO=1.002",
+   "unit": "V"
+  },
+  {
+   "name": "pv_100_002",
+   "spice": ".meas dc pv_100_002 MAX v(xtb.XPA) FROM=0.998 TO=1.002",
+   "unit": "V"
+  },
+  {
+   "name": "pv_100_003",
+   "spice": ".meas dc pv_100_003 MAX v(xtb.XPB) FROM=0.998 TO=1.002",
+   "unit": "V"
+  },
+  {
+   "name": "pv_100_004",
+   "spice": ".meas dc pv_100_004 MAX v(xtb.GNA) FROM=0.998 TO=1.002",
+   "unit": "V"
+  },
+  {
+   "name": "pv_100_005",
+   "spice": ".meas dc pv_100_005 MAX v(xtb.GNB) FROM=0.998 TO=1.002",
+   "unit": "V"
+  },
+  {
+   "name": "pv_100_006",
+   "spice": ".meas dc pv_100_006 MAX v(xtb.xpre.pwm) FROM=0.998 TO=1.002",
+   "unit": "V"
+  },
+  {
+   "name": "pv_100_007",
+   "spice": ".meas dc pv_100_007 MAX v(xtb.xpre.pwe) FROM=0.998 TO=1.002",
+   "unit": "V"
+  },
+  {
+   "name": "pv_100_008",
+   "spice": ".meas dc pv_100_008 MAX v(xtb.xpre.pwn) FROM=0.998 TO=1.002",
+   "unit": "V"
+  },
+  {
+   "name": "pv_100_009",
+   "spice": ".meas dc pv_100_009 MAX v(xtb.xpre.pwx) FROM=0.998 TO=1.002",
+   "unit": "V"
+  },
+  {
+   "name": "pv_100_010",
+   "spice": ".meas dc pv_100_010 MAX v(xtb.xpre.gim) FROM=0.998 TO=1.002",
+   "unit": "V"
+  },
+  {
+   "name": "pv_100_011",
+   "spice": ".meas dc pv_100_011 MAX v(xtb.xpre.gie) FROM=0.998 TO=1.002",
+   "unit": "V"
+  },
+  {
+   "name": "pv_100_012",
+   "spice": ".meas dc pv_100_012 MAX v(xtb.xpre.gin) FROM=0.998 TO=1.002",
+   "unit": "V"
+  },
+  {
+   "name": "pv_100_013",
+   "spice": ".meas dc pv_100_013 MAX v(xtb.xpre.gix) FROM=0.998 TO=1.002",
+   "unit": "V"
+  },
+  {
+   "name": "pv_100_014",
+   "spice": ".meas dc pv_100_014 MAX v(xtb.xdrv.pgm) FROM=0.998 TO=1.002",
+   "unit": "V"
+  },
+  {
+   "name": "pv_100_015",
+   "spice": ".meas dc pv_100_015 MAX v(xtb.xdrv.ngm) FROM=0.998 TO=1.002",
+   "unit": "V"
+  },
+  {
+   "name": "pv_100_016",
+   "spice": ".meas dc pv_100_016 MAX v(xtb.xdrv.vcms) FROM=0.998 TO=1.002",
+   "unit": "V"
+  },
+  {
+   "name": "pv_100_017",
+   "spice": ".meas dc pv_100_017 MAX v(xtb.xdrv.xsl_main.top) FROM=0.998 TO=1.002",
+   "unit": "V"
+  },
+  {
+   "name": "pv_100_018",
+   "spice": ".meas dc pv_100_018 MAX v(xtb.xdrv.xsl_main.bot) FROM=0.998 TO=1.002",
+   "unit": "V"
+  },
+  {
+   "name": "pv_100_019",
+   "spice": ".meas dc pv_100_019 MAX v(xtb.xdrv.xsl_main.well) FROM=0.998 TO=1.002",
+   "unit": "V"
+  },
+  {
+   "name": "pv_100_020",
+   "spice": ".meas dc pv_100_020 MAX v(xtb.xdrv.xsl_main.xmpw) FROM=0.998 TO=1.002",
+   "unit": "V"
+  },
+  {
+   "name": "pv_100_021",
+   "spice": ".meas dc pv_100_021 MAX v(xtb.xdrv.xsl_e0.top) FROM=0.998 TO=1.002",
+   "unit": "V"
+  },
+  {
+   "name": "pv_100_022",
+   "spice": ".meas dc pv_100_022 MAX v(xtb.xdrv.xsl_e0.bot) FROM=0.998 TO=1.002",
+   "unit": "V"
+  },
+  {
+   "name": "pv_100_023",
+   "spice": ".meas dc pv_100_023 MAX v(xtb.xdrv.xsl_e0.well) FROM=0.998 TO=1.002",
+   "unit": "V"
+  },
+  {
+   "name": "pv_100_024",
+   "spice": ".meas dc pv_100_024 MAX v(xtb.xdrv.xsl_e0.xmpw) FROM=0.998 TO=1.002",
+   "unit": "V"
+  },
+  {
+   "name": "pv_100_025",
+   "spice": ".meas dc pv_100_025 MAX v(xtb.xdrv.xsl_e1a.top) FROM=0.998 TO=1.002",
+   "unit": "V"
+  },
+  {
+   "name": "pv_100_026",
+   "spice": ".meas dc pv_100_026 MAX v(xtb.xdrv.xsl_e1a.bot) FROM=0.998 TO=1.002",
+   "unit": "V"
+  },
+  {
+   "name": "pv_100_027",
+   "spice": ".meas dc pv_100_027 MAX v(xtb.xdrv.xsl_e1a.well) FROM=0.998 TO=1.002",
+   "unit": "V"
+  },
+  {
+   "name": "pv_100_028",
+   "spice": ".meas dc pv_100_028 MAX v(xtb.xdrv.xsl_e1a.xmpw) FROM=0.998 TO=1.002",
+   "unit": "V"
+  },
+  {
+   "name": "pv_100_029",
+   "spice": ".meas dc pv_100_029 MAX v(xtb.xdrv.xsl_e1b.top) FROM=0.998 TO=1.002",
+   "unit": "V"
+  },
+  {
+   "name": "pv_100_030",
+   "spice": ".meas dc pv_100_030 MAX v(xtb.xdrv.xsl_e1b.bot) FROM=0.998 TO=1.002",
+   "unit": "V"
+  },
+  {
+   "name": "pv_100_031",
+   "spice": ".meas dc pv_100_031 MAX v(xtb.xdrv.xsl_e1b.well) FROM=0.998 TO=1.002",
+   "unit": "V"
+  },
+  {
+   "name": "pv_100_032",
+   "spice": ".meas dc pv_100_032 MAX v(xtb.xdrv.xsl_e1b.xmpw) FROM=0.998 TO=1.002",
+   "unit": "V"
+  },
+  {
+   "name": "pv_150_000",
+   "spice": ".meas dc pv_150_000 MAX v(xtb.GPA) FROM=1.498 TO=1.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_150_001",
+   "spice": ".meas dc pv_150_001 MAX v(xtb.GPB) FROM=1.498 TO=1.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_150_002",
+   "spice": ".meas dc pv_150_002 MAX v(xtb.XPA) FROM=1.498 TO=1.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_150_003",
+   "spice": ".meas dc pv_150_003 MAX v(xtb.XPB) FROM=1.498 TO=1.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_150_004",
+   "spice": ".meas dc pv_150_004 MAX v(xtb.GNA) FROM=1.498 TO=1.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_150_005",
+   "spice": ".meas dc pv_150_005 MAX v(xtb.GNB) FROM=1.498 TO=1.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_150_006",
+   "spice": ".meas dc pv_150_006 MAX v(xtb.xpre.pwm) FROM=1.498 TO=1.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_150_007",
+   "spice": ".meas dc pv_150_007 MAX v(xtb.xpre.pwe) FROM=1.498 TO=1.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_150_008",
+   "spice": ".meas dc pv_150_008 MAX v(xtb.xpre.pwn) FROM=1.498 TO=1.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_150_009",
+   "spice": ".meas dc pv_150_009 MAX v(xtb.xpre.pwx) FROM=1.498 TO=1.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_150_010",
+   "spice": ".meas dc pv_150_010 MAX v(xtb.xpre.gim) FROM=1.498 TO=1.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_150_011",
+   "spice": ".meas dc pv_150_011 MAX v(xtb.xpre.gie) FROM=1.498 TO=1.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_150_012",
+   "spice": ".meas dc pv_150_012 MAX v(xtb.xpre.gin) FROM=1.498 TO=1.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_150_013",
+   "spice": ".meas dc pv_150_013 MAX v(xtb.xpre.gix) FROM=1.498 TO=1.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_150_014",
+   "spice": ".meas dc pv_150_014 MAX v(xtb.xdrv.pgm) FROM=1.498 TO=1.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_150_015",
+   "spice": ".meas dc pv_150_015 MAX v(xtb.xdrv.ngm) FROM=1.498 TO=1.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_150_016",
+   "spice": ".meas dc pv_150_016 MAX v(xtb.xdrv.vcms) FROM=1.498 TO=1.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_150_017",
+   "spice": ".meas dc pv_150_017 MAX v(xtb.xdrv.xsl_main.top) FROM=1.498 TO=1.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_150_018",
+   "spice": ".meas dc pv_150_018 MAX v(xtb.xdrv.xsl_main.bot) FROM=1.498 TO=1.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_150_019",
+   "spice": ".meas dc pv_150_019 MAX v(xtb.xdrv.xsl_main.well) FROM=1.498 TO=1.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_150_020",
+   "spice": ".meas dc pv_150_020 MAX v(xtb.xdrv.xsl_main.xmpw) FROM=1.498 TO=1.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_150_021",
+   "spice": ".meas dc pv_150_021 MAX v(xtb.xdrv.xsl_e0.top) FROM=1.498 TO=1.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_150_022",
+   "spice": ".meas dc pv_150_022 MAX v(xtb.xdrv.xsl_e0.bot) FROM=1.498 TO=1.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_150_023",
+   "spice": ".meas dc pv_150_023 MAX v(xtb.xdrv.xsl_e0.well) FROM=1.498 TO=1.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_150_024",
+   "spice": ".meas dc pv_150_024 MAX v(xtb.xdrv.xsl_e0.xmpw) FROM=1.498 TO=1.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_150_025",
+   "spice": ".meas dc pv_150_025 MAX v(xtb.xdrv.xsl_e1a.top) FROM=1.498 TO=1.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_150_026",
+   "spice": ".meas dc pv_150_026 MAX v(xtb.xdrv.xsl_e1a.bot) FROM=1.498 TO=1.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_150_027",
+   "spice": ".meas dc pv_150_027 MAX v(xtb.xdrv.xsl_e1a.well) FROM=1.498 TO=1.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_150_028",
+   "spice": ".meas dc pv_150_028 MAX v(xtb.xdrv.xsl_e1a.xmpw) FROM=1.498 TO=1.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_150_029",
+   "spice": ".meas dc pv_150_029 MAX v(xtb.xdrv.xsl_e1b.top) FROM=1.498 TO=1.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_150_030",
+   "spice": ".meas dc pv_150_030 MAX v(xtb.xdrv.xsl_e1b.bot) FROM=1.498 TO=1.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_150_031",
+   "spice": ".meas dc pv_150_031 MAX v(xtb.xdrv.xsl_e1b.well) FROM=1.498 TO=1.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_150_032",
+   "spice": ".meas dc pv_150_032 MAX v(xtb.xdrv.xsl_e1b.xmpw) FROM=1.498 TO=1.502",
+   "unit": "V"
+  },
+  {
+   "name": "pv_240_000",
+   "spice": ".meas dc pv_240_000 MAX v(xtb.GPA) FROM=2.398 TO=2.402",
+   "unit": "V"
+  },
+  {
+   "name": "pv_240_001",
+   "spice": ".meas dc pv_240_001 MAX v(xtb.GPB) FROM=2.398 TO=2.402",
+   "unit": "V"
+  },
+  {
+   "name": "pv_240_002",
+   "spice": ".meas dc pv_240_002 MAX v(xtb.XPA) FROM=2.398 TO=2.402",
+   "unit": "V"
+  },
+  {
+   "name": "pv_240_003",
+   "spice": ".meas dc pv_240_003 MAX v(xtb.XPB) FROM=2.398 TO=2.402",
+   "unit": "V"
+  },
+  {
+   "name": "pv_240_004",
+   "spice": ".meas dc pv_240_004 MAX v(xtb.GNA) FROM=2.398 TO=2.402",
+   "unit": "V"
+  },
+  {
+   "name": "pv_240_005",
+   "spice": ".meas dc pv_240_005 MAX v(xtb.GNB) FROM=2.398 TO=2.402",
+   "unit": "V"
+  },
+  {
+   "name": "pv_240_006",
+   "spice": ".meas dc pv_240_006 MAX v(xtb.xpre.pwm) FROM=2.398 TO=2.402",
+   "unit": "V"
+  },
+  {
+   "name": "pv_240_007",
+   "spice": ".meas dc pv_240_007 MAX v(xtb.xpre.pwe) FROM=2.398 TO=2.402",
+   "unit": "V"
+  },
+  {
+   "name": "pv_240_008",
+   "spice": ".meas dc pv_240_008 MAX v(xtb.xpre.pwn) FROM=2.398 TO=2.402",
+   "unit": "V"
+  },
+  {
+   "name": "pv_240_009",
+   "spice": ".meas dc pv_240_009 MAX v(xtb.xpre.pwx) FROM=2.398 TO=2.402",
+   "unit": "V"
+  },
+  {
+   "name": "pv_240_010",
+   "spice": ".meas dc pv_240_010 MAX v(xtb.xpre.gim) FROM=2.398 TO=2.402",
+   "unit": "V"
+  },
+  {
+   "name": "pv_240_011",
+   "spice": ".meas dc pv_240_011 MAX v(xtb.xpre.gie) FROM=2.398 TO=2.402",
+   "unit": "V"
+  },
+  {
+   "name": "pv_240_012",
+   "spice": ".meas dc pv_240_012 MAX v(xtb.xpre.gin) FROM=2.398 TO=2.402",
+   "unit": "V"
+  },
+  {
+   "name": "pv_240_013",
+   "spice": ".meas dc pv_240_013 MAX v(xtb.xpre.gix) FROM=2.398 TO=2.402",
+   "unit": "V"
+  },
+  {
+   "name": "pv_240_014",
+   "spice": ".meas dc pv_240_014 MAX v(xtb.xdrv.pgm) FROM=2.398 TO=2.402",
+   "unit": "V"
+  },
+  {
+   "name": "pv_240_015",
+   "spice": ".meas dc pv_240_015 MAX v(xtb.xdrv.ngm) FROM=2.398 TO=2.402",
+   "unit": "V"
+  },
+  {
+   "name": "pv_240_016",
+   "spice": ".meas dc pv_240_016 MAX v(xtb.xdrv.vcms) FROM=2.398 TO=2.402",
+   "unit": "V"
+  },
+  {
+   "name": "pv_240_017",
+   "spice": ".meas dc pv_240_017 MAX v(xtb.xdrv.xsl_main.top) FROM=2.398 TO=2.402",
+   "unit": "V"
+  },
+  {
+   "name": "pv_240_018",
+   "spice": ".meas dc pv_240_018 MAX v(xtb.xdrv.xsl_main.bot) FROM=2.398 TO=2.402",
+   "unit": "V"
+  },
+  {
+   "name": "pv_240_019",
+   "spice": ".meas dc pv_240_019 MAX v(xtb.xdrv.xsl_main.well) FROM=2.398 TO=2.402",
+   "unit": "V"
+  },
+  {
+   "name": "pv_240_020",
+   "spice": ".meas dc pv_240_020 MAX v(xtb.xdrv.xsl_main.xmpw) FROM=2.398 TO=2.402",
+   "unit": "V"
+  },
+  {
+   "name": "pv_240_021",
+   "spice": ".meas dc pv_240_021 MAX v(xtb.xdrv.xsl_e0.top) FROM=2.398 TO=2.402",
+   "unit": "V"
+  },
+  {
+   "name": "pv_240_022",
+   "spice": ".meas dc pv_240_022 MAX v(xtb.xdrv.xsl_e0.bot) FROM=2.398 TO=2.402",
+   "unit": "V"
+  },
+  {
+   "name": "pv_240_023",
+   "spice": ".meas dc pv_240_023 MAX v(xtb.xdrv.xsl_e0.well) FROM=2.398 TO=2.402",
+   "unit": "V"
+  },
+  {
+   "name": "pv_240_024",
+   "spice": ".meas dc pv_240_024 MAX v(xtb.xdrv.xsl_e0.xmpw) FROM=2.398 TO=2.402",
+   "unit": "V"
+  },
+  {
+   "name": "pv_240_025",
+   "spice": ".meas dc pv_240_025 MAX v(xtb.xdrv.xsl_e1a.top) FROM=2.398 TO=2.402",
+   "unit": "V"
+  },
+  {
+   "name": "pv_240_026",
+   "spice": ".meas dc pv_240_026 MAX v(xtb.xdrv.xsl_e1a.bot) FROM=2.398 TO=2.402",
+   "unit": "V"
+  },
+  {
+   "name": "pv_240_027",
+   "spice": ".meas dc pv_240_027 MAX v(xtb.xdrv.xsl_e1a.well) FROM=2.398 TO=2.402",
+   "unit": "V"
+  },
+  {
+   "name": "pv_240_028",
+   "spice": ".meas dc pv_240_028 MAX v(xtb.xdrv.xsl_e1a.xmpw) FROM=2.398 TO=2.402",
+   "unit": "V"
+  },
+  {
+   "name": "pv_240_029",
+   "spice": ".meas dc pv_240_029 MAX v(xtb.xdrv.xsl_e1b.top) FROM=2.398 TO=2.402",
+   "unit": "V"
+  },
+  {
+   "name": "pv_240_030",
+   "spice": ".meas dc pv_240_030 MAX v(xtb.xdrv.xsl_e1b.bot) FROM=2.398 TO=2.402",
+   "unit": "V"
+  },
+  {
+   "name": "pv_240_031",
+   "spice": ".meas dc pv_240_031 MAX v(xtb.xdrv.xsl_e1b.well) FROM=2.398 TO=2.402",
+   "unit": "V"
+  },
+  {
+   "name": "pv_240_032",
+   "spice": ".meas dc pv_240_032 MAX v(xtb.xdrv.xsl_e1b.xmpw) FROM=2.398 TO=2.402",
+   "unit": "V"
+  }
+ ],
+ "options": {
+  "timeout_s": 900,
+  "stage_model_inputs": true,
+  "ngspice_init": [
+   "set wnflag=1"
+  ],
+  "fail_on_diagnostic": [
+   "nonconvergence"
+  ],
+  "node_voltage_bounds": {
+   "min": -3.63,
+   "max": 3.63
+  }
+ }
+}

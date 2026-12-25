@@ -1,0 +1,67 @@
+* Unpowered-pad bench, row P4c: reverse standoff of the pad junctions to the
+* grounded substrate, read per device (DR-013).
+*
+* Circuit body only: klt sim supplies .lib/.temp/.control (no .end here, and
+* no title line -- under .include every line is circuit content).
+*
+* Row P4c's condition: both pads of the pair held at 2.4 V, the endpoint of
+* the P4 sweep and the largest reverse bias a pad junction sees while
+* unpowered, with VCCD = VDDIO = 0 V. Each pad-facing junction to VSSIO is
+* reverse-biased by V_pad - V(VSSIO) alone, so the differential pattern of
+* Sweep B (pads at 0.9-1.6 V) cannot bias one further: one operating point,
+* not a sweep, is the row's stimulus, because it is the one point at which
+* the junctions have to stand off.
+*
+* The DUT is the committed top level through tb_unpowered.spice, as for the
+* P4 sweeps, so each pad-facing device's gate is what the unpowered circuit
+* holds it at (BOT tracking for the N-side switches, VSSIO for the ESD clamp):
+* the state in which the junctions have to stand off.
+*
+* Why per device: the P4 ammeter i(VAMP)/i(VAMN) sums every pad terminal, so
+* it cannot say which device conducts when the pad current rises, and row
+* P4a's ja_nsub_* probes read V(VSSIO) - V(PAD), negative by construction for
+* this stimulus. request-standoff.json reads each device's own ngspice
+* vectors instead (gen_standoff.py holds the device list):
+*   [id]    channel current into the drain; carries no junction current
+*   [ibd]   drain-bulk junction current, positive bulk to drain, so negative
+*           when reverse-biased
+*   [isub]  impact-ionisation current: enters at the drain, leaves at the bulk
+* so the current an NMOS with its drain on the pad draws from the pad is
+*   id - ibd + isub
+* and its junction's reverse current is -ibd. A PMOS with the pad at its
+* drain draws id - ibd, with the pad at its source id - ibs. The diode's [id]
+* runs anode to cathode, so the current into its pad-side cathode is -id.
+* Each expression was checked against a 0 V ammeter in every lead of its
+* device class on a standalone deck (ngspice-47).
+*
+* The request sums the pad-side terminal currents of every device with a
+* current-carrying terminal on the pad -- per slice XMSPA and XMSNA at their
+* drains; XMBTA, XMGT2A, XMQTA and XMWPA at their sources; the pad cell's XD1
+* and XMESD -- and grades the difference from the pad ammeter (ires_* against
+* ipad*, limit +/-100 pA). A sum that closes makes the per-device readings an
+* attribution of the measured pad current rather than model-internal numbers,
+* and a device added to a pad without being added to the sum fails the row.
+* XMWVA/XMWVB touch the pad at the gate only and draw no DC current.
+*
+* The closure holds at this operating point and is not a general bench. Both
+* limits were probed on this deck at tt/125 C with one pad at 1.0 V:
+*   - The CM-sense resistors XRS1/XRS2 (pad to VCMS to pad) are not in the
+*     sum. Here VCMS floats to the pad potential and the path carries nothing;
+*     a differential bias drives current through it (1.4 V across the pair,
+*     about 190 uA) and the sum no longer closes.
+*   - The PMOS signs hold where the pad is the device's highest-potential
+*     terminal, which 2.4 V on both pads guarantees. On a lower pad the
+*     gate-tracking and well-switch devices run source-drain reversed and
+*     their terms change sign.
+
+.include tb_unpowered.spice
+
+* --- rails: the unpowered state -----------------------------------------
+VVCCD  VCCD  0 DC 0
+VVDDIO VDDIO 0 DC 0
+VVSSIO VSSIO 0 DC 0
+
+* --- pad drive: both pads at the P4 sweep's endpoint --------------------
+* VPSRC is the pad source; NSRC follows it, so both pads sit at 2.4 V.
+VPSRC PSRC 0 DC 2.4
+BNSRC NSRC 0 V = v(PSRC)

@@ -1,0 +1,13 @@
+* klt sim -- generated corner deck, do not edit
+.lib /home/ubuntu/.ciel/sky130A/libs.tech/ngspice/sky130.lib.spice tt
+.include ../tb_sweep_a.spice
+.temp -40
+.meas dc idiff_max MAX par('(i(vamp) - i(vamn)) / 2')
+.control
+save all
+dc VPSRC 0 2.4 0.01
+print xtb.xpre.pwm xtb.xpre.pwe xtb.xpre.gim
+quit
+.endc
+.end
+

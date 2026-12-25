@@ -80,8 +80,7 @@ def run_leg(source: Path, build_dir: Path, toplevel: str, test_module: str,
 
 
 def run_bench(*, bench_dir: Path, good: Path, broken: Path, toplevel: str,
-              test_module: str, out: Path, good_only: bool = False,
-              broken_only: bool = False) -> int:
+              test_module: str, out: Path) -> int:
     """Run both legs, write `out`, return the process exit status."""
     seed = int(os.environ.get("COCOTB_RANDOM_SEED", random.randrange(2**31)))
     result: dict = {
@@ -96,25 +95,23 @@ def run_bench(*, bench_dir: Path, good: Path, broken: Path, toplevel: str,
         "legs": {},
     }
     ok = True
-    if not broken_only:
-        tests = run_leg(good, bench_dir / "sim_build" / "good", toplevel,
-                        test_module, bench_dir, seed)
-        passed = bool(tests) and all(t["passed"] for t in tests)
-        result["legs"]["good"] = {"tests": tests, "as_expected": passed}
-        print(f"good DUT: {sum(t['passed'] for t in tests)}/{len(tests)} passed")
-        if not passed:
-            print("FAIL: the real DUT must pass every test.")
-            ok = False
-    if not good_only:
-        tests = run_leg(broken, bench_dir / "sim_build" / "broken", toplevel,
-                        test_module, bench_dir, seed)
-        failed = any(not t["passed"] for t in tests)
-        result["legs"]["negative_control"] = {"tests": tests, "as_expected": failed}
-        print(f"negative control: {sum(not t['passed'] for t in tests)}/{len(tests)} failed")
-        if not failed:
-            print("FAIL: negative control did not fail -- this bench is not known "
-                  "to be able to fail.")
-            ok = False
+    tests = run_leg(good, bench_dir / "sim_build" / "good", toplevel,
+                    test_module, bench_dir, seed)
+    passed = bool(tests) and all(t["passed"] for t in tests)
+    result["legs"]["good"] = {"tests": tests, "as_expected": passed}
+    print(f"good DUT: {sum(t['passed'] for t in tests)}/{len(tests)} passed")
+    if not passed:
+        print("FAIL: the real DUT must pass every test.")
+        ok = False
+    tests = run_leg(broken, bench_dir / "sim_build" / "broken", toplevel,
+                    test_module, bench_dir, seed)
+    failed = any(not t["passed"] for t in tests)
+    result["legs"]["negative_control"] = {"tests": tests, "as_expected": failed}
+    print(f"negative control: {sum(not t['passed'] for t in tests)}/{len(tests)} failed")
+    if not failed:
+        print("FAIL: negative control did not fail -- this bench is not known "
+              "to be able to fail.")
+        ok = False
     result["overall"] = "PASS" if ok else "FAIL"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, indent=2) + "\n")
@@ -130,13 +127,9 @@ def _cocotb_version() -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--good-only", action="store_true")
-    parser.add_argument("--broken-only", action="store_true")
     parser.add_argument("--out", type=Path, default=HERE / "results" / "serializer.json",
                         help="result JSON path (default: %(default)s, gitignored)")
     args = parser.parse_args()
-    if args.good_only and args.broken_only:
-        parser.error("--good-only and --broken-only are mutually exclusive")
     if shutil.which("iverilog") is None:
         print("error: iverilog not found on PATH", file=sys.stderr)
         return 2
@@ -144,7 +137,6 @@ def main() -> int:
         bench_dir=HERE, good=REPO / "rtl" / "serializer.v",
         broken=HERE / "negative_control" / "serializer_broken.v",
         toplevel="serializer", test_module="test_serializer", out=args.out,
-        good_only=args.good_only, broken_only=args.broken_only,
     )
 
 
