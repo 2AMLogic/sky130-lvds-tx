@@ -330,13 +330,14 @@ Moved here when `manifests/design-evidence-tiers.md` was unvendored
 
 ## Current verdict
 
-Not T1: 13 of 22 T1 items met (item 10 once per partition; item 9, both partitions;
+Not T1: 12 of 22 T1 items met (item 10 once per partition; item 9, both partitions;
 item 1, both partitions; item 2, both partitions; item 3, both partitions —
 analog through the disclosed foundry-cell exception of issue #165; item 4,
-digital only; item 11, both partitions). Item 4 analog is `unmet` /
-`check_failed`: the driver layout draws `XRS1`/`XRS2` at L=15 µm and the #177
-netlist has L=150 µm. Analog items 2, 3 and 11 are still graded `met` but cite
-evidence that predates that change; they are not fresh for it. Item 5 digital is cited but
+digital only; item 11, digital only). Analog items 4 and 11 are `unmet`: the
+cited driver LVS (`item-4-lvs-analog-r8-scale-expanded.json`) is `mismatch`
+because the driver layout predates both the #177 sense-resistor length and the
+#166 device resize (#185). Analog items 2 and 3 are still graded `met` but cite
+evidence that predates those changes; they are not fresh for them. Item 5 digital is cited but
 `unmet` / `partial_coverage` (the STA half and spec S3 ratification are
 pending, above); item 7 digital is uncited pending the klt pin bump
 (`flow/serializer/SDF.md`). All others are `unmet` /
