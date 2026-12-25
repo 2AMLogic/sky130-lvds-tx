@@ -95,8 +95,9 @@ What the table does not show:
    common-mode behaviour is rechecked on the driver DC bench.
 2. **Close driver V_OD / V_OS at the 24 missing G75 conditions (#166,
    `loom:important`).** PR #186 resizes the bias branch, tail, sink and
-   N-switches and reports E1/E2/D2 passing 75/75. A passing grid closes no row
-   on its own; the Monte Carlo is still owed.
+   N-switches and reports E1/E2/D2 passing at 74/75; `ss` / −40 °C / 1.62 V /
+   2.97 V still misses E1 and the D2 regulation band (#340). A passing grid
+   closes no row on its own; the Monte Carlo is still owed.
 3. **Make row P4a closable (#211, #277).** #211 carries an operator ruling
    (2026-12-01) to widen P4a's junction list without moving a limit or a
    verdict (PR #234); #277 enumerates the reachable junctions and probes each
