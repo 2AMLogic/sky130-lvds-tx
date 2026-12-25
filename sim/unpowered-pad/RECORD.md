@@ -3560,3 +3560,51 @@ that every unit completed.
 - **Layout and analog signoff.** Untouched, because no netlist changed.
 - **Fleet capacity.** The stale reservations above refused or delayed every
   deck in this pass; they are reported as harness friction.
+
+## Addendum 2026-12-25 — Unpowered pad checks after integrating the #166 resize
+
+The resized circuit is PR #186 at `61263892a34f3e8daa113cfcb9e69b6debae0247`,
+including `main` at `dee16ac2baab2706e0323702d42aa832292df514`. The V9 column
+adds the ten #325 device edits to scratch copies of that circuit's SPICE
+exports using [v9-spice.patch](results/issue-166-merged/v9-spice.patch). The
+operating circuit on the PR uses the #166 resize.
+
+### P4 pad-current sweeps
+
+P4 grades the absolute current on each pad against 20 µA. A timeout or
+nonconvergence leaves the unit ungraded. The peaks in the table use only
+units with a graded result.
+
+| Circuit | Deck | Pass | Fail | Inconclusive | Timed out | Peak magnitude (µA) | Report |
+|---|---|---:|---:|---:|---:|---:|---|
+| #166 resize | Sweep A | 4 | 1 | 4 | 1 | 39.514 | [report](results/issue-166-merged/resized-sweep-a.json.gz) |
+| #166 resize | Sweep B | 0 | 5 | 2 | 3 | 215.873 | [report](results/issue-166-merged/resized-sweep-b.json.gz) |
+| #166 resize + V9 | Sweep A, 125 °C | 4 | 0 | 1 | 0 | 4.224 | [report](results/issue-166-merged/resized-v9-sweep-a-125c.json.gz) |
+| #166 resize + V9 | Sweep B | 3 | 0 | 4 | 3 | 14.398 | [report](results/issue-166-merged/resized-v9-sweep-b.json.gz) |
+
+The V9 Sweep A table uses the 125 °C probe results. The cold points for those V9 sweeps have no grade in this record.
+
+At `fs` / 125 °C, V9 reduced the Sweep A maximum from 39.514 to
+3.857 µA and the Sweep B maximum from 215.873 to 14.398 µA. The resize still
+misses P4. See the [powered G75 comparison](../driver-dc/RECORD.md#addendum-2026-12-25--g75-rerun-on-the-merged-166-driver)
+for the separate cold-corner failures and the run provenance.
+
+### P4c standoff
+
+Both pads were forced to 2.4 V with both supplies off at each of the ten
+process/temperature conditions in `request-standoff.json`. Each passing
+condition meets the ±1 µA limit for all twelve junctions and the two
+±100 pA current-balance checks in that request.
+
+| Circuit | Pass | Fail | Inconclusive | Largest graded junction current | Report |
+|---|---:|---:|---|---:|---|
+| `main` | 9 | 0 | 1 (`fs` / 125 °C) | 0.664 nA | [main](results/issue-166-merged/main-standoff.json.gz) |
+| #166 resize | 8 | 0 | 2 (`tt` / −40 °C, `sf` / 125 °C) | 0.664 nA | [resized](results/issue-166-merged/resized-standoff.json.gz) |
+| #166 resize + V9 | 7 | 0 | 3 (`ff` / 125 °C, `ss` / −40 °C, `fs` / −40 °C) | 0.664 nA | [resized + V9](results/issue-166-merged/resized-v9-standoff.json.gz) |
+
+All inconclusive standoff units reported nonconvergence. At `fs` / 125 °C
+the whole-pad current falls from 39.514 µA per pad on the resized circuit to
+3.857 µA with V9. The main-slice P-side PMOS terminals account for
+29.529 µA of the resized pad current and 1.133 µA with V9. The standoff
+request records those pad currents as observers and grades the individual
+junction currents. Sweep A and Sweep B carry the whole-pad grades for P4.

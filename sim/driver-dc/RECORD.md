@@ -1220,3 +1220,98 @@ under `sim/driver-dc/diag/`:
   are cited as *predating* this change, not as fresh.
 - The poly sense resistors remain typical at all 75 conditions (unchanged
   limitation from the main record).
+
+## Addendum 2026-12-25 — G75 rerun on the merged #166 driver
+
+The integration uses `main` at `dee16ac2baab2706e0323702d42aa832292df514`
+and the resized driver at PR #186 head
+`61263892a34f3e8daa113cfcb9e69b6debae0247`. This includes the #177
+sense resistors at L = 150 µm and the merged pad-tracking circuit, including
+the `XMPS` bulk tie to `XMPW`. The November sizing report above predates
+these netlists. The [P4/P4c reruns](../unpowered-pad/RECORD.md#addendum-2026-12-25--unpowered-pad-checks-after-integrating-the-166-resize)
+include the complete pad path.
+
+The [merged G75 report](results/issue-166-merged/resized-g75.json.gz) grades
+74 of 75 conditions as passing. At `ss` / −40 °C / 1.62 V / 2.97 V, ngspice
+reported a dynamic gmin stepping failure and returned V_OD = 896.46 and
+897.02 mV for states 0 and 1. V_OS was 1.374377 and 1.367985 V. Both states
+miss E1 and the D2 regulation band. The passing units span 329.705–368.186 mV
+for V_OD and 1.239478–1.249138 V for V_OS. The November report's same
+condition measured 331.469 mV and 1.249186 V in state 1 on the earlier
+netlist. The merged circuit's 75/75 claim remains open.
+
+A [single-condition repeat](results/issue-166-merged/cold-ss-repeat.json.gz)
+using the production request reproduced the same failure and warning. Three
+additional probes using `itl1=500`, `gminsteps=100 srcsteps=100`, and
+`gminsteps=0 srcsteps=100` also returned excessive swing (895.87–897.02 mV
+in state 1) with a convergence warning in every case.
+
+The [internal-node probe](results/issue-166-merged/cold-ss-observed.json.gz)
+puts `VCMFB` at 2.929 V, near the 2.97 V rail, and `TOP` at 2.564 V.
+The two driver copies draw 19.740 mA from VDDIO. In the
+[bulk-tie control](results/issue-166-merged/cold-ss-body-control.json.gz),
+the only circuit edit ties the `XMPS` bulk back to VDDIO. V_OD returns to
+331.833 mV and V_OS to 1.249188 V. `VCMFB` drops to 1.278 V, `TOP` to
+1.817 V and the supply draw to 6.945 mA. This is consistent with the
+[earlier export](results/issue-166-merged/cold-ss-earlier-design.json.gz)
+and isolates the interaction with the floating-body tie. The control
+does not model the power-off behavior of the merged tie. Issue #340
+tracks whether the high-current point is reachable under physical
+startup, and its resolution with powered and unpowered coverage.
+
+The [resized + V9 G75 report](results/issue-166-merged/resized-v9-g75.json.gz)
+grades 73 pass, one fail and one timeout. At `sf` / −40 °C / 1.98 V /
+3.63 V the returned state-1 V_OD is 1033.815 mV after a convergence
+warning. The `tt` / −40 °C / 1.80 V / 3.30 V unit timed out at 120 s.
+
+The common-mode negative control at `tt` / 27 °C / 1.80 V / 3.30 V drives
+`VCMREF` to 1.35 V and gives 1.345311 V at `v_os_1`, 20.311 mV above
+the 1.325 V regulation limit. The
+[control report](results/issue-166-merged/negative-control.json.gz)
+grades that condition as a failure.
+
+### Inputs and reproduction
+
+| Circuit | `design/driver/driver.spice` SHA-256 | `design/lvds_tx_analog.spice` SHA-256 |
+|---|---|---|
+| #166 resize | `f478e74d71d625e560f0f289af3fac3681d5714233b1d2666e5ecefeaffd6811` | `0a9d14f8c920b8f8bec74aafd5126d26602ae014872e7e21eb9d18d32e851e33` |
+| #166 resize + V9 | `c1d602e8622dbb2dfae003e91df7cff60b7342940e2ac803adca3e69f5a01611` | `083716d51db61b4daf7f38bae79d677f013dca4bedbd153e0d2dfe4b33f0db66` |
+
+The batch client stopped before submitting any jobs because the fleet
+provisioner was unavailable. The results use `local-parallel` with klt
+`0.9.2.dev111+g978f7464fae1`, ngspice 47 and sky130A open_pdks
+`f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`. The model library SHA-256 is
+`17c208a699228f5acb87bf59c09c22a4c4d3937b6766b4957737d34e8e075f64`.
+The reports include the netlist closure hashes, diagnostics and engine
+identity. They omit the local ngspice launcher pathname. The scratch-copy
+reports identify their inputs by SHA-256.
+
+From the checkout root with `PDK_ROOT` set to the pinned installation:
+
+```sh
+klt sim sim/driver-dc/request.json --backend local-parallel --max-workers 3 --report-out g75.json
+klt sim sim/driver-dc/diag/request-negctl.json --backend local-parallel --max-workers 1 --report-out negative-control.json
+for bench in sweep-a sweep-b standoff; do
+  klt sim "sim/unpowered-pad/request-$bench.json" --backend local-parallel --max-workers 2 --report-out "$bench.json"
+done
+```
+
+For the V9 comparison, apply
+[v9-spice.patch](../unpowered-pad/results/issue-166-merged/v9-spice.patch) in a
+scratch checkout of the resized circuit and repeat G75 and the three
+unpowered requests. The V9 patch copies the ten device geometries in #325's
+graded candidate onto the two SPICE exports used by these benches. The
+schematic source and active signoff evidence are for the resized circuit.
+
+### Merged signoff
+
+The pinned CI environment re-attested item 10 and reproduced `r39` byte for
+byte. The workflow resolves the item 10 citation from the manifest. All
+published item 10 revisions on `main` are preserved. The item 1 analog
+`r8` envelope matched under the workflow's check, and the signoff verdict
+record reproduced byte for byte.
+
+A fresh LVS run over the merged scale-expanded driver reference reproduced
+the committed analog `r8` report byte for byte. The layout's earlier widths
+and sense-resistor length produce the documented mismatch. Analog items 4
+and 11 remain unmet pending the layout refresh (#185).
