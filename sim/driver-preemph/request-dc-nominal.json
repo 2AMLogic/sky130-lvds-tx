@@ -1,0 +1,361 @@
+{
+ "netlist": "driver_preemph_dc_nominal.spice",
+ "netlist_source": "schematic",
+ "models": {
+  "pdk": "sky130A",
+  "lib": "libs.tech/ngspice/sky130.lib.spice"
+ },
+ "corners": {
+  "process": [
+   "tt"
+  ],
+  "temperature_c": [
+   27
+  ],
+  "supply_v": {
+   "VVCCD": [
+    1.8
+   ],
+   "VVDDIO": [
+    3.3
+   ]
+  }
+ },
+ "analysis": {
+  "kind": "op",
+  "args": ""
+ },
+ "measurements": [
+  {
+   "name": "v_od_a1_c0",
+   "unit": "V",
+   "spec_row": "E1",
+   "expr": "v(outp_a1_c0)-v(outn_a1_c0)",
+   "limits": {
+    "min": 0.247,
+    "max": 0.454
+   }
+  },
+  {
+   "name": "v_os_a1_c0",
+   "unit": "V",
+   "spec_row": "E2",
+   "expr": "(v(outp_a1_c0)+v(outn_a1_c0))/2",
+   "limits": {
+    "min": 1.125,
+    "max": 1.375
+   }
+  },
+  {
+   "name": "v_od_a0_c0",
+   "unit": "V",
+   "spec_row": "E1",
+   "expr": "v(outn_a0_c0)-v(outp_a0_c0)",
+   "limits": {
+    "min": 0.247,
+    "max": 0.454
+   }
+  },
+  {
+   "name": "v_os_a0_c0",
+   "unit": "V",
+   "spec_row": "E2",
+   "expr": "(v(outp_a0_c0)+v(outn_a0_c0))/2",
+   "limits": {
+    "min": 1.125,
+    "max": 1.375
+   }
+  },
+  {
+   "name": "v_od_o1_c0",
+   "unit": "V",
+   "spec_row": "E1",
+   "expr": "v(outp_o1_c0)-v(outn_o1_c0)",
+   "limits": {
+    "min": 0.247,
+    "max": 0.454
+   }
+  },
+  {
+   "name": "v_os_o1_c0",
+   "unit": "V",
+   "spec_row": "E2",
+   "expr": "(v(outp_o1_c0)+v(outn_o1_c0))/2",
+   "limits": {
+    "min": 1.125,
+    "max": 1.375
+   }
+  },
+  {
+   "name": "v_od_o0_c0",
+   "unit": "V",
+   "spec_row": "E1",
+   "expr": "v(outn_o0_c0)-v(outp_o0_c0)",
+   "limits": {
+    "min": 0.247,
+    "max": 0.454
+   }
+  },
+  {
+   "name": "v_os_o0_c0",
+   "unit": "V",
+   "spec_row": "E2",
+   "expr": "(v(outp_o0_c0)+v(outn_o0_c0))/2",
+   "limits": {
+    "min": 1.125,
+    "max": 1.375
+   }
+  },
+  {
+   "name": "v_od_a1_c1",
+   "unit": "V",
+   "spec_row": "E1",
+   "expr": "v(outp_a1_c1)-v(outn_a1_c1)",
+   "limits": {
+    "min": 0.247,
+    "max": 0.454
+   }
+  },
+  {
+   "name": "v_os_a1_c1",
+   "unit": "V",
+   "spec_row": "E2",
+   "expr": "(v(outp_a1_c1)+v(outn_a1_c1))/2",
+   "limits": {
+    "min": 1.125,
+    "max": 1.375
+   }
+  },
+  {
+   "name": "v_od_a0_c1",
+   "unit": "V",
+   "spec_row": "E1",
+   "expr": "v(outn_a0_c1)-v(outp_a0_c1)",
+   "limits": {
+    "min": 0.247,
+    "max": 0.454
+   }
+  },
+  {
+   "name": "v_os_a0_c1",
+   "unit": "V",
+   "spec_row": "E2",
+   "expr": "(v(outp_a0_c1)+v(outn_a0_c1))/2",
+   "limits": {
+    "min": 1.125,
+    "max": 1.375
+   }
+  },
+  {
+   "name": "v_od_o1_c1",
+   "unit": "V",
+   "spec_row": "E1",
+   "expr": "v(outp_o1_c1)-v(outn_o1_c1)",
+   "limits": {
+    "min": 0.247,
+    "max": 0.454
+   }
+  },
+  {
+   "name": "v_os_o1_c1",
+   "unit": "V",
+   "spec_row": "E2",
+   "expr": "(v(outp_o1_c1)+v(outn_o1_c1))/2",
+   "limits": {
+    "min": 1.125,
+    "max": 1.375
+   }
+  },
+  {
+   "name": "v_od_o0_c1",
+   "unit": "V",
+   "spec_row": "E1",
+   "expr": "v(outn_o0_c1)-v(outp_o0_c1)",
+   "limits": {
+    "min": 0.247,
+    "max": 0.454
+   }
+  },
+  {
+   "name": "v_os_o0_c1",
+   "unit": "V",
+   "spec_row": "E2",
+   "expr": "(v(outp_o0_c1)+v(outn_o0_c1))/2",
+   "limits": {
+    "min": 1.125,
+    "max": 1.375
+   }
+  },
+  {
+   "name": "v_od_a1_c2",
+   "unit": "V",
+   "spec_row": "E1",
+   "expr": "v(outp_a1_c2)-v(outn_a1_c2)",
+   "limits": {
+    "min": 0.247,
+    "max": 0.454
+   }
+  },
+  {
+   "name": "v_os_a1_c2",
+   "unit": "V",
+   "spec_row": "E2",
+   "expr": "(v(outp_a1_c2)+v(outn_a1_c2))/2",
+   "limits": {
+    "min": 1.125,
+    "max": 1.375
+   }
+  },
+  {
+   "name": "v_od_a0_c2",
+   "unit": "V",
+   "spec_row": "E1",
+   "expr": "v(outn_a0_c2)-v(outp_a0_c2)",
+   "limits": {
+    "min": 0.247,
+    "max": 0.454
+   }
+  },
+  {
+   "name": "v_os_a0_c2",
+   "unit": "V",
+   "spec_row": "E2",
+   "expr": "(v(outp_a0_c2)+v(outn_a0_c2))/2",
+   "limits": {
+    "min": 1.125,
+    "max": 1.375
+   }
+  },
+  {
+   "name": "v_od_o1_c2",
+   "unit": "V",
+   "spec_row": "E1",
+   "expr": "v(outp_o1_c2)-v(outn_o1_c2)",
+   "limits": {
+    "min": 0.247,
+    "max": 0.454
+   }
+  },
+  {
+   "name": "v_os_o1_c2",
+   "unit": "V",
+   "spec_row": "E2",
+   "expr": "(v(outp_o1_c2)+v(outn_o1_c2))/2",
+   "limits": {
+    "min": 1.125,
+    "max": 1.375
+   }
+  },
+  {
+   "name": "v_od_o0_c2",
+   "unit": "V",
+   "spec_row": "E1",
+   "expr": "v(outn_o0_c2)-v(outp_o0_c2)",
+   "limits": {
+    "min": 0.247,
+    "max": 0.454
+   }
+  },
+  {
+   "name": "v_os_o0_c2",
+   "unit": "V",
+   "spec_row": "E2",
+   "expr": "(v(outp_o0_c2)+v(outn_o0_c2))/2",
+   "limits": {
+    "min": 1.125,
+    "max": 1.375
+   }
+  },
+  {
+   "name": "v_od_a1_c3",
+   "unit": "V",
+   "spec_row": "E1",
+   "expr": "v(outp_a1_c3)-v(outn_a1_c3)",
+   "limits": {
+    "min": 0.247,
+    "max": 0.454
+   }
+  },
+  {
+   "name": "v_os_a1_c3",
+   "unit": "V",
+   "spec_row": "E2",
+   "expr": "(v(outp_a1_c3)+v(outn_a1_c3))/2",
+   "limits": {
+    "min": 1.125,
+    "max": 1.375
+   }
+  },
+  {
+   "name": "v_od_a0_c3",
+   "unit": "V",
+   "spec_row": "E1",
+   "expr": "v(outn_a0_c3)-v(outp_a0_c3)",
+   "limits": {
+    "min": 0.247,
+    "max": 0.454
+   }
+  },
+  {
+   "name": "v_os_a0_c3",
+   "unit": "V",
+   "spec_row": "E2",
+   "expr": "(v(outp_a0_c3)+v(outn_a0_c3))/2",
+   "limits": {
+    "min": 1.125,
+    "max": 1.375
+   }
+  },
+  {
+   "name": "v_od_o1_c3",
+   "unit": "V",
+   "spec_row": "E1",
+   "expr": "v(outp_o1_c3)-v(outn_o1_c3)",
+   "limits": {
+    "min": 0.247,
+    "max": 0.454
+   }
+  },
+  {
+   "name": "v_os_o1_c3",
+   "unit": "V",
+   "spec_row": "E2",
+   "expr": "(v(outp_o1_c3)+v(outn_o1_c3))/2",
+   "limits": {
+    "min": 1.125,
+    "max": 1.375
+   }
+  },
+  {
+   "name": "v_od_o0_c3",
+   "unit": "V",
+   "spec_row": "E1",
+   "expr": "v(outn_o0_c3)-v(outp_o0_c3)",
+   "limits": {
+    "min": 0.247,
+    "max": 0.454
+   }
+  },
+  {
+   "name": "v_os_o0_c3",
+   "unit": "V",
+   "spec_row": "E2",
+   "expr": "(v(outp_o0_c3)+v(outn_o0_c3))/2",
+   "limits": {
+    "min": 1.125,
+    "max": 1.375
+   }
+  }
+ ],
+ "options": {
+  "stage_model_inputs": true,
+  "ngspice_init": [
+   "set wnflag=1",
+   "set num_threads=1"
+  ],
+  "node_voltage_bounds": {
+   "min": -0.5,
+   "max": 4.0
+  }
+ }
+}

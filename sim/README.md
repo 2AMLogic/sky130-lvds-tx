@@ -8,6 +8,10 @@ ngspice testbenches and PVT corner results.
   data states, pre-emphasis disabled, over the G75 PVT grid (spec rows E1-E4,
   DC only). Simulated, against a proposed spec; it closes no spec row on its
   own, because E1-E4 are statistical rows and the Monte Carlo is not run here.
+- `driver-preemph/` — the four `EM1:EM0` pre-emphasis codes: static V_OD,
+  V_OS and boost (spec rows D3, E1, E2) at the nominal point and a PRBS-7
+  transient with an inverted-tap control. Simulated; the G75 grid is not yet run.
+  [Pre-emphasis record](driver-preemph/RECORD.md).
 - `pad-dc/` — the pad cell's DC shunt current and junction capacitance at the
   pad, over G75's process and temperature axes (the supply axis is collapsed:
   the cell has no supply pin). Evidence for `P1` and the pad-side spot check of
