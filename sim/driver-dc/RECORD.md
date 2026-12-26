@@ -1447,6 +1447,13 @@ circuit does on that path, is open (next section).
   and this addendum re-grades nothing. The committed merged report carries 31
   `nonconvergence` warnings: the failing unit and 30 units graded `pass`; under
   the strict request those 30 would read `inconclusive`, not `pass`.
+  To replay it, use the blocking form: the request selects three hosts, and
+  the pinned klt 0.9.1 accepts `--submit-only` with one host only.
+
+  ```console
+  PDK_ROOT=<pinned ciel root> klt sim sim/driver-dc/diag/request-g75-strict.json \
+      --backend batch --wait-for-capacity 600 -o <report.json>
+  ```
 - **The engine's path is fragile, and that is the finding.** With the same
   circuit and corner, an `alter` before `op` ends in the pseudo-transient and
   a supply rendered at its final value converges by true gmin stepping. A

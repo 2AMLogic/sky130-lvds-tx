@@ -185,6 +185,60 @@ class ProbeTest(unittest.TestCase):
                     self.assertFalse((results / "hold.json").exists())
                     self.assertFalse((results / "hold.out").exists())
 
+    def test_missing_readings_fail_the_operating_point_without_publishing(self):
+        device = run_probes.DEVICES[0]
+        warning = "Warning: vector v(xdrv1.vcms) is not available or has zero length."
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            library = root / run_probes.LIB
+            library.parent.mkdir(parents=True)
+            library.touch()
+            results = root / "results"
+            for name in ("solver-point", "expected-point"):
+                deck = run_probes.render((HERE / run_probes.TEMPLATES[name]).read_text(),
+                                         library, "")
+                vectors = [vector for line in deck.splitlines() if line.startswith("print ")
+                           for vector in line.split()[1:]]
+                for dropped in (None, "v(xdrv1.vcms)", f"@{device}[vth]"):
+                    with self.subTest(name=name, dropped=dropped):
+                        output = "\n".join(f"{v} = 1.0e+00" for v in vectors if v != dropped)
+                        if dropped:
+                            output = f"{warning}\n{output}"
+
+                        def engine(args, cwd, **kwargs):
+                            return subprocess.CompletedProcess(args, 0, stdout=output)
+
+                        out = results / f"{name}-{dropped is None}"
+                        stderr = StringIO()
+                        with patch.object(subprocess, "run", side_effect=engine), \
+                                redirect_stderr(stderr):
+                            rc = run_probes.main(["--pdk-root", str(root), "--out", str(out), name])
+                        if dropped is None:
+                            self.assertEqual(rc, 0, stderr.getvalue())
+                            self.assertTrue((out / f"{name}.json").exists())
+                            continue
+                        self.assertEqual(rc, 1)
+                        self.assertIn(f"missing, first {dropped}", stderr.getvalue())
+                        self.assertIn(warning, stderr.getvalue())
+                        self.assertFalse((out / f"{name}.json").exists())
+                        self.assertFalse((out / f"{name}.out").exists())
+
+    def test_relative_pdk_root_is_rendered_absolute(self):
+        with tempfile.TemporaryDirectory(dir=".") as directory:
+            root = Path(directory).resolve()
+            library = root / run_probes.LIB
+            library.parent.mkdir(parents=True)
+            library.touch()
+            decks = []
+
+            def engine(args, cwd, **kwargs):
+                decks.append((cwd / args[-1]).read_text())
+                return subprocess.CompletedProcess(args, 1, stdout="stop\n")
+
+            with patch.object(subprocess, "run", side_effect=engine), redirect_stderr(StringIO()):
+                run_probes.main(["--pdk-root", root.name, "hold"])
+            self.assertIn(f".lib {library} ss", decks[0])
+
     def test_bench_text_rewrites_includes_and_supplies(self):
         rendered = run_probes.bench_text(run_probes.CORNER)
         self.assertNotIn(".include ../../design", rendered)

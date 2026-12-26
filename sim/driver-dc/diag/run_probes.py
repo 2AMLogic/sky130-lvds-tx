@@ -143,6 +143,28 @@ def parse(output):
     return {"nodes": nodes, "devices": devices, "solver_narration": narration}
 
 
+def missing_readings(deck, parsed):
+    """Vectors the deck's `print` cards name that the engine did not report.
+
+    ngspice drops a whole `print` card when one of its vectors is unavailable,
+    warns, and still exits zero.
+    """
+    missing = []
+    for line in deck.splitlines():
+        tokens = line.split()
+        if tokens[:1] != ["print"]:
+            continue
+        for vector in tokens[1:]:
+            operand = OPERAND.match(vector)
+            if operand:
+                reported = operand.group("param") in parsed["devices"].get(operand.group("device"), {})
+            else:
+                reported = vector in parsed["nodes"]
+            if not reported:
+                missing.append(vector)
+    return missing
+
+
 def reduce_waveform(path):
     """Samples, settled-window spread and run maxima of the hold probe's vectors."""
     lines = Path(path).read_text().splitlines()
@@ -177,7 +199,8 @@ def reduce_waveform(path):
 
 def run_probe(name, pdk_root, tstep="20u"):
     """Render one probe into a scratch directory, run it, return (output, parsed)."""
-    lib = Path(pdk_root).expanduser() / LIB
+    # Absolute: ngspice runs from a scratch directory.
+    lib = (Path(pdk_root).expanduser() / LIB).resolve()
     if not lib.is_file():
         raise ProbeError(f"PDK library not found: {lib} (set --pdk-root)")
     supplies = CORNER if name == "expected-point" else None
@@ -195,6 +218,10 @@ def run_probe(name, pdk_root, tstep="20u"):
         if proc.returncode != 0 or "Error:" in output:
             raise ProbeError(f"{name}: ngspice exit {proc.returncode}\n{output.rstrip()}")
         parsed = parse(output)
+        missing = missing_readings(deck, parsed)
+        if missing:
+            raise ProbeError(f"{name}: {len(missing)} requested readings missing, "
+                             f"first {', '.join(missing[:4])}\n{output.rstrip()}")
         if name == "hold":
             waveform = scratch / WAVEFORM
             try:
