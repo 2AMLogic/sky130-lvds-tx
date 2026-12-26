@@ -8,6 +8,21 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ## Entries
 
+### 2026-12-26
+
+- **PR #351**: sim(driver-dc): the cold ss 897 mV point is the engine's last-resort state, not a circuit operating point
+- **PR #350**: sim(ddr-mux-timing): measure the DDR mux input aperture and state the serializer output constraints
+- **PR #344**: sim(driver-cmfb): CMFB loop-gain bench for row D2 (Tian series injection)
+- **PR #346**: chore(loom): resync installed Loom to v0.20.186
+- **PR #345**: sim: bench output impedance (E6) and short-circuit current and stress (E7) (#335)
+- **Issue #333** (closed): Add a CMFB loop-gain and phase-margin bench for spec row D2
+
+### 2026-12-25
+
+- **PR #342**: chore(loom): resync installed Loom to v0.20.184
+- **PR #186**: analog: resize driver bias/tail/sink/switches to pass E1/E2/D2 at all 75 G75 conditions
+- **Issue #166** (closed): design: close driver V_OD / V_OS (spec rows E1, E2, D2) at the 24 G75 conditions the driver-dc bench records as misses
+
 ### 2026-12-24
 
 - **PR #331**: sim: deck-grade the V9 candidate for row P4 on the fleet — met at every converged unit, not adopted (#325)
