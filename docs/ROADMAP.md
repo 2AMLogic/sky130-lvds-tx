@@ -114,10 +114,14 @@ All four pull requests are held; see "Blocked and waiting".
 - **Publish the serializer's SDF-annotated reports for item 7 digital (#169)**
   once the `klt` pin moves (#181).
 - **The benches `sim/driver-characterization/RECORD.md` lists as missing**
-  ("Remaining gaps"): the D2 CMFB loop-gain and phase-margin bench, the
-  pre-emphasis settings (D3, unexercised in every committed run), and
-  steady-state V_OD / V_OS at the pad. No issue tracks these yet. First
-  evidence uses an ideal clock and says so, as `DR-007` requires.
+  ("Remaining gaps"): the D2 CMFB loop-gain and phase-margin bench now
+  exists (#333, `sim/driver-cmfb/`) and finds the loop unstable at the
+  nominal point, −50.5° of phase margin and a sustained 70 MHz oscillation
+  in the closed loop; its G75 grid is still owed, the batch fleet having
+  refused every launch that session. The pre-emphasis settings (D3,
+  unexercised in every committed run) and steady-state V_OD / V_OS at the
+  pad have no issue yet. First evidence uses an ideal clock and says so, as
+  `DR-007` requires.
 - **Monte Carlo for the statistical rows** (E1 to E4, D2, D3; `N >= 200`
   proposed) once their deterministic benches pass; feeds items 5 and 6.
 - **Finish the analog layout**: route the `ddr_mux` signal nets, draw the

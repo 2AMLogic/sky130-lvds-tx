@@ -381,6 +381,17 @@ red (issue #226). The manual form of the same check, for reference:
 
 which prints nothing while the inventory is complete.
 
+**The same rule covers `sim/driver-cmfb/`** (issue #333): its loop-probe
+generator (`gen_probe.py`, which derives the broken-loop driver from
+`design/driver/driver.spice` by path), its record reducer (`summarize.py`) and
+their unit tests are inventoried, the two Tian series-injection benches, the
+closed-loop VCMREF-step bench and their requests likewise, and
+`check-hygiene.sh` runs the same `comm -23` over `git ls-files
+'sim/driver-cmfb/*.py'`. The generated `driver_cmfb_probe.spice` is hashed
+too, and `test_gen_probe.py` fails when it no longer equals what the generator
+produces from the committed driver, so a re-sized driver cannot leave a stale
+probe in the inventory.
+
 ## T1 item 11: power delivery (`klt erc` supply spec)
 
 Specs: `verification/signoff/erc/{analog,digital}.supply-spec.json`. Reports: `verification/signoff/evidence/item-11-erc-{analog,digital}*.json` (the analog `r5` report is the issue-#180 run on the GDS with the predriver routed and its four wells declared: same verdict, the same ten `erc.floating_gate`, no `erc.missing_tie` in 17 ties; the analog `r4` report is the issue-#77 run with full-width pad-body bars on the regenerated GDS: same verdict, the same ten `erc.floating_gate`, no `erc.missing_tie`; the analog `r2` report is the issue-#165 re-run on the met5-completed GDS with klt `0.9.1` under `.venv-pnr` — same verdict, same ten `erc.floating_gate` findings, hash-bound to the #165 GDS; the first analog report and the earlier digital one were produced with `klayout-tools==0.8.0`, where `klt erc --check` passes; the digital `r2` report is the re-run on the issue-#98 netlist with klt `0.9.2.dev1029+g76f47afa48f1`; the cited digital `r3` report is the issue-#119 re-run on the re-closure GDS with klt `0.9.1` under `.venv-pnr`, same verdict and the same 7.3 % uncovered tap fraction).

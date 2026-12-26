@@ -1,0 +1,158 @@
+{
+  "netlist": "cmfb_step.spice",
+  "models": {
+    "pdk": "sky130A",
+    "lib": "libs.tech/ngspice/sky130.lib.spice"
+  },
+  "corners": {
+    "process": [
+      "tt"
+    ],
+    "temperature_c": [
+      27
+    ],
+    "supply_v": {
+      "VVCCD": [
+        1.8
+      ],
+      "VVDDIO": [
+        3.3
+      ]
+    }
+  },
+  "analysis": {
+    "kind": "tran",
+    "args": "10p 240n 0 10p",
+    "linearize": true
+  },
+  "measurements": [
+    {
+      "name": "vos1_npts",
+      "expr": "length(v(outp1))",
+      "comment": "DIAGNOSTIC OBSERVER, ungraded: samples on the linearized 10 ps grid; the window indices used below assume 24001"
+    },
+    {
+      "name": "vos1_init",
+      "expr": "(v(outp1)+v(outn1))[1999,1999]/2",
+      "unit": "V",
+      "comment": "common mode at 19.99 ns, just before the step, state 1"
+    },
+    {
+      "name": "vos1_mean_late",
+      "expr": "mean((v(outp1)+v(outn1))[19000,24000])/2",
+      "unit": "V",
+      "comment": "mean common mode over 190-240 ns, state 1"
+    },
+    {
+      "name": "vos1_delta",
+      "expr": "vos1_mean_late - vos1_init",
+      "unit": "V",
+      "comment": "late mean minus the pre-step value: the step the loop settled to (ideal 0.020 V), state 1"
+    },
+    {
+      "name": "vos1_pp_early",
+      "expr": "(vecmax((v(outp1)+v(outn1))[3000,8000]) - vecmin((v(outp1)+v(outn1))[3000,8000]))/2",
+      "unit": "V",
+      "comment": "peak-to-peak common-mode ripple over 30-80 ns after the step, state 1"
+    },
+    {
+      "name": "vos1_pp_late",
+      "expr": "(vecmax((v(outp1)+v(outn1))[19000,24000]) - vecmin((v(outp1)+v(outn1))[19000,24000]))/2",
+      "unit": "V",
+      "comment": "peak-to-peak common-mode ripple over 190-240 ns after the step, state 1: a settled loop leaves ~0, a ringing one does not"
+    },
+    {
+      "name": "vos1_peak",
+      "expr": "vecmax((v(outp1)+v(outn1))[2000,24000])/2",
+      "unit": "V",
+      "comment": "largest common-mode excursion after the step, state 1"
+    },
+    {
+      "name": "vos1_ovr",
+      "expr": "100*(vos1_peak - vos1_mean_late)/0.02",
+      "unit": "%",
+      "comment": "overshoot beyond the late mean, in percent of the 20 mV step, state 1"
+    },
+    {
+      "name": "vos1_ring_mhz",
+      "expr": "mean(abs(((v(outp1)+v(outn1))/2 gt vos1_mean_late)[1,5000] - ((v(outp1)+v(outn1))/2 gt vos1_mean_late)[0,4999]))*5000/(2*50e-9)/1e6",
+      "unit": "MHz",
+      "comment": "DIAGNOSTIC OBSERVER, ungraded: mean crossings of the late mean over 190-240 ns give the ringing frequency, state 1; meaningful only while pp_late is far above the solver floor"
+    },
+    {
+      "name": "vos0_npts",
+      "expr": "length(v(outp0))",
+      "comment": "DIAGNOSTIC OBSERVER, ungraded: samples on the linearized 10 ps grid; the window indices used below assume 24001"
+    },
+    {
+      "name": "vos0_init",
+      "expr": "(v(outp0)+v(outn0))[1999,1999]/2",
+      "unit": "V",
+      "comment": "common mode at 19.99 ns, just before the step, state 0"
+    },
+    {
+      "name": "vos0_mean_late",
+      "expr": "mean((v(outp0)+v(outn0))[19000,24000])/2",
+      "unit": "V",
+      "comment": "mean common mode over 190-240 ns, state 0"
+    },
+    {
+      "name": "vos0_delta",
+      "expr": "vos0_mean_late - vos0_init",
+      "unit": "V",
+      "comment": "late mean minus the pre-step value: the step the loop settled to (ideal 0.020 V), state 0"
+    },
+    {
+      "name": "vos0_pp_early",
+      "expr": "(vecmax((v(outp0)+v(outn0))[3000,8000]) - vecmin((v(outp0)+v(outn0))[3000,8000]))/2",
+      "unit": "V",
+      "comment": "peak-to-peak common-mode ripple over 30-80 ns after the step, state 0"
+    },
+    {
+      "name": "vos0_pp_late",
+      "expr": "(vecmax((v(outp0)+v(outn0))[19000,24000]) - vecmin((v(outp0)+v(outn0))[19000,24000]))/2",
+      "unit": "V",
+      "comment": "peak-to-peak common-mode ripple over 190-240 ns after the step, state 0: a settled loop leaves ~0, a ringing one does not"
+    },
+    {
+      "name": "vos0_peak",
+      "expr": "vecmax((v(outp0)+v(outn0))[2000,24000])/2",
+      "unit": "V",
+      "comment": "largest common-mode excursion after the step, state 0"
+    },
+    {
+      "name": "vos0_ovr",
+      "expr": "100*(vos0_peak - vos0_mean_late)/0.02",
+      "unit": "%",
+      "comment": "overshoot beyond the late mean, in percent of the 20 mV step, state 0"
+    },
+    {
+      "name": "vos0_ring_mhz",
+      "expr": "mean(abs(((v(outp0)+v(outn0))/2 gt vos0_mean_late)[1,5000] - ((v(outp0)+v(outn0))/2 gt vos0_mean_late)[0,4999]))*5000/(2*50e-9)/1e6",
+      "unit": "MHz",
+      "comment": "DIAGNOSTIC OBSERVER, ungraded: mean crossings of the late mean over 190-240 ns give the ringing frequency, state 0; meaningful only while pp_late is far above the solver floor"
+    }
+  ],
+  "options": {
+    "timeout_s": 900,
+    "stage_model_inputs": true,
+    "ngspice_init": [
+      "set wnflag=1",
+      "set num_threads=1"
+    ],
+    "node_voltage_bounds": {
+      "min": -0.5,
+      "max": 4.0
+    },
+    "save_vectors": [
+      "v(outp1)",
+      "v(outn1)",
+      "v(outp0)",
+      "v(outn0)",
+      "v(vcmref)"
+    ]
+  },
+  "batch": {
+    "capacity_wait_s": 600
+  }
+}

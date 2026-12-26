@@ -151,6 +151,16 @@ record**, produced by the regeneration command below. Never hand-edit it.
     [`verification/signoff/item-9-inventory.json`](../verification/signoff/item-9-inventory.json)
     for the corrected transient measurements, stimulus metadata, grading
     regression test and nominal mux and pad waveform checks.
+    Revision 18 (issue #333) adds the CMFB loop-gain bench to the inventory:
+    the Tian series-injection deck and its G75, nominal, negative-control and
+    stabilising-control requests, the closed-loop VCMREF-step deck and its
+    nominal request, the generated loop-probe driver, and the generator,
+    reducer and their unit tests; revision 17 bound 34 checks, revision 18
+    binds 46. The cold start's analog smoke in the revision 18 run was
+    executed on the local backend, three inverter corners, because the batch
+    fleet refused every launch that session (`batch_no_capacity`); the
+    command, its argv and the cold-start wrapper are unchanged from
+    revision 17.
     When an inventoried file changes, keep the earlier envelopes and commit
     a new attestation with a message explaining why it changed.
     The #177 envelopes superseded in that branch are archived under
@@ -165,7 +175,8 @@ record**, produced by the regeneration command below. Never hand-edit it.
     (digital serializer bench with negative control, then the analog smoke through
     `klt sim`, which goes to the batch fleet on a dispatch worker).
     The cold start is `local_only`. CI skips its execution and re-hashes the
-    inventoried files, including the wrapper and every `.py` file in `sim/driver-tran/`.
+    inventoried files, including the wrapper and every `.py` file in
+    `sim/driver-tran/` and `sim/driver-cmfb/`.
     [Item 9 verification](../verification/README.md#t1-item-9-testbenches-shipped-klt-signoff-attestation)
     documents the inventory scope.
   - **Item 5, digital (`evidence."5.digital"`)** cites

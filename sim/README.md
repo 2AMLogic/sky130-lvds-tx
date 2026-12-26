@@ -8,6 +8,13 @@ ngspice testbenches and PVT corner results.
   data states, pre-emphasis disabled, over the G75 PVT grid (spec rows E1-E4,
   DC only). Simulated, against a proposed spec; it closes no spec row on its
   own, because E1-E4 are statistical rows and the Monte Carlo is not run here.
+- `driver-cmfb/` — the common-mode feedback loop's return ratio (spec row
+  D2, loop phase margin ≥ 45°): a Tian series-injection AC bench over the G75
+  grid, a closed-loop VCMREF-step cross-check and a negative control, against
+  the PROPOSED spec. The loop is cut at `VCMFB` inside a probe driver that
+  `gen_probe.py` derives from the committed `driver.spice` by path. Simulated,
+  schematic level; it closes no spec row, and its Monte Carlo half is not
+  run here. [CMFB loop record](driver-cmfb/RECORD.md).
 - `pad-dc/` — the pad cell's DC shunt current and junction capacitance at the
   pad, over G75's process and temperature axes (the supply axis is collapsed:
   the cell has no supply pin). Evidence for `P1` and the pad-side spot check of
