@@ -25,7 +25,9 @@ Pin names are the ones layout and LVS should use.
 
 Known open points, not decided here: the previous-bit tap assumes the
 serializer holds `D1` through the following `CLK`-high phase (the digital
-interface to the mux is the serializer issue's); the tap polarity is set at the
+interface to the mux is the serializer issue's; the mux's input timing is
+measured in `sim/ddr-mux-timing/RECORD.md` and the serializer does not hold
+it, #349); the tap polarity is set at the
 top by swapping `PREV`/`PREVB`; compensation and the non-overlap of `CLK`/
 `CLKB` are unsized. The CMFB sense resistors RS1 and RS2 use `L=150` (#177).
 
