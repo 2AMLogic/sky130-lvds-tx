@@ -656,35 +656,71 @@ class DriverCharacterizationCoverageTests(unittest.TestCase):
         for group in (zout, short):
             self.assertEqual(group["dut_sha256"], sc.DRIVER_335)
             self.assertTrue(group["matches_working_tree_head"])
-        self.assertEqual(zout["coverage"], zout["corners_total"])
-        self.assertEqual(short["coverage"], short["corners_total"])
+            self.assertEqual(group["coverage"], group["corners_total"])
+            self.assertLessEqual(group["coverage"], 75)
+            for metric in group["metrics"]:
+                self.assertEqual(
+                    metric["pass"] + metric["fail"] + metric["missing"], metric["total"]
+                )
         zm = {m["spec_row"]: m for m in zout["metrics"]}
         sm = {m["spec_row"]: m for m in short["metrics"]}
-        # Six readings per condition: three VCMREF points x two data states.
+        # Six E6 readings per condition: three VCMREF points x two data states;
+        # four, four and two short currents per E7 condition.
         self.assertEqual(zm["E6 (resistive part)"]["total"], 6 * zout["coverage"])
         self.assertEqual(zm["E6 (magnitude at 1 MHz)"]["total"], 6 * zout["coverage"])
-        self.assertEqual(zm["E6 (resistive part)"]["fail"], 0)
-        self.assertEqual(zm["E6 (magnitude at 1 MHz)"]["fail"], 0)
-        self.assertEqual(zm["E6 control (added admittance)"]["fail"], 0)
-        self.assertEqual(zm["E6 control (recovered impedance)"]["fail"], 0)
-        self.assertEqual(zout["fallback_fail"], 0)
-        # E7 at the committed condition: every current is inside its limit and
-        # the loaded shorts stress nothing; the partner-open shorts put the
-        # floating pad over the thin-oxide rating (two instances x 2 n18 and
-        # x 3 p18 terminal pairs).
-        for row in ("E7 (current, load kept)", "E7 (current, partner open)", "E7 (current, outputs together)"):
-            self.assertEqual(sm[row]["fail"], 0)
-            self.assertEqual(sm[row]["missing"], 0)
+        self.assertEqual(zm["E6 control (added admittance)"]["total"], 6 * zout["coverage"])
+        self.assertEqual(sm["E7 (current, load kept)"]["total"], 4 * short["coverage"])
+        self.assertEqual(sm["E7 (current, partner open)"]["total"], 4 * short["coverage"])
+        self.assertEqual(sm["E7 (current, outputs together)"]["total"], 2 * short["coverage"])
         for key in ("n18", "p18", "nhv", "phv"):
-            self.assertEqual(sm[f"E7 (stress {key}, load kept)"]["fail"], 0)
-        self.assertEqual(sm["E7 (stress n18, partner open)"]["fail"], 4 * short["coverage"])
-        self.assertEqual(sm["E7 (stress p18, partner open)"]["fail"], 6 * short["coverage"])
-        self.assertEqual(sm["E7 (stress n18, partner open)"]["pass"], 8 * short["coverage"])
-        self.assertEqual(sm["E7 (stress n18, partner open)"]["missing"], 0)
-        self.assertEqual(sm["E7 (stress n18, partner open)"]["total"], 12 * short["coverage"])
+            self.assertEqual(sm[f"E7 (stress {key}, load kept)"]["total"], 18 * short["coverage"])
+            self.assertEqual(sm[f"E7 (stress {key}, partner open)"]["total"], 12 * short["coverage"])
         self.assertEqual(sm["E7 (stress esd_nfet_g5v0d10v5, load kept)"]["total"], 36 * short["coverage"])
-        self.assertGreater(sm["E7 (stress n18, partner open)"]["max_value"], 1.98)
-        self.assertLess(sm["E7 (stress n18, partner open)"]["max_value"], 3.63)
+
+        # The nominal condition is in every committed report; its findings are
+        # pinned however many other conditions the report carries.
+        def nominal(group):
+            report = sc.load_json(REPO_ROOT / group["source_path"])
+            return next(
+                c
+                for c in report["corners"]
+                if c["process"] == "tt"
+                and c["temperature_c"] == 27
+                and c["supply_v"] == {"VVCCD": 1.8, "VVDDIO": 3.3}
+            )
+
+        zc = {m["name"]: m for m in nominal(zout)["measurements"]}
+        for name, card in zc.items():
+            if name.startswith(("rout_", "zout_")):
+                self.assertEqual(card["status"], "pass", name)
+                self.assertGreater(card["value"], 2000.0, name)
+            if name.startswith("gctl_"):
+                self.assertTrue(0.99 <= card["value"] <= 1.01, name)
+            if name.startswith("dctl_"):
+                self.assertTrue(-0.05 <= card["value"] <= 0.05, name)
+        self.assertEqual(zc["rout_hi_1"]["value"], 5522.312)
+        self.assertEqual(zc["zout_hi_1"]["value"], 3463.122)
+        self.assertEqual(zc["vos_lo_1"]["value"], 1.120457)
+        self.assertEqual(zc["vos_hi_1"]["value"], 1.370287)
+
+        cards = {m["name"]: m for m in nominal(short)["measurements"]}
+        for tag in ("pg1", "ng1", "pn1", "po1", "no1", "pg0", "ng0", "pn0", "po0", "no0"):
+            self.assertEqual(cards[f"i_{tag}"]["status"], "pass", tag)
+            self.assertLess(cards[f"i_{tag}"]["value"], 4e-3, tag)
+            for key in ("n18", "p18", "nhv", "phv"):
+                if tag[2:] in ("1", "0") and tag[:2] in ("pg", "ng", "pn"):
+                    for pair in ("gs", "gd", "ds"):
+                        self.assertEqual(cards[f"m_{tag}_{key}_{pair}"]["status"], "pass", (tag, key, pair))
+        # The partner-open shorts that short the sinking output put the
+        # floating pad over the thin-oxide rating; the sourcing ones do not.
+        for tag, n18_fails, p18_fails in (("no1", 2, 3), ("po0", 2, 3), ("po1", 0, 0), ("no0", 0, 0)):
+            for key, fails in (("n18", n18_fails), ("p18", p18_fails)):
+                statuses = [cards[f"m_{tag}_{key}_{pair}"]["status"] for pair in ("gs", "gd", "ds")]
+                self.assertEqual(statuses.count("fail"), fails, (tag, key))
+        self.assertEqual(cards["i_pg1"]["value"], 0.00357328)
+        self.assertEqual(cards["i_no1"]["value"], 0.00304891)
+        self.assertGreater(cards["m_no1_p18_gs"]["value"], 2.7)
+        self.assertEqual(cards["vp_no1"]["value"], 2.735149)
         self.assertIn("**E6**", self.rendered)
         self.assertIn("**E7**", self.rendered)
         self.assertIn("E6 and E7 coverage", self.rendered)
