@@ -30,16 +30,16 @@ STIM_1G_360 = "4e54adaf44c03a1499162a0cc24a9807aaaeb9a1afe9898b4482367de9fca6ba"
 STIM_1G_409 = "89d878fd16c416156b63bcdd59f18e1bb08d7972de6e2549d1fc3341000c78d0"
 STIM_400M = "16742e61db270ff2d29befadb5ace58f624200ce8a39a70a841ad9b3797963e2"
 # The merged #166 resize (PR #186), the DUT of the E6/E7 benches (issue #335).
-DRIVER_335 = "f478e74d71d625e560f0f289af3fac3681d5714233b1d2666e5ecefeaffd6811"
+DRIVER_335 = "5a308c39b2e7bd2efebd7cae9e85e6a99ef527ed78437e6d45a77fa4aa2c7a75"  # re-run on the #339 netlist
 # The same netlist with comments, blank lines, case and layout removed: the
 # E6/E7 groups count as current under a comment-only edit to the design
 # netlist, as `klt sim --check` grades it (cosmetic, measurements intact).
-DRIVER_335_NORMALIZED = "c88e2ef17727dadc06856c3bdcb1268692efcd5be7faa2d14ca58c4a8c30aa08"
+DRIVER_335_NORMALIZED = "b103dbfc2b11cbad1211b017d287060175bc1b9655b462db6cffac0d9b4e1c6b"
 ZOUT_DIR = "sim/driver-zout-short"
 # The G75 fleet report of each bench, then the single-condition local probe
 # that stands in until the fleet run is committed (first existing path wins).
-ZOUT_REPORTS = (f"{ZOUT_DIR}/results/report.json.gz", f"{ZOUT_DIR}/results/local-nominal-zout.json.gz")
-SHORT_REPORTS = (f"{ZOUT_DIR}/results/report-short.json.gz", f"{ZOUT_DIR}/results/local-nominal-short.json.gz")
+ZOUT_REPORTS = (f"{ZOUT_DIR}/results/report.json.gz",)
+SHORT_REPORTS = (f"{ZOUT_DIR}/results/report-short.json.gz",)
 
 # sim/driver-dc/RECORD.md at 1d18d15, before the pad-loaded addenda.
 # Hash the G75 Markdown table from its header through row 75, excluding the final LF.

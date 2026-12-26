@@ -7,16 +7,16 @@
   },
   "evidence": {
     "1.analog": {
-      "file": "verification/signoff/evidence/item-1-analog-design-sources-r8.json",
-      "content_hash": "sha256:ab8140601372dcbbedb41954f0fcedd84dfb84d98e452f19e3a76866aca8a709"
+      "file": "verification/signoff/evidence/item-1-analog-design-sources-r9.json",
+      "content_hash": "sha256:76a913da6d986ab90d32d679e3afab7e414a4cf671ead78b127068647693de28"
     },
     "1.digital": {
       "file": "verification/signoff/evidence/item-1-design-sources-digital-r3.json",
       "content_hash": "sha256:94653ab3d75fd3d45df02e572dfa8024fe76812c29ea9cc89483dae91526a1bf"
     },
     "9": {
-      "file": "verification/signoff/evidence/item-9-testbenches-r26-issue-343.json",
-      "content_hash": "sha256:45a667831d3f797b85f96c411ffbceb86f06154e31f0feceb18f9fbcdb08a887"
+      "file": "verification/signoff/evidence/item-9-testbenches-r27.json",
+      "content_hash": "sha256:981d9b6c28bcac05c0cd83cb5f98f138694907c56b74b0db8b1ec416ec6c2ad9"
     },
     "10": {
       "file": "verification/signoff/evidence/item-10-repo-hygiene-r39.json",

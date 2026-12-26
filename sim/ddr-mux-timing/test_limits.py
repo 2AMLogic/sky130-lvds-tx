@@ -143,7 +143,7 @@ class TimingLimits(unittest.TestCase):
 
     def test_a_report_from_another_bench_is_refused(self):
         with self.assertRaises(ValueError):
-            read_reports([HERE / "../driver-zout-short/results/local-nominal-zout.json.gz"])
+            read_reports([HERE / "../driver-zout-short/results/issue-335/local-nominal-zout.json.gz"])
 
     def test_a_point_covered_by_one_step_is_reported_not_dropped(self):
         table = list(rows(read_reports([HERE / "results/nominal-4ps.json.gz"]),

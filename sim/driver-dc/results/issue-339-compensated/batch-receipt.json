@@ -1,0 +1,18 @@
+{
+ "note": "environment.remote of results/issue-339-compensated/compensated-g75.json.gz (issue #339, 2026-12-26)",
+ "job_id": "klt-sim-8476937004cd",
+ "instance_type": "m6i.4xlarge",
+ "state": "done",
+ "exit_code": "0",
+ "elapsed_seconds": 153,
+ "capacity_wait": {
+  "requested_s": 600.0,
+  "source": "flag",
+  "waited_s": 173.321,
+  "attempts": 3
+ },
+ "launched_at": "2026-12-26T14:20:49.963233Z",
+ "collected_at": "2026-12-26T14:24:02.966471Z",
+ "unit_count": 75,
+ "request_sha256": "ae71cd45e25dc1a2f961b14dd62f2d0d737012e7707a2b377e67057bccbbfed3"
+}

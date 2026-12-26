@@ -412,6 +412,164 @@ class CommittedEvidenceTest(unittest.TestCase):
             self.assertLess(neg[f"pm_{state}"], summarize.PM_MIN)
 
 
+def _write_raw(path, frequency, vectors):
+    """Write one ngspice ASCII AC rawfile (complex), the format read_raw() parses."""
+    names = ["frequency"] + list(vectors)
+    lines = ["Title: synthetic", "Plotname: AC Analysis", "Flags: complex",
+             f"No. Variables: {len(names)}", f"No. Points: {len(frequency)}", "Variables:"]
+    lines += [f"\t{k}\t{n}\t{'frequency' if k == 0 else 'voltage'}" for k, n in enumerate(names)]
+    lines.append("Values:")
+    for point, f in enumerate(frequency):
+        cells = [f"{f.real},{f.imag}"] + [f"{v[point].real},{v[point].imag}" for v in vectors.values()]
+        lines.append(f"{point}\t{cells[0]}")
+        lines += [f"\t{c}" for c in cells[1:]]
+    path.write_text("\n".join(lines) + "\n")
+
+
+class NodesProbeTest(unittest.TestCase):
+    """--nodes decimates the kept passes of the node probe; the record's tables come from it."""
+
+    def test_node_tables_decimate_the_seven_passes_on_one_grid(self):
+        import math
+        import tempfile
+        frequency = [10 ** (k / 25) for k in range(251)]
+        drive = [complex(1, 0)] * len(frequency)
+        vcm = [complex(-83, 0)] * len(frequency)            # 38.4 dB @ 180 deg of VCMFB_B
+        za = [1 / (1 / 224.5e3 + 2j * math.pi * f * 150e-15) for f in frequency]
+        with tempfile.TemporaryDirectory() as tmp:
+            zero = [0j] * len(frequency)
+            base = {"v(vcmfbb1)": drive, "v(vcmfba1)": zero, "v(xdrv1.ngm)": drive,
+                    "v(xdrv1.xsl_main.bot)": zero, "v(xdrv1.xsl_main.top)": zero, "v(outp1)": vcm,
+                    "v(outn1)": vcm, "v(vcms1)": vcm, "v(xdrv1.n1)": zero, "v(xdrv1.tail)": zero}
+            for k in range(7):
+                vectors = dict(base)
+                if k == 1:
+                    vectors["v(vcmfba1)"] = za
+                _write_raw(Path(tmp) / f"ac_pass_{k}.raw", frequency, vectors)
+            table = summarize.nodes(tmp)
+        rows = [r for r in table.splitlines() if r.startswith("|")]
+        # two header rows, two separator rows, one row per decade point per table
+        self.assertEqual(len(rows), 4 + 2 * len(summarize.NODE_FREQUENCIES))
+        self.assertEqual(rows[0], "| f (Hz) | " + " | ".join(n for n, _ in summarize.FORWARD_NODES) + " |")
+        forward = rows[2:2 + len(summarize.NODE_FREQUENCIES)]
+        for row in forward:
+            with self.subTest(row=row):
+                cells = [c.strip() for c in row.split("|")[1:-1]]
+                self.assertEqual(cells[1], "0.0 dB @ 0°")       # NG follows VCMFB_B
+                self.assertEqual(cells[3], "38.4 dB @ 180°")    # the plant: 83x, inverting
+                self.assertEqual(cells[4], "38.4 dB @ 180°")    # the sense divider is flat
+        impedance = {r.split("|")[1].strip(): [c.strip() for c in r.split("|")[1:-1]]
+                     for r in rows[2 + len(summarize.NODE_FREQUENCIES):]}
+        self.assertEqual(impedance["100"][1], "224.5 kΩ @ -0°")
+        self.assertEqual(impedance["1000000"][1], "219.6 kΩ @ -12°")
+        self.assertEqual(impedance["100"][2], "0.001 kΩ @ 0°")  # NG carries the 1 V drive in every pass of this fixture
+
+    def test_node_probe_request_keeps_one_excitation_per_pass(self):
+        request = summarize.read_json(HERE / "request-nodes.json")
+        sources = ["VVCMFBB", "IINJA", "IINJNG", "IINJOUT", "IINJC", "IINJN1", "IINJT"]
+        self.assertEqual([p["name"] for p in request["analysis"]["passes"]],
+                         [f"n{i}_{s.lower()}" for i, s in enumerate(sources)])
+        for i, p in enumerate(request["analysis"]["passes"]):
+            active = [a["target"] for a in p["alter"] if a["value"]]
+            self.assertEqual(active, [sources[i]])
+        self.assertTrue(request["options"]["keep_artifacts"])
+        self.assertEqual(request["netlist"], "cmfb_nodes.spice")
+
+
+class CompensatedRecordTest(unittest.TestCase):
+    """The 2026-12-26 addendum (#339): the same bench on the compensated driver."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.results = HERE / "results" / "issue-339"
+        cls.report = summarize.read_json(cls.results / "report.json.gz")
+        steps = [summarize.read_json(cls.results / name) for name in
+                 ("step-nominal.json", "step-worst.json")]
+        controls = [summarize.read_json(cls.results / name) for name in
+                    ("matched-positive.json", "matched-negative.json")]
+        cls.summary, cls.tables = summarize.build(cls.report, steps, controls)
+        cls.record = (HERE / "RECORD.md").read_text()
+
+    def test_record_and_summary_reproduce_the_committed_compensated_reports(self):
+        self.assertEqual(json.loads(json.dumps(self.summary)),
+                         summarize.read_json(self.results / "summary.json"))
+        for name, table in self.tables.items():
+            self.assertIn(table, self.record, f"missing compensated {name} table in RECORD.md")
+
+    def test_the_grid_misses_only_the_fs_conditions_at_the_top_io_rail(self):
+        loop = self.summary["loop"]
+        self.assertEqual(loop["conditions"], 75)
+        self.assertEqual(loop["counts"], {"pass": 72, "fail": 3, "inconclusive": 0,
+                                          "error": 0, "out_of_regulation": 0})
+        missing = sorted(r["corner"] for r in loop["rows"] if r["class"] == "fail")
+        self.assertEqual(missing, [("fs", 27, 1.98, 3.63), ("fs", 125, 1.62, 3.63),
+                                   ("fs", 125, 1.98, 3.63)])
+        for row in loop["rows"]:
+            with self.subTest(corner=row["corner"]):
+                self.assertEqual(row["solve_status"], "ok")
+                for state in summarize.STATES:
+                    # the three misses are under 0.7 degree short of row D2's 45 degrees
+                    self.assertGreaterEqual(row[f"pm_{state}"], 44.3)
+                    self.assertTrue(summarize.VOS_BAND[0] <= row[f"vos_{state}"] <= summarize.VOS_BAND[1])
+
+    def test_nominal_margin_and_the_worst_point(self):
+        loop = self.summary["loop"]
+        nominal = loop["nominal"]
+        self.assertEqual(nominal["corner"], summarize.NOMINAL)
+        self.assertEqual(nominal["class"], "pass")
+        self.assertAlmostEqual(nominal["pm_1"], 55.74, delta=0.02)
+        self.assertAlmostEqual(nominal["pm_1"], nominal["pm_0"], delta=0.01)
+        self.assertAlmostEqual(nominal["vos_1"], 1.2441, delta=0.0001)
+        worst = loop["pm_min_graded"]
+        self.assertEqual(worst["corner"], ("fs", 125, 1.62, 3.63))
+        self.assertAlmostEqual(worst["pm_1"], 44.37, delta=0.02)
+        self.assertIn("`fs/125C/1.62/3.63`", self.record)
+
+    def test_both_steps_are_ungradable_in_the_240_ns_deck_and_read_as_settled_at_nominal(self):
+        step = self.summary["step"]
+        worst = self.summary["loop"]["pm_min_graded"]["corner"]
+        expected = [(point, state) for point in (summarize.NOMINAL, worst) for state in summarize.STATES]
+        self.assertEqual(Counter((r["corner"], r["state"]) for r in step["cross_check"]),
+                         Counter(expected))
+        # f_ug is 11.3 MHz at nominal and 6.2 MHz at the worst point: the 50 ns
+        # window holds under two periods, so the bench's own criterion is ungradable
+        self.assertEqual((step["agree"], step["disagree"], step["ungradable"]), (0, 0, 4))
+        for row in step["cross_check"]:
+            with self.subTest(corner=row["corner"], state=row["state"]):
+                self.assertEqual(row["transient"], "ungradable")
+                fug = next(r for r in self.summary["loop"]["rows"] if r["corner"] == row["corner"])[f"fug_{row['state']}"]
+                self.assertFalse(summarize.late_window_resolves(fug))
+                self.assertLessEqual(row["step"]["pp_late"], summarize.RIPPLE_LATE_MAX)
+                self.assertLessEqual(row["step"]["ovr"], 35)
+            if row["corner"] == summarize.NOMINAL:
+                self.assertEqual(row["ac"], "well_damped")
+                self.assertLessEqual(row["step"]["ovr"], summarize.OVERSHOOT_MAX)
+            else:
+                self.assertEqual(row["ac"], "rings")
+                self.assertAlmostEqual(row["step"]["ovr"], 33, delta=1)
+
+    def test_matched_controls_still_discriminate_on_the_compensated_driver(self):
+        pos, neg = (summarize.classify(summarize.read_json(self.results / n)["corners"][0])
+                    for n in ("matched-positive.json", "matched-negative.json"))
+        self.assertEqual((pos["class"], neg["class"]), ("pass", "fail"))
+        for state in summarize.STATES:
+            self.assertGreaterEqual(pos[f"pm_{state}"], summarize.PM_MIN)
+            self.assertLess(neg[f"pm_{state}"], summarize.PM_MIN)
+        self.assertEqual(_param(pos, "cextra"), 0)
+        self.assertGreater(_param(neg, "cextra"), 0)
+
+    def test_node_probe_report_holds_the_closed_loop_operating_point(self):
+        report = summarize.read_json(self.results / "nodes.json")
+        corner = report["corners"][0]
+        self.assertEqual(report["status"], "pass")
+        self.assertEqual(len(corner["passes"]), 7)
+        cards = {m["name"]: m["value"] for m in corner["measurements"]}
+        self.assertTrue(summarize.VOS_BAND[0] <= cards["vos_1"] <= summarize.VOS_BAND[1])
+        self.assertAlmostEqual(cards["vos_1"], 1.2441, delta=0.0001)
+        self.assertAlmostEqual(cards["vcmfb_a"], 1.226206, delta=0.002)
+        self.assertEqual(report["netlist"]["path"], "sim/driver-cmfb/cmfb_nodes.spice")
+
+
 def _param(row, name):
     return float((row["params"] or {}).get(name) or 0.0)
 

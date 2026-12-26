@@ -41,32 +41,32 @@ C {lab_pin.sym} 660 130 0 0 {name=l9 lab=BIASP}
 C {lab_pin.sym} 620 100 2 0 {name=l10 lab=BIASP}
 C {lab_pin.sym} 660 70 0 0 {name=l11 lab=VDDIO}
 C {lab_pin.sym} 660 100 0 0 {name=l12 lab=VDDIO}
-C {nfet_g5v0d10v5.sym} 860 100 0 0 {name=MT L=1 W=64 nf=1 mult=1 ad=18.56 as=18.56 pd=128.58 ps=128.58 nrd=0.00453 nrs=0.00453 sa=0 sb=0 sd=0 model=nfet_g5v0d10v5 spiceprefix=X}
+C {nfet_g5v0d10v5.sym} 860 100 0 0 {name=MT L=1 W=16 nf=1 mult=1 ad=4.64 as=4.64 pd=32.58 ps=32.58 nrd=0.018125 nrs=0.018125 sa=0 sb=0 sd=0 model=nfet_g5v0d10v5 spiceprefix=X}
 C {lab_pin.sym} 880 70 0 0 {name=l13 lab=TAIL}
 C {lab_pin.sym} 840 100 2 0 {name=l14 lab=IREF}
 C {lab_pin.sym} 880 130 0 0 {name=l15 lab=VSSIO}
 C {lab_pin.sym} 880 100 0 0 {name=l16 lab=VSSIO}
-C {nfet_g5v0d10v5.sym} 1080 100 0 0 {name=M1 L=1 W=40 nf=1 mult=1 ad=11.6 as=11.6 pd=80.58 ps=80.58 nrd=0.00725 nrs=0.00725 sa=0 sb=0 sd=0 model=nfet_g5v0d10v5 spiceprefix=X}
+C {nfet_g5v0d10v5.sym} 1080 100 0 0 {name=M1 L=1 W=10 nf=1 mult=1 ad=2.9 as=2.9 pd=20.58 ps=20.58 nrd=0.029 nrs=0.029 sa=0 sb=0 sd=0 model=nfet_g5v0d10v5 spiceprefix=X}
 C {lab_pin.sym} 1100 70 0 0 {name=l17 lab=N1}
 C {lab_pin.sym} 1060 100 2 0 {name=l18 lab=VCMS}
 C {lab_pin.sym} 1100 130 0 0 {name=l19 lab=TAIL}
 C {lab_pin.sym} 1100 100 0 0 {name=l20 lab=VSSIO}
-C {nfet_g5v0d10v5.sym} 1300 100 0 0 {name=M2 L=1 W=40 nf=1 mult=1 ad=11.6 as=11.6 pd=80.58 ps=80.58 nrd=0.00725 nrs=0.00725 sa=0 sb=0 sd=0 model=nfet_g5v0d10v5 spiceprefix=X}
+C {nfet_g5v0d10v5.sym} 1300 100 0 0 {name=M2 L=1 W=10 nf=1 mult=1 ad=2.9 as=2.9 pd=20.58 ps=20.58 nrd=0.029 nrs=0.029 sa=0 sb=0 sd=0 model=nfet_g5v0d10v5 spiceprefix=X}
 C {lab_pin.sym} 1320 70 0 0 {name=l21 lab=VCMFB}
 C {lab_pin.sym} 1280 100 2 0 {name=l22 lab=VCMREF}
 C {lab_pin.sym} 1320 130 0 0 {name=l23 lab=TAIL}
 C {lab_pin.sym} 1320 100 0 0 {name=l24 lab=VSSIO}
-C {pfet_g5v0d10v5.sym} 200 270 0 0 {name=ML1 L=1 W=12 nf=1 mult=1 ad=3.48 as=3.48 pd=24.58 ps=24.58 nrd=0.02417 nrs=0.02417 sa=0 sb=0 sd=0 model=pfet_g5v0d10v5 spiceprefix=X}
+C {pfet_g5v0d10v5.sym} 200 270 0 0 {name=ML1 L=1 W=3 nf=1 mult=1 ad=0.87 as=0.87 pd=6.58 ps=6.58 nrd=0.096667 nrs=0.096667 sa=0 sb=0 sd=0 model=pfet_g5v0d10v5 spiceprefix=X}
 C {lab_pin.sym} 220 300 0 0 {name=l25 lab=N1}
 C {lab_pin.sym} 180 270 2 0 {name=l26 lab=N1}
 C {lab_pin.sym} 220 240 0 0 {name=l27 lab=VDDIO}
 C {lab_pin.sym} 220 270 0 0 {name=l28 lab=VDDIO}
-C {pfet_g5v0d10v5.sym} 420 270 0 0 {name=ML2 L=1 W=12 nf=1 mult=1 ad=3.48 as=3.48 pd=24.58 ps=24.58 nrd=0.02417 nrs=0.02417 sa=0 sb=0 sd=0 model=pfet_g5v0d10v5 spiceprefix=X}
+C {pfet_g5v0d10v5.sym} 420 270 0 0 {name=ML2 L=1 W=3 nf=1 mult=1 ad=0.87 as=0.87 pd=6.58 ps=6.58 nrd=0.096667 nrs=0.096667 sa=0 sb=0 sd=0 model=pfet_g5v0d10v5 spiceprefix=X}
 C {lab_pin.sym} 440 300 0 0 {name=l29 lab=VCMFB}
 C {lab_pin.sym} 400 270 2 0 {name=l30 lab=N1}
 C {lab_pin.sym} 440 240 0 0 {name=l31 lab=VDDIO}
 C {lab_pin.sym} 440 270 0 0 {name=l32 lab=VDDIO}
-C {nfet_g5v0d10v5.sym} 640 270 0 0 {name=CC L=2 W=20 nf=1 mult=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0 sd=0 model=nfet_g5v0d10v5 spiceprefix=X}
+C {nfet_g5v0d10v5.sym} 640 270 0 0 {name=CC L=10 W=625 nf=32 mult=1 ad=90.625 as=90.625 pd=634.28 ps=634.28 nrd=0.000464 nrs=0.000464 sa=0 sb=0 sd=0 model=nfet_g5v0d10v5 spiceprefix=X}
 C {lab_pin.sym} 660 240 0 0 {name=l33 lab=VSSIO}
 C {lab_pin.sym} 620 270 2 0 {name=l34 lab=VCMFB}
 C {lab_pin.sym} 660 300 0 0 {name=l35 lab=VSSIO}

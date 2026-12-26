@@ -540,3 +540,106 @@ filed upstream ([klayout-tools #11331](https://github.com/2AMLogic/klayout-tools
 a `save_vectors` entry for a subcircuit device's current comes back as an
 empty vector, and a subcircuit voltage source's `i(...)` entry is dropped from
 the generated `save` line without a diagnostic.
+
+## Compensated CMFB run (r5-compensated, issue #339)
+
+**Simulated** G75 results on the driver with its CMFB loop compensated
+(`design/lvds_tx_analog.spice` sha256
+`a7d7acd5f9a948e8da6e0a316ed578d718cf97c982ba3422e7bacdcd1d1e0d69`): the OTA
+at a quarter of its earlier current and width, the `VCMFB` MOS capacitor grown
+to about 16 pF (`../driver-cmfb/RECORD.md`, addendum of 2026-12-26, where the
+loop's G75 phase margin is graded). The bench is the committed one, unchanged:
+`request-1g.json` (sha256 `27f7dc02…689a0`, the 360 ps sample phase), the same
+PRBS-7 stimulus, 100 Ω across the pads, 1.0 pF per side, IREF 54.3 µA, VCMREF
+1.25 V. The row-#339 issue asked for this re-run because every earlier
+transient leg carried the oscillating loop in its E4 and E9 readings.
+
+**Read the comparison with care.** The earlier G75 legs (r2, r3, r4) predate the
+#166 driver sizing, which widened the switches and the sink. The nominal
+pair above (#343) isolates the #166 resize on the uncompensated driver;
+this is the first full G75 transient grid including that sizing. The deltas
+below therefore mix the #166 sizing with the compensation.
+The same applies to the 400 Mb/s fallback. The r3 after leg (`45ebd2d`, fixed
+360 ps phase) is the reference column.
+
+| Measure (1 Gb/s, fixed 360 ps phase) | r3 after, `45ebd2d` (pre-#166) | r5-compensated, #166 sizing + compensated CMFB |
+|---|---:|---:|
+| E5 conditions passing all 128 pad edges | 17 / 75 | 0 / 75 |
+| E5 edges in band (100–400 ps) | 7285 | 5617 |
+| E5 edges below 100 ps | 1212 | 3610 |
+| E5 edges above 400 ps | 474 | 293 |
+| E5 edges unmeasurable | 629 | 80 |
+| E9 height passes (≥ 150 mV) | 72 / 75 | 71 / 75 |
+| E9 height minimum | −7.29 mV at `ss/-40C/1.62/2.97` | −269.83 mV at `ss/-40C/1.62/3.63` |
+| E9 width passes (≥ 750 ps) | 75 / 75 | 75 / 75 |
+| E9 width minimum | 774.9 ps at `ss/-40C/1.62/2.97` | 881.3 ps at `ss/-40C/1.62/2.97` |
+| E4 dynamic V_OS(PP) passes (≤ 150 mV) | 0 / 75 | 0 / 75 |
+| E4 dynamic V_OS(PP), grid range | 187 – 1653 mV | 196 – 1071 mV |
+| E4 dynamic V_OS(PP) at nominal `tt/27C/1.80/3.30` | 723 mV | 336 mV |
+| E9 height at nominal | 629 mV | 704 mV |
+| W1 analog subtotal at nominal (20 mW) | 12.63 mW | 12.71 mW |
+
+The loop no longer rings: the common-mode swing the E4 observer sees fell at
+nominal from 723 mV to 336 mV peak-to-peak and at `tt/-40C/1.62/2.97` from
+1354 mV to 465 mV, and the eye height at that condition rose from 317 mV to
+659 mV. E4 still fails at every condition (its limit is 150 mV): what remains
+is the common-mode movement that a data stream makes against a loop of about
+11 MHz, not an oscillation. The row is still not met, and this run closes no
+row. The four E9 height misses are the `ss` conditions with VCCD 1.62 V
+(`ss/-40C` and `ss/27C`, at VDDIO 2.97 V and 3.63 V), including the
+condition where #340 diagnosed the uncompensated driver's solver fallback.
+The sub-100 ps edge count increased from 1212 to 3610, and E5 fell from
+17/75 to 0/75. The separate effects of the sizing and compensation on E5
+across G75 have yet to be measured.
+
+Seven conditions errored rather than graded (`ss/-40C/1.62/2.97`,
+`ss/27C/1.62/2.97`, `ss/125C/1.62/2.97`, `ss/-40C/1.62/3.63`,
+`ss/27C/1.62/3.63`, `ss/125C/1.62/3.63` and `ss/125C/1.80/3.30`): the
+measurement cards were missing, the first and fourth with a transient
+nonconvergence, so the runner records `error` (exit 4). Their E5, E9 and E4
+rows are graded from the cards that exist (12 E5 edges unmeasurable at each of
+the three `ss`/1.62 V/2.97 V conditions) and fail on the cards that are
+present. The compensated DC grid passes all 75 conditions under its
+existing grading policy (#339, `../driver-dc/RECORD.md`); the transient
+errors remain.
+
+Fleet job `klt-sim-d32246ed069b` (spot `m6i.4xlarge`, 75 units, 635 s; the
+runner's exit 4 is the errored-corner verdict above), client klt
+`0.10.13.dev179+g1fd95869542b` / KLayout 0.30.14, fleet ngspice 47 binary
+sha256 `b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e`,
+model library `17c208a6…`. Results: [report](results/r5-compensated/report-1g.json.gz),
+[summary](results/r5-compensated/summary-1g.json), [receipt](results/r5-compensated/batch-receipt-1g.json).
+
+**400 Mb/s fallback** (fleet job `klt-sim-88b7c0d14869`, 75 units, 839 s,
+runner exit 3, no errored or inconclusive unit). The only earlier 400 Mb/s
+leg is r2, which predates both the isolation gates (#179) and the #166 sizing;
+its summary is the reference column, so this delta mixes three design changes.
+
+| Measure (400 Mb/s) | r2 (pre-isolation, pre-#166) | r5-compensated, #166 sizing + compensated CMFB |
+|---|---:|---:|
+| E5 conditions passing all 128 pad edges | 0 / 75 | 0 / 75 |
+| E9 height passes (≥ 120 mV) | 73 / 75 | **75 / 75** |
+| E9 height minimum | 103.8 mV at `sf/-40C/1.62/2.97` | 649.7 mV at `sf/-40C/1.98/2.97` |
+| E9 width passes (≥ 1.50 ns) | 75 / 75 | 75 / 75 |
+| E9 width minimum | 2402.3 ps at `sf/-40C/1.62/2.97` | 2374.8 ps at `sf/-40C/1.62/2.97` |
+| E4 dynamic V_OS(PP) passes (≤ 150 mV) | 0 / 75 | 0 / 75 |
+| E4 dynamic V_OS(PP), grid range | 180 – 1667 mV | 193 – 707 mV |
+| E4 dynamic V_OS(PP) at nominal `tt/27C/1.80/3.30` | 769 mV | 329 mV |
+| E9 height at nominal | 623 mV | 696 mV |
+| W1 analog subtotal at nominal (18 mW limit for the fallback) | 12.18 mW | 12.23 mW |
+
+At the fallback rate the eye height now clears its floor at every condition
+(the two earlier misses, both `sf/-40C/1.62/2.97` and `sf/-40C/1.98/2.97` at
+about 104 mV, are 650 mV and more), E4's swing fell as at 1 Gb/s and still
+misses its 150 mV limit everywhere, and E5 fails every condition on edges
+below 100 ps (3978 of 9600). Results:
+[report](results/r5-compensated/report-400m.json.gz),
+[summary](results/r5-compensated/summary-400m.json),
+[receipt](results/r5-compensated/batch-receipt-400m.json).
+
+
+Reproduce from the repository root with `PDK_ROOT` at the pinned install:
+`klt sim request-1g.json --backend batch --wait-for-capacity 600 -o <dir>
+--report-out <dir>/report-1g.json.gz`, accepting runner exit 3 or 4; grade
+with `python3 summarize.py <report> stim_meta_1g.json 1g <summary>` (and the
+400 m pair likewise).

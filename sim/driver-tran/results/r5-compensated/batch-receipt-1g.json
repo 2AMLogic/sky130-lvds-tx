@@ -1,0 +1,17 @@
+{
+ "job_id": "klt-sim-d32246ed069b",
+ "instance_type": "m6i.4xlarge",
+ "state": "failed",
+ "exit_code": "4",
+ "elapsed_seconds": 635,
+ "capacity_wait": {
+  "requested_s": 600.0,
+  "source": "flag",
+  "waited_s": 0.0,
+  "attempts": 0
+ },
+ "request_sha256": "27f7dc0275661ec41f5e90e492b828ca71c797dd96b0565b2637d3dc36e689a0",
+ "unit_count": 75,
+ "launched_at": "2026-12-26T14:03:03.037710Z",
+ "collected_at": "2026-12-26T14:14:04.720120Z"
+}

@@ -1483,3 +1483,80 @@ circuit does on that path, is open (next section).
 | Probes | `diag/probe-340-{solver,expected}-point.cir.in`, `diag/probe-340-hold.cir.in`, run by `diag/run_probes.py` |
 | Engine | ngspice 47, local, `set wnflag=1` / `set num_threads=1` |
 | Reproduce | `sim/driver-dc/diag/run_probes.py --out <dir>` (all three, one process each) |
+
+## Addendum — 2026-12-26: G75 on the compensated CMFB driver (#339)
+
+**Nothing above this section has been rewritten.** Issue #339 compensated the
+CMFB loop (its phase margin was −50° at nominal) and asked that the DC bench be
+re-run on the compensated netlist. This addendum records that run: the
+**unchanged** bench over the full G75 grid on `design/driver/driver.spice`
+sha256 `5a308c39b2e7bd2efebd7cae9e85e6a99ef527ed78437e6d45a77fa4aa2c7a75`
+(embedded in `design/lvds_tx_analog.spice`, which this deck includes by path).
+The *before* column is the #166 run above (`results/issue-166-merged/`), the
+last grid on main before this one. Simulated, schematic level, against the
+PROPOSED spec; E1–E4 stay statistical and no row is closed.
+
+### Headline: 75 of 75 conditions pass every graded row
+
+| Spec row | Before (#166 sizing) | This run (compensated CMFB) |
+|---|---:|---:|
+| E1 (V_OD 247–454 mV) | 74 / 75 | **75 / 75** |
+| E2 window (1.125–1.375 V) | 75 / 75 | **75 / 75** |
+| E2/D2 regulation band (1.175–1.325 V) | 74 / 75 | **75 / 75** |
+| E3 (ΔV_OD ≤ 50 mV) | 75 / 75 | **75 / 75** |
+| E4 DC half (ΔV_OS ≤ 50 mV) | 75 / 75 | **75 / 75** |
+| any-miss | 1 / 75 | **0 / 75** |
+
+0 errored, 0 inconclusive; the runner exits 0. Observed ranges: V_OD **329.7 –
+368.2 mV** (unchanged on both ends: `ss/-40C/1.98/2.97` and
+`ff/125C/1.98/3.63`), V_OS **1.2368 – 1.2488 V**, the whole grid inside the
+±75 mV regulation band with a worst deviation from 1.25 V of 13.2 mV (10.5 mV
+before), |ΔV_OD| ≤ 1.4 µV, |ΔV_OS| ≤ 7 nV (the E3/E4 structural caveat above
+applies unchanged), pad shunt currents ≤ 2.2 nA. Nominal `tt`/27 °C/1.80 V/
+3.30 V: V_OD **349.5 mV** (unchanged), V_OS **1.2441 V** (1.2454 V before: the
+OTA's systematic offset grew 1.3 mV as its current fell to a quarter). `IREF`
+stays 54.3 µA, frozen.
+
+**The one earlier miss did not reproduce.** `ss/-40C/1.62/2.97`, the condition
+#340 tracks, failed E1 and the regulation band in the #166 run at V_OD
+0.8970 V and V_OS 1.3680 / 1.3744 V. On this netlist the same deck solves it
+at V_OD **0.3318 V**, inside E1 and V_OS **1.2488 / 1.2488 V**, in
+regulation. The unit carries a `nonconvergence` diagnostic (dynamic gmin
+stepping failed) followed by `dc_homotopy_recovery` (recovered by true gmin
+stepping); the #166 run's unit at this condition carried only the first and
+settled on the high-current point. So this is the solver's DC answer at a
+recovered operating point, not a claim about startup: the transient bench
+still errors at that condition (`../driver-tran/RECORD.md`,
+`r5-compensated`). The preceding #340 probes on the uncompensated #166 driver
+show that its high-current point was the solver's pseudo-transient fallback
+and decays as the well recharges. The 75/75 above uses the existing request;
+the strict-diagnostic grid and the ramped-start study remain open. To replay
+#340's probes on the original DUT, use `main` at `b496601` (the merge of #351,
+with the diagnostic decks and the uncompensated #166 design).
+
+### What did NOT change
+
+`sim/driver-dc/request.json` (sha256 `ae71cd45…`) and `sim/driver-dc/driver_dc.spice`
+(sha256 `c522327d…`) are byte-identical to the #166 run; `VCMREF` stays
+1.25 V, the pad cells, loads and gate-drive pattern are untouched, and no spec
+row, corner grid or limit moved. Inside `design/driver/` only the CMFB OTA
+changed (`XMT` W 64 → 16, `XM1`/`XM2` W 40 → 10, `XML1`/`XML2` W 12 → 3) and
+its `VCMFB` capacitor `XCC` (L=2 W=20 nf=1 → L=10 W=625 nf=32); the bias
+branch, the source, the switches and the sink are the #166 sizing.
+
+### Provenance
+
+Fleet job `klt-sim-8476937004cd` (spot `m6i.4xlarge`, 75 units, 153 s, exit 0,
+capacity wait 173 s over three attempts), client klt
+`0.10.13.dev179+g1fd95869542b` / KLayout 0.30.14, fleet ngspice 47 binary
+sha256 `b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e`,
+model library `17c208a6…`. Results:
+[report](results/issue-339-compensated/compensated-g75.json.gz) and
+[receipt](results/issue-339-compensated/batch-receipt.json); the table above
+counts the report's own per-card statuses.
+
+```sh
+export PDK_ROOT="${PDK_ROOT:-$HOME/.ciel}"
+klt sim sim/driver-dc/request.json --backend batch --wait-for-capacity 600 \
+    -o <dir> --report-out <dir>/report.json.gz
+```

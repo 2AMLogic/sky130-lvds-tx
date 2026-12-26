@@ -102,8 +102,11 @@ What the table does not show:
    December 26 (`sim/driver-dc/RECORD.md`) show that unit's 897 mV is the
    engine's last-resort pseudo-transient state. With the rails held, the well
    recharges and V_OD reads 332.3 mV at 5 ms. Whether a ramped start enters
-   the high-current state and how the strict G75 grid grades remain open. A passing
-   grid closes no row on its own; the Monte Carlo is still owed.
+   the high-current state and how the strict G75 grid grades remain open.
+   The CMFB-compensated design (#339) passes the original DC request at all
+   75 conditions, including the recovered cold `ss` operating point. The
+   strict grid and startup checks are still owed. A passing grid closes no
+   row on its own; the Monte Carlo is still owed.
 3. **Make row P4a closable (#211, #277).** #211 carries an operator ruling
    (2026-12-01) to widen P4a's junction list without moving a limit or a
    verdict (PR #234); #277 enumerates the reachable junctions and probes each
@@ -121,10 +124,16 @@ All four pull requests are held; see "Blocked and waiting".
   once the `klt` pin moves (#181).
 - **The benches `sim/driver-characterization/RECORD.md` lists as missing**
   ("Remaining gaps"): the D2 CMFB loop-gain and phase-margin bench now
-  exists (#333, `sim/driver-cmfb/`) and finds the loop unstable at the
+  exists (#333, `sim/driver-cmfb/`) and found the loop unstable at the
   nominal point, with −50.5° phase margin and 90 MHz sustained ringing over
-  190–240 ns. Of 75 G75 conditions, 74 miss phase margin in regulation and
-  one has no falling unity-gain crossing. The pre-emphasis settings (D3,
+  190–240 ns; of 75 G75 conditions, 74 missed phase margin in regulation and
+  one had no falling unity-gain crossing. The loop is compensated (#339,
+  OTA at a quarter of its current and a 16 pF capacitor at `VCMFB`): 55.7° at
+  nominal and 72 of 75 G75 conditions at 45° or better; the three `fs` /
+  3.63 V conditions miss by under 0.7° and want a slightly smaller capacitor,
+  and the step cross-check's 240 ns deck is too short to grade the slower
+  loop. The G75 grid, the step readings and the DC and transient re-runs are
+  in the record's addendum of 2026-12-26. The pre-emphasis settings (D3,
   unexercised in every committed run) and steady-state V_OD / V_OS at the
   pad have no issue yet. First evidence uses an ideal clock and says so, as
   `DR-007` requires.

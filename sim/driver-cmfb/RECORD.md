@@ -46,6 +46,17 @@ selection. The raw report also flags dynamic gmin stepping at 36 conditions.
 The summary records each corner's klt status, AC solve qualification and
 diagnostics.
 
+> **Annotation (2026-12-26, #339).** Everything from here to the first
+> `## Addendum` heading is the record of the **uncompensated** driver
+> (`design/driver/driver.spice` sha256 `f478e74d…d6811`) and stays as written.
+> The driver has since been compensated (sha256 `5a308c39…c7a75`); the
+> compensated loop's evidence, and the pole-by-pole account of why this
+> record's loop rang, are in the
+> [addendum of 2026-12-26](#addendum--2026-12-26-the-compensated-loop-339) at
+> the end of this file. On the current netlist the nominal loop has 55.7° of
+> phase margin in both states, and 72 of the 75 G75 conditions pass 45°
+> (the three `fs` / 3.63 V conditions miss it by under 0.7°).
+
 ## Method
 
 ### Where the loop is cut, and how the DUT is reached
@@ -467,3 +478,362 @@ To replay the grading from this directory, run
 - It does not speak for post-layout, where the sense resistors' parasitic
   capacitance and the `VCMS` routing add to the pole this bench shows.
 - The spec is **PROPOSED**: every comparison against 45° is provisional.
+
+## Addendum — 2026-12-26: the compensated loop (#339)
+
+**Simulated, not measured; schematic level; against the PROPOSED spec.**
+Everything above records the uncompensated driver (`design/driver/driver.spice`
+sha256 `f478e74d…d6811`). This addendum records the compensated one
+(sha256 `5a308c39b2e7bd2efebd7cae9e85e6a99ef527ed78437e6d45a77fa4aa2c7a75`),
+netlisted from `design/driver/driver.sch` with klt 0.9.1 and re-read by
+`gen_probe.py` by path (probe sha256
+`c6d4b1e5dd1f010f4206a555d7b8cf6aaa5821b7f2a0fab88b778888c1c70caf`).
+The bench is unchanged: `cmfb_loop.spice`, `cmfb_step.spice`, every request and
+the reducer's grading are the bytes the blocks above describe.
+
+### What changed in the driver, and what did not
+
+| Device | Before | After | Role |
+|---|---|---|---|
+| `XMT` | L=1 W=64 | L=1 W=16 | OTA tail current: 108.6 µA → 27.2 µA |
+| `XM1`, `XM2` | L=1 W=40 each | L=1 W=10 each | OTA input pair |
+| `XML1`, `XML2` | L=1 W=12 each | L=1 W=3 each | OTA mirror load |
+| `XCC` | L=2 W=20 nf=1 (≈96 fF) | L=10 W=625 nf=32 (≈16 pF) | MOS capacitor at `VCMFB` |
+
+The OTA is scaled by a quarter in width and in current together, so every
+gate-source voltage, the tail voltage and the mirror's operating point are
+unchanged; its transconductance falls to about a quarter and its output
+resistance rises by the same factor, so its DC gain (43 dB) and the loop's DC
+gain (81.4 → 79.1 dB) are kept. The compensation capacitor is the same
+`nfet_g5v0d10v5` MOS capacitor at the same node, made about 170× larger. The
+driver's output stage, the pass gates, the sense resistors, the bias mirror,
+the pin list and the topology are untouched: no decision record is needed and
+spec row D2 is not relaxed. The MOS capacitor's value moves with `VCMFB`
+(1.17 V at `ff/125C` to 1.28 V at `ss/-40C`, against a threshold near 0.8 V);
+the G75 grid below is the evidence that this spread is harmless.
+
+### Where the poles were (the uncompensated loop at nominal, by node)
+
+`cmfb_nodes.spice` (`request-nodes.json`) cuts the loop for real — the OTA
+output left open, the pass-gate side held at its closed-loop value by an ideal
+source — and reads one excitation per AC pass at the nominal operating point.
+Run it locally, never as a grid:
+
+```sh
+export PDK_ROOT="${PDK_ROOT:-$HOME/.ciel}"
+out=$(mktemp -d)
+klt sim request-nodes.json --backend local -o "$out/nodes" --report-out "$out/nodes.json"
+python3 summarize.py --nodes "$out"/nodes/*
+```
+
+On the uncompensated driver (same deck, `VVCMFBB` at its 1.226190 V), with each
+figure the impedance's magnitude @ phase:
+
+| Node | At DC | Where it turns | What sets it |
+|---|---:|---|---|
+| `VCMFB_A` (OTA output) | 224.5 kΩ @ 0° | 221 kΩ @ −12° at 1 MHz, 191 kΩ @ −33° at 3 MHz, 96.5 kΩ @ −65° at 10 MHz: 150 fF | `XML2`‖`XM2` output resistance |
+| `NG` (pass-gate output) | 961.5 Ω @ 0° | 806 Ω @ −30° at 100 MHz, 472 Ω @ −58° at 300 MHz | the `drv_sel` NMOS pass gate's on-resistance into the sink-gate capacitance (≈0.9 pF over 14 slices) |
+| `OUTP` (common mode) | 5.69 kΩ @ 0° | 5.46 kΩ @ −14° at 100 kHz, 4.30 kΩ @ −36° at 300 kHz, 1.99 kΩ @ −53° at 1 MHz, 0.94 kΩ @ −45° at 3 MHz, 0.59 kΩ @ −28° at 10 MHz | 5.7 kΩ falling to 0.5 kΩ between 300 kHz and 3 MHz |
+| `VCMS` (sense node) | 23.08 kΩ @ 0° | 19.0 kΩ @ −5° at 1 MHz, 18.3 kΩ @ −10° at 10 MHz, 16.5 kΩ @ −26° at 30 MHz, 9.75 kΩ @ −56° at 100 MHz | two 24.7 kΩ resistors in parallel into ≈0.1 pF |
+| `N1` (mirror node) | 3.63 kΩ @ 0° | flat to 10 MHz | `1/gm` of `XML1` |
+| `TAIL` | 576 Ω @ 0° | flat | the pair's common source |
+
+The forward path with 1 V on `VCMFB_B`: `NG` 0 dB (−3.6 dB at 10 MHz); the
+sink drain 19.0 dB @ 180°; the output common mode 38.4 dB @ 180°, i.e. 83×,
+flat to 30 kHz, then 36.0 dB @ −35° at 300 kHz, 29.3 dB @ −53° at 1 MHz,
+23.0 dB @ −44° at 3 MHz, 19.2 dB @ −30° at 10 MHz and 17.7 dB @ −35° at
+30 MHz — a pole near 300 kHz with a zero near 3.4 MHz that leaves a floor a
+tenth of the DC gain; `VCMS` 38.4 dB (the sense divider is flat); `N1` 37.0 dB
+(0.85× of `VCMS`); `VCMFB_A` 81.4 dB @ 180°, which is the OTA's 43.0 dB
+(gm 622 µS × 224.5 kΩ) on top of the plant's 38.4 dB.
+
+Three consequences, each checked by re-running the probe with one ideal
+element added:
+
+- **The low-frequency roll-off is two poles close together.** At the OTA
+  output node, the OTA side is 224.5 kΩ with 0.13 pF and the pass-gate side,
+  read from the current into `VVCMFBB` in pass 0, is a further 1.91 pF at low
+  frequency, falling to about 1.0 pF above 1 MHz. Joined, the node impedance
+  is 3 dB down at 331 kHz. The plant has its own pole near 300 kHz (next
+  item). The product, the return ratio with the load-side divider restored,
+  is 3 dB down at **209 kHz** (363 kHz without the divider). The probe
+  measures the load-side capacitance but not how it divides between the sink
+  gates and other parts of that side, so it is not attributed further.
+  (`results/issue-339/cap-sweep/request-nodes.json`, run locally on the
+  uncompensated netlist. From its pass 0 take Y_B = −i(VVCMFBB)/v(VCMFBB1) and
+  A = v(VCMFBA1)/v(VCMFBB1), from pass 1 Z_A = v(VCMFBA1); the node impedance
+  is 1/(1/Z_A + Y_B) and the loaded return ratio A/(Y_B · (Z_A + 1/Y_B)),
+  neglecting reverse transmission.)
+- **The plant's pole-zero pair is the saturated low-side switch
+  bootstrapping the sink.** `XMSNB` carries 3.5 mA at V_DS 0.40 V against a
+  0.19 V V_dsat (gm 17.8 mS, gds 2.17 mS), so the sink's own output resistance
+  is multiplied at DC; a few MHz up, the sink-drain node's ≈66 fF defeats the
+  bootstrap and the output node falls to the switch's 1/gds (≈0.5 kΩ). 100 pF
+  at the sink drain removed the floor (the response kept falling at −20 dB/dec
+  from 300 kHz); 100 pF at the floating well, or another 1 pF at each pad,
+  moved it by under 0.5 dB.
+- **The three highest poles are the pad node (≈0.5 kΩ × 2.6 pF, ≈120 MHz), the
+  sense node (70–100 MHz) and `NG` (≈180 MHz).** With 81 dB of DC gain the
+  return ratio rolled off from its 209 kHz −3 dB point (at more than
+  20 dB/dec above 1 MHz), crossed 0 dB at 156 MHz and was already −230°
+  there.
+
+**Capacitor alone, without resizing the OTA.** Above the low-frequency
+roll-off the return ratio is approximately gm_OTA · |P(f)| / (2π f C) with |P|
+the plant's gain, so the OTA's current, the capacitor and the plant set the
+unity-gain frequency. An ideal capacitor at `VCMFB` on the uncompensated driver
+(sha256 `f478e74d…`, 1.80 V / 3.30 V) gave this phase margin:
+
+| C at `VCMFB` | `tt/27C` | `ss/-40C` | `ss/125C` | `ff/125C` | `ff/-40C` |
+|---|---:|---:|---:|---:|---:|
+| 33 pF | 38.9° | 27.5° | 45.0° | 42.8° | 32.7° |
+| 68 pF | 49.7° | 47.8° | 52.6° | **46.39°** (A) | 45.1° |
+| 150 pF | **49.95°** (B) | 57.5° | 51.6° | **43.80°** (C) | 46.6° |
+
+**Only the three bold cells have a retained run**, all in
+`results/issue-339/cap-sweep/` (local single-corner probes, both states):
+(A) `report-ff125-68p.json`, (B) `report-tt27-150p.json`, (C)
+`report-ff125-150p.json`, each with its `request-*.json`. Every other cell, and
+a 50.9° reading at `tt/27C` with 100 pF, comes from earlier local probes whose
+outputs were not kept. An earlier version of this table gave 57.4° at `tt/27C`
+with 150 pF; no run produced it. The 36-unit sweep that would retain the other
+cells (`cap-sweep/request.json`, job `klt-sim-ceac330a555d`) was refused for
+fleet capacity (`batch_no_capacity`) through its 600 s wait.
+
+**What this shows.** A 68 pF capacitor alone read 45° or better at all five
+sampled points (the `ff/125C` one retained); 150 pF fell below 45° at
+`ff/125C`. A capacitor-only compensation is therefore **not ruled out**: 68 pF
+was never run on G75, so whether it passes there is unknown. What the OTA
+resize buys on this evidence is area: it compensates with 16 pF instead of
+about 68 pF, roughly a quarter of the capacitor, with the crossover at 11 MHz.
+
+### The compensated loop at nominal (local)
+
+| Quantity | State 1 | State 0 |
+|---|---:|---:|
+| DC output common mode V_OS | 1.2441 V | 1.2441 V |
+| T at 1 Hz | 79.06 dB | 79.06 dB |
+| Unity-gain frequency f_ug | 11.32 MHz | 11.32 MHz |
+| Phase at f_ug | −124.3° | −124.3° |
+| **Phase margin** | **55.74°** | **55.74°** |
+| −180° crossing f_180 | 68.75 MHz | 68.75 MHz |
+| Gain margin | 19.68 dB | 19.68 dB |
+
+V_OS moved from 1.2454 V to 1.2441 V: the OTA's systematic offset grew 1.3 mV
+with its current. The node probe on this netlist:
+
+Forward path, 1 V on VCMFB_B (gain relative to VCMFB_B):
+| f (Hz) | NG / VCMFB_B | sink drain / VCMFB_B | VCM / VCMFB_B | VCMS / VCMFB_B | N1 / VCMFB_B | VCMFB_A / VCMFB_B | TAIL / VCMFB_B |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 100 | -0.0 dB @ -0° | 19.0 dB @ 180° | 38.4 dB @ 180° | 38.4 dB @ 180° | 35.3 dB @ 1° | 79.1 dB @ 180° | 33.5 dB @ 180° |
+| 1000 | -0.0 dB @ -0° | 19.0 dB @ 180° | 38.4 dB @ 180° | 38.4 dB @ 180° | 35.4 dB @ 5° | 79.0 dB @ 175° | 33.5 dB @ 178° |
+| 10000 | -0.0 dB @ -0° | 19.0 dB @ 179° | 38.4 dB @ 179° | 38.4 dB @ 179° | 39.2 dB @ 20° | 77.0 dB @ 140° | 32.3 dB @ 167° |
+| 30200 | -0.0 dB @ -0° | 18.9 dB @ 176° | 38.4 dB @ 175° | 38.4 dB @ 175° | 41.6 dB @ 7° | 70.8 dB @ 108° | 30.3 dB @ 164° |
+| 100000 | -0.0 dB @ -0° | 18.6 dB @ 167° | 38.0 dB @ 165° | 38.0 dB @ 165° | 41.7 dB @ -11° | 60.7 dB @ 83° | 29.2 dB @ 161° |
+| 301995 | -0.0 dB @ -0° | 16.6 dB @ 148° | 35.9 dB @ 144° | 35.9 dB @ 144° | 39.7 dB @ -35° | 49.1 dB @ 56° | 26.9 dB @ 143° |
+| 1000000 | -0.0 dB @ -0° | 10.4 dB @ 137° | 29.2 dB @ 127° | 29.2 dB @ 127° | 32.9 dB @ -53° | 31.9 dB @ 37° | 20.2 dB @ 126° |
+| 3019952 | -0.0 dB @ -1° | 5.8 dB @ 150° | 22.8 dB @ 136° | 22.8 dB @ 134° | 26.6 dB @ -46° | 16.0 dB @ 44° | 13.8 dB @ 134° |
+| 10000000 | -0.0 dB @ -4° | 3.9 dB @ 162° | 19.0 dB @ 150° | 19.0 dB @ 146° | 22.8 dB @ -35° | 1.8 dB @ 55° | 10.0 dB @ 146° |
+| 30199517 | -0.2 dB @ -11° | 3.2 dB @ 157° | 17.7 dB @ 145° | 17.5 dB @ 133° | 21.3 dB @ -50° | -9.3 dB @ 41° | 8.5 dB @ 133° |
+| 100000000 | -1.5 dB @ -30° | 0.1 dB @ 128° | 13.8 dB @ 104° | 12.0 dB @ 69° | 15.6 dB @ -124° | -25.4 dB @ -30° | 3.0 dB @ 67° |
+
+Node impedances, 1 A into one node at a time (voltage per amp):
+| f (Hz) | Z at VCMFB_A | Z at NG | Z at OUTP | OUTN per amp into OUTP | sink drain per amp into OUTP | Z at VCMS | Z at N1 | Z at TAIL |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 100 | 703.5 kΩ @ -0° | 0.9615 kΩ @ -0° | 5.694 kΩ @ -0° | 5.676 kΩ @ -0° | 0.5576 kΩ @ -0° | 23.08 kΩ @ -0° | 14.02 kΩ @ 0° | 2.377 kΩ @ -0° |
+| 1000 | 701.4 kΩ @ -4° | 0.9615 kΩ @ -0° | 5.694 kΩ @ -0° | 5.676 kΩ @ -0° | 0.5576 kΩ @ -0° | 23.08 kΩ @ -0° | 14.06 kΩ @ 2° | 2.377 kΩ @ -0° |
+| 10000 | 553.1 kΩ @ -38° | 0.9615 kΩ @ -0° | 5.692 kΩ @ -2° | 5.674 kΩ @ -2° | 0.5574 kΩ @ -2° | 23.08 kΩ @ -0° | 16.37 kΩ @ 10° | 2.376 kΩ @ -0° |
+| 30200 | 273.1 kΩ @ -67° | 0.9615 kΩ @ -0° | 5.672 kΩ @ -5° | 5.654 kΩ @ -5° | 0.5554 kΩ @ -5° | 23.05 kΩ @ -1° | 18.85 kΩ @ 6° | 2.375 kΩ @ 0° |
+| 100000 | 88.79 kΩ @ -83° | 0.9613 kΩ @ -0° | 5.463 kΩ @ -15° | 5.446 kΩ @ -15° | 0.535 kΩ @ -15° | 22.72 kΩ @ -3° | 19.51 kΩ @ 2° | 2.375 kΩ @ 0° |
+| 301995 | 29.61 kΩ @ -88° | 0.9607 kΩ @ -0° | 4.275 kΩ @ -36° | 4.261 kΩ @ -36° | 0.4186 kΩ @ -36° | 21.02 kΩ @ -7° | 19.58 kΩ @ 1° | 2.379 kΩ @ 0° |
+| 1000000 | 8.949 kΩ @ -89° | 0.9599 kΩ @ -0° | 1.96 kΩ @ -54° | 1.954 kΩ @ -54° | 0.1919 kΩ @ -54° | 18.67 kΩ @ -5° | 19.58 kΩ @ 0° | 2.383 kΩ @ 0° |
+| 3019952 | 2.964 kΩ @ -90° | 0.9594 kΩ @ -1° | 0.9209 kΩ @ -45° | 0.9179 kΩ @ -45° | 0.09017 kΩ @ -45° | 18.12 kΩ @ -3° | 19.58 kΩ @ -0° | 2.386 kΩ @ 0° |
+| 10000000 | 0.895 kΩ @ -90° | 0.9569 kΩ @ -4° | 0.5767 kΩ @ -28° | 0.5747 kΩ @ -28° | 0.05644 kΩ @ -29° | 17.95 kΩ @ -5° | 19.57 kΩ @ -2° | 2.391 kΩ @ 0° |
+| 30199517 | 0.2964 kΩ @ -90° | 0.9386 kΩ @ -11° | 0.4958 kΩ @ -24° | 0.4934 kΩ @ -26° | 0.04835 kΩ @ -27° | 17.46 kΩ @ -13° | 19.46 kΩ @ -5° | 2.408 kΩ @ 0° |
+| 100000000 | 0.0895 kΩ @ -90° | 0.8061 kΩ @ -30° | 0.3604 kΩ @ -43° | 0.3551 kΩ @ -48° | 0.03416 kΩ @ -50° | 14.18 kΩ @ -36° | 18.55 kΩ @ -14° | 2.515 kΩ @ -2° |
+
+The OTA output now turns at 12.7 kHz (703.5 kΩ into 17.6 pF: the 16 pF
+capacitor, the sink-gate capacitance behind the pass gate and the OTA's own
+0.04 pF); the plant's 38.4 dB and its 300 kHz / 3 MHz pair are unchanged, as
+they should be.
+
+### The G75 grid on the compensated driver
+
+Fleet job `klt-sim-04d5fd827a44` (spot `m6i.4xlarge`, 75 units, 202 s, runner exit 3; the first two submissions were refused for capacity through their 600 s waits, `batch_no_capacity`). **72 of 75 conditions pass 45° in both states; 3 miss, all `fs` with VDDIO 3.63 V, by 0.03° to 0.63°:** `fs/125C/1.62/3.63` at **44.37°**, `fs/125C/1.98/3.63` at 44.61° and `fs/27C/1.98/3.63` at 44.97°. Every condition is in regulation (V_OS 1.2368 – 1.2488 V), every solve is qualified, and no engine or measurement error occurred. Per process, the lowest margin on the grid is `fs` 44.4°, `ff` 48.0°, `tt` 50.9°, `ss` 52.0°, `sf` 53.3°; the unity-gain frequency runs from 5.7 MHz (`ss/125C/1.62/2.97`) to 20.4 MHz (`sf/-40C/1.98/3.63`). The acceptance criterion of #339, 45° at all 75 points, is therefore **not yet met**; the `fs` corners were not among the five process/temperature points of the capacitor exploration above, and the direction of the fix (a slightly smaller capacitor lifts the `fs` crossover out of the plant's pole-zero lag, at about a degree of margin per 25 % of capacitance) is a next iteration, not a result of this one.
+
+| Outcome at the condition | Conditions |
+|---|---:|
+| in regulation, phase margin ≥ 45° in both states (**pass**) | 72 |
+| in regulation, phase margin < 45° in at least one state (**fail**) | 3 |
+| DC common mode outside 1.175–1.325 V (**out of regulation**; margin shown, not counted as a pass) | 0 |
+| inconclusive solve | 0 |
+| solver error or missing required measurement | 0 |
+
+| Condition | V_OS 1 / 0 (V) | T at 1 Hz (dB) | f_180 (MHz) | f_ug (MHz) | phase at f_ug (°) | PM state 1 (°) | PM state 0 (°) | GM (dB) | Outcome |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| `tt/-40C/1.62/2.97` | 1.2479 / 1.2479 | 82.11 | 71.6 | 14.0 | -117.2 | 62.8 | 62.8 | 17.6 | pass |
+| `tt/27C/1.62/2.97` | 1.2467 / 1.2467 | 75.91 | 63.3 | 10.1 | -119.6 | 60.4 | 60.4 | 19.7 | pass |
+| `tt/125C/1.62/2.97` | 1.2442 / 1.2442 | 68.81 | 54.2 | 6.8 | -123.2 | 56.8 | 56.8 | 22.6 | pass |
+| `tt/-40C/1.80/3.30` | 1.2458 / 1.2458 | 84.00 | 76.2 | 15.8 | -123.9 | 56.1 | 56.1 | 17.4 | pass |
+| `tt/27C/1.80/3.30` | 1.2441 / 1.2441 | 79.06 | 68.8 | 11.3 | -124.3 | 55.7 | 55.7 | 19.7 | pass |
+| `tt/125C/1.80/3.30` | 1.2410 / 1.2410 | 72.70 | 59.2 | 7.8 | -126.9 | 53.1 | 53.1 | 22.1 | pass |
+| `tt/-40C/1.98/3.63` | 1.2440 / 1.2440 | 85.45 | 76.7 | 16.8 | -128.0 | 52.0 | 52.0 | 17.1 | pass |
+| `tt/27C/1.98/3.63` | 1.2419 / 1.2419 | 80.27 | 70.1 | 12.0 | -127.9 | 52.1 | 52.1 | 19.6 | pass |
+| `tt/125C/1.98/3.63` | 1.2383 / 1.2383 | 73.18 | 61.2 | 8.3 | -129.1 | 50.9 | 50.9 | 22.3 | pass |
+| `tt/-40C/1.62/3.63` | 1.2440 / 1.2440 | 85.62 | 80.0 | 15.2 | -127.1 | 52.9 | 52.9 | 18.3 | pass |
+| `tt/27C/1.62/3.63` | 1.2420 / 1.2420 | 79.22 | 71.8 | 11.1 | -127.1 | 52.9 | 52.9 | 20.5 | pass |
+| `tt/125C/1.62/3.63` | 1.2384 / 1.2384 | 71.59 | 62.0 | 7.3 | -128.8 | 51.2 | 51.2 | 23.4 | pass |
+| `tt/-40C/1.98/2.97` | 1.2478 / 1.2478 | 81.74 | 68.9 | 15.6 | -119.3 | 60.7 | 60.7 | 16.4 | pass |
+| `tt/27C/1.98/2.97` | 1.2466 / 1.2466 | 76.67 | 62.0 | 11.0 | -120.8 | 59.2 | 59.2 | 18.9 | pass |
+| `tt/125C/1.98/2.97` | 1.2441 / 1.2441 | 70.03 | 53.7 | 7.6 | -124.0 | 56.0 | 56.0 | 21.7 | pass |
+| `ff/-40C/1.62/2.97` | 1.2469 / 1.2469 | 80.43 | 81.5 | 14.3 | -121.3 | 58.7 | 58.7 | 18.8 | pass |
+| `ff/27C/1.62/2.97` | 1.2454 / 1.2454 | 75.64 | 72.8 | 10.6 | -123.4 | 56.6 | 56.6 | 20.8 | pass |
+| `ff/125C/1.62/2.97` | 1.2424 / 1.2424 | 69.52 | 62.4 | 7.6 | -126.4 | 53.6 | 53.6 | 23.0 | pass |
+| `ff/-40C/1.80/3.30` | 1.2449 / 1.2449 | 82.64 | 84.7 | 15.5 | -126.9 | 53.1 | 53.1 | 18.8 | pass |
+| `ff/27C/1.80/3.30` | 1.2429 / 1.2429 | 78.15 | 75.9 | 11.6 | -127.8 | 52.2 | 52.2 | 20.7 | pass |
+| `ff/125C/1.80/3.30` | 1.2393 / 1.2393 | 72.15 | 65.6 | 8.4 | -129.9 | 50.1 | 50.1 | 22.8 | pass |
+| `ff/-40C/1.98/3.63` | 1.2432 / 1.2432 | 83.56 | 84.7 | 16.2 | -130.6 | 49.4 | 49.4 | 18.7 | pass |
+| `ff/27C/1.98/3.63` | 1.2409 / 1.2409 | 78.60 | 76.7 | 12.0 | -131.0 | 49.0 | 49.0 | 20.8 | pass |
+| `ff/125C/1.98/3.63` | 1.2368 / 1.2368 | 71.99 | 66.7 | 8.6 | -131.4 | 48.6 | 48.6 | 23.2 | pass |
+| `ff/-40C/1.62/3.63` | 1.2432 / 1.2432 | 83.68 | 87.5 | 15.7 | -130.1 | 49.9 | 49.9 | 19.2 | pass |
+| `ff/27C/1.62/3.63` | 1.2409 / 1.2409 | 78.91 | 79.1 | 11.7 | -130.5 | 49.5 | 49.5 | 21.2 | pass |
+| `ff/125C/1.62/3.63` | 1.2369 / 1.2369 | 72.48 | 68.3 | 8.3 | -132.0 | 48.0 | 48.0 | 23.5 | pass |
+| `ff/-40C/1.98/2.97` | 1.2469 / 1.2469 | 80.29 | 79.0 | 14.8 | -122.1 | 57.9 | 57.9 | 18.4 | pass |
+| `ff/27C/1.98/2.97` | 1.2453 / 1.2453 | 75.47 | 70.5 | 11.0 | -124.2 | 55.8 | 55.8 | 20.5 | pass |
+| `ff/125C/1.98/2.97` | 1.2423 / 1.2423 | 69.16 | 60.7 | 7.9 | -126.2 | 53.8 | 53.8 | 22.8 | pass |
+| `ss/-40C/1.62/2.97` | 1.2488 / 1.2488 | 80.32 | 58.3 | 13.9 | -115.6 | 64.4 | 64.4 | 15.8 | pass |
+| `ss/27C/1.62/2.97` | 1.2480 / 1.2480 | 74.93 | 51.3 | 9.6 | -116.5 | 63.5 | 63.5 | 18.2 | pass |
+| `ss/125C/1.62/2.97` | 1.2462 / 1.2462 | 66.35 | 44.2 | 5.7 | -119.6 | 60.4 | 60.4 | 22.2 | pass |
+| `ss/-40C/1.80/3.30` | 1.2467 / 1.2467 | 89.42 | 65.8 | 16.4 | -122.7 | 57.3 | 57.3 | 15.5 | pass |
+| `ss/27C/1.80/3.30` | 1.2453 / 1.2453 | 79.70 | 59.3 | 11.4 | -121.5 | 58.5 | 58.5 | 17.9 | pass |
+| `ss/125C/1.80/3.30` | 1.2427 / 1.2427 | 72.45 | 51.0 | 7.4 | -123.3 | 56.7 | 56.7 | 21.1 | pass |
+| `ss/-40C/1.98/3.63` | 1.2448 / 1.2448 | 87.25 | 66.8 | 18.2 | -128.0 | 52.0 | 52.0 | 14.9 | pass |
+| `ss/27C/1.98/3.63` | 1.2430 / 1.2430 | 81.68 | 61.6 | 12.5 | -125.1 | 54.9 | 54.9 | 17.7 | pass |
+| `ss/125C/1.98/3.63` | 1.2398 / 1.2398 | 74.12 | 54.1 | 8.2 | -126.4 | 53.6 | 53.6 | 20.8 | pass |
+| `ss/-40C/1.62/3.63` | 1.2449 / 1.2449 | 83.85 | 70.3 | 14.9 | -124.6 | 55.4 | 55.4 | 17.1 | pass |
+| `ss/27C/1.62/3.63` | 1.2431 / 1.2431 | 78.01 | 62.5 | 10.4 | -123.8 | 56.2 | 56.2 | 19.5 | pass |
+| `ss/125C/1.62/3.63` | 1.2401 / 1.2401 | 68.76 | 54.3 | 6.1 | -124.8 | 55.2 | 55.2 | 23.7 | pass |
+| `ss/-40C/1.98/2.97` | 1.2488 / 1.2488 | 83.13 | 56.1 | 17.3 | -122.2 | 57.8 | 57.8 | 13.6 | pass |
+| `ss/27C/1.98/2.97` | 1.2479 / 1.2479 | 77.60 | 51.2 | 11.5 | -119.1 | 60.9 | 60.9 | 16.6 | pass |
+| `ss/125C/1.98/2.97` | 1.2459 / 1.2459 | 70.61 | 45.0 | 7.5 | -121.8 | 58.2 | 58.2 | 19.9 | pass |
+| `sf/-40C/1.62/2.97` | 1.2482 / 1.2482 | 81.53 | 78.2 | 16.9 | -112.4 | 67.6 | 67.6 | 17.0 | pass |
+| `sf/27C/1.62/2.97` | 1.2471 / 1.2471 | 76.73 | 70.6 | 11.8 | -111.7 | 68.3 | 68.3 | 19.2 | pass |
+| `sf/125C/1.62/2.97` | 1.2448 / 1.2448 | 69.88 | 62.2 | 7.6 | -114.6 | 65.4 | 65.4 | 22.2 | pass |
+| `sf/-40C/1.80/3.30` | 1.2461 / 1.2461 | 88.83 | 78.6 | 18.4 | -120.2 | 59.8 | 59.8 | 16.5 | pass |
+| `sf/27C/1.80/3.30` | 1.2445 / 1.2445 | 80.20 | 71.8 | 12.9 | -118.4 | 61.6 | 61.6 | 18.8 | pass |
+| `sf/125C/1.80/3.30` | 1.2415 / 1.2415 | 73.09 | 64.5 | 8.3 | -119.2 | 60.8 | 60.8 | 21.9 | pass |
+| `sf/-40C/1.98/3.63` | 1.2443 / 1.2443 | 86.35 | 75.3 | 20.4 | -126.7 | 53.3 | 53.3 | 15.3 | pass |
+| `sf/27C/1.98/3.63` | 1.2423 / 1.2423 | 80.18 | 71.4 | 13.5 | -122.2 | 57.8 | 57.8 | 18.7 | pass |
+| `sf/125C/1.98/3.63` | 1.2389 / 1.2389 | 72.72 | 64.9 | 8.6 | -122.5 | 57.5 | 57.5 | 22.1 | pass |
+| `sf/-40C/1.62/3.63` | 1.2443 / 1.2443 | 85.12 | 82.5 | 17.7 | -122.6 | 57.4 | 57.4 | 17.3 | pass |
+| `sf/27C/1.62/3.63` | 1.2424 / 1.2424 | 80.25 | 75.5 | 12.7 | -121.2 | 58.8 | 58.8 | 19.5 | pass |
+| `sf/125C/1.62/3.63` | 1.2389 / 1.2389 | 73.27 | 67.2 | 8.3 | -121.7 | 58.3 | 58.3 | 22.5 | pass |
+| `sf/-40C/1.98/2.97` | 1.2482 / 1.2482 | 83.16 | 71.1 | 19.9 | -119.4 | 60.6 | 60.6 | 15.0 | pass |
+| `sf/27C/1.98/2.97` | 1.2470 / 1.2470 | 77.02 | 66.6 | 12.7 | -114.0 | 66.0 | 66.0 | 18.3 | pass |
+| `sf/125C/1.98/2.97` | 1.2447 / 1.2447 | 69.77 | 59.8 | 7.9 | -116.0 | 64.0 | 64.0 | 21.8 | pass |
+| `fs/-40C/1.62/2.97` | 1.2475 / 1.2475 | 78.85 | 55.3 | 12.2 | -129.3 | 50.7 | 50.7 | 17.1 | pass |
+| `fs/27C/1.62/2.97` | 1.2463 / 1.2463 | 73.38 | 48.4 | 8.9 | -130.9 | 49.1 | 49.1 | 19.4 | pass |
+| `fs/125C/1.62/2.97` | 1.2439 / 1.2439 | 65.17 | 40.9 | 5.8 | -132.5 | 47.5 | 47.5 | 23.0 | pass |
+| `fs/-40C/1.80/3.30` | 1.2454 / 1.2454 | 82.17 | 68.2 | 13.9 | -131.3 | 48.7 | 48.7 | 17.7 | pass |
+| `fs/27C/1.80/3.30` | 1.2437 / 1.2437 | 77.64 | 59.7 | 10.5 | -132.6 | 47.4 | 47.4 | 19.4 | pass |
+| `fs/125C/1.80/3.30` | 1.2404 / 1.2404 | 71.06 | 49.6 | 7.5 | -134.4 | 45.6 | 45.6 | 21.7 | pass |
+| `fs/-40C/1.98/3.63` | 1.2436 / 1.2436 | 84.08 | 72.8 | 14.8 | -134.5 | 45.5 | 45.5 | 18.0 | pass |
+| `fs/27C/1.98/3.63` | 1.2415 / 1.2415 | 79.62 | 64.0 | 11.4 | -135.0 | 45.0 | 45.0 | 19.6 | fail |
+| `fs/125C/1.98/3.63` | 1.2376 / 1.2376 | 72.96 | 53.9 | 8.3 | -135.4 | 44.6 | 44.6 | 21.6 | fail |
+| `fs/-40C/1.62/3.63` | 1.2437 / 1.2437 | 82.12 | 71.8 | 13.5 | -134.3 | 45.7 | 45.7 | 18.8 | pass |
+| `fs/27C/1.62/3.63` | 1.2416 / 1.2416 | 76.24 | 63.0 | 9.7 | -134.8 | 45.2 | 45.2 | 21.0 | pass |
+| `fs/125C/1.62/3.63` | 1.2380 / 1.2380 | 67.26 | 53.2 | 6.2 | -135.6 | 44.4 | 44.4 | 24.8 | fail |
+| `fs/-40C/1.98/2.97` | 1.2475 / 1.2475 | 80.22 | 57.0 | 13.3 | -129.5 | 50.5 | 50.5 | 16.4 | pass |
+| `fs/27C/1.98/2.97` | 1.2462 / 1.2462 | 75.80 | 50.3 | 10.2 | -131.2 | 48.8 | 48.8 | 18.2 | pass |
+| `fs/125C/1.98/2.97` | 1.2435 / 1.2435 | 69.68 | 42.8 | 7.5 | -132.6 | 47.4 | 47.4 | 20.4 | pass |
+
+### Closed-loop step on the compensated driver
+
+`cmfb_step.spice` and its windows are unchanged, so the deck's 240 ns run
+covers 2.7 periods at nominal (f_ug 11.3 MHz) and 1.5 at the lowest-margin
+condition (6.2 MHz). The reducer's window qualification needs two periods of
+the unity-gain frequency in its 50 ns window, i.e. f_ug ≥ 40 MHz, so both
+steps are `ungradable` by the bench's own criterion — the window was sized for
+the uncompensated loop's 156 MHz. The raw readings are in the table: at nominal
+the loop has settled (late range 0.04 mV, 20 % overshoot, well inside the
+2 mV and 30 % limits); at `fs/125C/1.62/3.63` it is still settling at 240 ns,
+with a 33 % overshoot against the 30 % limit and 0.66 mV of late range. The
+AC and transient readings agree that this point is the marginal one. A longer
+step deck (about 1 µs) is owed before the step criterion can be graded on a
+loop of this bandwidth.
+
+| Condition | AC PM (°) | AC verdict | AC f_180 (MHz) | late mean shift (mV) | range 30–80 ns (mV) | range 190–240 ns (mV) | overshoot (%) | late mean-crossing estimate (MHz) | Transient verdict | Agrees? |
+|---|---:|---|---:|---:|---:|---:|---:|---:|---|---|
+| `tt/27C/1.80/3.30`, state 1 | 55.7 | well_damped | 68.8 | 20.05 | 14.55 | 0.04 | 20 | 10.0 | ungradable | ungradable |
+| `tt/27C/1.80/3.30`, state 0 | 55.7 | well_damped | 68.8 | 20.05 | 14.55 | 0.04 | 20 | 10.0 | ungradable | ungradable |
+| `fs/125C/1.62/3.63`, state 1 | 44.4 | rings | 53.2 | 19.20 | 21.09 | 0.66 | 33 | 10.0 | ungradable | ungradable |
+| `fs/125C/1.62/3.63`, state 0 | 44.4 | rings | 53.2 | 19.20 | 21.09 | 0.66 | 33 | 10.0 | ungradable | ungradable |
+
+### Controls on the compensated driver
+
+Both matched controls of the uncompensated record were re-run unchanged on
+this netlist (local, nominal): the stabilising control's 30 nF at `VCMFB`
+gives **80.2°** in both states (`pass`), and the negative control's further
+3 nF at `VCMS` lowers it to **9.2°** (`fail`). The bench still discriminates:
+
+| Condition | C on VCMS (pF) | C on VCMFB_A (nF) | PM state 1 / state 0 (°) | GM state 1 (dB) | f_ug (kHz) | Outcome |
+|---|---:|---:|---:|---:|---:|---|
+| `tt/27C/1.80/3.30` | 0 | 30 | 80.2 / 80.2 | 83.6 | 66.3 | pass |
+| `tt/27C/1.80/3.30` | 3000 | 30 | 9.2 / 9.2 | 17.6 | 12.3 | fail |
+75 conditions: pass 72, fail 3, inconclusive 0, error 0, out_of_regulation 0
+
+### Provenance
+
+| Field | Value |
+|---|---|
+| DUT netlist sha256 | `5a308c39b2e7bd2efebd7cae9e85e6a99ef527ed78437e6d45a77fa4aa2c7a75` (`design/driver/driver.spice`, netlisted from `driver.sch` by klt 0.9.1, read by `gen_probe.py` by path) |
+| Probe driver sha256 | `c6d4b1e5dd1f010f4206a555d7b8cf6aaa5821b7f2a0fab88b778888c1c70caf` |
+| Testbench sha256 | unchanged: `c4c6eacb…a9f74a8` (`cmfb_loop.spice`), `a8237cda…5084d4` (`cmfb_step.spice`); the node probe is `cmfb_nodes.spice` with `request-nodes.json` |
+| Pad cell sha256 | unchanged: `11be4ca2…f18e116` |
+| PDK, model library | unchanged: sky130A `f6eeac7d…`, `sky130.lib.spice` `17c208a6…` |
+| Client | `klt 0.10.13.dev179+g1fd95869542b`, KLayout 0.30.14 |
+| Engine | ngspice 47, binary sha256 `39ca1adb826660324c3626f72bd946ec40704f0f3fc8e243c623f76e24b3eee2` (local runs); fleet ngspice 47 binary sha256 `b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e` (the grid) |
+| Backends | `batch` for the grid (job `klt-sim-04d5fd827a44`); `local` for the nominal run, both steps, both controls and the node probe |
+
+Reproduce: `results/issue-339/` holds the grid report, the two step reports,
+the two controls, the node-probe report and `summary.json`:
+
+```sh
+export PDK_ROOT="${PDK_ROOT:-$HOME/.ciel}"
+out=$(mktemp -d)
+./run-ac.sh request.json --backend batch --wait-for-capacity 600 --report-out "$out/report.json.gz"
+python3 summarize.py "$out/report.json.gz" --worst-step-request "$out/request-step-worst.json"
+klt sim request-step-nominal.json --backend local --report-out "$out/step-nominal.json"
+klt sim "$out/request-step-worst.json" --backend local --report-out "$out/step-worst.json"
+./run-ac.sh request-posctl.json --backend local --report-out "$out/matched-positive.json"
+./run-ac.sh request-negctl.json --backend local --report-out "$out/matched-negative.json"
+python3 summarize.py "$out/report.json.gz" --step "$out/step-nominal.json" --step "$out/step-worst.json" \\
+    --negctl "$out/matched-positive.json" --negctl "$out/matched-negative.json" --tables
+```
+
+### What this addendum does not say
+
+- It does not close row D2: the Monte Carlo half, the D3 pre-emphasis settings
+  and the transient evidence at two rates are still owed, exactly as above.
+- It grades the loop with the driver enabled and pre-emphasis off, in both
+  static data states. With `EM0`/`EM1` raised, three more slices hang on `NG`
+  and the sink's gm rises; that is not simulated here.
+- The OTA now slews at 27.2 µA into 17.6 pF, about 1.5 V/µs. The loop's
+  small-signal step settles inside the bench's 240 ns window (the step table);
+  the driver transient benches were re-run on this netlist
+  (`../driver-tran/RECORD.md`) and the DC bench with them
+  (`../driver-dc/RECORD.md`).
+- The layout does not yet contain the resized OTA or the capacitor (about
+  6 250 µm² of gate): #185 carries the driver layout refresh.
+- Nothing here is post-layout; the capacitor adds its own parasitics to the
+  node the compensation relies on.
+
+### Note for layout (#185): `XCC` diffusion annotations
+
+`XCC` has 32 fingers, hence 16 drain and 17 source diffusions. Its netlist
+annotations give the source the drain's figures (`as` = `ad` = 90.625 µm²,
+`ps` = `pd` = 634.28 µm); the pinned xschem symbol's convention gives
+`as` = 96.2891 µm² and `ps` = 673.9225 µm. The intended geometry is the 32-finger
+one. Drain, source and body are all on `VSSIO`, so these junctions have no
+voltage across them and the results above are not affected. The annotation is
+left as simulated; correct it with the next netlist revision.

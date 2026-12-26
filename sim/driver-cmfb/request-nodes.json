@@ -1,0 +1,306 @@
+{
+  "netlist": "cmfb_nodes.spice",
+  "models": {
+    "pdk": "sky130A",
+    "lib": "libs.tech/ngspice/sky130.lib.spice"
+  },
+  "corners": {
+    "process": [
+      "tt"
+    ],
+    "temperature_c": [
+      27
+    ],
+    "supply_v": {
+      "VVCCD": [
+        1.8
+      ],
+      "VVDDIO": [
+        3.3
+      ]
+    }
+  },
+  "analysis": {
+    "kind": "ac",
+    "args": "dec 25 1 1e10",
+    "passes": [
+      {
+        "name": "n0_vvcmfbb",
+        "alter": [
+          {
+            "target": "VVCMFBB",
+            "value": 1
+          },
+          {
+            "target": "IINJA",
+            "value": 0
+          },
+          {
+            "target": "IINJNG",
+            "value": 0
+          },
+          {
+            "target": "IINJOUT",
+            "value": 0
+          },
+          {
+            "target": "IINJC",
+            "value": 0
+          },
+          {
+            "target": "IINJN1",
+            "value": 0
+          },
+          {
+            "target": "IINJT",
+            "value": 0
+          }
+        ]
+      },
+      {
+        "name": "n1_iinja",
+        "alter": [
+          {
+            "target": "VVCMFBB",
+            "value": 0
+          },
+          {
+            "target": "IINJA",
+            "value": 1
+          },
+          {
+            "target": "IINJNG",
+            "value": 0
+          },
+          {
+            "target": "IINJOUT",
+            "value": 0
+          },
+          {
+            "target": "IINJC",
+            "value": 0
+          },
+          {
+            "target": "IINJN1",
+            "value": 0
+          },
+          {
+            "target": "IINJT",
+            "value": 0
+          }
+        ]
+      },
+      {
+        "name": "n2_iinjng",
+        "alter": [
+          {
+            "target": "VVCMFBB",
+            "value": 0
+          },
+          {
+            "target": "IINJA",
+            "value": 0
+          },
+          {
+            "target": "IINJNG",
+            "value": 1
+          },
+          {
+            "target": "IINJOUT",
+            "value": 0
+          },
+          {
+            "target": "IINJC",
+            "value": 0
+          },
+          {
+            "target": "IINJN1",
+            "value": 0
+          },
+          {
+            "target": "IINJT",
+            "value": 0
+          }
+        ]
+      },
+      {
+        "name": "n3_iinjout",
+        "alter": [
+          {
+            "target": "VVCMFBB",
+            "value": 0
+          },
+          {
+            "target": "IINJA",
+            "value": 0
+          },
+          {
+            "target": "IINJNG",
+            "value": 0
+          },
+          {
+            "target": "IINJOUT",
+            "value": 1
+          },
+          {
+            "target": "IINJC",
+            "value": 0
+          },
+          {
+            "target": "IINJN1",
+            "value": 0
+          },
+          {
+            "target": "IINJT",
+            "value": 0
+          }
+        ]
+      },
+      {
+        "name": "n4_iinjc",
+        "alter": [
+          {
+            "target": "VVCMFBB",
+            "value": 0
+          },
+          {
+            "target": "IINJA",
+            "value": 0
+          },
+          {
+            "target": "IINJNG",
+            "value": 0
+          },
+          {
+            "target": "IINJOUT",
+            "value": 0
+          },
+          {
+            "target": "IINJC",
+            "value": 1
+          },
+          {
+            "target": "IINJN1",
+            "value": 0
+          },
+          {
+            "target": "IINJT",
+            "value": 0
+          }
+        ]
+      },
+      {
+        "name": "n5_iinjn1",
+        "alter": [
+          {
+            "target": "VVCMFBB",
+            "value": 0
+          },
+          {
+            "target": "IINJA",
+            "value": 0
+          },
+          {
+            "target": "IINJNG",
+            "value": 0
+          },
+          {
+            "target": "IINJOUT",
+            "value": 0
+          },
+          {
+            "target": "IINJC",
+            "value": 0
+          },
+          {
+            "target": "IINJN1",
+            "value": 1
+          },
+          {
+            "target": "IINJT",
+            "value": 0
+          }
+        ]
+      },
+      {
+        "name": "n6_iinjt",
+        "alter": [
+          {
+            "target": "VVCMFBB",
+            "value": 0
+          },
+          {
+            "target": "IINJA",
+            "value": 0
+          },
+          {
+            "target": "IINJNG",
+            "value": 0
+          },
+          {
+            "target": "IINJOUT",
+            "value": 0
+          },
+          {
+            "target": "IINJC",
+            "value": 0
+          },
+          {
+            "target": "IINJN1",
+            "value": 0
+          },
+          {
+            "target": "IINJT",
+            "value": 1
+          }
+        ]
+      }
+    ]
+  },
+  "measurements": [
+    {
+      "name": "vos_1",
+      "expr": "(v(outp1)+v(outn1))/2",
+      "unit": "V",
+      "limits": {
+        "min": 1.175,
+        "max": 1.325
+      },
+      "spec_row": "D2",
+      "comment": "DC output common mode at the cut-loop operating point against the 1.25 V +/- 75 mV band: confirms the ideal VCMFB_B source holds the closed-loop point this probe reads"
+    },
+    {
+      "name": "vcmfb_a",
+      "expr": "v(vcmfba1)",
+      "unit": "V",
+      "comment": "amplifier output with the loop cut; it equals VCMFB_B's 1.226206 V only if the cut left the closed-loop operating point"
+    }
+  ],
+  "options": {
+    "keep_artifacts": true,
+    "stage_model_inputs": true,
+    "ngspice_init": [
+      "set wnflag=1",
+      "set num_threads=1"
+    ],
+    "node_voltage_bounds": {
+      "min": -0.5,
+      "max": 4.0
+    },
+    "save_vectors": [
+      "v(vcmfbb1)",
+      "v(vcmfba1)",
+      "v(xdrv1.ngm)",
+      "v(xdrv1.xsl_main.bot)",
+      "v(xdrv1.xsl_main.top)",
+      "v(outp1)",
+      "v(outn1)",
+      "v(vcms1)",
+      "v(xdrv1.n1)",
+      "v(xdrv1.tail)"
+    ]
+  },
+  "batch": {
+    "capacity_wait_s": 600
+  }
+}

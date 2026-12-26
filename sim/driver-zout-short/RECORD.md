@@ -340,3 +340,51 @@ the short-circuit current.
   deck (`model_bin_range: could not find a valid modelname` on every wrapped
   FET, `unexpanded_instance_count: 40`), so it cannot lint the E7 deck's
   operating point; the graded cards were checked by running them instead.
+
+## Addendum — 2026-12-26: both grids re-run on the compensated CMFB driver (#339)
+
+**Nothing above this section has been rewritten.** The driver netlist changed
+in #339 (the CMFB OTA at a quarter of its current and width, its `VCMFB`
+capacitor grown to about 16 pF; `design/driver/driver.spice` sha256
+`5a308c39b2e7bd2efebd7cae9e85e6a99ef527ed78437e6d45a77fa4aa2c7a75`), so the
+E6 and E7 evidence above, which was bound to `f478e74d…`, is historical and
+is kept under `results/issue-335/` (and `negctl/report-335.json.gz`). The
+committed requests, decks and generators are byte-identical to #335's
+(`gen_short_bench.py --check`, `gen_zout_request.py --check` and
+`negctl/gen_negctl.py --check` pass); only the design netlist they read moved.
+
+Both grids ran on the fleet this time, so **E6 has its G75 grid** at last:
+`results/report.json.gz` (job `klt-sim-9c61f2c9f43d`, 75 units, runner exit 4,
+2 inconclusive units) and `results/report-short.json.gz` (job
+`klt-sim-acd3d887d517`, 75 units, runner exit 3, 0 errored); the negative
+control re-ran locally (`negctl/report.json.gz`, `fail` as it must). Per-card
+counts over the 75 conditions:
+
+| Row | Readings | Pass | Fail | Observed |
+|---|---:|---:|---:|---|
+| E6 resistive part (≥ 2 kΩ target) | 450 | 426 | 24 | 549 Ω to 12.4 kΩ |
+| E6 magnitude at 1 MHz (≥ 2 kΩ target) | 450 | 416 | 34 | 549 Ω to 7.5 kΩ |
+| E6 control (added admittance × 2 kΩ = 1 ± 1 %) | 450 | 370 | 80 | 0.745 to 2.71 |
+| E7 current, ground shorts | 300 | 300 | 0 | ≤ 3.8 mA |
+| E7 current, partner open | 300 | 300 | 0 | ≤ 5.0 mA |
+| E7 current, outputs together | 150 | 150 | 0 | ≤ 3.7 mA |
+| E7 stress `nfet_01v8`, partner open | 900 | 600 | 300 | ≤ 3.25 V |
+| E7 stress `pfet_01v8`, partner open | 900 | 450 | 450 | ≤ 3.30 V |
+| E7 stress, all other classes and the load-kept shorts | 6 750 | 6 750 | 0 | — |
+
+E6 misses the 2 kΩ target at 24 (resistive part) and 34 (1 MHz) of its 450
+readings each. Of those, 4 and 4 are also below the 1 kΩ fallback: both data
+states at mid V_OS in `ss/-40C/1.62/2.97` (731 Ω) and `sf/-40C/1.98/2.97`
+(549 Ω). All 8 sub-1 kΩ readings also fail the matched admittance control
+(`gctl` 0.745 and 1.32, against 1 ± 1 %), and the 4 at `ss` belong to a
+condition the runner marked inconclusive, so none of the 8 is a qualified
+measurement of the driver's impedance. The row had no grid before, so this is
+its first G75 evidence, not a regression the compensation introduced or cured.
+E7's
+short-circuit currents pass everywhere and the thin-oxide stress still fails
+in the partner-open shorts that short the sinking output (300 `nfet_01v8` and
+450 `pfet_01v8` readings against 300 and 458 before); the load-kept shorts
+that failed 3 and 23 stress readings in #335 now pass all of theirs. At
+nominal the E6 readings moved with V_OS (resistive part 5.31 kΩ and 3.39 kΩ
+at the top of the window against 5.52 and 3.46 kΩ) and the E7 currents are
+unchanged to 0.03 % (`i_pg1` 3.573 mA, `i_no1` 3.049 mA). No row is closed.
