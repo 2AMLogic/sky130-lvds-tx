@@ -63,6 +63,8 @@ def copy_inputs(dst_root: Path) -> None:
         "sim/driver-zout-short/driver_short.spice",
         "sim/driver-zout-short/request-short.json",
         "sim/driver-zout-short/results/local-nominal-short.json.gz",
+        "sim/driver-zout-short/results/report-short.json.gz",
+        "sim/driver-zout-short/results/batch-receipt-short.json",
     ]
     for rel in rel_paths:
         src = REPO_ROOT / rel
@@ -698,6 +700,19 @@ class DriverCharacterizationCoverageTests(unittest.TestCase):
                 self.assertTrue(0.99 <= card["value"] <= 1.01, name)
             if name.startswith("dctl_"):
                 self.assertTrue(-0.05 <= card["value"] <= 0.05, name)
+        self.assertEqual(short["coverage"], 75)
+        self.assertEqual(zout["coverage"], 1)
+        self.assertEqual(short["errored_corners"], 0)
+        self.assertEqual(sm["E7 (current, load kept)"]["fail"], 0)
+        self.assertEqual(sm["E7 (current, partner open)"]["fail"], 0)
+        self.assertEqual(sm["E7 (current, outputs together)"]["fail"], 0)
+        self.assertLess(sm["E7 (current, outputs together)"]["max_value"], 12e-3)
+        self.assertEqual(sm["E7 (stress n18, load kept)"]["fail"], 3)
+        self.assertEqual(sm["E7 (stress p18, load kept)"]["fail"], 23)
+        self.assertEqual(sm["E7 (stress n18, partner open)"]["fail"], 300)
+        self.assertEqual(sm["E7 (stress p18, partner open)"]["fail"], 458)
+        self.assertEqual(sm["E7 (stress nhv, load kept)"]["fail"], 0)
+        self.assertEqual(sm["E7 (stress phv, partner open)"]["fail"], 0)
         self.assertEqual(zc["rout_hi_1"]["value"], 5522.312)
         self.assertEqual(zc["zout_hi_1"]["value"], 3463.122)
         self.assertEqual(zc["vos_lo_1"]["value"], 1.120457)

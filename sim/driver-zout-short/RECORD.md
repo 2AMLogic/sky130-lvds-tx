@@ -16,23 +16,27 @@ recorded as a miss.
 |---|---|---|---|---|
 | E6 | the driver's own small-signal differential output impedance, both states, V_OS moved across its window | ≥ 2 kΩ target, ≥ 1 kΩ fallback | **1 of 75** (nominal, local) | resistive part 6 / 6 readings pass; 1 MHz magnitude 6 / 6 pass; 0 below the fallback |
 | E6 control | a known 2 kΩ across the outputs | added admittance × 2 kΩ = 1 ± 1 %; recovered impedance within ±5 % | 1 of 75 | 6 / 6 and 6 / 6 pass |
-| E7, 100 Ω load kept | OUTP to ground, OUTN to ground, outputs together; both states; current and per-class terminal stress | 24 mA, 12 mA; thin oxide ≤ 1.98 V; `g5v0d10v5` per PDK documentation | 1 of 75 | current 6 / 6 pass (2.9–3.6 mA); every device class within its rating |
-| E7, partner output open | OUTP to ground or OUTN to ground with the other output unloaded; both states | same | 1 of 75 | current 4 / 4 pass; **thin-oxide stress fails in 2 of 4 shorts**: the unloaded pad rises to 2.735 V and the `*_01v8` switches see 2.74–2.77 V |
+| E7, 100 Ω load kept | OUTP to ground, OUTN to ground, outputs together; both states; current and per-class terminal stress | 24 mA, 12 mA; thin oxide ≤ 1.98 V; `g5v0d10v5` per PDK documentation | **75 of 75** (fleet job `klt-sim-5078fdfd47da`) | current passes every reading: ground shorts 300 / 300 (max 9.70 mA), together 150 / 150 (max 10.87 mA); `g5v0d10v5` and ESD classes pass; **thin-oxide stress fails at 2 of 75 conditions** (`sf`/−40 °C/1.62 V/2.97 V, `ss`/−40 °C/1.98 V/2.97 V): 2.62 V on a `pfet_01v8` switch with the outputs together |
+| E7, partner output open | OUTP to ground or OUTN to ground with the other output unloaded; both states | same | **75 of 75** | current passes every reading (max 8.82 mA); **thin-oxide stress fails at 75 of 75 conditions** in the shorts where the sinking output is shorted: the unloaded pad rises to 2.34–3.30 V and the `*_01v8` switches see the same |
 
-**The G75 grid has not been run.** Both full-grid `klt sim` submits were
-refused by the batch fleet for capacity on 2026-12-26 — `batch_no_capacity`:
-"shared vCPU budget exceeded … N vCPU already running + M vCPU in flight …
-exceeds BATCH_MAX_VCPU=224" — through two 600 s `--wait-for-capacity` waits
-per request, and again while this record was written. The committed reports
-are the nominal condition only (`tt`/27 °C/1.80 V/3.30 V, `--backend local`,
-ngspice 47): `results/local-nominal-zout.json.gz` and
-`results/local-nominal-short.json.gz`. They are evidence at one condition, not a
-G75 grade; the other 74 conditions are **missing evidence, not passes**. The
-grid was not run on this host (it is not a simulation box).
+**E7 has its G75 grid; E6 does not.** The E7 grid ran on the fleet as job
+`klt-sim-5078fdfd47da` (m6i.4xlarge spot, us-east-1, launched 2026-12-26
+00:52 UTC, 75 units, `results/report-short.json.gz`, 0 errored, 0
+inconclusive; submit receipt beside it). Both requests were first refused for
+capacity for most of the session — `batch_no_capacity`: "shared vCPU budget
+exceeded … N vCPU already running + M vCPU in flight … exceeds
+BATCH_MAX_VCPU=224" — through two 600 s `--wait-for-capacity` waits per
+request; the E7 resubmit got through on a third, 1500 s wait, and the E6
+resubmit was still being refused when this was written. E6's committed report
+is therefore the nominal condition only (`tt`/27 °C/1.80 V/3.30 V,
+`--backend local`, ngspice 47): `results/local-nominal-zout.json.gz`. It is
+evidence at one condition, not a G75 grade; the other 74 conditions are
+**missing evidence, not passes**. Neither grid was run on this host (it is
+not a simulation box).
 
-Reproduce the grid when the fleet has capacity (the reports then replace the
-local probes at `results/report.json.gz` and `results/report-short.json.gz`,
-and `sim/driver-characterization/summarize_coverage.py` picks them up):
+Reproduce the E6 grid when the fleet has capacity (the report then replaces
+the local probe at `results/report.json.gz`, and
+`sim/driver-characterization/summarize_coverage.py` picks it up):
 
 ```console
 klt sim sim/driver-zout-short/request.json --wait-for-capacity 600 --timeout-s 300 \
@@ -41,7 +45,7 @@ klt sim sim/driver-zout-short/request-short.json --wait-for-capacity 600 --timeo
     --report-out sim/driver-zout-short/results/report-short.json.gz
 ```
 
-Single-condition probes (what is committed here):
+Single-condition probes (the E6 evidence committed here):
 
 ```console
 klt sim <request with one corner> --backend local --report-out results/local-nominal-<zout|short>.json
@@ -55,14 +59,18 @@ klt sim <request with one corner> --backend local --report-out results/local-nom
 | Pad cell sha256 | `11be4ca2e27e2f1fa4968792dd61a3af6a8bad9f7f755e344a306ff54f18e116` (`design/pad_cell/pad_cell.spice`) |
 | Decks | `driver_zout.spice` `bd6e07f08d2a…`, `driver_short.spice` `f0e1421e0b59…` |
 | Client | `klt 0.10.12.dev16+g9ff9a5764e1a`, klayout 0.30.14 |
-| Engine | ngspice 47 on this host (`environment.backend.resolved: local`) |
+| Engine | E7 grid: ngspice 47 on the fleet runner (klt 0.10.0, `environment.remote.job_id` `klt-sim-5078fdfd47da`); local probes: ngspice 47 on this host (`environment.backend.resolved: local`) |
 | ngspice init | `set wnflag=1`, `set num_threads=1`, declared in each request (`options.ngspice_init`) |
 | Models | pinned sky130A, `options.stage_model_inputs: true` |
 
-Both probes report one recovered `nonconvergence` warning each ("Dynamic gmin
-stepping failed", then `dc_homotopy_recovery`: the operating point was
-recovered and every card produced a value). The grade is on the recovered
-point, as the #193 DC run's was.
+Both local probes report one recovered `nonconvergence` warning each, and 73
+of the E7 grid's 75 corners do ("Dynamic gmin stepping failed", then
+`dc_homotopy_recovery`: the operating point was recovered and every card
+produced a value). The grade is on the recovered point, as the #193 DC run's
+was. The E7 grid was submitted with `--timeout-s 600`, which klt folds into
+the staged request, so its receipt's request digest is not that of the
+committed `request-short.json`; the receipt is bound to the report by job id
+and deck digest.
 
 ## E6 — method and what the reading is
 
@@ -219,7 +227,55 @@ result of that stimulus, and the row E8 analysis is unchanged.
 The two shorts that short the *sourcing* output with the partner open
 (`po1`, `no0`) pass everything: the unloaded sinking pad falls to 0 V.
 
-### E7 negative control — the grader fails when the source is scaled up
+### E7 over G75
+
+Every short current is inside its limit at every condition, with the margin
+narrowest on the outputs-together short:
+
+| Short | Readings | Largest current | Condition | Limit |
+|---|---:|---:|---|---:|
+| OUTP or OUTN to ground, load kept | 300 / 300 pass | 9.70 mA | `sf`/−40 °C/1.62 V/2.97 V | 24 mA |
+| OUTP or OUTN to ground, partner open | 300 / 300 pass | 8.82 mA | `ss`/−40 °C/1.98 V/2.97 V | 24 mA |
+| outputs together | 150 / 150 pass | **10.87 mA** | `sf`/−40 °C/1.62 V/2.97 V | 12 mA |
+
+The together-short current is the tail current at the cold slow corners, where
+the loop regulates V_OS with the outputs tied and the whole current goes
+through the short: 10.87 mA against 12 mA is 1.13 mA of margin, the row's
+narrowest. It is a current-steering result, not a fault current.
+
+The stress clause does not pass everywhere:
+
+| Stimulus | Class | Readings failing | Worst | Condition |
+|---|---|---:|---:|---|
+| load kept | `pfet_01v8` | 23 / 1350 | **2.62 V** abs(V_GS), `pn1` | `ss`/−40 °C/1.98 V/2.97 V |
+| load kept | `nfet_01v8` | 3 / 1350 | 1.980025 V (at the limit) | `ss`/−40 °C/1.98 V/2.97 V |
+| load kept | `nfet_g5v0d10v5`, `pfet_g5v0d10v5`, ESD | 0 | ≤ 3.63 V | — |
+| partner open | `pfet_01v8` | 458 / 900 | **3.30 V** abs(V_GS), abs(V_DS), `po0` | `sf`/−40 °C/1.98 V/3.63 V |
+| partner open | `nfet_01v8` | 300 / 900 | 3.25 V abs(V_GD), abs(V_DS), `no1` | `sf`/−40 °C/1.98 V/3.63 V |
+| partner open | `nfet_g5v0d10v5`, `pfet_g5v0d10v5`, ESD | 0 | ≤ 3.63 V | — |
+
+**A miss with the load kept, at two cold low-VDDIO conditions.** With the
+outputs shorted together — and, marginally, with one of them shorted to
+ground — the on `pfet_01v8` switch's source node `TOP` rises to 2.62 V at
+`ss`/−40 °C/1.98 V/2.97 V: the top current source sits in triode with less
+V_SD there, and the switch, gated at 0 V, sees abs(V_GS) = V(TOP) = 2.62 V
+against 1.98 V. `sf`/−40 °C/1.62 V/2.97 V reads 2.55 V the same way. The
+`g5v0d10v5` classes never exceed the rail. This is a recorded miss of E7's
+stress clause under the spec's own load condition, and it is **an observation
+for row E8**: `TOP` is an internal node in normal operation, so the same
+switch may be over its rating there at these conditions; the E8 per-device
+check is its own bench and is not claimed here.
+
+**A miss with the partner open, at every condition, in the shorts that short
+the sinking output.** The unloaded sourcing pad floats to the current
+source's rail — 2.34 V to 3.30 V across G75 — and the thin-oxide switches on
+it see the same voltage on gate-source, gate-drain and drain-source. This is
+row E8's documented limitation (a pad above 1.98 V on a thin-oxide switch,
+`DR-002`) reached through a short to ground rather than a short to VDDIO;
+it is recorded as the E7 stress result of that stimulus, and the row E8
+analysis is unchanged.
+
+
 
 `negctl/` holds a scratch copy of the driver whose current source `XMPS`
 carries 8× its multiplier (`mult={8*SCALE} m={8*SCALE}`, one line changed;
@@ -240,9 +296,9 @@ the short-circuit current.
   committed requests are what the netlists render.
 - `python3 sim/driver-characterization/summarize_coverage.py --check` and
   `python3 -m unittest discover -s sim/driver-characterization` (28 tests):
-  the coverage record is regenerated from these reports, both rows appear in
-  it with their status, and a report bound to another deck, DUT or request is
-  refused.
+  the coverage record is regenerated from these reports (E7 at 75 of 75, E6
+  at 1 of 75), both rows appear in it with their status, and a report bound
+  to another deck, DUT or request is refused.
 - The E6 deck's AC arithmetic was cross-checked on a linear reference circuit
   beside it in one probe (100 Ω in parallel with 4 kΩ, a 2 kΩ control branch
   across it): the 2 kΩ inserted 0.0005 S exactly, so the control's 0.3 %
@@ -251,10 +307,10 @@ the short-circuit current.
 
 ## Stated limitations
 
-- **One condition.** Everything above is `tt`/27 °C/1.80 V/3.30 V. Across
-  G75 the impedance falls at fast corners and low VDDIO (higher device
-  g_ds) and the stress figures move with the rails; none of that is measured
-  here. The 74 ungraded conditions are the row's open item.
+- **E6 is one condition.** Everything in the E6 section is `tt`/27 °C/1.80 V/
+  3.30 V. Across G75 the impedance falls at fast corners and low VDDIO
+  (higher device g_ds); none of that is measured. The 74 ungraded conditions
+  are the row's open item.
 - **Schematic, pre-layout.** No extracted parasitics; the ~31 pF seen across
   the pads is the devices' own capacitance and will grow with extraction,
   which lowers `zout` at 1 MHz further.
@@ -273,11 +329,13 @@ the short-circuit current.
 
 ## Tool friction
 
-- The batch fleet refused both G75 submits throughout this work
-  (`batch_no_capacity`, `limit: shared_vcpu_budget`: 80–112 vCPU running and
+- The batch fleet refused both G75 submits for most of this work
+  (`batch_no_capacity`, `limit: shared_vcpu_budget`: 64–112 vCPU running and
   192–640 vCPU "in flight" against `BATCH_MAX_VCPU=224`, with launch
-  reservations up to 22 h old). `--wait-for-capacity 600` drained nothing.
-  Filed with `loom-daemon report-friction`; the grid is owed.
+  reservations up to 22 h old). Two `--wait-for-capacity 600` cycles per
+  request drained nothing; a 1500 s cycle let the E7 job through and was
+  still refusing E6 when this was written. Filed with
+  `loom-daemon report-friction`; the E6 grid is owed.
 - `klt sim --op-lint` does not expand the sky130 device wrappers on this
   deck (`model_bin_range: could not find a valid modelname` on every wrapped
   FET, `unexpanded_instance_count: 40`), so it cannot lint the E7 deck's

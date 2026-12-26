@@ -1339,7 +1339,18 @@ def load_bench_report(
         declared.update(f"{step['name']}.{m['name']}" for m in step["measurements"] if not m.get("intermediate"))
     if declared != {m["name"] for m in report["measurements"]}:
         raise IncompatibleLoadError(f"{group_label}: request differs from the recorded measurement inventory")
-    env = report["environment"]
+    job_id = report["environment"].get("remote", {}).get("job_id")
+    if job_id:
+        # A fleet run is bound to its submit receipt, as the other groups are.
+        receipt = Path(report_rel).with_name(
+            "batch-receipt-short.json" if "report-short" in report_rel else "batch-receipt.json"
+        )
+        # The E7 run was submitted with a `--timeout-s` override, which klt
+        # folds into the staged request, so the receipt's request digest is not
+        # comparable with the committed file; the job and the deck are.
+        submit = load_json(repo_root / receipt)
+        if submit.get("job_id") != job_id or submit.get("netlist_sha256") != report["environment"]["netlist_sha256"]:
+            raise IncompatibleLoadError(f"{group_label}: receipt job or deck differs from the report")
     return report, report_rel, request, len(covered)
 
 
@@ -1421,9 +1432,11 @@ def parse_zout_group(repo_root: Path) -> dict[str, Any]:
         "dut_path": "design/driver/driver.spice",
         "dut_sha256": DRIVER_335,
         "source_path": report_rel,
-        "source_note": f"Coverage: {coverage} of 75 G75 conditions in this report." + (
-            " The fleet G75 run was refused for capacity (`batch_no_capacity`, shared vCPU budget) on 2026-12-26; the committed local probe is the nominal condition only."
-            if coverage < 75 else ""
+        "source_note": f"Coverage: {coverage} of 75 G75 conditions in this report"
+        + (
+            "; the fleet G75 run was refused for capacity (`batch_no_capacity`, shared vCPU budget) on 2026-12-26, so this is the local nominal-condition probe."
+            if coverage < 75
+            else f"; fleet job `{report['environment']['remote']['job_id']}`."
         ),
         "corners_total": report["corner_count"],
         "passed_corners": report["passed"],
@@ -1519,10 +1532,13 @@ def parse_short_group(repo_root: Path) -> dict[str, Any]:
         "dut_path": "design/driver/driver.spice",
         "dut_sha256": DRIVER_335,
         "source_path": report_rel,
-        "source_note": f"Coverage: {coverage} of 75 G75 conditions in this report." + (
-            " The fleet G75 run was refused for capacity (`batch_no_capacity`, shared vCPU budget) on 2026-12-26; the committed local probe is the nominal condition only."
-            if coverage < 75 else ""
-        ),
+        "source_note": f"Coverage: {coverage} of 75 G75 conditions in this report"
+        + (
+            "; the fleet G75 run was refused for capacity (`batch_no_capacity`, shared vCPU budget) on 2026-12-26, so this is the local nominal-condition probe."
+            if coverage < 75
+            else f"; fleet job `{report['environment']['remote']['job_id']}`."
+        )
+        + f" {len(report['corners']) and sum(1 for c in report['corners'] if any(d['code'] == 'dc_homotopy_recovery' for d in c.get('diagnostics', [])))} of {coverage} corners recovered their operating point through dynamic gmin stepping (`dc_homotopy_recovery`); every card produced a value.",
         "corners_total": report["corner_count"],
         "passed_corners": report["passed"],
         "failed_corners": report["failed"],
@@ -1989,8 +2005,12 @@ def render_markdown(data: dict[str, Any]) -> str:
             f"5. **Unresolved misses and unratified provisional specification**: Even deterministically at schematic level, E1 misses `{tally(dc_grades['E1'])}`, E2 misses `{tally(dc_grades['E2'])}`, D2 misses `{tally(dc_grades['D2'])}`, E4 dynamic `V_OS(PP)` misses `{tally(t1g_r2['seq.m_vos_pp'])}` (r2, 1 Gb/s), and E9 eye height misses `{tally(t1g_r2['seq.m_eye_h_v'])}` (r2, 1 Gb/s) or `{tally(t1g_r3_360['seq.m_eye_h_v'])}` (r3, 1 Gb/s at 360 ps). Meanwhile `spec/target-spec.md` remains **`{data['spec_status']}`**, so every comparison above is provisional and cannot earn T1 item 8 signoff or a manifest citation.",
             f"6. **E6 and E7 coverage** (`sim/driver-zout-short/`, issue #335): both rows are graded from `{zout['source_path']}` and `{short['source_path']}`, which cover {zout['coverage']} and {short['coverage']} of the 75 G75 conditions respectively. "
             + (
-                "The full-grid fleet runs were refused for capacity (`batch_no_capacity`, shared vCPU budget) when this record was generated, so the rows are graded at the committed conditions only and the remaining conditions are missing evidence, not passes. "
-                if (zout["coverage"] < 75 or short["coverage"] < 75) else ""
+                "The E6 fleet run was refused for capacity (`batch_no_capacity`, shared vCPU budget) when this record was generated, so E6 is graded at the committed condition only and the remaining conditions are missing evidence, not passes. "
+                if zout["coverage"] < 75 else ""
+            )
+            + (
+                "The E7 fleet run was refused for capacity when this record was generated, so E7 is graded at the committed condition only. "
+                if short["coverage"] < 75 else ""
             )
             + (
                 f"E7 misses with the 100 Ω load kept: ground-short current `{tally(sm['E7 (current, load kept)'])}`, together `{tally(sm['E7 (current, outputs together)'])}`, thin-oxide stress n18 `{tally(sm['E7 (stress n18, load kept)'])}` / p18 `{tally(sm['E7 (stress p18, load kept)'])}`; with the partner output open: current `{tally(sm['E7 (current, partner open)'])}`, thin-oxide stress n18 `{tally(sm['E7 (stress n18, partner open)'])}` / p18 `{tally(sm['E7 (stress p18, partner open)'])}` (the unloaded pad rises to the current source's rail, the row E8 limitation reached by another route). "

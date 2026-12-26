@@ -28,8 +28,8 @@ ngspice testbenches and PVT corner results.
   per-device-class voltage stress (row E7: five shorts × two states in one
   operating point, a scaled-up-source negative control). Requests are
   rendered from the netlists by `gen_short_bench.py`/`gen_zout_request.py`.
-  The committed reports are the nominal condition only: the G75 fleet runs
-  were refused for capacity (`batch_no_capacity`).
+  E7 has its G75 grid on the fleet; E6 is committed at the nominal condition
+  only because its fleet run was refused for capacity (`batch_no_capacity`).
   [Output-impedance and short-circuit record](driver-zout-short/RECORD.md).
 - `driver-tran/` — powered transient bench: PRBS-7 through one
   `lvds_tx_analog` into the 100 Ω ‖ 1 pF-per-side pad load, at 1 Gb/s and
