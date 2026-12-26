@@ -27,6 +27,8 @@ jobs:
         run: python3 -m unittest discover -s sim/driver-cmfb
       - name: Driver characterization coverage regressions
         run: python3 -m unittest discover -s sim/driver-characterization
+      - name: Driver DC start-up request and probe reducers
+        run: python3 -m unittest discover -s sim/driver-dc/diag -p "test_issue340.py"
       - name: Unpowered-pad sweep request regressions
         run: python3 -m unittest discover -s sim/unpowered-pad
       - name: LVS scale-expansion regressions

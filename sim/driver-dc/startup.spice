@@ -1,0 +1,100 @@
+* Driver start-up bench -- supply ramp, supply order, enable timing and
+* reference timing of the committed `driver` at one PVT point, then the DC
+* rows E1, E2 and the D2 regulation band at the end of the sequence (issue
+* #340: is the engine's cold `ss` point reached under physical sequencing?).
+*
+* Simulated, not measured. It changes no device, bias or schematic. The two
+* `driver` instances, the 100 ohm loads, the four `pad_cell` instances with
+* their 0 V shunt ammeters, the pre-emphasis setting (EM0 = EM1 = 0) and the
+* static data-state gate pattern are those of `driver_dc.spice`, so the
+* sequence ends on the production DC bench and its limits apply unchanged:
+*
+*   instance 1 -- data state 1: side A gates low,  side B gates high
+*   instance 0 -- data state 0: side A gates high, side B gates low
+*
+* What differs is only the sources, and every one of them is an IDEAL source
+* labelled as such (DR-007). Each sequence is one row of `corners.params` in
+* `diag/request-startup.json`; the parameters are times in seconds:
+*
+*   tr     ramp duration of each rail
+*   t_io   VDDIO starts rising at t_io;   t_cd  VCCD starts rising at t_cd
+*   t_en   EN: t_en < 0 tracks VCCD (EN tied to the rail, as `driver_dc.spice`
+*          has it); otherwise EN steps to VCCD at t_en
+*   t_ref  VCMREF (1.25 V) and IREF (54.3 uA, frozen) step on at t_ref
+*
+* The klt sim corner supplies (VVCCD, VVDDIO: `corners.supply_v`) drive the
+* reference nodes vccd_ref / vddio_ref, so the rails ramp TO the corner's own
+* values and the report records them. At time = 0 every rail, EN and both
+* references are at zero, so the transient's operating point is the unpowered
+* circuit and the run is the sequence itself.
+*
+* Circuit body only: klt sim supplies .lib/.temp/.control (no .end here).
+* Simulated, schematic level; see `sim/driver-dc/RECORD.md`.
+
+.include ../../design/driver/driver.spice
+.include ../../design/pad_cell/pad_cell.spice
+
+.param tr=100u t_io=0 t_cd=0 t_en=-1 t_ref=0
+
+* ---------------------------------------------------------------------------
+* Corner supplies (reference nodes) and the sequenced rails behind 0 V
+* ammeters: VAM_IO reads the current delivered to VDDIO, VAM_CD to VCCD.
+* ---------------------------------------------------------------------------
+VVCCD   vccd_ref  0 DC 1.8
+VVDDIO  vddio_ref 0 DC 3.3
+VAM_CD  vccd  vccd_src  DC 0
+VAM_IO  vddio vddio_src DC 0
+Bvccd   vccd_src  0 V = "time < {t_cd} ? 0 : min(V(vccd_ref), (time - {t_cd}) * V(vccd_ref) / {tr})"
+Bvddio  vddio_src 0 V = "time < {t_io} ? 0 : min(V(vddio_ref), (time - {t_io}) * V(vddio_ref) / {tr})"
+
+* ---------------------------------------------------------------------------
+* Enable and the ideal external references (DR-007), switched at t_en/t_ref.
+* ---------------------------------------------------------------------------
+Ben     en 0 V = "{t_en} < 0 ? V(vccd) : V(vccd) * u(time - {t_en})"
+Bvcmref vcmref 0 V = "1.25 * u(time - {t_ref})"
+Biref1  0 iref1 I = "54.3u * u(time - {t_ref})"
+Biref0  0 iref0 I = "54.3u * u(time - {t_ref})"
+
+* ---------------------------------------------------------------------------
+* Instance 1 -- data state 1. Port order is the committed `driver` order:
+*   GPA GPB GNA GNB  XPA XPB XNA XNB  EN EM0 EM1  IREF VCMREF
+*   OUTP OUTN  VCCD VDDIO VSSIO
+* The gate-drive nodes follow vccd / 0 as in `driver_dc.spice`; only EN is
+* its own node here.
+* ---------------------------------------------------------------------------
+xdrv1 0 en 0 en  0 en 0 en  en 0 0  iref1 vcmref
++ outp1 outn1  vccd vddio 0  driver
+
+RL1 outp1 outn1 100
+
+* ---------------------------------------------------------------------------
+* Instance 0 -- data state 0.
+* ---------------------------------------------------------------------------
+xdrv0 en 0 en 0  en 0 en 0  en 0 0  iref0 vcmref
++ outp0 outn0  vccd vddio 0  driver
+
+RL0 outp0 outn0 100
+
+* ---------------------------------------------------------------------------
+* Pad cells on the pad nodes, as in `driver_dc.spice` (shunt-only cell behind
+* a 0 V ammeter, so these nodes ARE the pad nodes).
+* ---------------------------------------------------------------------------
+VPCP1 outp1 pcp1 DC 0
+XPADP1 pcp1 0 pad_cell
+VPCN1 outn1 pcn1 DC 0
+XPADN1 pcn1 0 pad_cell
+VPCP0 outp0 pcp0 DC 0
+XPADP0 pcp0 0 pad_cell
+VPCN0 outn0 pcn0 DC 0
+XPADN0 pcn0 0 pad_cell
+
+* ---------------------------------------------------------------------------
+* IDEAL observers (DR-007): the graded quantities as nodes, so the request's
+* .meas cards read single vectors. They load nothing (gmin only).
+*   vod1 = v(outp1) - v(outn1)      vos1 = (v(outp1) + v(outn1)) / 2
+*   vod0 = v(outn0) - v(outp0)      vos0 = (v(outp0) + v(outn0)) / 2
+* ---------------------------------------------------------------------------
+Bvod1 vod1 0 V = "V(outp1) - V(outn1)"
+Bvos1 vos1 0 V = "(V(outp1) + V(outn1)) / 2"
+Bvod0 vod0 0 V = "V(outn0) - V(outp0)"
+Bvos0 vos0 0 V = "(V(outp0) + V(outn0)) / 2"

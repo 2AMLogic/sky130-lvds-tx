@@ -8,6 +8,11 @@ ngspice testbenches and PVT corner results.
   data states, pre-emphasis disabled, over the G75 PVT grid (spec rows E1-E4,
   DC only). Simulated, against a proposed spec; it closes no spec row on its
   own, because E1-E4 are statistical rows and the Monte Carlo is not run here.
+  `startup.spice` and `diag/request-startup.json` sequence the supplies,
+  enable and references of the same two instances at one corner and grade
+  E1/E2/D2 at the end of each sequence (issue #340; committed, not yet run
+  to a settled result). `diag/run_probes.py` runs the one-corner probes that
+  read the engine's cold `ss` point against the circuit's own.
 - `driver-cmfb/` — the common-mode feedback loop's return ratio (spec row
   D2, loop phase margin ≥ 45°): a Tian series-injection AC bench over the G75
   grid, a closed-loop VCMREF-step cross-check and a negative control, against
