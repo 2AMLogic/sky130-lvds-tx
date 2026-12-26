@@ -96,6 +96,64 @@ This is a finding, not a spec change. The spec row and clock are unchanged; the
 1.28–1.44 V libraries fail by construction of the ratified "every Liberty corner"
 wording, and that wording is a ratification question, tracked separately.
 
+## Output-port constraints (proposed, NOT applied)
+
+The DDR mux's input timing is measured in `sim/ddr-mux-timing/RECORD.md`
+(#336). The mux has no latch: `Q` follows `D0` for the whole `CLK`-high phase
+and `D1` for the whole `CLK`-low phase, so a data pin must be stable from the
+edge that selects it to the edge that releases it. The bounds below are the
+binding values over all 45 G75 points at the 2 ps step, relative to the mux
+`CLK` edges (50 % crossings), and assume the mux `CLK` is the serializer `clk`
+with bit 0 on the rising edge. The 4 ps half of the step-halving check ran at
+two of the points, so they are provisional until that grid runs.
+
+| Port | `clk` edge | Physical bound at the port | Proposed constraint |
+|---|---|---|---|
+| `dout[0]` | rise (selects it) | latest arrival: at the edge (the limit runs from 0 to 20 ps after the edge, binding at `ff`/−40 °C/1.8 V) | `set_output_delay -max 0.000 -clock clk [get_ports dout[0]]` |
+| `dout[0]` | fall (releases it) | earliest change: no earlier than the edge (the limit runs from 30 ps before the edge to 0, binding at `tt`/125 °C/1.98 V) | `set_output_delay -min 0.000 -clock clk -clock_fall [get_ports dout[0]]` |
+| `dout[1]` | fall (selects it) | latest arrival: 30 ps before the edge (the limit runs from −30 to +20 ps, binding at `ff`/125 °C/1.62 V) | `set_output_delay -max 0.030 -clock clk -clock_fall [get_ports dout[1]]` |
+| `dout[1]` | rise (releases it) | earliest change: 10 ps after the edge (the limit runs from −10 to +10 ps, binding at `ff`/−40 °C/1.98 V) | `set_output_delay -min -0.010 -clock clk [get_ports dout[1]]` |
+
+In these commands `-clock_fall` selects the falling clock edge, and `-rise`
+or `-fall` would select the *data* transition on the port, so neither is
+given: both data polarities are meant, and the limits are the same for both
+at the measured points to the 10 ps grid. The launch edge is the `clk` rising
+edge, so the `dout[0]` `-max` check is a same-edge (zero-cycle) check and the
+two `-clock_fall` checks are half-cycle checks. OpenSTA's defaults take the
+next like edge for setup and the previous like edge for hold, so applying
+these needs the edge relationships stated explicitly (a phase-shifted virtual
+capture clock or multicycle exceptions). That is the implementer's step; the
+physical bounds above are the requirement.
+
+These cover the main mux alone. In the top level each bit also feeds the
+previous-bit tap, selected in the other phase, and the two windows do not
+always overlap: over the grid the window in which `dout[0]` may change is
+−10 to +30 ps wide at the `clk` rising edge and `dout[1]`'s is −30 to +50 ps
+at the falling edge, negative at 5 of the 45 points for `dout[0]` and 17 for
+`dout[1]` (`sim/ddr-mux-timing/RECORD.md`, "Reading the table").
+
+**No pair closes for the serializer as it launches today, under either mux
+clock phase.** Both bits are launched by `_116_` and `_117_` on the rising
+edge of `clk` and reach the ports 0.55–0.64 ns later at `ss_n40C_1v60`
+(estimate from the committed SDF and Liberty, no clock insertion delay). With
+`CLK` in phase, `dout[0]` reaches the port 0.55–0.64 ns after its selecting
+edge, whose limit is 0 ps, so its `-max` check fails by that much, while
+`dout[1]` passes both of its checks; with `CLK` inverted the two bits swap
+and `dout[1]` fails by 0.58–0.67 ns (its limit is −30 ps). The tap fails in
+both cases. Nor does any common clock shift help: the two bits change
+together, `dout[0]` would have to change in the 10 ps after a rising edge and
+`dout[1]` in the 10 ps before a falling edge 1000 ps later. The retiming or a
+latching mux is #349; the values above are the requirement that change has to
+meet, and are to be applied, with STA re-run, once it lands.
+
+`word_clk` is a word-rate output with no such requirement: the registered ÷4
+word boundary (spec row S1), driven from `_131_` straight to the port.
+Nothing in this block samples it. A consumer would need an ordinary 125 MHz
+output delay, which was not measured.
+
+Nothing here is applied: `constraint_completeness` in `sta.response.json` is
+still `incomplete (3)` and `sta.request.json` is unchanged.
+
 ## Not covered
 
 - Liberty data above 100 °C is not published (spec PVT note). The spec's 125 °C

@@ -24,16 +24,21 @@ FIELDS = (
 
 def read_reports(paths):
     corners = {}
-    inputs = [HERE / "stimulus.spice", HERE / "../../design/ddr_mux/ddr_mux.spice",
+    inputs = [HERE / "mux.spice", HERE / "stimulus.spice",
+              HERE / "../../design/ddr_mux/ddr_mux.spice",
               HERE / "../../design/predriver/predriver.spice"]
-    expected = {hashlib.sha256(p.read_bytes()).hexdigest(): p.name for p in inputs}
+    digest = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in inputs}
+    expected = set(digest.values())
     for path in paths:
         opener = gzip.open if path.suffix == ".gz" else open
         with opener(path, "rt") as f:
             report = json.load(f)
+        if report["environment"].get("netlist_sha256") != digest["mux.spice"]:
+            raise ValueError(f"{path}: root deck is not this bench's mux.spice")
         closure = {entry["sha256"] for entry in report["environment"]["netlist_closure"]}
-        for digest in expected.keys() - closure:
-            raise ValueError(f"{path}: netlist closure does not match {expected[digest]}")
+        names = {sha: name for name, sha in digest.items()}
+        for missing in expected - closure:
+            raise ValueError(f"{path}: netlist closure does not match {names[missing]}")
         for c in report["corners"]:
             key = (c["process"], c["temperature_c"], c["supply_v"]["VVCCD"])
             if key in corners:
@@ -144,9 +149,18 @@ def rows(coarse, fine):
     for point in sorted(points):
         a, problem_a = evaluate(coarse.get(point), 4)
         b, problem_b = evaluate(fine.get(point), 2)
-        if problem_a or problem_b:
+        if problem_a and problem_b:
             yield (*point, "", "", "", "", "", f"4ps={problem_a or 'ok'} 2ps={problem_b or 'ok'}",
                    "", "", "", "")
+            continue
+        if problem_a or problem_b:
+            # One step bracketed and the other did not: report what exists.
+            have, step, other = (a, 4, problem_b) if not problem_a else (b, 2, problem_a)
+            for arc in sorted(have):
+                lo, _, why = have[arc]
+                yield (*point, *arc, "single-step" if lo is not None else "unmeasured",
+                       lo if step == 4 else "", lo if step == 2 else "", have[arc][2],
+                       f"{step}ps only; the other step: {other}")
             continue
         for arc in sorted(a):
             lo, _, why = a[arc]
@@ -160,21 +174,48 @@ def rows(coarse, fine):
             yield (*point, *arc, status, lo, hi, control, evidence)
 
 
+def summary(table):
+    """Per arc: the binding limit over the points each step covers."""
+    covered = defaultdict(lambda: defaultdict(list))
+    for row in table:
+        if row[8] in ("measured", "single-step"):
+            for step, value in ((4, row[9]), (2, row[10])):
+                if value != "":
+                    covered[row[3:8]][step].append((value, row[:3]))
+    print("instance,data,direction,clk_edge,limit,points_4ps,min_4ps,at_min_4ps,max_4ps,"
+          "points_2ps,min_2ps,at_min_2ps,max_2ps")
+    for arc in sorted(covered):
+        cells = []
+        for step in (4, 2):
+            found = covered[arc][step]
+            if not found:
+                cells += ["0", "", "", ""]
+                continue
+            binding = (min if arc[-1] == "setup" else max)(found, key=lambda item: item[0])
+            cells += [str(len(found)), str(binding[0]), "/".join(map(str, binding[1])),
+                      str(max(v for v, _ in found))]
+        print(",".join(map(str, (*arc, *cells))))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--coarse", nargs="+", type=Path, required=True, help="4 ps reports")
     parser.add_argument("--fine", nargs="+", type=Path, required=True, help="2 ps reports")
     parser.add_argument("--probe", action="store_true", help="allow PVT points absent from both runs")
+    parser.add_argument("--summary", action="store_true", help="print the binding limit per arc")
     args = parser.parse_args()
     coarse, fine = read_reports(args.coarse), read_reports(args.fine)
-    writer = csv.writer(sys.stdout, lineterminator="\n")
-    writer.writerow(FIELDS)
+    table = list(rows(coarse, fine))
+    if args.summary:
+        summary(table)
+    else:
+        writer = csv.writer(sys.stdout, lineterminator="\n")
+        writer.writerow(FIELDS)
+        writer.writerows(table)
     ok = bool(coarse and fine)
-    for row in rows(coarse, fine):
-        writer.writerow(row)
-        if row[8] != "measured" and not (
-            args.probe and row[:3] not in coarse and row[:3] not in fine
-        ):
+    for row in table:
+        one_sided = row[:3] not in coarse or row[:3] not in fine
+        if row[8] != "measured" and not (args.probe and one_sided):
             ok = False
     return 0 if ok else 1
 

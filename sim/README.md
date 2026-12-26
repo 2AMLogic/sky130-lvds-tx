@@ -44,6 +44,17 @@ ngspice testbenches and PVT corner results.
   V_OS(PP), W1 analog subtotal). The record gives per-pad slew times, folded
   differential eye openings, dynamic common-mode misses and the applicable
   power margins against the proposed spec. [Transient record](driver-tran/RECORD.md).
+- `ddr-mux-timing/` — input-timing bench for the custom 2:1 DDR mux: both
+  instances of `design/ddr_mux/ddr_mux.spice`, loaded by
+  `design/predriver/predriver.spice` and wired as in `lvds_tx_analog`, under a
+  500 MHz `CLK` with swept data arrival on `D0`, `D1` and their complements.
+  The record gives a setup-type and a hold-type limit for each pin at each
+  `CLK` edge, compares them with the serializer's clock-to-output delay (an
+  estimate), and finds that no output-delay pair closes for both bits launched
+  on one edge. All 45 PVT points are committed at the 2 ps step (fleet); the
+  4 ps half of the step-halving check ran at two of them because that grid
+  was refused for capacity.
+  [DDR mux input-timing record](ddr-mux-timing/RECORD.md).
 
 **Provenance convention:** a `RECORD.md` provenance block's `Client` row
 klayout figure is the run's own `provenance.klayout_version` — the `klayout`

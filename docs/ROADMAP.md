@@ -49,7 +49,9 @@ What the table does not show:
   reference corner `ss_100C_1v60` and +0.035 ns at the binding `ss_n40C_1v60`.
   It fails only at the five `ss` libraries at 1.28–1.44 V, below the 1.62 V
   supply floor, worst -4.055 ns at `ss_n40C_1v28`. Three output ports carry no
-  output-delay constraint (`flow/serializer/STA.md`).
+  output-delay constraint (`flow/serializer/STA.md`); the DDR mux's input
+  timing is measured and no pair closes until the interface is retimed
+  (`sim/ddr-mux-timing/RECORD.md`, #349).
 - **Driver DC: the latest committed measurement passes every row at 51 of 75
   G75 conditions, on the driver netlist before the one now on `main`.** It is
   the #193 pad-loaded grid, run on the `XMPW`-bulk revision of
@@ -128,9 +130,14 @@ All four pull requests are held; see "Blocked and waiting".
   `OUTP`/`OUTN` seam to the pad cells, then place `D1` at its derived 8.0 ×
   8.0 µm geometry. The `XMESD` thick-oxide/ESD marker is still a generator
   gap (`layout/README.md`, "Not drawn yet").
-- **Constrain the serializer output ports in STA** (`dout[0]`, `dout[1]`,
-  `word_clk`), once the DDR mux's input timing requirement is known. Done when
-  `constraint_completeness` is `complete`.
+- **Constrain the serializer output ports in STA** (`dout[0]`, `dout[1]`;
+  `word_clk` is a word-rate output and needs no such constraint), after the
+  serializer-to-mux interface is retimed (#349). The mux's input timing is
+  measured (`sim/ddr-mux-timing/RECORD.md`): the mux has no latch, and no
+  output-delay pair closes for two bits launched on one edge, so constraining
+  today's launch scheme would only record that violation. The 4 ps half of the
+  step-halving check is still owed at 43 of the 45 G75 points (fleet
+  capacity). Done when `constraint_completeness` is `complete`.
 
 ## Later
 

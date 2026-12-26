@@ -5,7 +5,8 @@
 .options method=gear maxord=2
 
 VVCCD vccd 0 DC 1.8
-* 500 MHz, 50 ps full ramps, half-rail crossings at 1, 2, 3, ... ns.
+* 500 MHz, 40 ps clock and 50 ps data full ramps, half-rail crossings at
+* 1, 2, 3, ... ns.
 Bclk clk 0 V=v(phase)*v(vccd)
 Bd0  d0  0 V=v(s0)*v(vccd)
 Bd0b d0b 0 V=(1-v(s0))*v(vccd)
