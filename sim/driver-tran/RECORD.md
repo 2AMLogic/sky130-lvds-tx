@@ -436,8 +436,9 @@ bits, the larger of the one-bit and zero-bit spread, at the midpoint.
 The logic inputs are unchanged to within tens of millivolts, and the CMFB
 output's own swing did not grow. The first large additional variation is at
 the driver's head and tail nodes, and the differential follows it. The run of
-six zero bits 127–132 brackets it: the mux outputs are flat for the whole run
-in both legs, yet the differential moves from −149 mV at bit 129 to −486 mV at
+six zero bits 127–132 brackets it: the sampled mux output states are flat
+across the run in both legs (this describes the per-bit samples, not the
+waveform between them, where QB moves), yet the differential moves from −149 mV at bit 129 to −486 mV at
 bit 132 after the resize, against −336 mV to −290 mV before it. Over those
 three bits the pad common mode falls from 2.27 to 1.00 V, TOP from 2.46 to
 1.74 V and BOT from 0.85 to 0.51 V while NG rises from 1.07 to 1.38 V; the
@@ -450,9 +451,9 @@ lowest ones (220 `011000|1|10`, 163, 232, 140, 151) and the highest zeros
 (174 `110101|0|01`, 197, 244, 129, 186) all have a high common mode (2.02 to
 2.27 V, TOP 2.2 to 2.46 V) and NG near its low end (1.03 to 1.08 V), with a
 head current of 1.6 to 2.3 mA and a tail current of 1.0 to 1.7 mA; the largest
-amplitudes (zero 224 at −516.7 mV, one 133 at 474.9 mV) sit at the other end
-(common mode 0.68 to 0.90 V, NG 1.40 to 1.42 V, head 4.2 to 4.4 mA, tail 5.3
-to 6.3 mA). Before the resize the same pattern is a quarter the size: head
+amplitudes (zero 224 at −516.7 mV, one 247 at 496.0 mV) sit at the other end
+(common mode 0.90 and 1.08 V, NG 1.42 and 1.40 V, head 4.2 and 4.0 mA, tail
+6.3 and 6.1 mA, respectively). Before the resize the same pattern is a quarter the size: head
 2.99 to 3.71 mA, tail 2.48 to 4.03 mA, differential 284 to 378 mV. Per bit,
 |V_OD| at the midpoint correlates with the tail current (r 0.86 base, 0.93
 resized) and the head current (0.79, 0.91).
@@ -497,7 +498,11 @@ the proposed 150 mV E9 threshold there.
 
 ### Reproduction
 
-From the repository root with `PDK_ROOT` on the pinned PDK. `prepare` writes
+From the repository root with `PDK_ROOT` on the pinned PDK. `prepare` needs a
+new or empty directory, and `run` refuses one that already holds results, so
+captures from an earlier comparison cannot be read as this one's. `run` and
+`analyse` fail if a simulation did not solve (engine exit or step status),
+while unmeasurable cards on a solved circuit remain acceptable. `prepare` writes
 each leg's bench from the two revisions and the trace and current-probe
 decks; `run` launches four single-unit local `klt sim` runs and, with the
 flag, two single-unit `ngspice -b` captures (the PDK wraps its binned models

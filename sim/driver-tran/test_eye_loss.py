@@ -1,11 +1,13 @@
 """Regression cases for the paired eye-height probe (issue #343)."""
 
+import gzip
 import json
 import os
 import shutil
 from pathlib import Path
 import tempfile
 import unittest
+from unittest import mock
 
 import eye_loss
 
@@ -147,6 +149,7 @@ class CaptureValidationTests(unittest.TestCase):
         trace = bench / "out-trace/tt"
         trace.mkdir(parents=True)
         vectors = ["v(padp)", "v(padn)", *eye_loss.TRACE_VECTORS]
+        shutil.copyfile(RESULTS / f"report-{leg}-1g.json.gz", trace.parent / "report.json.gz")
         # Include a zero crossing inside the window for the complete-capture case.
         points = [[t, v, *([0.0] * (len(vectors) - 1))]
                   for t, v in ((start, -0.1), (150 * UI, 0.1), (stop, -0.1))]
@@ -204,6 +207,59 @@ class CaptureValidationTests(unittest.TestCase):
         path.write_text("Variables:\n0 time time\nValues:\n0 1.285e-7\n1 2.55e-7\n")
         with self.assertRaisesRegex(ValueError, "capture must span"):
             eye_loss.current_analysis(self.root, "resized", eye_loss.prbs7_bits(), 0.96 * UI)
+
+    def test_prepare_refuses_a_directory_holding_an_earlier_comparison(self):
+        self.current("base")
+        raw = self.bench("base") / "out-current/waveform.raw"
+        before = raw.read_bytes()
+        with self.assertRaisesRegex(ValueError, "not empty"):
+            eye_loss.main(["prepare", "--out", str(self.root)])
+        self.assertEqual(raw.read_bytes(), before)
+        self.assertFalse((self.root / "manifest.json").exists())
+
+    def test_run_refuses_artifacts_of_an_earlier_run(self):
+        self.current("resized")
+        with self.assertRaisesRegex(ValueError, "earlier run"):
+            eye_loss.main(["run", str(self.root)])
+
+    def run_with_fake_engine(self, engine_exit, step_status):
+        """`run` against a stand-in klt that exits 4 and writes one report."""
+        for leg in eye_loss.LEGS:
+            self.bench(leg).mkdir(parents=True)
+        report = {"corners": [{"engine_exit_code": engine_exit,
+                               "steps": [{"name": "seq", "status": step_status}]}]}
+
+        def launch(cmd, cwd, log):
+            out = Path(cwd) / cmd[cmd.index("--report-out") + 1]
+            with gzip.open(out, "wt") as stream:
+                json.dump(report, stream)
+            return mock.Mock(wait=mock.Mock(return_value=4))
+
+        with mock.patch.object(eye_loss, "_launch", launch):
+            return eye_loss.main(["run", str(self.root)])
+
+    def test_run_fails_when_the_engine_cannot_solve_the_circuit(self):
+        self.assertEqual(self.run_with_fake_engine(1, "error"), 1)
+
+    def test_run_accepts_unmeasurable_cards_on_a_solved_circuit(self):
+        self.assertEqual(self.run_with_fake_engine(0, "ok"), 0)
+
+    def test_stepless_trace_report_is_judged_by_its_corner_status(self):
+        path = self.root / "report.json.gz"
+        for status, accepted in (("pass", True), ("error", False)):
+            with gzip.open(path, "wt") as stream:
+                json.dump({"corners": [{"engine_exit_code": 0, "status": status}]}, stream)
+            self.assertEqual(eye_loss.report_problem(path) is None, accepted, status)
+
+    def test_failed_report_cannot_replace_evidence(self):
+        for leg in eye_loss.LEGS:
+            self.trace(leg, 128 * UI, 255 * UI)
+        path = self.bench("base") / "out-trace/report.json.gz"
+        with gzip.open(path, "wt") as stream:
+            json.dump({"corners": [{"engine_exit_code": 1, "steps": [{"status": "error"}]}]}, stream)
+        with self.assertRaisesRegex(ValueError, "simulation failed"):
+            eye_loss.main(["analyse", str(self.root), str(self.output)])
+        self.assertFalse(self.output.exists())
 
 
 @unittest.skipUnless((RESULTS / "analysis.json").exists(), "no committed analysis")

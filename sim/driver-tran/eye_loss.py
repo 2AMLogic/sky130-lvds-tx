@@ -156,8 +156,39 @@ quit
 """
 
 
+def report_problem(path):
+    """Why a `klt sim` report cannot back evidence, or None.
+
+    klt exit 4 covers both an unmeasurable card (the nominal E5 cards, engine
+    exit 0 and step `ok`) and a circuit the engine never solved, so the exit
+    code alone does not separate them.
+    """
+    if not path.is_file():
+        return f"missing report {path}"
+    corners = read_json(path).get("corners") or []
+    if not corners:
+        return f"{path}: no corner ran"
+    for corner in corners:
+        steps = corner.get("steps")
+        # The nominal request has steps, where an unmeasurable card leaves the
+        # corner `error` over steps that ran. The trace request is a single
+        # analysis with no steps and no cards, so its corner status decides.
+        solved = (all(step.get("status") == "ok" for step in steps) if steps
+                  else corner.get("status") == "pass")
+        if (corner.get("engine_exit_code") != 0 or corner.get("engine_killed_by_signal") is not None
+                or not solved):
+            return (f"{path}: simulation failed (engine exit {corner.get('engine_exit_code')}, "
+                    f"corner {corner.get('status')}, "
+                    f"steps {[step.get('status') for step in steps or []]})")
+    return None
+
+
 def cmd_prepare(args):
     out = Path(args.out)
+    # Artifacts are read back by path, so a directory holds one prepared
+    # comparison: anything left from an earlier one could pass as this one's.
+    if out.exists() and any(out.iterdir()):
+        raise ValueError(f"{out}: not empty; prepare into a new directory")
     legs = {"base": args.base_rev, "resized": args.resized_rev}
     manifest = {"revisions": legs, "files": {}}
     for leg, rev in legs.items():
@@ -206,6 +237,11 @@ def cmd_run(args):
     `ngspice -b` captures; never more than two engines at once (a shared
     host)."""
     run_dir = Path(args.out)
+    for leg in LEGS:
+        bench = run_dir / leg / "sim" / "driver-tran"
+        for old in (bench / "out-nom", bench / "out-trace", bench / "out-current" / "waveform.raw"):
+            if old.exists():
+                raise ValueError(f"{old}: left by an earlier run; prepare into a new directory")
     jobs = []
     for leg in LEGS:
         bench = run_dir / leg / "sim" / "driver-tran"
@@ -231,7 +267,17 @@ def cmd_run(args):
         leg, kind, expected, proc = running.pop(0)
         code = proc.wait()
         print(f"{leg} {kind}: exit {code}")
-        failed |= code not in expected
+        bench = run_dir / leg / "sim" / "driver-tran"
+        if code not in expected:
+            problem = f"unexpected exit {code}"
+        elif kind == "current":
+            raw = bench / "out-current" / "waveform.raw"
+            problem = None if raw.is_file() else f"missing capture {raw}"
+        else:
+            problem = report_problem(bench / f"out-{kind}" / "report.json.gz")
+        if problem:
+            print(f"{leg} {kind}: FAILED: {problem}", file=sys.stderr)
+            failed = True
     return 1 if failed else 0
 
 
@@ -389,6 +435,10 @@ def leg_analysis(run_dir, leg, bits):
     re-read from the trace capture at the fixed and the centred phase, the
     per-bit table and the per-signal-point spreads."""
     bench = run_dir / leg / "sim" / "driver-tran"
+    for kind in ("nom", "trace"):
+        problem = report_problem(bench / f"out-{kind}" / "report.json.gz")
+        if problem:
+            raise ValueError(f"{leg}: {problem}")
     report = read_json(bench / "out-nom" / "report.json.gz")
     corner = report["corners"][0]
     cards = {m["name"]: m for m in corner["measurements"]}
