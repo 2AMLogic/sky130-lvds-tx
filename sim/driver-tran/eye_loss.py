@@ -32,6 +32,7 @@ import sys
 HERE = Path(__file__).resolve().parent
 UI = 1e-9
 WIN_FIRST, WIN_LAST = 127, 253
+WINDOW_START, WINDOW_STOP = (WIN_FIRST + 1) * UI, (WIN_LAST + 2) * UI
 FIXED_PHASE = 360e-12          # gen_bench.py's committed sample phase
 HISTORY = 6                    # bits printed before each measured bit
 TRACE_VECTORS = [
@@ -103,7 +104,7 @@ def trace_request(wave_request):
     return request
 
 
-def current_probe_deck(pdk_root, bench_dir, out_raw):
+def current_probe_deck(pdk_root, bench_dir):
     """A direct ngspice deck over the same two circuit files as the klt runs.
 
     sky130 wraps its binned models in subcircuits, so the MOS devices are
@@ -111,8 +112,8 @@ def current_probe_deck(pdk_root, bench_dir, out_raw):
     first analysis runs. The first transient is therefore discarded: it makes
     the devices exist so `save` can name them, and the second is the capture.
     """
-    models = os.path.join(pdk_root, "sky130A", "libs.tech", "ngspice",
-                          "sky130.lib.spice")
+    models = Path(pdk_root).resolve() / "sky130A/libs.tech/ngspice/sky130.lib.spice"
+    bench = bench_dir.resolve() / "driver_tran_1g.spice"
 
     def mos(path, model):
         return f"@m.{path}.m{model}[id]"
@@ -136,8 +137,8 @@ def current_probe_deck(pdk_root, bench_dir, out_raw):
     tran = "2.000000e-12 2.585000e-07 0 1.000000e-11"
     return f"""* Current-probe deck (eye_loss.py, issue #343): the klt corner deck's
 * circuit with a two-pass control block. NOT a design file.
-.lib {models} tt
-.include {bench_dir}/driver_tran_1g.spice
+.lib "{models}" tt
+.include "{bench}"
 .temp 27
 .control
 set wnflag=1
@@ -148,7 +149,7 @@ alter VVDDIO=3.3
 tran {tran}
 save {' '.join(dict.fromkeys(voltages + currents))}
 tran {tran}
-write {out_raw}
+write waveform.raw
 quit
 .endc
 .end
@@ -174,7 +175,7 @@ def cmd_prepare(args):
             json.dump(request, stream, indent=1)
             stream.write("\n")
         pdk = args.pdk_root or os.environ.get("PDK_ROOT") or os.path.expanduser("~/.ciel")
-        deck = current_probe_deck(pdk, bench, bench / "out-current" / "waveform.raw")
+        deck = current_probe_deck(pdk, bench)
         (bench / "probe-current.cir").write_text(deck)
         (bench / "out-current").mkdir(exist_ok=True)
         (bench / "out-current" / ".spiceinit").write_text("set wnflag=1\nset num_threads=1\n")
@@ -245,9 +246,13 @@ class Wave:
             rows = data["points"]
         else:
             names, rows = _read_ascii_raw(path)
+        if not names or names[0] != "time" or not rows or any(len(row) != len(names) for row in rows):
+            raise ValueError(f"{path}: incomplete waveform")
         self.names = names
         self.cols = [list(c) for c in zip(*rows)]
         self.t = self.cols[0]
+        if any(not math.isfinite(t) for t in self.t) or any(a >= b for a, b in zip(self.t, self.t[1:])):
+            raise ValueError(f"{path}: waveform times must be finite and increasing")
         self.index = {n: i for i, n in enumerate(names)}
 
     def col(self, name):
@@ -257,19 +262,18 @@ class Wave:
 
     def at(self, name, time):
         col, times = self.col(name), self.t
+        if not times[0] <= time <= times[-1]:
+            raise ValueError(f"{self.path}: sample time {time:g} s outside the capture")
         k = bisect_left(times, time)
-        if k <= 0:
-            return col[0]
-        if k >= len(times):
-            return col[-1]
         if times[k] == time:
             return col[k]
         t0, t1 = times[k - 1], times[k]
         return col[k - 1] + (col[k] - col[k - 1]) * (time - t0) / (t1 - t0)
 
-    def window(self, name, start, stop):
-        col = self.col(name)
-        return col[bisect_left(self.t, start):bisect_left(self.t, stop)]
+    def require_coverage(self, start, stop):
+        if self.t[0] > start or self.t[-1] < stop:
+            raise ValueError(f"{self.path}: capture must span {start:g} to {stop:g} s "
+                             f"(found {self.t[0]:g} to {self.t[-1]:g} s)")
 
 
 def _read_ascii_raw(path):
@@ -301,9 +305,10 @@ def _read_ascii_raw(path):
 
 
 def zero_crossings(wave, name_a="v(padp)", name_b="v(padn)",
-                   w0=128 * UI, w1=255 * UI):
+                   w0=WINDOW_START, w1=WINDOW_STOP):
     """Linearly interpolated zero crossings of a - b inside [w0, w1), as
     the bench's m_zt card does. Returns (times, first_phase, last_phase)."""
+    wave.require_coverage(w0, w1)
     a, b = wave.col(name_a), wave.col(name_b)
     times = wave.t
     crossing = []
@@ -323,15 +328,21 @@ def centre_phase(first, last):
     return (last + first + 1.0) * UI / 2.0
 
 
+def sample_time(bit, phase):
+    # Add in UI before converting to seconds so the final 1-UI bathtub
+    # sample lands exactly on WINDOW_STOP, even for a capture ending there.
+    return (bit + 1 + phase / UI) * UI
+
+
 def bit_sample(wave, bits, phase, name):
     """Value of `name` for every measured bit at `phase` after its launch."""
-    return {i: wave.at(name, (i + 1) * UI + phase) for i in range(WIN_FIRST, WIN_LAST + 1)}
+    return {i: wave.at(name, sample_time(i, phase)) for i in range(WIN_FIRST, WIN_LAST + 1)}
 
 
 def eye_height(wave, bits, phase, name_a="v(padp)", name_b="v(padn)"):
     """min over one bits minus max over zero bits of a - b at `phase`."""
-    samples = {i: wave.at(name_a, (i + 1) * UI + phase)
-               - wave.at(name_b, (i + 1) * UI + phase)
+    samples = {i: wave.at(name_a, sample_time(i, phase))
+               - wave.at(name_b, sample_time(i, phase))
                for i in range(WIN_FIRST, WIN_LAST + 1)}
     low_one = min((i for i in samples if bits[i]), key=lambda i: samples[i])
     high_zero = max((i for i in samples if not bits[i]), key=lambda i: samples[i])
@@ -398,7 +409,7 @@ def leg_analysis(run_dir, leg, bits):
     for i in range(WIN_FIRST, WIN_LAST + 1):
         row = {"bit": i, "value": bits[i], "history": history(bits, i)}
         for label, phase in phases.items():
-            t = (i + 1) * UI + phase
+            t = sample_time(i, phase)
             for name in (TRACE_VECTORS[3:] if label == "centred" else FIXED_ROW_VECTORS):
                 row[f"{label}:{name[2:-1]}"] = round(wave.at(name, t), 6)
             row[f"{label}:vd"] = round(wave.at("v(padp)", t) - wave.at("v(padn)", t), 6)
@@ -419,7 +430,7 @@ def leg_analysis(run_dir, leg, bits):
                       ("top", "v(xtx.xdrv.xsl_main.top)"), ("bot", "v(xtx.xdrv.xsl_main.bot)"),
                       ("vcmfb", "v(xtx.xdrv.vcmfb)")):
         xs = ([r["centred:vos"] for r in table] if name is None
-              else [wave.at(name, (i + 1) * UI + centre) for i in order])
+              else [wave.at(name, sample_time(i, centre)) for i in order])
         regress[f"|vd|~{key}"] = {"pearson_r": pearson(xs, amplitude)}
     bath = bathtub(wave, bits)
     best = max(bath, key=lambda p: p[1])
@@ -467,29 +478,28 @@ def leg_analysis(run_dir, leg, bits):
 
 
 def current_analysis(run_dir, leg, bits, centre, c_load=1e-12):
-    """Per-bit main-slice currents at the centred phase. ngspice's drain
-    current `id` of every device here is positive when it drives its drain
-    node: the head switch into TOP, the tail switch out of BOT, the P
-    switches into OUTP/OUTN and the N switches out of them."""
+    """Sample main-slice drain and external load currents at the centred phase.
+    Positive head and P steering currents enter TOP and the pad respectively.
+    Positive tail and N steering currents leave BOT and the pad respectively.
+    """
     raw = run_dir / leg / "sim" / "driver-tran" / "out-current" / "waveform.raw"
-    if not raw.exists():
-        return None
+    if not raw.is_file():
+        raise ValueError(f"{leg}: missing requested current capture {raw}")
     wave = Wave(raw)
+    wave.require_coverage(WINDOW_START, WINDOW_STOP)
 
     def mos(name, model):
         return f"@m.{SLICE}{name}.m{model}[id]"
 
     rows = []
     for i in range(WIN_FIRST, WIN_LAST + 1):
-        c = (i + 1) * UI + centre
-        k = bisect_left(wave.t, c)
+        c = sample_time(i, centre)
         head = wave.at(mos("xmps", P5), c)
         tail = wave.at(mos("xmns", N5), c)
         pa, pb = wave.at(mos("xmspa", P1), c), wave.at(mos("xmspb", P1), c)
         na, nb = wave.at(mos("xmsna", N1), c), wave.at(mos("xmsnb", N1), c)
         i_rl = wave.at("@rl[i]", c)
         i_cp, i_cn = wave.at("@clp[i]", c), wave.at("@cln[i]", c)
-        well_tie_p, well_tie_n = wave.at(mos("xmwva", P5), c), wave.at(mos("xmwvb", P5), c)
         vd = wave.at("v(padp)", c) - wave.at("v(padn)", c)
         row = {
             "bit": i, "value": bits[i], "history": history(bits, i),
@@ -501,8 +511,8 @@ def current_analysis(run_dir, leg, bits, centre, c_load=1e-12):
             "load_resistor_a": round(i_rl, 9), "pad_cap_p_a": round(i_cp, 9),
             "pad_cap_n_a": round(i_cn, 9),
             "dvos_v_per_s": round((i_cp + i_cn) / (2 * c_load), 3),
-            "kcl_residual_p_a": round(pa + well_tie_p - na - i_rl - i_cp, 9),
-            "kcl_residual_n_a": round(i_rl + pb + well_tie_n - nb - i_cn, 9),
+            "partial_balance_p_a": round(pa - na - i_rl - i_cp, 9),
+            "partial_balance_n_a": round(pb - nb + i_rl - i_cn, 9),
             "top_v": round(wave.at("v(xtx.xdrv.xsl_main.top)", c), 6),
             "bot_v": round(wave.at("v(xtx.xdrv.xsl_main.bot)", c), 6),
             "ngm_v": round(wave.at("v(xtx.xdrv.ngm)", c), 6),
@@ -522,11 +532,14 @@ def current_analysis(run_dir, leg, bits, centre, c_load=1e-12):
     return {
         "waveform": {"path": str(raw.relative_to(run_dir)), "sha256": sha256(raw),
                      "points": len(wave.t), "vectors": len(wave.names)},
-        "signs": "drain currents positive into the node each device drives: head into TOP, "
-                 "tail out of BOT, on_/off_p into OUTP/OUTN, on_/off_n out of OUTP/OUTN; "
-                 "load_resistor_a from PADP to PADN; pad_cap_*_a charging that pad",
+        "signs": "Positive head current enters TOP and positive tail current leaves BOT. "
+                 "Positive P steering currents enter their pads and positive N currents leave. "
+                 "Positive RL flows from PADP to PADN. Positive CLP/CLN charge their pads.",
+        "partial_balance": "Net current into each pad from the main slice's steering drain "
+                           "currents, 100 ohm resistor and external 1 pF capacitor only. "
+                           "P: SPA - SNA - RL - CLP. N: SPB - SNB + RL - CLN.",
         "ranges": {k: rng(k) for k in ("head_a", "tail_a", "off_p_a", "off_n_a",
-                                       "kcl_residual_p_a", "kcl_residual_n_a")},
+                                       "partial_balance_p_a", "partial_balance_n_a")},
         "amplitude_regression": regress,
         "per_bit": rows,
     }
@@ -546,7 +559,8 @@ def cmd_analyse(args):
     paired["fixed"]["report_height_v"] = {leg: legs[leg]["fixed"]["m_eye_h_v"]["value"] for leg in LEGS}
     paired["fixed"]["report_loss_v"] = (paired["fixed"]["report_height_v"]["base"]
                                         - paired["fixed"]["report_height_v"]["resized"])
-    paired["centred_minus_fixed_loss_v"] = paired["centred"]["loss_v"] - paired["fixed"]["loss_v"]
+    paired["centred_minus_fixed_report_loss_v"] = paired["centred"]["loss_v"] - paired["fixed"]["report_loss_v"]
+    paired["centred_minus_fixed_waveform_loss_v"] = paired["centred"]["loss_v"] - paired["fixed"]["loss_v"]
     paired["width_change_s"] = legs["resized"]["fixed"]["m_eye_w_s"]["value"] - legs["base"]["fixed"]["m_eye_w_s"]["value"]
     paired["centre_shift_s"] = (legs["resized"]["centred"]["phase_after_launch_s"]
                                 - legs["base"]["centred"]["phase_after_launch_s"])
@@ -601,9 +615,11 @@ def cmd_report(result):
         b, r = get("base"), get("resized")
         print(f"| {label} | {b:.4f} | {r:.4f} | {r - b:+.4f} |")
     print()
-    print(f"fixed-phase loss {paired['fixed']['loss_v'] * m:+.4f} mV (report cards {paired['fixed']['report_loss_v'] * m:+.4f} mV); "
-          f"centred loss {paired['centred']['loss_v'] * m:+.4f} mV; "
-          f"centred minus fixed {paired['centred_minus_fixed_loss_v'] * m:+.4f} mV")
+    print(f"Centred loss {paired['centred']['loss_v'] * m:.4f} mV")
+    print(f"Fixed report-card loss {paired['fixed']['report_loss_v'] * m:.4f} mV, "
+          f"centred minus fixed {paired['centred_minus_fixed_report_loss_v'] * m:+.4f} mV")
+    print(f"Fixed interpolated loss {paired['fixed']['loss_v'] * m:.4f} mV, "
+          f"centred minus fixed {paired['centred_minus_fixed_waveform_loss_v'] * m:+.4f} mV")
     for leg in LEGS:
         c = legs[leg]["centred"]["from_waveform"]
         f = legs[leg]["fixed"]["from_waveform"]

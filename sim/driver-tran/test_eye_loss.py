@@ -2,6 +2,7 @@
 
 import json
 import os
+import shutil
 from pathlib import Path
 import tempfile
 import unittest
@@ -41,7 +42,7 @@ class SyntheticWaveTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         t, padp, padn = [0.0], [0.0], [0.0]
-        for i in range(125, 136):
+        for i in range(125, 255):
             level = 0.3 if self.bits[i] else -0.25
             launch = (i + 1) * UI
             for f, v in ((0.449, None), (0.450, level)):
@@ -93,7 +94,9 @@ class RequestTests(unittest.TestCase):
         self.assertEqual(eye_loss.trace_request(request), request)
 
     def test_current_probe_deck_names_the_wrapped_devices_and_runs_twice(self):
-        deck = eye_loss.current_probe_deck("/pdk", Path("/bench"), Path("/out/waveform.raw"))
+        bench = Path("relative output/base/sim/driver-tran")
+        pdk = Path("relative pdk")
+        deck = eye_loss.current_probe_deck(pdk, bench)
         self.assertIn("set wnflag=1", deck)
         self.assertEqual(deck.count("\ntran 2.000000e-12"), 2)
         self.assertLess(deck.index("\ntran"), deck.index("\nsave"))
@@ -102,7 +105,9 @@ class RequestTests(unittest.TestCase):
         self.assertIn("@m.xtx.xdrv.xmns".replace("xdrv.xmns", "xdrv.xsl_main.xmns")
                       + ".msky130_fd_pr__nfet_g5v0d10v5[id]", deck)
         self.assertNotIn(" @xtx.", deck)
-        self.assertIn(".include /bench/driver_tran_1g.spice", deck)
+        self.assertIn(f'.include "{bench.resolve()}/driver_tran_1g.spice"', deck)
+        self.assertIn(f'.lib "{pdk.resolve()}/sky130A/libs.tech/ngspice/sky130.lib.spice" tt', deck)
+        self.assertIn("\nwrite waveform.raw\n", deck)
 
     def test_ascii_rawfile_reader_handles_the_index_line_layout(self):
         raw = ("Title: t\nPlotname: Transient Analysis\nNo. Variables: 3\nNo. Points: 2\n"
@@ -117,6 +122,88 @@ class RequestTests(unittest.TestCase):
         self.assertEqual(wave.col("v(a)"), [1.5, 2.5])
         self.assertEqual(wave.col("@rl[i]"), [-2.0, -3.0])
         self.assertEqual(wave.at("v(a)", 0.5e-9), 2.0)
+        self.assertEqual(wave.at("v(a)", 0.0), 1.5)
+        self.assertEqual(wave.at("v(a)", 1e-9), 2.5)
+        for t in (-1e-9, 2e-9):
+            with self.assertRaisesRegex(ValueError, "outside the capture"):
+                wave.at("v(a)", t)
+
+
+class CaptureValidationTests(unittest.TestCase):
+    def setUp(self):
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        self.root = Path(scratch.name)
+        self.output = self.root / "analysis.json"
+
+    def bench(self, leg):
+        return self.root / leg / "sim/driver-tran"
+
+    def trace(self, leg, start, stop):
+        bench = self.bench(leg)
+        nom = bench / "out-nom"
+        nom.mkdir(parents=True)
+        shutil.copyfile(RESULTS / f"report-{leg}-1g.json.gz", nom / "report.json.gz")
+        trace = bench / "out-trace/tt"
+        trace.mkdir(parents=True)
+        vectors = ["v(padp)", "v(padn)", *eye_loss.TRACE_VECTORS]
+        # Include a zero crossing inside the window for the complete-capture case.
+        points = [[t, v, *([0.0] * (len(vectors) - 1))]
+                  for t, v in ((start, -0.1), (150 * UI, 0.1), (stop, -0.1))]
+        klt_wave(trace / "waveform.raw.json", vectors, points)
+
+    def current(self, leg):
+        # Only the main steering drain currents and the load elements enter
+        # the pad sums. Both pads have nonzero branches with distinct signs.
+        values = {}
+        for name, model, ma in (("xmps", eye_loss.P5, 4), ("xmns", eye_loss.N5, 5),
+                                ("xmspa", eye_loss.P1, 4), ("xmsna", eye_loss.N1, 1),
+                                ("xmspb", eye_loss.P1, 2), ("xmsnb", eye_loss.N1, 3)):
+            values[f"@m.{eye_loss.SLICE}{name}.m{model}[id]"] = ma * 1e-3
+        values.update({"@rl[i]": 2e-3, "@clp[i]": -0.25e-3, "@cln[i]": 0.75e-3})
+        for node in ["padp", "padn", "xtx.xdrv.pgm", "xtx.xdrv.ngm",
+                     "xtx.xdrv.xsl_main.top", "xtx.xdrv.xsl_main.bot"]:
+            values[f"v({node})"] = 1.0
+        path = self.bench(leg) / "out-current/waveform.raw"
+        path.parent.mkdir(parents=True)
+        with path.open("w") as stream:
+            stream.write("Variables:\n0 time time\n")
+            for i, name in enumerate(values, 1):
+                stream.write(f"{i} {name} {'voltage' if name.startswith('v(') else 'current'}\n")
+            stream.write("Values:\n")
+            for i, t in enumerate([0, 256 * UI]):
+                stream.write(f"{i} {t}\n")
+                stream.writelines(f"{v}\n" for v in values.values())
+
+    def test_balance_uses_the_main_steering_and_load_terms_at_each_pad(self):
+        self.current("base")
+        result = eye_loss.current_analysis(self.root, "base", eye_loss.prbs7_bits(), 0.96 * UI)
+        for row in result["per_bit"]:
+            self.assertAlmostEqual(row["partial_balance_p_a"], 1.25e-3)
+            self.assertAlmostEqual(row["partial_balance_n_a"], 0.25e-3)
+
+    def test_truncated_trace_cannot_replace_evidence(self):
+        for leg in eye_loss.LEGS:
+            self.trace(leg, 0, 230 * UI)
+        self.output.write_text("prior evidence")
+        with self.assertRaisesRegex(ValueError, "capture must span"):
+            eye_loss.main(["analyse", str(self.root), str(self.output)])
+        self.assertEqual(self.output.read_text(), "prior evidence")
+
+    def test_missing_requested_current_capture_cannot_write_evidence(self):
+        for leg in eye_loss.LEGS:
+            self.trace(leg, 128 * UI, 255 * UI)
+        self.current("base")
+        with self.assertRaisesRegex(ValueError, "resized: missing requested current capture"):
+            eye_loss.main(["analyse", str(self.root), str(self.output), "--current-probe"])
+        self.assertFalse(self.output.exists())
+
+    def test_late_start_in_current_capture_is_rejected(self):
+        path = self.bench("resized") / "out-current/waveform.raw"
+        path.parent.mkdir(parents=True)
+        path.write_text("Variables:\n0 time time\nValues:\n0 1.285e-7\n1 2.55e-7\n")
+        with self.assertRaisesRegex(ValueError, "capture must span"):
+            eye_loss.current_analysis(self.root, "resized", eye_loss.prbs7_bits(), 0.96 * UI)
 
 
 @unittest.skipUnless((RESULTS / "analysis.json").exists(), "no committed analysis")
@@ -148,7 +235,8 @@ class CommittedEvidenceTests(unittest.TestCase):
 
     def test_recentring_explains_none_of_the_loss(self):
         paired = self.result["paired"]
-        self.assertLess(abs(paired["centred_minus_fixed_loss_v"]), 0.005)
+        self.assertAlmostEqual(paired["centred_minus_fixed_report_loss_v"] * 1e3, 1.8415, places=4)
+        self.assertAlmostEqual(paired["centred_minus_fixed_waveform_loss_v"] * 1e3, 1.8695, places=4)
         self.assertGreater(paired["centred"]["loss_v"], 0.30)
 
     def test_crossings_from_the_capture_match_the_report_cards(self):
@@ -168,6 +256,20 @@ class CommittedEvidenceTests(unittest.TestCase):
         self.assertGreater(worst("resized", "v(xtx.xdrv.xsl_main.bot)")
                            - worst("base", "v(xtx.xdrv.xsl_main.bot)"), 0.3)
         self.assertGreater(worst("resized", "v(padp)") - worst("base", "v(padp)"), 0.5)
+
+    def test_partial_pad_balance_uses_only_the_signed_steering_and_load_terms(self):
+        for leg in eye_loss.LEGS:
+            for row in self.result["current_probe"][leg]["per_bit"]:
+                pa, pb = row["on_p_a"], row["off_p_a"]
+                na, nb = row["off_n_a"], row["on_n_a"]
+                if not row["value"]:
+                    pa, pb, na, nb = pb, pa, nb, na
+                load = row["load_resistor_a"]
+                # The component columns are individually rounded to the nearest nA.
+                self.assertAlmostEqual(row["partial_balance_p_a"],
+                                       pa - na - load - row["pad_cap_p_a"], delta=2.5e-9)
+                self.assertAlmostEqual(row["partial_balance_n_a"],
+                                       pb - nb + load - row["pad_cap_n_a"], delta=2.5e-9)
 
     def test_current_probe_off_switches_stay_off_and_head_tail_collapse(self):
         if "current_probe" not in self.result:

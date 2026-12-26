@@ -334,7 +334,7 @@ from its summaries instead). Fleet submissions are in
 **Simulated, not measured; one nominal condition; append-only.** The r4
 probe above put the pre-resize netlist at 579.34 mV of E9 height at this
 condition, and PR #338 put the resized netlist at 264.96 mV on the same bench.
-This section separates that 314.38 mV into what the fixed sampling phase
+This section separates that 314.39 mV into what the fixed sampling phase
 explains and what is a per-bit voltage spread, and follows the limiting bits
 through the chain. It grades nothing: the fixed E9 convention is unchanged,
 and the centred figures are labelled beside it. The tool is
@@ -360,14 +360,17 @@ XMNS W 6 → 30, XMSNA/XMSNB W 2.7 → 4.5, XMPS W 12.8 → 124, XM1/XM2 W 10 �
 XML1/XML2 W 4 → 12, XMT W 4 → 64, XMNB1/XMNB2 W 2 → 32 and XMPB W 2 → 22, with
 their junction-annotation follow-ons. Both DDR muxes, the predriver, the
 select cells and the pad cells are byte-identical. Models: open_pdks
-`f6eeac7d…`, `sky130.lib.spice` `17c208a6…`; ngspice 47, binary `39ca1adb…`;
-klt `0.10.13.dev46+gddcbf117d7a3`, local backend, one unit per run.
+`f6eeac7d…`, `sky130.lib.spice` `17c208a6…`; ngspice 47, executable SHA-256
+`b53a1e33…` (the launcher hashed in the reports is `ac0358a1…`).
+Both legs used klt `0.10.13.dev113+g877f0c5f2e75`, local backend, one unit
+per run.
 
 Bias and stimulus are the bench's: IREF 54.3 µA, VCMREF 1.25 V, EN = VCCD,
-EM0 = EM1 = 0 V (pre-emphasis off, code 0), ideal clock and data with the data
-lines changing 0.5 UI before the capturing edge (0.25 UI setup), bit *i*
-launched at (*i* + 1) × UI, settled bits 127–253, 100 Ω across the pads and
-1 pF per side, `tt`, 27 °C, 1.80 V / 3.30 V. The phase reference is the
+EM0 = EM1 = 0 V (pre-emphasis off, code 0), ideal clock and PRBS-7 data (seed 0x01). The data
+transition midpoint leads the capturing clock edge midpoint by 0.5 UI
+(500 ps, one quarter of the two-UI clock period). Bit *i* is launched at (*i* + 1) × UI.
+We sample settled bits 127–253 with 100 Ω across the pads and 1 pF per
+side at `tt`, 27 °C, 1.80 V / 3.30 V. The phase reference is the
 launch edge: the E9 strobe sits 860 ps after it (half a UI plus the frozen
 360 ps).
 
@@ -410,12 +413,12 @@ the same interpolation shown once to size the method's 0.2 mV error.
 | **E9 height at the midpoint** | **580.97 mV** | **264.74 mV** | **−316.23 mV** |
 | largest height from 500 to 1000 ps after launch | 582.10 mV at 900 ps | 266.56 mV at 925 ps | −315.54 mV |
 
-The **centred height loss is 316.23 mV**, **+1.87 mV** larger than the
-fixed-phase loss of 314.39 mV. Moving the strobe to the eye's own centre
-recovers nothing: the resize moved the crossing window 12.4 ps later, and the
-fixed strobe already sits 2.8 mV (base) and 1.6 mV (resized) under each
-leg's largest height. **Sampling phase explains none of the loss**; all of it
-is a lower minimum one and a higher maximum zero.
+The **centred height loss is 316.2292 mV**. Taking loss as base minus
+resized, this is **+1.8415 mV** above the fixed report-card loss of
+314.3877 mV and **+1.8695 mV** above the fixed interpolated loss of
+314.3597 mV. Recentring recovers none of the nominal loss. Even at each
+leg’s best sampled phase the loss is 315.54 mV. At the midpoint the lowest
+one falls by 172.96 mV and the highest zero rises by 143.27 mV.
 
 ### Where the extra bit-to-bit variation first appears
 
@@ -439,7 +442,8 @@ bit 132 after the resize, against −336 mV to −290 mV before it. Over those
 three bits the pad common mode falls from 2.27 to 1.00 V, TOP from 2.46 to
 1.74 V and BOT from 0.85 to 0.51 V while NG rises from 1.07 to 1.38 V; the
 head-switch current rises from 1.64 to 4.07 mA and the tail current from 1.50
-to 5.77 mA, and the 100 Ω current follows them exactly.
+to 5.77 mA. At bit 132 the head, tail and 100 Ω load-current magnitudes
+are 4.073, 5.774 and 4.860 mA, respectively.
 
 The limiting bits sit at the two ends of that swing. After the resize, the
 lowest ones (220 `011000|1|10`, 163, 232, 140, 151) and the highest zeros
@@ -453,41 +457,43 @@ to 6.3 mA). Before the resize the same pattern is a quarter the size: head
 |V_OD| at the midpoint correlates with the tail current (r 0.86 base, 0.93
 resized) and the head current (0.79, 0.91).
 
-A direct ngspice capture of the same two circuit files reads the drain
-currents. The off-side steering switches carry at most 3 µA (base) and 11 µA
-(resized), so both steering pairs stay fully switched and nothing leaks around
-the load; the amplitude is the current the head and tail sources deliver.
-Least squares over the bits gives d(tail)/d(NG) = 2.77 → 11.6 mA/V and
-d(head)/d(TOP) = −1.05 → −3.33 mA/V. NG's swing is 0.48 V before and 0.40 V
-after the resize and TOP's is 0.67 → 0.84 V; the currents, not the control
-voltages, are what moved.
+The direct ngspice capture measures the main slice’s steering drain currents.
+At the 127 centred strobes the largest off-side current is 2.6 µA (base) and
+10.9 µA (resized). This bounds those switches at the sample times. Other
+pad-connected branches and currents between strobes remain separate questions.
 
-### What explains the residual, and what does not
+### Driver-state attribution and limits of the current balance
 
-The resize kept the driver's 3.5 mA but moved both current sources to a lower
-overdrive: the tail switch is five times wider, which by the square law
-divides its overdrive by √5 at the same current, and the head switch is 9.7
-times wider behind a gate bias that rose from 1.09 to 1.97 V (VSG 2.21 →
-1.33 V, from the eleven-times wider bias diode XMPB). Each volt of the
-data-dependent common-mode excursion, already the E4 finding, now moves the
-head and tail currents about three to four times further, and the load current
-follows them. That is the whole nominal loss; it is a sizing effect on the
-driver's analog state, downstream of an unchanged logic chain.
+Across the centred samples, the least-squares slope of tail current against
+NG rises from 2.77 to 11.6 mA/V. The slope of head current against TOP
+changes from −1.05 to −3.33 mA/V. These slopes describe the trajectory of a
+closed feedback loop. On the resized leg TOP and the head gate PGM have a
+per-bit correlation of 0.995. The transient therefore cannot separate the
+contributions of drain voltage, gate bias and device width.
 
-Unresolved attribution and confounders, stated as such:
+The resize widened the tail and head devices by factors of 5 and 9.7,
+respectively, and raised the head gate bias from about 1.09 to 1.97 V.
+Lower overdrive is a candidate explanation for the increased current spread.
+The CMFB devices XM1/XM2, XML1/XML2 and XMT also changed, and the peak-to-peak
+pad common-mode excursion grew from 1.14 to 1.82 V. The paired run locates
+the additional spread in the driver analog state. Assigning a fraction of
+the loss to an individual device change would require varying it independently.
 
-- Why the common-mode excursion itself grew (V_OS(PP) 1.14 → 1.82 V) is not
-  separated here. The CMFB amplifier's devices (XM1/XM2, XML1/XML2, XMT)
-  changed in the same commit as the switches, with XCC unchanged.
-- The saved drain currents leave up to 0.36 mA (base) and 0.51 mA (resized) at
-  a pad unaccounted while the common mode slews; the residual tracks the
-  pad's slew loosely (r 0.6 to 0.8). Currents are therefore read as ranges
-  and correlations; the load current, V_OD/100 Ω, is exact.
-- One condition only. Nothing here says what the centred height is at any
-  other G75 condition; the r3 re-phasing section covers the pre-resize
-  netlist's slow corners.
-- The E9 fixed strobe stays as graded. A 265 mV nominal height still passes
-  the proposed 150 mV minimum.
+The partial balance is positive for net current into a pad. It includes the
+main-slice steering drain currents into each pad (P minus N), the signed
+100 Ω resistor current (out of PADP into PADN), and the external 1 pF
+capacitor current out of each pad. XMWVA/B have their gates on OUTP/N and
+their drains on WELL. Gate and other device terminal currents, the other
+slices, the sense network and the pad cell are outside this sum.
+
+| Partial balance at the centred strobes (mA) | Base min to max | Resized min to max |
+|---|---:|---:|
+| PADP | −0.358 to +0.123 | −0.463 to +0.283 |
+| PADN | −0.234 to +0.240 | −0.505 to +0.271 |
+
+Identifying a bypass path would require the omitted terminal currents.
+At this nominal condition, the resized fixed-phase height of 264.96 mV passes
+the proposed 150 mV E9 threshold there.
 
 ### Reproduction
 
