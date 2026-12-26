@@ -2,7 +2,7 @@
   "schema_version": 1,
   "kind": "t1-attestation-inventory",
   "t1_item": 9,
-  "description": "Testbenches shipped for sky130-lvds-tx, both partitions: the committed PDK-smoke benches (analog ngspice via klt sim, digital cocotb/Icarus serializer bench with a negative control, synthesis and P&R requests, the serializer klt functional-verification requests -- RTL good leg plus negative control -- and the post-route SDF corner request, and the powered driver transient bench: PRBS-7 G75 grids at two rates plus an E5 negative-control fixture, analog ngspice via klt sim), every .py file under sim/driver-tran/ (bench generators, analysis helpers and their unit tests alike; the directory is inventoried whole, so an unlisted .py there is a bug), the cold-start wrapper script that drives them (listed so its bytes are hashed), one cold-start command, and the pinned PDK and tool versions.",
+  "description": "Testbenches shipped for sky130-lvds-tx, both partitions: the committed PDK-smoke benches (analog ngspice via klt sim, digital cocotb/Icarus serializer bench with a negative control, synthesis and P&R requests, the serializer klt functional-verification requests -- RTL good leg plus negative control -- and the post-route SDF corner request, and the powered driver transient bench: PRBS-7 G75 grids at two rates plus an E5 negative-control fixture, analog ngspice via klt sim), the CMFB loop-gain bench (issue #333: a Tian series-injection AC grid over G75, a closed-loop VCMREF-step cross-check and a negative control, with the nominal-first requests, the loop-probe driver that gen_probe.py derives from the committed design/driver/driver.spice by path, and the record reducer; analog ngspice via klt sim), every .py file under sim/driver-tran/ and sim/driver-cmfb/ (bench generators, analysis helpers and their unit tests alike; the directory is inventoried whole, so an unlisted .py there is a bug), the cold-start wrapper script that drives them (listed so its bytes are hashed), one cold-start command, and the pinned PDK and tool versions.",
   "testbenches": [
     "sim/pdk-smoke/inverters.spice",
     "sim/pdk-smoke/request.json",
@@ -34,7 +34,20 @@
     "sim/driver-tran/compare_isolation.py",
     "sim/driver-tran/test_compare.py",
     "sim/driver-tran/test_gen_bench.py",
-    "verification/signoff/cold-start.sh"
+    "verification/signoff/cold-start.sh",
+    "sim/driver-cmfb/run-ac.sh",
+    "sim/driver-cmfb/gen_probe.py",
+    "sim/driver-cmfb/test_gen_probe.py",
+    "sim/driver-cmfb/driver_cmfb_probe.spice",
+    "sim/driver-cmfb/cmfb_loop.spice",
+    "sim/driver-cmfb/request.json",
+    "sim/driver-cmfb/request-nominal.json",
+    "sim/driver-cmfb/request-negctl.json",
+    "sim/driver-cmfb/request-posctl.json",
+    "sim/driver-cmfb/cmfb_step.spice",
+    "sim/driver-cmfb/request-step-nominal.json",
+    "sim/driver-cmfb/summarize.py",
+    "sim/driver-cmfb/test_summarize.py"
   ],
   "cold_start": {
     "argv": ["sh", "verification/signoff/cold-start.sh"],

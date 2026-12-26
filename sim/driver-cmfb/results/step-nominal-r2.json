@@ -1,0 +1,593 @@
+{
+  "schema_version": 3,
+  "netlist": {
+    "path": "sim/driver-cmfb/cmfb_step.spice",
+    "scope": "repo"
+  },
+  "status": "pass",
+  "corner_count": 1,
+  "passed": 1,
+  "failed": 0,
+  "errored": 0,
+  "inconclusive": 0,
+  "diagnostic_counts": {
+    "by_code": {},
+    "by_severity": {},
+    "corners_with_diagnostics": 0
+  },
+  "metrics": {
+    "sim__corner__count": 1,
+    "sim__corner__passed_count": 1,
+    "sim__corner__failed_count": 0,
+    "sim__corner__errored_count": 0,
+    "sim__corner__inconclusive_count": 0
+  },
+  "environment": {
+    "engine": "ngspice",
+    "engine_version": "47",
+    "ngspice_binary": "/usr/local/bin/ngspice",
+    "engine_build": {
+      "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Mon Dec  7 11:16:27 UTC 2026\n******",
+      "binary_sha256": "ac0358a190b4e7349223b0d49eb2e090a5a832275146ff7fa679e878e9ad39eb",
+      "probe": "ok",
+      "reason": null
+    },
+    "models_lib": {
+      "path": null,
+      "scope": "external"
+    },
+    "models_lib_sha256": "17c208a699228f5acb87bf59c09c22a4c4d3937b6766b4957737d34e8e075f64",
+    "models_lib_sha256_scope": "local",
+    "netlist_sha256": "a8237cda0a72111428e21e01460e1e472c30f6adbc0c94a0e59e9052735084d4",
+    "netlist_closure": [
+      {
+        "path": "sim/driver-cmfb/cmfb_step.spice",
+        "scope": "repo",
+        "sha256": "a8237cda0a72111428e21e01460e1e472c30f6adbc0c94a0e59e9052735084d4"
+      },
+      {
+        "path": "design/driver/driver.spice",
+        "scope": "repo",
+        "sha256": "f478e74d71d625e560f0f289af3fac3681d5714233b1d2666e5ecefeaffd6811"
+      },
+      {
+        "path": "design/pad_cell/pad_cell.spice",
+        "scope": "repo",
+        "sha256": "11be4ca2e27e2f1fa4968792dd61a3af6a8bad9f7f755e344a306ff54f18e116"
+      }
+    ],
+    "netlist_identity": "sha256:4d2b64a3dcaf569ba987998361dd37aface6db5d8d3cec03a1d6a548b5e3694e",
+    "engine_host": "local",
+    "backend": {
+      "resolved": "local",
+      "source": "flag",
+      "requested": "local"
+    }
+  },
+  "coverage": {
+    "corners_simulated": 1,
+    "measurements_declared": 18,
+    "measurements_with_limits": 0,
+    "unrecognized_limit_keys": [],
+    "schema_version": 1,
+    "known": true,
+    "checked": [
+      "measurement:[0,\"tt/VVCCD=1.800_VVDDIO=3.300V/27C\",\"vos0_delta\"]/observation",
+      "measurement:[0,\"tt/VVCCD=1.800_VVDDIO=3.300V/27C\",\"vos0_init\"]/observation",
+      "measurement:[0,\"tt/VVCCD=1.800_VVDDIO=3.300V/27C\",\"vos0_mean_late\"]/observation",
+      "measurement:[0,\"tt/VVCCD=1.800_VVDDIO=3.300V/27C\",\"vos0_npts\"]/observation",
+      "measurement:[0,\"tt/VVCCD=1.800_VVDDIO=3.300V/27C\",\"vos0_ovr\"]/observation",
+      "measurement:[0,\"tt/VVCCD=1.800_VVDDIO=3.300V/27C\",\"vos0_peak\"]/observation",
+      "measurement:[0,\"tt/VVCCD=1.800_VVDDIO=3.300V/27C\",\"vos0_pp_early\"]/observation",
+      "measurement:[0,\"tt/VVCCD=1.800_VVDDIO=3.300V/27C\",\"vos0_pp_late\"]/observation",
+      "measurement:[0,\"tt/VVCCD=1.800_VVDDIO=3.300V/27C\",\"vos0_ring_mhz\"]/observation",
+      "measurement:[0,\"tt/VVCCD=1.800_VVDDIO=3.300V/27C\",\"vos1_delta\"]/observation",
+      "measurement:[0,\"tt/VVCCD=1.800_VVDDIO=3.300V/27C\",\"vos1_init\"]/observation",
+      "measurement:[0,\"tt/VVCCD=1.800_VVDDIO=3.300V/27C\",\"vos1_mean_late\"]/observation",
+      "measurement:[0,\"tt/VVCCD=1.800_VVDDIO=3.300V/27C\",\"vos1_npts\"]/observation",
+      "measurement:[0,\"tt/VVCCD=1.800_VVDDIO=3.300V/27C\",\"vos1_ovr\"]/observation",
+      "measurement:[0,\"tt/VVCCD=1.800_VVDDIO=3.300V/27C\",\"vos1_peak\"]/observation",
+      "measurement:[0,\"tt/VVCCD=1.800_VVDDIO=3.300V/27C\",\"vos1_pp_early\"]/observation",
+      "measurement:[0,\"tt/VVCCD=1.800_VVDDIO=3.300V/27C\",\"vos1_pp_late\"]/observation",
+      "measurement:[0,\"tt/VVCCD=1.800_VVDDIO=3.300V/27C\",\"vos1_ring_mhz\"]/observation"
+    ],
+    "skipped": [],
+    "inapplicable": [
+      {
+        "id": "measurement:[0,\"tt/VVCCD=1.800_VVDDIO=3.300V/27C\",\"vos0_delta\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"tt/VVCCD=1.800_VVDDIO=3.300V/27C\",\"vos0_init\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"tt/VVCCD=1.800_VVDDIO=3.300V/27C\",\"vos0_mean_late\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"tt/VVCCD=1.800_VVDDIO=3.300V/27C\",\"vos0_npts\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"tt/VVCCD=1.800_VVDDIO=3.300V/27C\",\"vos0_ovr\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"tt/VVCCD=1.800_VVDDIO=3.300V/27C\",\"vos0_peak\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"tt/VVCCD=1.800_VVDDIO=3.300V/27C\",\"vos0_pp_early\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"tt/VVCCD=1.800_VVDDIO=3.300V/27C\",\"vos0_pp_late\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"tt/VVCCD=1.800_VVDDIO=3.300V/27C\",\"vos0_ring_mhz\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"tt/VVCCD=1.800_VVDDIO=3.300V/27C\",\"vos1_delta\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"tt/VVCCD=1.800_VVDDIO=3.300V/27C\",\"vos1_init\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"tt/VVCCD=1.800_VVDDIO=3.300V/27C\",\"vos1_mean_late\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"tt/VVCCD=1.800_VVDDIO=3.300V/27C\",\"vos1_npts\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"tt/VVCCD=1.800_VVDDIO=3.300V/27C\",\"vos1_ovr\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"tt/VVCCD=1.800_VVDDIO=3.300V/27C\",\"vos1_peak\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"tt/VVCCD=1.800_VVDDIO=3.300V/27C\",\"vos1_pp_early\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"tt/VVCCD=1.800_VVDDIO=3.300V/27C\",\"vos1_pp_late\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"tt/VVCCD=1.800_VVDDIO=3.300V/27C\",\"vos1_ring_mhz\"]/limits",
+        "reason": "characterization_without_limits"
+      }
+    ],
+    "unknown": [],
+    "nothing_checked": false,
+    "nothing_checked_reasons": []
+  },
+  "provenance": {
+    "klt_version": "0.9.2.dev111+g978f7464fae1",
+    "klt_git_commit": "978f7464fae1eb23946929da55afd088736602ae",
+    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@978f7464fae1eb23946929da55afd088736602ae",
+    "klayout_version": "0.30.14",
+    "pdk": {
+      "name": "sky130A",
+      "source": "PDK_ROOT environment variable",
+      "version": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
+    },
+    "deck": {
+      "name": "sky130.lib.spice",
+      "content_hash": "sha256:17c208a699228f5acb87bf59c09c22a4c4d3937b6766b4957737d34e8e075f64",
+      "released": false
+    },
+    "input": {
+      "content_hash": "sha256:a8237cda0a72111428e21e01460e1e472c30f6adbc0c94a0e59e9052735084d4",
+      "role": "netlist"
+    }
+  },
+  "measurements": [
+    {
+      "name": "vos1_npts",
+      "unit": null,
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "tt/VVCCD=1.800_VVDDIO=3.300V/27C",
+        "value": 24001.0,
+        "margin": null
+      }
+    },
+    {
+      "name": "vos1_init",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "tt/VVCCD=1.800_VVDDIO=3.300V/27C",
+        "value": 1.245395,
+        "margin": null
+      },
+      "plausible_range": {
+        "min": -0.5,
+        "max": 4.0
+      }
+    },
+    {
+      "name": "vos1_mean_late",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "tt/VVCCD=1.800_VVDDIO=3.300V/27C",
+        "value": 1.299376,
+        "margin": null
+      },
+      "plausible_range": {
+        "min": -0.5,
+        "max": 4.0
+      }
+    },
+    {
+      "name": "vos1_delta",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "tt/VVCCD=1.800_VVDDIO=3.300V/27C",
+        "value": 0.05398087,
+        "margin": null
+      },
+      "plausible_range": {
+        "min": -0.5,
+        "max": 4.0
+      }
+    },
+    {
+      "name": "vos1_pp_early",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "tt/VVCCD=1.800_VVDDIO=3.300V/27C",
+        "value": 1.709246,
+        "margin": null
+      },
+      "plausible_range": {
+        "min": -0.5,
+        "max": 4.0
+      }
+    },
+    {
+      "name": "vos1_pp_late",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "tt/VVCCD=1.800_VVDDIO=3.300V/27C",
+        "value": 1.696588,
+        "margin": null
+      },
+      "plausible_range": {
+        "min": -0.5,
+        "max": 4.0
+      }
+    },
+    {
+      "name": "vos1_peak",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "tt/VVCCD=1.800_VVDDIO=3.300V/27C",
+        "value": 2.284302,
+        "margin": null
+      },
+      "plausible_range": {
+        "min": -0.5,
+        "max": 4.0
+      }
+    },
+    {
+      "name": "vos1_ovr",
+      "unit": "%",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "tt/VVCCD=1.800_VVDDIO=3.300V/27C",
+        "value": 4924.632,
+        "margin": null
+      }
+    },
+    {
+      "name": "vos1_ring_mhz",
+      "unit": "MHz",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "tt/VVCCD=1.800_VVDDIO=3.300V/27C",
+        "value": 90.0,
+        "margin": null
+      }
+    },
+    {
+      "name": "vos0_npts",
+      "unit": null,
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "tt/VVCCD=1.800_VVDDIO=3.300V/27C",
+        "value": 24001.0,
+        "margin": null
+      }
+    },
+    {
+      "name": "vos0_init",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "tt/VVCCD=1.800_VVDDIO=3.300V/27C",
+        "value": 1.245395,
+        "margin": null
+      },
+      "plausible_range": {
+        "min": -0.5,
+        "max": 4.0
+      }
+    },
+    {
+      "name": "vos0_mean_late",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "tt/VVCCD=1.800_VVDDIO=3.300V/27C",
+        "value": 1.299375,
+        "margin": null
+      },
+      "plausible_range": {
+        "min": -0.5,
+        "max": 4.0
+      }
+    },
+    {
+      "name": "vos0_delta",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "tt/VVCCD=1.800_VVDDIO=3.300V/27C",
+        "value": 0.05398042,
+        "margin": null
+      },
+      "plausible_range": {
+        "min": -0.5,
+        "max": 4.0
+      }
+    },
+    {
+      "name": "vos0_pp_early",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "tt/VVCCD=1.800_VVDDIO=3.300V/27C",
+        "value": 1.709246,
+        "margin": null
+      },
+      "plausible_range": {
+        "min": -0.5,
+        "max": 4.0
+      }
+    },
+    {
+      "name": "vos0_pp_late",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "tt/VVCCD=1.800_VVDDIO=3.300V/27C",
+        "value": 1.696588,
+        "margin": null
+      },
+      "plausible_range": {
+        "min": -0.5,
+        "max": 4.0
+      }
+    },
+    {
+      "name": "vos0_peak",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "tt/VVCCD=1.800_VVDDIO=3.300V/27C",
+        "value": 2.284302,
+        "margin": null
+      },
+      "plausible_range": {
+        "min": -0.5,
+        "max": 4.0
+      }
+    },
+    {
+      "name": "vos0_ovr",
+      "unit": "%",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "tt/VVCCD=1.800_VVDDIO=3.300V/27C",
+        "value": 4924.634,
+        "margin": null
+      }
+    },
+    {
+      "name": "vos0_ring_mhz",
+      "unit": "MHz",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "tt/VVCCD=1.800_VVDDIO=3.300V/27C",
+        "value": 90.0,
+        "margin": null
+      }
+    }
+  ],
+  "corners": [
+    {
+      "corner_id": "tt/VVCCD=1.800_VVDDIO=3.300V/27C",
+      "process": "tt",
+      "supply_v": {
+        "VVCCD": 1.8,
+        "VVDDIO": 3.3
+      },
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 190.778,
+      "peak_rss_bytes": 380682240,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vos1_npts",
+          "value": 24001.0,
+          "unit": null,
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "vos1_init",
+          "value": 1.245395,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "vos1_mean_late",
+          "value": 1.299376,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "vos1_delta",
+          "value": 0.05398087,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "vos1_pp_early",
+          "value": 1.709246,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "vos1_pp_late",
+          "value": 1.696588,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "vos1_peak",
+          "value": 2.284302,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "vos1_ovr",
+          "value": 4924.632,
+          "unit": "%",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "vos1_ring_mhz",
+          "value": 90.0,
+          "unit": "MHz",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "vos0_npts",
+          "value": 24001.0,
+          "unit": null,
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "vos0_init",
+          "value": 1.245395,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "vos0_mean_late",
+          "value": 1.299375,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "vos0_delta",
+          "value": 0.05398042,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "vos0_pp_early",
+          "value": 1.709246,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "vos0_pp_late",
+          "value": 1.696588,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "vos0_peak",
+          "value": 2.284302,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "vos0_ovr",
+          "value": 4924.634,
+          "unit": "%",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "vos0_ring_mhz",
+          "value": 90.0,
+          "unit": "MHz",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    }
+  ]
+}
