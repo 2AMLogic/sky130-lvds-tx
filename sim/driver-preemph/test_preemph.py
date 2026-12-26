@@ -3,7 +3,9 @@
   python3 -m unittest discover -s sim/driver-preemph
 """
 
+from pathlib import Path
 import re
+import tempfile
 import unittest
 
 import preemph_bench as gb
@@ -88,6 +90,32 @@ class GenBench(unittest.TestCase):
 
 
 class Grader(unittest.TestCase):
+    def test_summary_rejects_pre_resize_nominal_or_grid_before_writing(self):
+        results = gb.HERE / "results"
+        archived = results / "pre-166" / "report-dc-nominal.json.gz"
+        for name in ("dc-nominal", "dc"):
+            with self.subTest(report=name), tempfile.TemporaryDirectory() as tmp:
+                dest = Path(tmp)
+                for leg in ("dc-nominal",) + gb.VARIANTS:
+                    if leg != name:
+                        filename = f"report-{leg}.json.gz"
+                        (dest / filename).symlink_to(results / filename)
+                (dest / f"report-{name}.json.gz").symlink_to(archived)
+                summary = dest / "summary.json"
+                summary.write_text("previous summary")
+                with self.assertRaisesRegex(ValueError, f"{name}: design/driver/driver.spice"):
+                    summarize.write_summary(dest)
+                self.assertEqual(summary.read_text(), "previous summary")
+
+    def test_dc_provenance_requires_both_driver_and_pad(self):
+        reference = summarize.read(summarize.DC_REFERENCE)
+        entries = reference["environment"]["netlist_closure"]
+        for path in summarize.DC_DUT_PATHS:
+            remaining = [e for e in entries if e["path"] != path]
+            with self.subTest(path=path), self.assertRaisesRegex(ValueError, path):
+                summarize.dc_dut_hashes({"environment": {"netlist_closure": remaining}},
+                                        "dc")
+
     def test_boost_formula(self):
         self.assertAlmostEqual(summarize.db(0.441, 0.350), 2.007, places=3)
 

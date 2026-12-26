@@ -15,6 +15,7 @@ import gzip
 import json
 import math
 from pathlib import Path
+import re
 import sys
 
 import preemph_bench as gb
@@ -26,6 +27,8 @@ E2 = (1.125, 1.375)
 E2_BAND = (1.175, 1.325)
 D3_DB = (0.0, 2.0)
 NOMINAL = ("tt", 27, 1.8, 3.3)
+DC_REFERENCE = gb.ROOT / "sim/driver-dc/results/issue-166-merged/resized-g75.json.gz"
+DC_DUT_PATHS = ("design/driver/driver.spice", "design/pad_cell/pad_cell.spice")
 
 
 def read(path):
@@ -108,11 +111,9 @@ def nominal_rows(report):
     return rows
 
 
-def control(rows):
+def control(rows, reference):
     """Code 0, data state 1, against the committed driver DC bench."""
-    ref_path = (gb.ROOT /
-                "sim/driver-dc/results/issue-166-merged/resized-g75.json.gz")
-    corner = next(c for c in read(ref_path)["corners"] if condition(c) == NOMINAL)
+    corner = next(c for c in reference["corners"] if condition(c) == NOMINAL)
     ref = required_values(corner, ("v_od_1", "v_os_1"))
     got = rows[(NOMINAL, 0)]
     return {n: {"bench": got[f"{n}_a1"], "driver_dc": ref[f"{n}_1"],
@@ -266,21 +267,41 @@ def netlist_hashes(report):
             for e in report["environment"]["netlist_closure"]}
 
 
-def main():
-    results = Path(sys.argv[1]) if len(sys.argv) > 1 else (
-        Path(__file__).resolve().parent / "results")
+def dc_dut_hashes(report, source):
+    """Each static deck includes one copy of the same driver and pad netlists."""
+    closure = report.get("environment", {}).get("netlist_closure", [])
+    hashes = {}
+    for path in DC_DUT_PATHS:
+        matches = [e.get("sha256") for e in closure if e.get("path") == path]
+        if len(matches) != 1 or not re.fullmatch(r"[0-9a-f]{64}", matches[0] or ""):
+            raise ValueError(f"{source}: expected one SHA-256 for {path}")
+        hashes[path] = matches[0]
+    return hashes
+
+
+def write_summary(results):
     reports = {n: read(results / f"report-{n}.json.gz")
                for n in ("dc-nominal",) + gb.VARIANTS}
     g75_path = results / "report-dc.json.gz"
-    bits = gb.prbs_bits()
-    nominal = nominal_rows(reports["dc-nominal"])
-    out = {"control": control(nominal),
-           "static_nominal": grade_static(nominal)}
     if g75_path.exists():
         reports["dc"] = read(g75_path)
+    reference = read(DC_REFERENCE)
+    expected = dc_dut_hashes(reference, DC_REFERENCE.name)
+    for name in ("dc-nominal", "dc"):
+        if name in reports:
+            for path, digest in dc_dut_hashes(reports[name], name).items():
+                if digest != expected[path]:
+                    raise ValueError(f"{name}: {path} SHA-256 {digest} differs from "
+                                     f"{DC_REFERENCE.name} ({expected[path]})")
+
+    nominal = nominal_rows(reports["dc-nominal"])
+    out = {"control": control(nominal, reference),
+           "static_nominal": grade_static(nominal)}
+    if "dc" in reports:
         out["static_g75"] = grade_static(static_rows(reports["dc"]))
     else:
         out["static_g75"] = {"status": "not_run"}
+    bits = gb.prbs_bits()
     out["transient"] = {v: grade_transient(reports[v], bits, v)
                         for v in gb.VARIANTS}
     out["netlists"] = {n: netlist_hashes(r) for n, r in reports.items()}
@@ -288,4 +309,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    write_summary(Path(sys.argv[1]) if len(sys.argv) > 1 else gb.HERE / "results")

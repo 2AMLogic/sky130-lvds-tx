@@ -207,16 +207,24 @@ each card. A measured limit violation still counts as a miss. An inconclusive
 or errored result stops grading before the summary is written, even if the
 report retains a number.
 
+Before comparing code 0 or grading the static levels, the grader checks the
+SHA-256 of both `design/driver/driver.spice` and
+`design/pad_cell/pad_cell.spice` in the nominal report and, when supplied,
+the G75 report against the resized driver DC reference. Substituting the
+pre-#166 nominal capture stops grading before it can replace the summary.
+
 ## G75 grid
 
 `request-dc.json` expands to 300 units (G75 × 4 codes). It was submitted to the
 Spot batch fleet with `--wait-for-capacity`, repeatedly, on 2026-12-25: between
 about 08:00 and 10:45 UTC, and again from 21:43 UTC on the resized driver.
 Every launch was refused (`batch_no_capacity` or `batch_concurrency_cap`). The
-revised request validated all 300 units, then stopped before submission because
-the Codex seat lacks the batch provisioner and submit profile. The grid still
-needs a host runtime with batch access. The grader requires each of the 300
-distinct condition/code pairs exactly once before emitting a G75 summary.
+revised request validated all 300 units. A 2026-12-26 retry with the fleet
+provisioner and AWS CLI split the request into 16 jobs. All 16 stopped at the
+first input upload because the submitter lacked the `batch-runner-submit`
+profile. The grid still needs a host runtime with batch access. The grader
+requires each of the 300 distinct condition/code pairs exactly once before
+emitting a G75 summary.
 
 The revised request allows 180 s per unit. Code 3 at ss, −40 °C, VCCD 1.62 V
 and VDDIO 2.97 V timed out at the original 30 s limit in review. A local
