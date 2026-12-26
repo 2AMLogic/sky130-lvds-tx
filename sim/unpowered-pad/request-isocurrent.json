@@ -1,0 +1,431 @@
+{
+  "netlist": "tb_isocurrent.spice",
+  "netlist_source": "schematic",
+  "models": {
+    "pdk": "sky130A",
+    "lib": "libs.tech/ngspice/sky130.lib.spice"
+  },
+  "corners": {
+    "process": [
+      "tt",
+      "sf",
+      "ff",
+      "ss",
+      "fs"
+    ],
+    "temperature_c": [
+      -40,
+      125
+    ]
+  },
+  "analysis": {
+    "kind": "dc",
+    "args": "VJ 0 0.45 0.005"
+  },
+  "measurements": [
+    {
+      "name": "j1_i25",
+      "spice": ".meas dc j1_i25 FIND i(vj1) WHEN v(J)=0.25",
+      "unit": "A"
+    },
+    {
+      "name": "j1_i30",
+      "spice": ".meas dc j1_i30 FIND i(vj1) WHEN v(J)=0.30",
+      "unit": "A"
+    },
+    {
+      "name": "j1_i35",
+      "spice": ".meas dc j1_i35 FIND i(vj1) WHEN v(J)=0.35",
+      "unit": "A"
+    },
+    {
+      "name": "j2_i25",
+      "spice": ".meas dc j2_i25 FIND i(vj2) WHEN v(J)=0.25",
+      "unit": "A"
+    },
+    {
+      "name": "j2_i30",
+      "spice": ".meas dc j2_i30 FIND i(vj2) WHEN v(J)=0.30",
+      "unit": "A"
+    },
+    {
+      "name": "j2_i35",
+      "spice": ".meas dc j2_i35 FIND i(vj2) WHEN v(J)=0.35",
+      "unit": "A"
+    },
+    {
+      "name": "j3_i25",
+      "spice": ".meas dc j3_i25 FIND i(vj3) WHEN v(J)=0.25",
+      "unit": "A"
+    },
+    {
+      "name": "j3_i30",
+      "spice": ".meas dc j3_i30 FIND i(vj3) WHEN v(J)=0.30",
+      "unit": "A"
+    },
+    {
+      "name": "j3_i35",
+      "spice": ".meas dc j3_i35 FIND i(vj3) WHEN v(J)=0.35",
+      "unit": "A"
+    },
+    {
+      "name": "j4_i25",
+      "spice": ".meas dc j4_i25 FIND i(vj4) WHEN v(J)=0.25",
+      "unit": "A"
+    },
+    {
+      "name": "j4_i30",
+      "spice": ".meas dc j4_i30 FIND i(vj4) WHEN v(J)=0.30",
+      "unit": "A"
+    },
+    {
+      "name": "j4_i35",
+      "spice": ".meas dc j4_i35 FIND i(vj4) WHEN v(J)=0.35",
+      "unit": "A"
+    },
+    {
+      "name": "j5_i25",
+      "spice": ".meas dc j5_i25 FIND i(vj5) WHEN v(J)=0.25",
+      "unit": "A"
+    },
+    {
+      "name": "j5_i30",
+      "spice": ".meas dc j5_i30 FIND i(vj5) WHEN v(J)=0.30",
+      "unit": "A"
+    },
+    {
+      "name": "j5_i35",
+      "spice": ".meas dc j5_i35 FIND i(vj5) WHEN v(J)=0.35",
+      "unit": "A"
+    },
+    {
+      "name": "j6_i25",
+      "spice": ".meas dc j6_i25 FIND i(vj6) WHEN v(J)=0.25",
+      "unit": "A"
+    },
+    {
+      "name": "j6_i30",
+      "spice": ".meas dc j6_i30 FIND i(vj6) WHEN v(J)=0.30",
+      "unit": "A"
+    },
+    {
+      "name": "j6_i35",
+      "spice": ".meas dc j6_i35 FIND i(vj6) WHEN v(J)=0.35",
+      "unit": "A"
+    },
+    {
+      "name": "j7_i25",
+      "spice": ".meas dc j7_i25 FIND i(vj7) WHEN v(J)=0.25",
+      "unit": "A"
+    },
+    {
+      "name": "j7_i30",
+      "spice": ".meas dc j7_i30 FIND i(vj7) WHEN v(J)=0.30",
+      "unit": "A"
+    },
+    {
+      "name": "j7_i35",
+      "spice": ".meas dc j7_i35 FIND i(vj7) WHEN v(J)=0.35",
+      "unit": "A"
+    },
+    {
+      "name": "j8_i25",
+      "spice": ".meas dc j8_i25 FIND i(vj8) WHEN v(J)=0.25",
+      "unit": "A"
+    },
+    {
+      "name": "j8_i30",
+      "spice": ".meas dc j8_i30 FIND i(vj8) WHEN v(J)=0.30",
+      "unit": "A"
+    },
+    {
+      "name": "j8_i35",
+      "spice": ".meas dc j8_i35 FIND i(vj8) WHEN v(J)=0.35",
+      "unit": "A"
+    },
+    {
+      "name": "j9_i25",
+      "spice": ".meas dc j9_i25 FIND i(vj9) WHEN v(J)=0.25",
+      "unit": "A"
+    },
+    {
+      "name": "j9_i30",
+      "spice": ".meas dc j9_i30 FIND i(vj9) WHEN v(J)=0.30",
+      "unit": "A"
+    },
+    {
+      "name": "j9_i35",
+      "spice": ".meas dc j9_i35 FIND i(vj9) WHEN v(J)=0.35",
+      "unit": "A"
+    },
+    {
+      "name": "j10_i25",
+      "spice": ".meas dc j10_i25 FIND i(vj10) WHEN v(J)=0.25",
+      "unit": "A"
+    },
+    {
+      "name": "j10_i30",
+      "spice": ".meas dc j10_i30 FIND i(vj10) WHEN v(J)=0.30",
+      "unit": "A"
+    },
+    {
+      "name": "j10_i35",
+      "spice": ".meas dc j10_i35 FIND i(vj10) WHEN v(J)=0.35",
+      "unit": "A"
+    },
+    {
+      "name": "j11_i25",
+      "spice": ".meas dc j11_i25 FIND i(vj11) WHEN v(J)=0.25",
+      "unit": "A"
+    },
+    {
+      "name": "j11_i30",
+      "spice": ".meas dc j11_i30 FIND i(vj11) WHEN v(J)=0.30",
+      "unit": "A"
+    },
+    {
+      "name": "j11_i35",
+      "spice": ".meas dc j11_i35 FIND i(vj11) WHEN v(J)=0.35",
+      "unit": "A"
+    },
+    {
+      "name": "j12_i25",
+      "spice": ".meas dc j12_i25 FIND i(vj12) WHEN v(J)=0.25",
+      "unit": "A"
+    },
+    {
+      "name": "j12_i30",
+      "spice": ".meas dc j12_i30 FIND i(vj12) WHEN v(J)=0.30",
+      "unit": "A"
+    },
+    {
+      "name": "j12_i35",
+      "spice": ".meas dc j12_i35 FIND i(vj12) WHEN v(J)=0.35",
+      "unit": "A"
+    },
+    {
+      "name": "j13_i25",
+      "spice": ".meas dc j13_i25 FIND i(vj13) WHEN v(J)=0.25",
+      "unit": "A"
+    },
+    {
+      "name": "j13_i30",
+      "spice": ".meas dc j13_i30 FIND i(vj13) WHEN v(J)=0.30",
+      "unit": "A"
+    },
+    {
+      "name": "j13_i35",
+      "spice": ".meas dc j13_i35 FIND i(vj13) WHEN v(J)=0.35",
+      "unit": "A"
+    },
+    {
+      "name": "j14_i25",
+      "spice": ".meas dc j14_i25 FIND i(vj14) WHEN v(J)=0.25",
+      "unit": "A"
+    },
+    {
+      "name": "j14_i30",
+      "spice": ".meas dc j14_i30 FIND i(vj14) WHEN v(J)=0.30",
+      "unit": "A"
+    },
+    {
+      "name": "j14_i35",
+      "spice": ".meas dc j14_i35 FIND i(vj14) WHEN v(J)=0.35",
+      "unit": "A"
+    },
+    {
+      "name": "j15_i25",
+      "spice": ".meas dc j15_i25 FIND i(vj15) WHEN v(J)=0.25",
+      "unit": "A"
+    },
+    {
+      "name": "j15_i30",
+      "spice": ".meas dc j15_i30 FIND i(vj15) WHEN v(J)=0.30",
+      "unit": "A"
+    },
+    {
+      "name": "j15_i35",
+      "spice": ".meas dc j15_i35 FIND i(vj15) WHEN v(J)=0.35",
+      "unit": "A"
+    },
+    {
+      "name": "j16_i25",
+      "spice": ".meas dc j16_i25 FIND i(vj16) WHEN v(J)=0.25",
+      "unit": "A"
+    },
+    {
+      "name": "j16_i30",
+      "spice": ".meas dc j16_i30 FIND i(vj16) WHEN v(J)=0.30",
+      "unit": "A"
+    },
+    {
+      "name": "j16_i35",
+      "spice": ".meas dc j16_i35 FIND i(vj16) WHEN v(J)=0.35",
+      "unit": "A"
+    },
+    {
+      "name": "j17_i25",
+      "spice": ".meas dc j17_i25 FIND i(vj17) WHEN v(J)=0.25",
+      "unit": "A"
+    },
+    {
+      "name": "j17_i30",
+      "spice": ".meas dc j17_i30 FIND i(vj17) WHEN v(J)=0.30",
+      "unit": "A"
+    },
+    {
+      "name": "j17_i35",
+      "spice": ".meas dc j17_i35 FIND i(vj17) WHEN v(J)=0.35",
+      "unit": "A"
+    },
+    {
+      "name": "j18_i25",
+      "spice": ".meas dc j18_i25 FIND i(vj18) WHEN v(J)=0.25",
+      "unit": "A"
+    },
+    {
+      "name": "j18_i30",
+      "spice": ".meas dc j18_i30 FIND i(vj18) WHEN v(J)=0.30",
+      "unit": "A"
+    },
+    {
+      "name": "j18_i35",
+      "spice": ".meas dc j18_i35 FIND i(vj18) WHEN v(J)=0.35",
+      "unit": "A"
+    },
+    {
+      "name": "j19_i25",
+      "spice": ".meas dc j19_i25 FIND i(vj19) WHEN v(J)=0.25",
+      "unit": "A"
+    },
+    {
+      "name": "j19_i30",
+      "spice": ".meas dc j19_i30 FIND i(vj19) WHEN v(J)=0.30",
+      "unit": "A"
+    },
+    {
+      "name": "j19_i35",
+      "spice": ".meas dc j19_i35 FIND i(vj19) WHEN v(J)=0.35",
+      "unit": "A"
+    },
+    {
+      "name": "j20_i25",
+      "spice": ".meas dc j20_i25 FIND i(vj20) WHEN v(J)=0.25",
+      "unit": "A"
+    },
+    {
+      "name": "j20_i30",
+      "spice": ".meas dc j20_i30 FIND i(vj20) WHEN v(J)=0.30",
+      "unit": "A"
+    },
+    {
+      "name": "j20_i35",
+      "spice": ".meas dc j20_i35 FIND i(vj20) WHEN v(J)=0.35",
+      "unit": "A"
+    },
+    {
+      "name": "j21_i25",
+      "spice": ".meas dc j21_i25 FIND i(vj21) WHEN v(J)=0.25",
+      "unit": "A"
+    },
+    {
+      "name": "j21_i30",
+      "spice": ".meas dc j21_i30 FIND i(vj21) WHEN v(J)=0.30",
+      "unit": "A"
+    },
+    {
+      "name": "j21_i35",
+      "spice": ".meas dc j21_i35 FIND i(vj21) WHEN v(J)=0.35",
+      "unit": "A"
+    },
+    {
+      "name": "j22_i25",
+      "spice": ".meas dc j22_i25 FIND i(vj22) WHEN v(J)=0.25",
+      "unit": "A"
+    },
+    {
+      "name": "j22_i30",
+      "spice": ".meas dc j22_i30 FIND i(vj22) WHEN v(J)=0.30",
+      "unit": "A"
+    },
+    {
+      "name": "j22_i35",
+      "spice": ".meas dc j22_i35 FIND i(vj22) WHEN v(J)=0.35",
+      "unit": "A"
+    },
+    {
+      "name": "j23_i25",
+      "spice": ".meas dc j23_i25 FIND i(vj23) WHEN v(J)=0.25",
+      "unit": "A"
+    },
+    {
+      "name": "j23_i30",
+      "spice": ".meas dc j23_i30 FIND i(vj23) WHEN v(J)=0.30",
+      "unit": "A"
+    },
+    {
+      "name": "j23_i35",
+      "spice": ".meas dc j23_i35 FIND i(vj23) WHEN v(J)=0.35",
+      "unit": "A"
+    },
+    {
+      "name": "j24_i25",
+      "spice": ".meas dc j24_i25 FIND i(vj24) WHEN v(J)=0.25",
+      "unit": "A"
+    },
+    {
+      "name": "j24_i30",
+      "spice": ".meas dc j24_i30 FIND i(vj24) WHEN v(J)=0.30",
+      "unit": "A"
+    },
+    {
+      "name": "j24_i35",
+      "spice": ".meas dc j24_i35 FIND i(vj24) WHEN v(J)=0.35",
+      "unit": "A"
+    },
+    {
+      "name": "j25_i25",
+      "spice": ".meas dc j25_i25 FIND i(vj25) WHEN v(J)=0.25",
+      "unit": "A"
+    },
+    {
+      "name": "j25_i30",
+      "spice": ".meas dc j25_i30 FIND i(vj25) WHEN v(J)=0.30",
+      "unit": "A"
+    },
+    {
+      "name": "j25_i35",
+      "spice": ".meas dc j25_i35 FIND i(vj25) WHEN v(J)=0.35",
+      "unit": "A"
+    },
+    {
+      "name": "j26_i25",
+      "spice": ".meas dc j26_i25 FIND i(vj26) WHEN v(J)=0.25",
+      "unit": "A"
+    },
+    {
+      "name": "j26_i30",
+      "spice": ".meas dc j26_i30 FIND i(vj26) WHEN v(J)=0.30",
+      "unit": "A"
+    },
+    {
+      "name": "j26_i35",
+      "spice": ".meas dc j26_i35 FIND i(vj26) WHEN v(J)=0.35",
+      "unit": "A"
+    }
+  ],
+  "options": {
+    "timeout_s": 120,
+    "stage_model_inputs": true,
+    "ngspice_init": [
+      "set wnflag=1"
+    ],
+    "fail_on_diagnostic": [
+      "nonconvergence"
+    ],
+    "node_voltage_bounds": {
+      "min": -3.63,
+      "max": 3.63
+    }
+  }
+}

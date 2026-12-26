@@ -14,6 +14,7 @@
 * behavioural source.
 
 .include tb_unpowered.spice
+.include tb_p4a_junctions.spice
 
 * --- rails: the unpowered state -----------------------------------------
 VVCCD  VCCD  0 DC 0

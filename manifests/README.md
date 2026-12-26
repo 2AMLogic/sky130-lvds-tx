@@ -245,6 +245,12 @@ GDS's 237 cells, so it could not regenerate the artifact at all (issue #104).
 
 ## Regenerate
 
+For item 9, the pinned 0.9.1 tool produces the attestation. Its cold-start
+script runs `klt sim` from the caller’s PATH after the producer removes its
+own tool environment. With `KLT_SIM_BACKEND=batch`, that second `klt` must
+match the fleet. The December 7 run used a 0.10.x client with the 0.10.0
+runner, which rejected 0.9.1 submissions. [Run notes](../sim/unpowered-pad/RECORD.md#tool-notes-4)
+
 For a new attestation, replace `N` in each `-rN` output path you use with
 the next unused revision for that envelope. Keep the earlier files.
 
