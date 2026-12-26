@@ -550,10 +550,20 @@ tenth of the DC gain; `VCMS` 38.4 dB (the sense divider is flat); `N1` 37.0 dB
 Three consequences, each checked by re-running the probe with one ideal
 element added:
 
-- **The first pole is the OTA output loaded by the pass gate.** 150 fF on
-  224.5 kΩ would turn at 4.7 MHz; with the sink-gate capacitance behind the
-  962 Ω pass gate it is 1/(2π · 224.5 kΩ · (0.15 pF + 0.9 pF)) ≈ 190 kHz, the
-  −3 dB point the Bode table above shows.
+- **The low-frequency roll-off is two poles close together.** At the OTA
+  output node, the OTA side is 224.5 kΩ with 0.13 pF and the pass-gate side,
+  read from the current into `VVCMFBB` in pass 0, is a further 1.91 pF at low
+  frequency, falling to about 1.0 pF above 1 MHz. Joined, the node impedance
+  is 3 dB down at 331 kHz. The plant has its own pole near 300 kHz (next
+  item). The product, the return ratio with the load-side divider restored,
+  is 3 dB down at **209 kHz** (363 kHz without the divider). The probe
+  measures the load-side capacitance but not how it divides between the sink
+  gates and other parts of that side, so it is not attributed further.
+  (`results/issue-339/cap-sweep/request-nodes.json`, run locally on the
+  uncompensated netlist. From its pass 0 take Y_B = −i(VVCMFBB)/v(VCMFBB1) and
+  A = v(VCMFBA1)/v(VCMFBB1), from pass 1 Z_A = v(VCMFBA1); the node impedance
+  is 1/(1/Z_A + Y_B) and the loaded return ratio A/(Y_B · (Z_A + 1/Y_B)),
+  neglecting reverse transmission.)
 - **The plant's pole-zero pair is the saturated low-side switch
   bootstrapping the sink.** `XMSNB` carries 3.5 mA at V_DS 0.40 V against a
   0.19 V V_dsat (gm 17.8 mS, gds 2.17 mS), so the sink's own output resistance
@@ -564,29 +574,38 @@ element added:
   moved it by under 0.5 dB.
 - **The three highest poles are the pad node (≈0.5 kΩ × 2.6 pF, ≈120 MHz), the
   sense node (70–100 MHz) and `NG` (≈180 MHz).** With 81 dB of DC gain the
-  return ratio fell at −20 dB/dec from 190 kHz, crossed 0 dB at 156 MHz and
-  was already −230° there.
+  return ratio rolled off from its 209 kHz −3 dB point (at more than
+  20 dB/dec above 1 MHz), crossed 0 dB at 156 MHz and was already −230°
+  there.
 
-**Why a capacitor alone was not enough.** Above the first pole the return ratio
-is gm_OTA · |P(f)| / (2π f C) with |P| the plant's gain, so the unity-gain
-frequency is gm_OTA · |P(f_ug)| / (2π C): the OTA's current, the capacitor and
-the plant's floor (8.3) set it, and the OTA's 224.5 kΩ does not appear. With
-gm_OTA = 622 µS, an ideal capacitor at `VCMFB` (local single-corner probes on
-the uncompensated driver at five process/temperature points, 1.80 V / 3.30 V)
-gave this phase margin:
+**Capacitor alone, without resizing the OTA.** Above the low-frequency
+roll-off the return ratio is approximately gm_OTA · |P(f)| / (2π f C) with |P|
+the plant's gain, so the OTA's current, the capacitor and the plant set the
+unity-gain frequency. An ideal capacitor at `VCMFB` on the uncompensated driver
+(sha256 `f478e74d…`, 1.80 V / 3.30 V) gave this phase margin:
 
 | C at `VCMFB` | `tt/27C` | `ss/-40C` | `ss/125C` | `ff/125C` | `ff/-40C` |
 |---|---:|---:|---:|---:|---:|
 | 33 pF | 38.9° | 27.5° | 45.0° | 42.8° | 32.7° |
-| 68 pF | 49.7° | 47.8° | 52.6° | 46.4° | 45.1° |
-| 150 pF | 57.4° | 57.5° | 51.6° | 43.8° | 46.6° |
+| 68 pF | 49.7° | 47.8° | 52.6° | **46.39°** (A) | 45.1° |
+| 150 pF | **49.95°** (B) | 57.5° | 51.6° | **43.80°** (C) | 46.6° |
 
-(`tt/27C` at 150 pF was not run; 100 pF gave 50.9°.) The margin peaks near 50°
-and turns over: a larger capacitor pulls the crossover down into the plant's
-pole-zero lag (−30° at 3 MHz), a smaller one leaves it among the pad and sense
-poles. 45° needed 47–150 pF and did not hold at `ff/125C`. Scaling the OTA by
-a quarter moves the crossover to 11 MHz with a 16 pF capacitor, inside the
-window where both lags are small.
+**Only the three bold cells have a retained run**, all in
+`results/issue-339/cap-sweep/` (local single-corner probes, both states):
+(A) `report-ff125-68p.json`, (B) `report-tt27-150p.json`, (C)
+`report-ff125-150p.json`, each with its `request-*.json`. Every other cell, and
+a 50.9° reading at `tt/27C` with 100 pF, comes from earlier local probes whose
+outputs were not kept. An earlier version of this table gave 57.4° at `tt/27C`
+with 150 pF; no run produced it. The 36-unit sweep that would retain the other
+cells (`cap-sweep/request.json`, job `klt-sim-ceac330a555d`) was refused for
+fleet capacity (`batch_no_capacity`) through its 600 s wait.
+
+**What this shows.** A 68 pF capacitor alone read 45° or better at all five
+sampled points (the `ff/125C` one retained); 150 pF fell below 45° at
+`ff/125C`. A capacitor-only compensation is therefore **not ruled out**: 68 pF
+was never run on G75, so whether it passes there is unknown. What the OTA
+resize buys on this evidence is area: it compensates with 16 pF instead of
+about 68 pF, roughly a quarter of the capacitor, with the crossover at 11 MHz.
 
 ### The compensated loop at nominal (local)
 
@@ -808,3 +827,13 @@ python3 summarize.py "$out/report.json.gz" --step "$out/step-nominal.json" --ste
   6 250 µm² of gate): #185 carries the driver layout refresh.
 - Nothing here is post-layout; the capacitor adds its own parasitics to the
   node the compensation relies on.
+
+### Note for layout (#185): `XCC` diffusion annotations
+
+`XCC` has 32 fingers, hence 16 drain and 17 source diffusions. Its netlist
+annotations give the source the drain's figures (`as` = `ad` = 90.625 µm²,
+`ps` = `pd` = 634.28 µm); the pinned xschem symbol's convention gives
+`as` = 96.2891 µm² and `ps` = 673.9225 µm. The intended geometry is the 32-finger
+one. Drain, source and body are all on `VSSIO`, so these junctions have no
+voltage across them and the results above are not affected. The annotation is
+left as simulated; correct it with the next netlist revision.
