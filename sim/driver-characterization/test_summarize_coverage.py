@@ -57,6 +57,14 @@ def copy_inputs(dst_root: Path) -> None:
         "sim/driver-tran/results/r2/fleet-attempt/batch-receipt-control.json",
         "sim/driver-tran/results/r3-isolation/batch-receipt-1g.json",
         "sim/driver-tran/results/r3-isolation/rephase-409ps/batch-receipt-1g.json",
+        "sim/driver-zout-short/driver_zout.spice",
+        "sim/driver-zout-short/request.json",
+        "sim/driver-zout-short/results/local-nominal-zout.json.gz",
+        "sim/driver-zout-short/driver_short.spice",
+        "sim/driver-zout-short/request-short.json",
+        "sim/driver-zout-short/results/local-nominal-short.json.gz",
+        "sim/driver-zout-short/results/report-short.json.gz",
+        "sim/driver-zout-short/results/batch-receipt-short.json",
     ]
     for rel in rel_paths:
         src = REPO_ROOT / rel
@@ -233,6 +241,8 @@ class DriverCharacterizationCoverageTests(unittest.TestCase):
             "tran_1g_100ohm_1pf_1885eec5_360ps",
             "tran_1g_100ohm_1pf_1885eec5_409ps",
             "pad_only_dc_ac_11be4ca2",
+            "zout_335",
+            "short_335",
         }
         self.assertEqual(set(groups.keys()), expected_ids)
         self.assertEqual(
@@ -641,6 +651,158 @@ class DriverCharacterizationCoverageTests(unittest.TestCase):
                 rendered,
             )
             self.assertIn("(matches HEAD)", rendered)
+
+    def test_e6_and_e7_are_graded_from_the_committed_bench_reports(self):
+        groups = {g["id"]: g for g in self.data["groups"]}
+        zout, short = groups["zout_335"], groups["short_335"]
+        for group in (zout, short):
+            self.assertEqual(group["dut_sha256"], sc.DRIVER_335)
+            self.assertTrue(group["matches_working_tree_head"])
+            self.assertEqual(group["coverage"], group["corners_total"])
+            self.assertLessEqual(group["coverage"], 75)
+            for metric in group["metrics"]:
+                self.assertEqual(
+                    metric["pass"] + metric["fail"] + metric["missing"], metric["total"]
+                )
+        zm = {m["spec_row"]: m for m in zout["metrics"]}
+        sm = {m["spec_row"]: m for m in short["metrics"]}
+        # Six E6 readings per condition: three VCMREF points x two data states;
+        # four, four and two short currents per E7 condition.
+        self.assertEqual(zm["E6 (resistive part)"]["total"], 6 * zout["coverage"])
+        self.assertEqual(zm["E6 (magnitude at 1 MHz)"]["total"], 6 * zout["coverage"])
+        self.assertEqual(zm["E6 control (added admittance)"]["total"], 6 * zout["coverage"])
+        self.assertEqual(sm["E7 (current, load kept)"]["total"], 4 * short["coverage"])
+        self.assertEqual(sm["E7 (current, partner open)"]["total"], 4 * short["coverage"])
+        self.assertEqual(sm["E7 (current, outputs together)"]["total"], 2 * short["coverage"])
+        for key in ("n18", "p18", "nhv", "phv"):
+            self.assertEqual(sm[f"E7 (stress {key}, load kept)"]["total"], 18 * short["coverage"])
+            self.assertEqual(sm[f"E7 (stress {key}, partner open)"]["total"], 12 * short["coverage"])
+        self.assertEqual(sm["E7 (stress esd_nfet_g5v0d10v5, load kept)"]["total"], 36 * short["coverage"])
+
+        # The nominal condition is in every committed report; its findings are
+        # pinned however many other conditions the report carries.
+        def nominal(group):
+            report = sc.load_json(REPO_ROOT / group["source_path"])
+            return next(
+                c
+                for c in report["corners"]
+                if c["process"] == "tt"
+                and c["temperature_c"] == 27
+                and c["supply_v"] == {"VVCCD": 1.8, "VVDDIO": 3.3}
+            )
+
+        zc = {m["name"]: m for m in nominal(zout)["measurements"]}
+        for name, card in zc.items():
+            if name.startswith(("rout_", "zout_")):
+                self.assertEqual(card["status"], "pass", name)
+                self.assertGreater(card["value"], 2000.0, name)
+            if name.startswith("gctl_"):
+                self.assertTrue(0.99 <= card["value"] <= 1.01, name)
+            if name.startswith("dctl_"):
+                self.assertTrue(-0.05 <= card["value"] <= 0.05, name)
+        self.assertEqual(short["coverage"], 75)
+        self.assertEqual(zout["coverage"], 1)
+        self.assertEqual(short["errored_corners"], 0)
+        self.assertEqual(sm["E7 (current, load kept)"]["fail"], 0)
+        self.assertEqual(sm["E7 (current, partner open)"]["fail"], 0)
+        self.assertEqual(sm["E7 (current, outputs together)"]["fail"], 0)
+        self.assertLess(sm["E7 (current, outputs together)"]["max_value"], 12e-3)
+        self.assertEqual(sm["E7 (stress n18, load kept)"]["fail"], 3)
+        self.assertEqual(sm["E7 (stress p18, load kept)"]["fail"], 23)
+        self.assertEqual(sm["E7 (stress n18, partner open)"]["fail"], 300)
+        self.assertEqual(sm["E7 (stress p18, partner open)"]["fail"], 458)
+        self.assertEqual(sm["E7 (stress nhv, load kept)"]["fail"], 0)
+        self.assertEqual(sm["E7 (stress phv, partner open)"]["fail"], 0)
+        self.assertEqual(zc["rout_hi_1"]["value"], 5522.312)
+        self.assertEqual(zc["zout_hi_1"]["value"], 3463.122)
+        self.assertEqual(zc["vos_lo_1"]["value"], 1.120457)
+        self.assertEqual(zc["vos_hi_1"]["value"], 1.370287)
+
+        cards = {m["name"]: m for m in nominal(short)["measurements"]}
+        for tag in ("pg1", "ng1", "pn1", "po1", "no1", "pg0", "ng0", "pn0", "po0", "no0"):
+            self.assertEqual(cards[f"i_{tag}"]["status"], "pass", tag)
+            self.assertLess(cards[f"i_{tag}"]["value"], 4e-3, tag)
+            for key in ("n18", "p18", "nhv", "phv"):
+                if tag[2:] in ("1", "0") and tag[:2] in ("pg", "ng", "pn"):
+                    for pair in ("gs", "gd", "ds"):
+                        self.assertEqual(cards[f"m_{tag}_{key}_{pair}"]["status"], "pass", (tag, key, pair))
+        # The partner-open shorts that short the sinking output put the
+        # floating pad over the thin-oxide rating; the sourcing ones do not.
+        for tag, n18_fails, p18_fails in (("no1", 2, 3), ("po0", 2, 3), ("po1", 0, 0), ("no0", 0, 0)):
+            for key, fails in (("n18", n18_fails), ("p18", p18_fails)):
+                statuses = [cards[f"m_{tag}_{key}_{pair}"]["status"] for pair in ("gs", "gd", "ds")]
+                self.assertEqual(statuses.count("fail"), fails, (tag, key))
+        self.assertEqual(cards["i_pg1"]["value"], 0.00357328)
+        self.assertEqual(cards["i_no1"]["value"], 0.00304891)
+        self.assertGreater(cards["m_no1_p18_gs"]["value"], 2.7)
+        self.assertEqual(cards["vp_no1"]["value"], 2.735149)
+        self.assertIn("**E6**", self.rendered)
+        self.assertIn("**E7**", self.rendered)
+        self.assertIn("E6 and E7 coverage", self.rendered)
+
+    def test_bench_requests_match_their_netlists(self):
+        # The per-device stress cards are derived from design/driver/driver.spice
+        # and the pad cell; a regenerated request must equal the committed one.
+        bench = REPO_ROOT / "sim/driver-zout-short"
+        for script in ("gen_short_bench.py", "gen_zout_request.py", "negctl/gen_negctl.py"):
+            proc = subprocess.run(
+                [sys.executable, str(bench / script), "--check"],
+                capture_output=True,
+                text=True,
+                cwd=bench,
+            )
+            self.assertEqual(proc.returncode, 0, f"{script}: {proc.stderr}{proc.stdout}")
+
+    def test_e7_request_grades_every_device_class_at_its_rating(self):
+        sys.path.insert(0, str(REPO_ROOT / "sim/driver-zout-short"))
+        try:
+            import gen_short_bench as bench
+        finally:
+            sys.path.pop(0)
+        library = bench.load_library()
+        counts = bench.device_counts(library)
+        self.assertEqual(counts, {"n18": 11, "p18": 11, "nhv": 30, "phv": 83})
+        self.assertEqual(bench.RATINGS_V["n18"][1], {"gs": 1.98, "gd": 1.98, "ds": 1.98})
+        self.assertEqual(bench.RATINGS_V["phv"][1], {"gs": 5.5, "gd": 5.5, "ds": 11.0})
+        self.assertEqual(bench.RATINGS_V["esd"][1], {"gs": 5.0, "gd": 5.0, "ds": 11.0})
+        request = json.loads((REPO_ROOT / "sim/driver-zout-short/request-short.json").read_text(encoding="utf-8"))
+        graded = [m for m in request["measurements"] if m.get("limits")]
+        self.assertEqual(len(graded), 10 + 10 * 4 * 3 + 20 * 3)
+        for card in graded:
+            self.assertNotIn("max(max(", card["expr"])
+        step_names = [m["name"] for step in request["analysis_steps"] for m in step["measurements"]]
+        for card in request["measurements"]:
+            self.assertIn(card["expr"].removeprefix("short."), step_names)
+        # The hierarchy resolver maps a subcircuit port to its instance node
+        # and keeps internal nodes under the instance.
+        ports = library["driver"]["ports"]
+        nodes = [f"n{i}" for i in range(len(ports))]
+        devices = bench.expand(library, "xdrv_t", "driver", dict(zip(ports, nodes, strict=True)), "t")
+        switches = {d["path"].rsplit(".", 1)[1]: d["nodes"] for d in devices if d["path"].startswith("xdrv_t.xsl_main.") and d["class"] == "n18"}
+        self.assertEqual(switches["xmsna"][0], nodes[ports.index("outp")])
+        self.assertEqual(switches["xmsna"][2], "xdrv_t.xsl_main.bot")
+
+    def test_e7_negative_control_fails_the_short_circuit_grade(self):
+        negctl = REPO_ROOT / "sim/driver-zout-short/negctl"
+        report = sc.load_json(negctl / "report.json.gz")
+        self.assertEqual(report["status"], "fail")
+        closure = {e["path"]: e["sha256"] for e in report["environment"]["netlist_closure"]}
+        scratch = negctl / "driver_xmps8.spice"
+        self.assertEqual(
+            closure["sim/driver-zout-short/negctl/driver_xmps8.spice"],
+            sc.sha256_file(scratch),
+        )
+        design = (REPO_ROOT / "design/driver/driver.spice").read_text(encoding="utf-8").splitlines()
+        scaled = scratch.read_text(encoding="utf-8").splitlines()
+        changed = [(a, b) for a, b in zip(design, scaled, strict=True) if a != b]
+        self.assertEqual(len(changed), 1)
+        self.assertIn("mult={SCALE} m={SCALE}", changed[0][0])
+        self.assertIn("mult={8*SCALE} m={8*SCALE}", changed[0][1])
+        cards = {m["name"]: m for m in report["corners"][0]["measurements"]}
+        self.assertGreater(cards["i_pg1"]["value"], 24e-3)
+        self.assertEqual(cards["i_pg1"]["status"], "fail")
+        self.assertGreater(cards["i_pn1"]["value"], 12e-3)
+        self.assertEqual(cards["i_pn1"]["status"], "fail")
 
 
 if __name__ == "__main__":

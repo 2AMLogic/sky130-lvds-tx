@@ -1,0 +1,66 @@
+* Driver output-impedance bench -- the driver's own small-signal differential
+* output impedance, spec row E6, in both static data states.
+*
+* Simulated, not measured. Grades the committed `driver` subcircuit against
+* the PROPOSED spec; it changes no device, bias or schematic. The circuit is
+* sim/driver-dc/driver_dc.spice (rails, ideal VCMREF and per-instance IREF,
+* gate-drive pattern, 100 ohm load and a pad_cell on every pad node) with two
+* additions per instance. See sim/driver-zout-short/RECORD.md.
+*
+*   IAC<s>   an IDEAL small-signal current source (DR-007), DC 0 and AC 1 uA,
+*            from OUTN to OUTP: +1 uA into OUTP and -1 uA out of OUTN, a purely
+*            differential excitation that leaves the common mode alone.
+*   RCTL<s>  the control resistor across the outputs. 1e12 ohm (open) in the
+*            E6 reading; request.json alters it to 2 kohm for the control.
+ *
+ * Method. The AC analysis is linearised about the DC operating point that the
+ * 100 ohm load holds, so the voltage the current source sees is the driver in
+ * parallel with that load. request.json removes the load on an admittance
+ * basis, complex part by complex part:
+ *
+*   Z_meas = (v(outp) - v(outn)) / 1 uA = re + j im
+ *   Y_drv  = 1 / Z_meas - 1 / 100 ohm - 1 / RCTL      (RCTL's conductance is
+ *                                                      subtracted as well)
+*   Z_out  = 1 / |Y_drv|
+ *
+ * so Z_out is the driver's own differential output impedance, the pad cell
+ * included because it is part of what sits on the pad. The reading is taken
+ * at 1 MHz, the frequency sim/pad-dc/request.json reads the pad capacitance
+ * at; the imaginary part is recorded beside it so the reactive share is
+ * visible. V_OS is moved across its window by altering VCMREF, the CMFB
+ * target, to the window edges and centre (1.125, 1.25, 1.375 V); an `op` step
+ * before each AC step records the V_OS the loop actually settles at.
+ *
+ * Circuit body only: klt sim supplies .lib/.temp/.control (no .end here).
+
+.include ../../design/driver/driver.spice
+.include ../../design/pad_cell/pad_cell.spice
+
+VVCCD  vccd  0 DC 1.8
+VVDDIO vddio 0 DC 3.3
+
+VVCMREF vcmref 0 DC 1.25
+IIREF1  0 iref1 DC 54.3u
+IIREF0  0 iref0 DC 54.3u
+
+* Data state 1 (side A gates low, side B gates high).
+xdrv1 0 vccd 0 vccd  0 vccd 0 vccd  vccd 0 0  iref1 vcmref
++ outp1 outn1  vccd vddio 0  driver
+RL1 outp1 outn1 100
+IAC1 outn1 outp1 DC 0 AC 1u
+RCTL1 outp1 outn1 1e12
+VPCP1 outp1 pcp1 DC 0
+XPADP1 pcp1 0 pad_cell
+VPCN1 outn1 pcn1 DC 0
+XPADN1 pcn1 0 pad_cell
+
+* Data state 0 (side A gates high, side B gates low).
+xdrv0 vccd 0 vccd 0  vccd 0 vccd 0  vccd 0 0  iref0 vcmref
++ outp0 outn0  vccd vddio 0  driver
+RL0 outp0 outn0 100
+IAC0 outn0 outp0 DC 0 AC 1u
+RCTL0 outp0 outn0 1e12
+VPCP0 outp0 pcp0 DC 0
+XPADP0 pcp0 0 pad_cell
+VPCN0 outn0 pcn0 DC 0
+XPADN0 pcn0 0 pad_cell

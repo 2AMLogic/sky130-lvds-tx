@@ -1,0 +1,154 @@
+* Driver short-circuit bench -- output current and per-device voltage stress
+* under the three output shorts of spec row E7, in both static data states.
+*
+* Simulated, not measured. Grades the committed `driver` subcircuit (sizing as
+* merged in #166) against the PROPOSED spec; it changes no device, bias or
+* schematic. Companion of sim/driver-dc/driver_dc.spice: same rails, same
+* ideal VCMREF and per-instance IREF (DR-007), same gate-drive pattern, same
+* pad_cell on every pad node. See sim/driver-zout-short/RECORD.md.
+*
+* Ten `driver` instances share the rails and the reference values, so every
+* short of both data states is solved in ONE operating point per condition.
+* Instance name suffix = <short><state>:
+*
+*   pg  OUTP shorted to ground, 100 ohm load kept across the pair
+*   ng  OUTN shorted to ground, 100 ohm load kept across the pair
+*   pn  OUTP and OUTN shorted together (V_OD = 0), 100 ohm load kept
+*   po  OUTP shorted to ground, other output OPEN (no load)
+*   no  OUTN shorted to ground, other output OPEN (no load)
+*
+* The 100 ohm load: `spec/target-spec.md` "Electrical" opens with "All outputs
+* measured into a 100 Ω differential load across the pair", so the pg/ng/pn
+* instances keep it (the termination sits at the receiver, across the pair, and
+* stays there when one wire shorts to ground). The po/no instances remove it:
+* with one output shorted to ground and the other unloaded, the unloaded pad
+* rises to the current source's rail (sinking side shorted) or falls to the
+* sink's (sourcing side shorted), the common-mode loop runs to an extreme, and
+* the short carries the sink's full current. That is the harsher reading of
+* "either output shorted to ground" and is recorded beside the loaded one.
+ *
+ * Each short is an IDEAL 0 V source used as an ammeter (DR-007), so the pad
+ * sits at exactly 0 V (pg/ng/po/no) or the two pads at exactly the same
+ * potential (pn), and i(vsh_*) is the current through the short itself.
+ *
+ * Circuit body only: klt sim supplies .lib/.temp/.control (no .end here).
+
+.include ../../design/driver/driver.spice
+.include ../../design/pad_cell/pad_cell.spice
+
+* ---------------------------------------------------------------------------
+* Rails. `corners.supply_v` in request-short.json is keyed by these two source
+* names, so the five G75 (VCCD, VDDIO) pairs move as a set.
+* ---------------------------------------------------------------------------
+VVCCD  vccd  0 DC 1.8
+VVDDIO vddio 0 DC 3.3
+
+* ---------------------------------------------------------------------------
+* Ideal external references, exactly as sim/driver-dc/driver_dc.spice: vcmref
+* at 1.25 V (E2's regulation target), one 54.3 uA iref source PER INSTANCE
+* into its diode-connected XMNB1, frozen across all 75 conditions.
+* ---------------------------------------------------------------------------
+VVCMREF vcmref 0 DC 1.25
+IIREF_pg1 0 iref_pg1 DC 54.3u
+IIREF_ng1 0 iref_ng1 DC 54.3u
+IIREF_pn1 0 iref_pn1 DC 54.3u
+IIREF_po1 0 iref_po1 DC 54.3u
+IIREF_no1 0 iref_no1 DC 54.3u
+IIREF_pg0 0 iref_pg0 DC 54.3u
+IIREF_ng0 0 iref_ng0 DC 54.3u
+IIREF_pn0 0 iref_pn0 DC 54.3u
+IIREF_po0 0 iref_po0 DC 54.3u
+IIREF_no0 0 iref_no0 DC 54.3u
+
+* ---------------------------------------------------------------------------
+* Data state 1 -- side A gates low, side B gates high (v(outp) > v(outn) when
+* unloaded). Port order is the committed `driver` order (see driver_dc.spice).
+* ---------------------------------------------------------------------------
+xdrv_pg1 0 vccd 0 vccd  0 vccd 0 vccd  vccd 0 0  iref_pg1 vcmref
++ outp_pg1 outn_pg1  vccd vddio 0  driver
+RL_pg1 outp_pg1 outn_pg1 100
+VSH_pg1 outp_pg1 0 DC 0
+VPCP_pg1 outp_pg1 pcp_pg1 DC 0
+XPADP_pg1 pcp_pg1 0 pad_cell
+VPCN_pg1 outn_pg1 pcn_pg1 DC 0
+XPADN_pg1 pcn_pg1 0 pad_cell
+
+xdrv_ng1 0 vccd 0 vccd  0 vccd 0 vccd  vccd 0 0  iref_ng1 vcmref
++ outp_ng1 outn_ng1  vccd vddio 0  driver
+RL_ng1 outp_ng1 outn_ng1 100
+VSH_ng1 outn_ng1 0 DC 0
+VPCP_ng1 outp_ng1 pcp_ng1 DC 0
+XPADP_ng1 pcp_ng1 0 pad_cell
+VPCN_ng1 outn_ng1 pcn_ng1 DC 0
+XPADN_ng1 pcn_ng1 0 pad_cell
+
+xdrv_pn1 0 vccd 0 vccd  0 vccd 0 vccd  vccd 0 0  iref_pn1 vcmref
++ outp_pn1 outn_pn1  vccd vddio 0  driver
+RL_pn1 outp_pn1 outn_pn1 100
+VSH_pn1 outp_pn1 outn_pn1 DC 0
+VPCP_pn1 outp_pn1 pcp_pn1 DC 0
+XPADP_pn1 pcp_pn1 0 pad_cell
+VPCN_pn1 outn_pn1 pcn_pn1 DC 0
+XPADN_pn1 pcn_pn1 0 pad_cell
+
+xdrv_po1 0 vccd 0 vccd  0 vccd 0 vccd  vccd 0 0  iref_po1 vcmref
++ outp_po1 outn_po1  vccd vddio 0  driver
+VSH_po1 outp_po1 0 DC 0
+VPCP_po1 outp_po1 pcp_po1 DC 0
+XPADP_po1 pcp_po1 0 pad_cell
+VPCN_po1 outn_po1 pcn_po1 DC 0
+XPADN_po1 pcn_po1 0 pad_cell
+
+xdrv_no1 0 vccd 0 vccd  0 vccd 0 vccd  vccd 0 0  iref_no1 vcmref
++ outp_no1 outn_no1  vccd vddio 0  driver
+VSH_no1 outn_no1 0 DC 0
+VPCP_no1 outp_no1 pcp_no1 DC 0
+XPADP_no1 pcp_no1 0 pad_cell
+VPCN_no1 outn_no1 pcn_no1 DC 0
+XPADN_no1 pcn_no1 0 pad_cell
+
+* ---------------------------------------------------------------------------
+* Data state 0 -- side A gates high, side B gates low (v(outn) > v(outp)).
+* ---------------------------------------------------------------------------
+xdrv_pg0 vccd 0 vccd 0  vccd 0 vccd 0  vccd 0 0  iref_pg0 vcmref
++ outp_pg0 outn_pg0  vccd vddio 0  driver
+RL_pg0 outp_pg0 outn_pg0 100
+VSH_pg0 outp_pg0 0 DC 0
+VPCP_pg0 outp_pg0 pcp_pg0 DC 0
+XPADP_pg0 pcp_pg0 0 pad_cell
+VPCN_pg0 outn_pg0 pcn_pg0 DC 0
+XPADN_pg0 pcn_pg0 0 pad_cell
+
+xdrv_ng0 vccd 0 vccd 0  vccd 0 vccd 0  vccd 0 0  iref_ng0 vcmref
++ outp_ng0 outn_ng0  vccd vddio 0  driver
+RL_ng0 outp_ng0 outn_ng0 100
+VSH_ng0 outn_ng0 0 DC 0
+VPCP_ng0 outp_ng0 pcp_ng0 DC 0
+XPADP_ng0 pcp_ng0 0 pad_cell
+VPCN_ng0 outn_ng0 pcn_ng0 DC 0
+XPADN_ng0 pcn_ng0 0 pad_cell
+
+xdrv_pn0 vccd 0 vccd 0  vccd 0 vccd 0  vccd 0 0  iref_pn0 vcmref
++ outp_pn0 outn_pn0  vccd vddio 0  driver
+RL_pn0 outp_pn0 outn_pn0 100
+VSH_pn0 outp_pn0 outn_pn0 DC 0
+VPCP_pn0 outp_pn0 pcp_pn0 DC 0
+XPADP_pn0 pcp_pn0 0 pad_cell
+VPCN_pn0 outn_pn0 pcn_pn0 DC 0
+XPADN_pn0 pcn_pn0 0 pad_cell
+
+xdrv_po0 vccd 0 vccd 0  vccd 0 vccd 0  vccd 0 0  iref_po0 vcmref
++ outp_po0 outn_po0  vccd vddio 0  driver
+VSH_po0 outp_po0 0 DC 0
+VPCP_po0 outp_po0 pcp_po0 DC 0
+XPADP_po0 pcp_po0 0 pad_cell
+VPCN_po0 outn_po0 pcn_po0 DC 0
+XPADN_po0 pcn_po0 0 pad_cell
+
+xdrv_no0 vccd 0 vccd 0  vccd 0 vccd 0  vccd 0 0  iref_no0 vcmref
++ outp_no0 outn_no0  vccd vddio 0  driver
+VSH_no0 outn_no0 0 DC 0
+VPCP_no0 outp_no0 pcp_no0 DC 0
+XPADP_no0 pcp_no0 0 pad_cell
+VPCN_no0 outn_no0 pcn_no0 DC 0
+XPADN_no0 pcn_no0 0 pad_cell
