@@ -328,3 +328,215 @@ stim_meta_<rate>.json --after-label candidate` (`compare_isolation.py` refuses
 a request whose grid is not the 75-tuple G75 set, so the nominal probe is read
 from its summaries instead). Fleet submissions are in
 [fleet-submissions.json](../../unpowered-pad/results/issue-325/fleet-submissions.json).
+
+## Nominal eye-height loss across the #166 resize (r5, issue #343)
+
+**Simulated, not measured; one nominal condition; append-only.** The r4
+probe above put the pre-resize netlist at 579.34 mV of E9 height at this
+condition, and PR #338 put the resized netlist at 264.96 mV on the same bench.
+This section separates that 314.39 mV into what the fixed sampling phase
+explains and what is a per-bit voltage spread, and follows the limiting bits
+through the chain. It grades nothing: the fixed E9 convention is unchanged,
+and the centred figures are labelled beside it. The tool is
+`eye_loss.py`; the evidence is under [`results/issue-343/`](results/issue-343/).
+Annotation to the r4 section: its base `d714b3c` **predates** the #166 merge
+(`9de2936`, PR #186), so `57d2db97…` is the pre-resize netlist, not "the
+`main` with the #166 sizing". Its numbers are unaffected.
+
+### Revisions, hashes and the difference between them
+
+| Leg | Revision | `design/lvds_tx_analog.spice` SHA-256 |
+|---|---|---|
+| Base (pre-#166) | `d714b3c`, `main` before `9de2936` | `57d2db973e4f67b9ff6a7c9fda1764e604d7ec6ac2db3bcbad02fd9829cdb0ff` |
+| Resized (#166) | `12b9e38` on `main`, with the same netlist as `9de2936` | `0a9d14f8c920b8f8bec74aafd5126d26602ae014872e7e21eb9d18d32e851e33` |
+
+Both legs run the same bench files from this directory: deck
+`driver_tran_1g.spice` `b258e87d…`, stimulus `prbs7_stim_1g.spice` `88ea06d7…`
+(stimulus metadata `f64370be…`) and the production single-condition request
+`request-nominal-1g.json` `523d49ca…`. PR #338's comparison report at
+`82eedfa` records the same deck and stimulus hashes. The later change to
+`gen_bench.py` at `8427833` extracts the folded-crossing measurements into a
+function. The only circuit difference is inside the driver subckt:
+XMNS W 6 → 30, XMSNA/XMSNB W 2.7 → 4.5, XMPS W 12.8 → 124, XM1/XM2 W 10 → 40,
+XML1/XML2 W 4 → 12, XMT W 4 → 64, XMNB1/XMNB2 W 2 → 32 and XMPB W 2 → 22, with
+their junction-annotation follow-ons. Both DDR muxes, the predriver, the
+select cells and the pad cells are byte-identical. Models: open_pdks
+`f6eeac7d…`, `sky130.lib.spice` `17c208a6…`; ngspice 47, executable SHA-256
+`b53a1e33…` (the launcher hashed in the reports is `ac0358a1…`).
+Both legs used klt `0.10.13.dev113+g877f0c5f2e75`, local backend, one unit
+per run.
+
+Bias and stimulus are the bench's: IREF 54.3 µA, VCMREF 1.25 V, EN = VCCD,
+EM0 = EM1 = 0 V (pre-emphasis off, code 0), ideal clock and PRBS-7 data (seed 0x01). The data
+transition midpoint leads the capturing clock edge midpoint by 0.5 UI
+(500 ps, one quarter of the two-UI clock period). Bit *i* is launched at (*i* + 1) × UI.
+We sample settled bits 127–253 with 100 Ω across the pads and 1 pF per
+side at `tt`, 27 °C, 1.80 V / 3.30 V. The phase reference is the
+launch edge: the E9 strobe sits 860 ps after it (half a UI plus the frozen
+360 ps).
+
+### Which measurements are reliable
+
+Both reports are `error` overall with engine exit 0 and the analysis step
+`ok`. The errors are E5 cards without a value, 2 in the base and 29 in the
+resized report: edges whose 20 % and 80 % crossings are not both in order
+inside their own UI, which the bench marks unmeasurable by design and the
+runner reports as exit 4. E9 height, E9 width and both crossing phases are
+present and `pass` in both. The resized report adds one `implausible_solution`
+warning: the ungraded bit-order observer `m_bit190` reads −0.504448 V, 4 mV
+under the bench's −0.5 V node floor, and is graded `inconclusive`; it is a
+zero bit at the low end of the spread described below, not a solver fault, and
+it touches no E9 card. The re-run matches all 728 measurements shared with
+the historical base report
+[`r4-v9/probe-nominal/report-base-1g.json.gz`](results/r4-v9/probe-nominal/report-base-1g.json.gz).
+The new base report also includes `m_bit126` and `m_bit254`. The resized run
+matches the measurements in PR #338's report at `82eedfa`
+([base](results/issue-343/report-base-1g.json.gz),
+[resized](results/issue-343/report-resized-1g.json.gz)).
+
+### Fixed phase against the centred phase
+
+The centred phase is the midpoint of the open interval that runs from the
+latest settled zero crossing to the earliest one a UI later, both from the
+report's own cards. "Centred" below samples every settled bit there by linear
+interpolation of the 10 ps capture; "fixed" is the report's strobe card, with
+the same interpolation shown once to size the method's 0.2 mV error.
+
+| Measure, 1 Gb/s nominal | Base, `57d2db97…` | Resized, `0a9d14f8…` | Signed change |
+|---|---:|---:|---:|
+| E9 height at the fixed 860 ps (report card) | 579.34 mV | 264.96 mV | −314.39 mV |
+| same, point-sampled from the capture | 579.56 mV | 265.20 mV | −314.36 mV |
+| E9 folded width (report card) | 967.03 ps | 953.24 ps | −13.79 ps |
+| earliest / latest crossing after launch (report card) | 435.78 / 468.76 ps | 441.31 / 488.08 ps | +5.53 / +19.32 ps |
+| midpoint of the open interval after launch | 952.27 ps | 964.70 ps | +12.43 ps |
+| fixed strobe before that midpoint | 92.27 ps | 104.70 ps | +12.43 ps |
+| minimum one at the midpoint | bit 241, 297.00 mV | bit 220, 124.04 mV | −172.96 mV |
+| maximum zero at the midpoint | bit 131, −283.97 mV | bit 174, −140.70 mV | +143.27 mV |
+| **E9 height at the midpoint** | **580.97 mV** | **264.74 mV** | **−316.23 mV** |
+| largest height from 500 to 1000 ps after launch | 582.10 mV at 900 ps | 266.56 mV at 925 ps | −315.54 mV |
+
+The **centred height loss is 316.2292 mV**. Taking loss as base minus
+resized, this is **+1.8415 mV** above the fixed report-card loss of
+314.3877 mV and **+1.8695 mV** above the fixed interpolated loss of
+314.3597 mV. Recentring recovers none of the nominal loss. Even at each
+leg’s best sampled phase the loss is 315.54 mV. At the midpoint the lowest
+one falls by 172.96 mV and the highest zero rises by 143.27 mV.
+
+### Where the extra bit-to-bit variation first appears
+
+Spread is the max minus the min of a signal's per-bit sample over the 127
+bits, the larger of the one-bit and zero-bit spread, at the midpoint.
+
+| Signal point | Base spread | Resized spread |
+|---|---:|---:|
+| mux outputs Q, QB | 0.4 mV | 0.4 mV |
+| predriver outputs GPA, GPB, GNA, GNB | 10–18 mV | 26–49 mV |
+| select gates PG (head bias), NG (CMFB output) | 59 mV, 474 mV | 98 mV, 403 mV |
+| head node TOP, tail node BOT | 667 mV, 189 mV | 842 mV, 622 mV |
+| pad differential, one bits / zero bits | 82 mV / 95 mV | 372 mV / 376 mV |
+
+The logic inputs are unchanged to within tens of millivolts, and the CMFB
+output's own swing did not grow. The first large additional variation is at
+the driver's head and tail nodes, and the differential follows it. The run of
+six zero bits 127–132 brackets it: the sampled mux output states are flat
+across the run in both legs (this describes the per-bit samples, not the
+waveform between them, where QB moves), yet the differential moves from −149 mV at bit 129 to −486 mV at
+bit 132 after the resize, against −336 mV to −290 mV before it. Over those
+three bits the pad common mode falls from 2.27 to 1.00 V, TOP from 2.46 to
+1.74 V and BOT from 0.85 to 0.51 V while NG rises from 1.07 to 1.38 V; the
+head-switch current rises from 1.64 to 4.07 mA and the tail current from 1.50
+to 5.77 mA. At bit 132 the head, tail and 100 Ω load-current magnitudes
+are 4.073, 5.774 and 4.860 mA, respectively.
+
+The limiting bits sit at the two ends of that swing. After the resize, the
+lowest ones (220 `011000|1|10`, 163, 232, 140, 151) and the highest zeros
+(174 `110101|0|01`, 197, 244, 129, 186) all have a high common mode (2.02 to
+2.27 V, TOP 2.2 to 2.46 V) and NG near its low end (1.03 to 1.08 V), with a
+head current of 1.6 to 2.3 mA and a tail current of 1.0 to 1.7 mA; the largest
+amplitudes (zero 224 at −516.7 mV, one 247 at 496.0 mV) sit at the other end
+(common mode 0.90 and 1.08 V, NG 1.42 and 1.40 V, head 4.2 and 4.0 mA, tail
+6.3 and 6.1 mA, respectively). Before the resize the same pattern is a quarter the size: head
+2.99 to 3.71 mA, tail 2.48 to 4.03 mA, differential 284 to 378 mV. Per bit,
+|V_OD| at the midpoint correlates with the tail current (r 0.86 base, 0.93
+resized) and the head current (0.79, 0.91).
+
+The direct ngspice capture measures the main slice’s steering drain currents.
+At the 127 centred strobes the largest off-side current is 2.6 µA (base) and
+10.9 µA (resized). This bounds those switches at the sample times. Other
+pad-connected branches and currents between strobes remain separate questions.
+
+### Driver-state attribution and limits of the current balance
+
+Across the centred samples, the least-squares slope of tail current against
+NG rises from 2.77 to 11.6 mA/V. The slope of head current against TOP
+changes from −1.05 to −3.33 mA/V. These slopes describe the trajectory of a
+closed feedback loop. On the resized leg TOP and the head gate PGM have a
+per-bit correlation of 0.995. The transient therefore cannot separate the
+contributions of drain voltage, gate bias and device width.
+
+The resize widened the tail and head devices by factors of 5 and 9.7,
+respectively, and raised the head gate bias from about 1.09 to 1.97 V.
+Lower overdrive is a candidate explanation for the increased current spread.
+The CMFB devices XM1/XM2, XML1/XML2 and XMT also changed, and the peak-to-peak
+pad common-mode excursion grew from 1.14 to 1.82 V. The paired run locates
+the additional spread in the driver analog state. Assigning a fraction of
+the loss to an individual device change would require varying it independently.
+
+The partial balance is positive for net current into a pad. It includes the
+main-slice steering drain currents into each pad (P minus N), the signed
+100 Ω resistor current (out of PADP into PADN), and the external 1 pF
+capacitor current out of each pad. XMWVA/B have their gates on OUTP/N and
+their drains on WELL. Gate and other device terminal currents, the other
+slices, the sense network and the pad cell are outside this sum.
+
+| Partial balance at the centred strobes (mA) | Base min to max | Resized min to max |
+|---|---:|---:|
+| PADP | −0.358 to +0.123 | −0.463 to +0.283 |
+| PADN | −0.234 to +0.240 | −0.505 to +0.271 |
+
+Identifying a bypass path would require the omitted terminal currents.
+At this nominal condition, the resized fixed-phase height of 264.96 mV passes
+the proposed 150 mV E9 threshold there.
+
+### Reproduction
+
+From the repository root, select the pinned PDK with `prepare --pdk-root`,
+`PDK_ROOT`, or the default `~/.ciel`, in that order. `prepare` records the
+absolute root in the run manifest and uses it for both current-probe decks.
+`run` passes that root to all four `klt sim` jobs. `prepare` needs a new
+or empty directory, and `run` refuses one that already holds results, so
+captures from an earlier comparison cannot be read as this one's. `run` and
+`analyse` fail if a simulation did not solve (engine exit or step status),
+while unmeasurable cards on a solved circuit remain acceptable. `prepare` writes
+each leg's bench from the two revisions and the trace and current-probe
+decks; `run` launches four single-unit local `klt sim` runs and, with the
+flag, two single-unit `ngspice -b` captures (the PDK wraps its binned models
+in subcircuits and ngspice expands subcircuits only at the first analysis, so
+that deck runs one discarded transient before its `save`). With
+`--current-probe`, `run` resolves `KLT_NGSPICE_BINARY` or the first `ngspice`
+on `PATH` once and uses that executable for all six jobs. Before writing
+combined evidence, `analyse` checks that the captures' differential and
+common-mode pad voltages at every centred strobe agree within 10 µV absolute.
+The comparison uses the per-bit voltages rounded to 1 µV. The capture files
+are 17 to 50 MB and are not committed. Their SHA-256 values are in
+`analysis.json`.
+
+```bash
+cd sim/driver-tran
+out=$(mktemp -d)
+python3 eye_loss.py prepare --out "$out"
+python3 eye_loss.py run "$out" --current-probe
+python3 eye_loss.py analyse "$out" results/issue-343/analysis.json --current-probe
+python3 -m unittest discover
+```
+
+[`manifest.json`](results/issue-343/manifest.json) records both revisions and
+the SHA-256 of every input per leg; [`request-trace-1g.json`](results/issue-343/request-trace-1g.json)
+is the wave request of the record above with the internal nodes added to its
+saved vectors and nothing else changed; [`analysis.json`](results/issue-343/analysis.json)
+holds the per-bit levels at both phases, the spreads, the bathtub, the
+currents and the paired losses. Two `klt sim` behaviours met on the way are
+filed upstream ([klayout-tools #11331](https://github.com/2AMLogic/klayout-tools/issues/11331)):
+a `save_vectors` entry for a subcircuit device's current comes back as an
+empty vector, and a subcircuit voltage source's `i(...)` entry is dropped from
+the generated `save` line without a diagnostic.

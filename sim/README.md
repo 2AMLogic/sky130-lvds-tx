@@ -49,6 +49,10 @@ ngspice testbenches and PVT corner results.
   V_OS(PP), W1 analog subtotal). The record gives per-pad slew times, folded
   differential eye openings, dynamic common-mode misses and the applicable
   power margins against the proposed spec. [Transient record](driver-tran/RECORD.md).
+  `driver-tran/eye_loss.py` pairs two `design/` revisions at the one nominal
+  condition to split an E9 height change into its sampling-phase and
+  per-bit-spread parts and to carry the limiting bits through the chain's
+  signal points (issue #343). It grades nothing and keeps the fixed E9 strobe.
 - `ddr-mux-timing/` — input-timing bench for the custom 2:1 DDR mux: both
   instances of `design/ddr_mux/ddr_mux.spice`, loaded by
   `design/predriver/predriver.spice` and wired as in `lvds_tx_analog`, under a
