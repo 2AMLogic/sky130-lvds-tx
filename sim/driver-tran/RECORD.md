@@ -353,9 +353,10 @@ Annotation to the r4 section: its base `d714b3c` **predates** the #166 merge
 Both legs run the same bench files from this directory: deck
 `driver_tran_1g.spice` `b258e87d…`, stimulus `prbs7_stim_1g.spice` `88ea06d7…`
 (stimulus metadata `f64370be…`) and the production single-condition request
-`request-nominal-1g.json` `523d49ca…`. PR #338's change to `gen_bench.py` at
-`82eedfa` only extracts a function; its report records the same deck and
-stimulus hashes. The only circuit difference is inside the driver subckt:
+`request-nominal-1g.json` `523d49ca…`. PR #338's comparison report at
+`82eedfa` records the same deck and stimulus hashes. The later change to
+`gen_bench.py` at `8427833` extracts the folded-crossing measurements into a
+function. The only circuit difference is inside the driver subckt:
 XMNS W 6 → 30, XMSNA/XMSNB W 2.7 → 4.5, XMPS W 12.8 → 124, XM1/XM2 W 10 → 40,
 XML1/XML2 W 4 → 12, XMT W 4 → 64, XMNB1/XMNB2 W 2 → 32 and XMPB W 2 → 22, with
 their junction-annotation follow-ons. Both DDR muxes, the predriver, the
@@ -498,8 +499,11 @@ the proposed 150 mV E9 threshold there.
 
 ### Reproduction
 
-From the repository root with `PDK_ROOT` on the pinned PDK. `prepare` needs a
-new or empty directory, and `run` refuses one that already holds results, so
+From the repository root, select the pinned PDK with `prepare --pdk-root`,
+`PDK_ROOT`, or the default `~/.ciel`, in that order. `prepare` records the
+absolute root in the run manifest and uses it for both current-probe decks.
+`run` passes that root to all four `klt sim` jobs. `prepare` needs a new
+or empty directory, and `run` refuses one that already holds results, so
 captures from an earlier comparison cannot be read as this one's. `run` and
 `analyse` fail if a simulation did not solve (engine exit or step status),
 while unmeasurable cards on a solved circuit remain acceptable. `prepare` writes

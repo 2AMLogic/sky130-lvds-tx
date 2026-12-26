@@ -25,6 +25,7 @@ import json
 import math
 import os
 from pathlib import Path
+import shlex
 import shutil
 import subprocess
 import sys
@@ -64,6 +65,7 @@ SIGNAL_POINTS = [
 FIXED_ROW_VECTORS = ("v(xtx.xdrv.pgm)", "v(xtx.xdrv.ngm)",
                      "v(xtx.xdrv.xsl_main.top)", "v(xtx.xdrv.xsl_main.bot)")
 LEGS = ("base", "resized")
+KLT_REQUESTS = {"nom": "request-nominal-1g.json", "trace": "request-trace-1g.json"}
 BENCH_FILES = ("driver_tran_1g.spice", "prbs7_stim_1g.spice",
                "request-nominal-1g.json", "stim_meta_1g.json")
 P5 = "sky130_fd_pr__pfet_g5v0d10v5"
@@ -183,6 +185,13 @@ def report_problem(path):
     return None
 
 
+def klt_command(kind, pdk_root):
+    out = f"out-{kind}"
+    return ["klt", "sim", KLT_REQUESTS[kind], "--pdk-root", str(pdk_root),
+            "--backend", "local", "-o", out, "--report-out", f"{out}/report.json.gz",
+            "--format", "json"]
+
+
 def cmd_prepare(args):
     out = Path(args.out)
     # Artifacts are read back by path, so a directory holds one prepared
@@ -190,7 +199,8 @@ def cmd_prepare(args):
     if out.exists() and any(out.iterdir()):
         raise ValueError(f"{out}: not empty; prepare into a new directory")
     legs = {"base": args.base_rev, "resized": args.resized_rev}
-    manifest = {"revisions": legs, "files": {}}
+    pdk_root = Path(args.pdk_root or os.environ.get("PDK_ROOT") or "~/.ciel").expanduser().resolve()
+    manifest = {"revisions": legs, "pdk_root": str(pdk_root), "files": {}}
     for leg, rev in legs.items():
         bench = out / leg / "sim" / "driver-tran"
         (out / leg / "design").mkdir(parents=True, exist_ok=True)
@@ -205,8 +215,7 @@ def cmd_prepare(args):
         with open(bench / "request-trace-1g.json", "w") as stream:
             json.dump(request, stream, indent=1)
             stream.write("\n")
-        pdk = args.pdk_root or os.environ.get("PDK_ROOT") or os.path.expanduser("~/.ciel")
-        deck = current_probe_deck(pdk, bench)
+        deck = current_probe_deck(pdk_root, bench)
         (bench / "probe-current.cir").write_text(deck)
         (bench / "out-current").mkdir(exist_ok=True)
         (bench / "out-current" / ".spiceinit").write_text("set wnflag=1\nset num_threads=1\n")
@@ -220,10 +229,8 @@ def cmd_prepare(args):
         stream.write("\n")
     print(json.dumps(manifest, indent=1, sort_keys=True))
     print(f"\ncd <leg>/sim/driver-tran in {out}; then, per leg:")
-    print("  klt sim request-nominal-1g.json --backend local -o out-nom "
-          "--report-out out-nom/report.json.gz --format json")
-    print("  klt sim request-trace-1g.json --backend local -o out-trace "
-          "--report-out out-trace/report.json.gz --format json")
+    for kind in KLT_REQUESTS:
+        print("  " + shlex.join(klt_command(kind, pdk_root)))
     print("  cd out-current && ngspice -b ../probe-current.cir   (opt-in current probe)")
     print("or: python3 eye_loss.py run", out, "[--current-probe]")
 
@@ -242,17 +249,17 @@ def cmd_run(args):
         for old in (bench / "out-nom", bench / "out-trace", bench / "out-current" / "waveform.raw"):
             if old.exists():
                 raise ValueError(f"{old}: left by an earlier run; prepare into a new directory")
+    pdk_root = read_json(run_dir / "manifest.json").get("pdk_root")
+    if not pdk_root or not Path(pdk_root).is_absolute():
+        raise ValueError(f"{run_dir}: missing absolute PDK root; prepare into a new directory")
     jobs = []
     for leg in LEGS:
         bench = run_dir / leg / "sim" / "driver-tran"
-        for kind, request in (("nom", "request-nominal-1g.json"),
-                              ("trace", "request-trace-1g.json")):
+        for kind in KLT_REQUESTS:
             out = bench / f"out-{kind}"
             out.mkdir(exist_ok=True)
-            jobs.append((leg, kind, (0, 3, 4), bench, [
-                "klt", "sim", request, "--backend", "local", "-o", f"out-{kind}",
-                "--report-out", f"out-{kind}/report.json.gz", "--format", "json"],
-                out / "stderr.txt"))
+            jobs.append((leg, kind, (0, 3, 4), bench, klt_command(kind, pdk_root),
+                         out / "stderr.txt"))
     if args.current_probe:
         for leg in LEGS:
             out = run_dir / leg / "sim" / "driver-tran" / "out-current"
@@ -685,7 +692,7 @@ def main(argv=None):
     p.add_argument("--out", required=True)
     p.add_argument("--base-rev", default="d714b3c")
     p.add_argument("--resized-rev", default="12b9e38")
-    p.add_argument("--pdk-root", default=None)
+    p.add_argument("--pdk-root", help="PDK root for all captures (default: $PDK_ROOT or ~/.ciel)")
     p.set_defaults(func=cmd_prepare)
     p = sub.add_parser("run")
     p.add_argument("out")

@@ -222,10 +222,10 @@ class CaptureValidationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "earlier run"):
             eye_loss.main(["run", str(self.root)])
 
-    def run_with_fake_engine(self, engine_exit, step_status):
-        """`run` against a stand-in klt that exits 4 and writes one report."""
-        for leg in eye_loss.LEGS:
-            self.bench(leg).mkdir(parents=True)
+    def run_with_fake_engine(self, engine_exit, step_status, *prepare_args):
+        """Prepare a pair, then run with a stand-in klt that exits 4 per job."""
+        with mock.patch.object(eye_loss.subprocess, "check_output", return_value=b"* test netlist\n"):
+            eye_loss.main(["prepare", "--out", str(self.root), *prepare_args])
         report = {"corners": [{"engine_exit_code": engine_exit,
                                "steps": [{"name": "seq", "status": step_status}]}]}
 
@@ -235,14 +235,46 @@ class CaptureValidationTests(unittest.TestCase):
                 json.dump(report, stream)
             return mock.Mock(wait=mock.Mock(return_value=4))
 
-        with mock.patch.object(eye_loss, "_launch", launch):
-            return eye_loss.main(["run", str(self.root)])
+        with mock.patch.object(eye_loss, "_launch", side_effect=launch) as launched:
+            status = eye_loss.main(["run", str(self.root)])
+        return status, launched.call_args_list
 
     def test_run_fails_when_the_engine_cannot_solve_the_circuit(self):
-        self.assertEqual(self.run_with_fake_engine(1, "error"), 1)
+        status, _ = self.run_with_fake_engine(1, "error")
+        self.assertEqual(status, 1)
 
     def test_run_accepts_unmeasurable_cards_on_a_solved_circuit(self):
-        self.assertEqual(self.run_with_fake_engine(0, "ok"), 0)
+        status, _ = self.run_with_fake_engine(0, "ok")
+        self.assertEqual(status, 0)
+
+    def test_explicit_pdk_overrides_ambient_root_for_both_legs_and_job_types(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            selected = Path(tmp).resolve() / "selected pdk"
+            ambient = Path(tmp) / "ambient"
+            library = Path("sky130A/libs.tech/ngspice/sky130.lib.spice")
+            for root in (selected, ambient):
+                (root / library).parent.mkdir(parents=True)
+                (root / library).write_text(f"* {root.name} models\n")
+            with mock.patch.dict(os.environ, {"PDK_ROOT": str(ambient)}):
+                status, launches = self.run_with_fake_engine(
+                    0, "ok", "--pdk-root", os.path.relpath(selected))
+            self.assertEqual(status, 0)
+            self.assertEqual(len(launches), 4)
+            for launch in launches:
+                cmd, cwd, _ = launch.args
+                # Without an explicit root klt would find the ambient library.
+                root = cmd[cmd.index("--pdk-root") + 1] if "--pdk-root" in cmd else ambient
+                self.assertEqual((cwd / root / library).read_text(), "* selected pdk models\n")
+            for leg in eye_loss.LEGS:
+                deck = (self.bench(leg) / "probe-current.cir").read_text()
+                self.assertIn(f'.lib "{selected / library}" tt', deck.splitlines())
+
+    def test_run_requires_a_prepared_pdk_before_launch(self):
+        (self.root / "manifest.json").write_text("{}")
+        with mock.patch.object(eye_loss, "_launch") as launch:
+            with self.assertRaisesRegex(ValueError, "missing absolute PDK root"):
+                eye_loss.main(["run", str(self.root)])
+            launch.assert_not_called()
 
     def test_stepless_trace_report_is_judged_by_its_corner_status(self):
         path = self.root / "report.json.gz"
