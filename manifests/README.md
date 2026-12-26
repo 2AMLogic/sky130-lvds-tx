@@ -160,7 +160,10 @@ record**, produced by the regeneration command below. Never hand-edit it.
     executed on the local backend, three inverter corners, because the batch
     fleet refused every launch that session (`batch_no_capacity`); the
     command, its argv and the cold-start wrapper are unchanged from
-    revision 17.
+    revision 17. Revision 19 includes the AC submission script's probe freshness
+    check, the corrected step windows, the matched capacitor controls, and the
+    per-state grader and its regressions. Its three-corner cold-start smoke
+    used the local backend on the verification worker.
     When an inventoried file changes, keep the earlier envelopes and commit
     a new attestation with a message explaining why it changed.
     The #177 envelopes superseded in that branch are archived under

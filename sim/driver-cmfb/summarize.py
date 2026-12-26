@@ -9,7 +9,7 @@ series-injection bench). Each condition is graded on spec row D2's loop
 phase margin (>= 45 deg, PROPOSED) with the out-of-regulation marking the
 issue requires: a condition whose DC common mode leaves the 1.25 V +/- 75 mV
 band keeps its phase margin in the table but is not counted as a pass.
-`--step` adds the closed-loop VCMREF-step cross-check (request-step.json) and
+`--step` adds the closed-loop VCMREF-step cross-check and
 `--negctl` the negative control (request-negctl.json). `--tables` prints the
 Markdown tables that RECORD.md carries verbatim (test_summarize.py holds the
 record to them).
@@ -26,6 +26,7 @@ import argparse
 import gzip
 import json
 import math
+import os
 from pathlib import Path
 import sys
 
@@ -40,7 +41,8 @@ STEP_V = 0.020
 RIPPLE_LATE_MAX = 0.1 * STEP_V
 OVERSHOOT_MAX = 30.0
 
-CLASSES = ("pass", "fail", "out_of_regulation", "error")
+# In increasing order of precedence when the two data states differ.
+CLASSES = ("pass", "fail", "out_of_regulation", "inconclusive", "error")
 
 
 def read_json(path):
@@ -60,40 +62,40 @@ def fmt_corner(k):
 def value(card):
     if card and card.get("status") in ("pass", "fail"):
         v = card.get("value")
-        if isinstance(v, (int, float)) and math.isfinite(v):
+        if type(v) in (int, float) and math.isfinite(v):
             return v
     return None
 
 
 def cards(corner):
-    return {m["name"]: m for m in corner["measurements"]}
+    return {m["name"]: m for m in corner.get("measurements", [])}
+
+
+def state_grade(status, vos, pm):
+    if status == "inconclusive":
+        return "inconclusive"
+    if status not in ("pass", "fail") or vos is None:
+        return "error"
+    if not VOS_BAND[0] <= vos <= VOS_BAND[1]:
+        return "out_of_regulation"
+    if pm is None:
+        return "error"
+    return "pass" if pm >= PM_MIN else "fail"
 
 
 def classify(corner):
-    """Grade one condition of the loop-gain report against row D2."""
+    """Grade each static data state at its own qualified operating point."""
     m = cards(corner)
-    vos = {s: m.get(f"vos_{s}") for s in STATES}
-    pm = {s: m.get(f"pm_{s}") for s in STATES}
     row = {"corner": corner_key(corner), "corner_id": corner["corner_id"],
-           "params": corner.get("params")}
-    for s in STATES:
-        row[f"vos_{s}"] = value(vos[s])
-        row[f"pm_{s}"] = value(pm[s])
-        row[f"gm_{s}"] = value(m.get(f"gm_{s}"))
-        row[f"fug_{s}"] = value(m.get(f"fug_{s}"))
-        row[f"phug_{s}"] = value(m.get(f"phug_{s}"))
-        row[f"tlfdb_{s}"] = value(m.get(f"tlfdb_{s}"))
-        row[f"f180_{s}"] = value(m.get(f"f180_{s}"))
-    row["diagnostics"] = sorted({d.get("code") for d in corner.get("diagnostics", [])})
-    if corner.get("status") == "error" or any(row[f"pm_{s}"] is None for s in STATES):
-        row["class"] = "error"
-    elif any(row[f"vos_{s}"] is None or not VOS_BAND[0] <= row[f"vos_{s}"] <= VOS_BAND[1]
-             for s in STATES):
-        row["class"] = "out_of_regulation"
-    elif all(row[f"pm_{s}"] >= PM_MIN for s in STATES):
-        row["class"] = "pass"
-    else:
-        row["class"] = "fail"
+           "params": corner.get("params"), "status": corner["status"], "state_grades": {},
+           "diagnostics": sorted({d["code"] for d in corner.get("diagnostics", []) if d.get("code")})}
+    for state in STATES:
+        for metric in ("vos", "pm", "gm", "fug", "phug", "tlfdb", "f180"):
+            name = f"{metric}_{state}"
+            row[name] = value(m.get(name))
+        row["state_grades"][state] = state_grade(
+            row["status"], row[f"vos_{state}"], row[f"pm_{state}"])
+    row["class"] = max(row["state_grades"].values(), key=CLASSES.index)
     return row
 
 
@@ -122,11 +124,33 @@ def grade_loop(report):
     }
 
 
+def worst_step_request(loop, destination):
+    """Keep the nominal step stimulus and observers, changing only its PVT."""
+    bench = Path(__file__).resolve().parent
+    grid = read_json(bench / "request.json")["corners"]
+    rails = grid["supply_v"]
+    expected = {(process, temp, core, io) for process in grid["process"]
+                for temp in grid["temperature_c"]
+                for core, io in zip(rails["VVCCD"], rails["VVDDIO"], strict=True)}
+    actual = [r["corner"] for r in loop["rows"]]
+    if len(actual) != len(expected) or set(actual) != expected:
+        raise ValueError("worst-margin step requires each requested G75 condition exactly once")
+    if loop["pm_min_graded"] is None:
+        raise ValueError("no qualified, in-regulation phase margin to step")
+    process, temp, core, io = loop["pm_min_graded"]["corner"]
+    request = read_json(bench / "request-step-nominal.json")
+    request["corners"] = {"process": [process], "temperature_c": [temp],
+                          "supply_v": {"VVCCD": [core], "VVDDIO": [io]}}
+    request["netlist"] = os.path.relpath(bench / request["netlist"], destination.parent)
+    return request
+
+
 def grade_step(report):
     rows = []
     for corner in report["corners"]:
         m = cards(corner)
-        row = {"corner": corner_key(corner), "corner_id": corner["corner_id"]}
+        row = {"corner": corner_key(corner), "corner_id": corner["corner_id"],
+               "status": corner["status"]}
         for s in STATES:
             row[s] = {k: value(m.get(f"vos{s}_{k}"))
                       for k in ("npts", "init", "mean_late", "delta", "pp_early", "pp_late",
@@ -135,35 +159,31 @@ def grade_step(report):
     return {"status": report.get("status"), "rows": rows}
 
 
-def transient_verdict(state):
-    """'well_damped' or 'rings' from one instance's step response."""
-    if state["pp_late"] is None or state["ovr"] is None:
-        return "error"
+def transient_verdict(status, state):
+    """Compare ripple and overshoot only for a qualified, full-length trace."""
+    if (status not in ("pass", "fail") or state["npts"] != 24001
+            or state["pp_late"] is None or state["ovr"] is None):
+        return "ungradable"
     if state["pp_late"] <= RIPPLE_LATE_MAX and state["ovr"] <= OVERSHOOT_MAX:
         return "well_damped"
     return "rings"
 
 
-def ac_verdict(row):
-    if row is None or row["class"] == "error":
-        return "error"
-    return "well_damped" if row["class"] == "pass" else "rings"
-
-
 def cross_check(loop, step):
     by_corner = {r["corner"]: r for r in loop["rows"]}
-    out = []
+    checks = []
     for srow in step["rows"]:
         lrow = by_corner.get(srow["corner"])
-        ac = ac_verdict(lrow)
-        tr = {s: transient_verdict(srow[s]) for s in STATES}
-        agree = all(t == ac for t in tr.values()) if ac != "error" else False
-        out.append({"corner": srow["corner"], "corner_id": srow["corner_id"], "ac": ac,
-                    "pm_1": lrow["pm_1"] if lrow else None,
-                    "pm_0": lrow["pm_0"] if lrow else None,
-                    "f180_1": lrow["f180_1"] if lrow else None,
-                    "transient": tr, "agree": agree, "step": srow})
-    return out
+        for state in STATES:
+            grade = lrow["state_grades"][state] if lrow else "missing"
+            ac = {"pass": "well_damped", "fail": "rings"}.get(grade, "ungradable")
+            tr = transient_verdict(srow["status"], srow[state])
+            agree = None if "ungradable" in (ac, tr) else ac == tr
+            checks.append({"corner": srow["corner"], "state": state, "ac_grade": grade,
+                           "step_status": srow["status"], "pm": lrow[f"pm_{state}"] if lrow else None,
+                           "f180": lrow[f"f180_{state}"] if lrow else None, "step": srow[state],
+                           "ac": ac, "transient": tr, "agree": agree})
+    return checks
 
 
 def _fmt(v, spec, none="n/a"):
@@ -178,42 +198,51 @@ def loop_tables(loop):
     out.append(f"| in regulation, phase margin ≥ 45° in both states (**pass**) | {counts['pass']} |")
     out.append(f"| in regulation, phase margin < 45° in at least one state (**fail**) | {counts['fail']} |")
     out.append(f"| DC common mode outside 1.175–1.325 V (**out of regulation**; margin shown, not counted as a pass) | {counts['out_of_regulation']} |")
-    out.append(f"| no margin at all (errored or inconclusive solve, or no unity-gain crossing) | {counts['error']} |")
+    out.append(f"| inconclusive solve | {counts['inconclusive']} |")
+    out.append(f"| solver error or missing required measurement | {counts['error']} |")
     out.append("")
-    out.append("| Condition | V_OS (V) | T at 1 Hz (dB) | f_180 (MHz) | f_ug (MHz) | phase at f_ug (°) | PM state 1 (°) | PM state 0 (°) | GM (dB) | Outcome |")
+    out.append("| Condition | V_OS 1 / 0 (V) | T at 1 Hz (dB) | f_180 (MHz) | f_ug (MHz) | phase at f_ug (°) | PM state 1 (°) | PM state 0 (°) | GM (dB) | Outcome |")
     out.append("|---|---:|---:|---:|---:|---:|---:|---:|---:|---|")
     for r in loop["rows"]:
+        outcome = r["class"]
+        if outcome in ("inconclusive", "error"):
+            missing = [f"{metric}_{state}" for state in STATES for metric in ("pm", "vos")
+                       if r[f"{metric}_{state}"] is None]
+            details = r["diagnostics"] + [f"missing {name}" for name in missing]
+            if details:
+                outcome += " (" + ", ".join(details) + ")"
         out.append(
-            f"| {fmt_corner(r['corner'])} | {_fmt(r['vos_1'], '.4f')} | {_fmt(r['tlfdb_1'], '.2f')} | "
+            f"| {fmt_corner(r['corner'])} | {_fmt(r['vos_1'], '.4f')} / {_fmt(r['vos_0'], '.4f')} | "
+            f"{_fmt(r['tlfdb_1'], '.2f')} | "
             f"{_fmt(r['f180_1'] / 1e6 if r['f180_1'] is not None else None, '.1f')} | "
             f"{_fmt(r['fug_1'] / 1e6 if r['fug_1'] is not None else None, '.1f')} | "
             f"{_fmt(r['phug_1'], '.1f')} | {_fmt(r['pm_1'], '.1f')} | {_fmt(r['pm_0'], '.1f')} | "
-            f"{_fmt(r['gm_1'], '.1f')} | {r['class']} |")
+            f"{_fmt(r['gm_1'], '.1f')} | {outcome} |")
     out.append("")
     return "\n".join(out)
 
 
 def step_table(checks):
-    out = ["| Condition | AC: PM state 1 / state 0 (°) | AC verdict | AC f_180 (MHz) | "
-           "step settled to (mV) | ripple 30–80 ns (mV) | ripple 190–240 ns (mV) | "
+    out = ["| Condition | AC PM (°) | AC verdict | AC f_180 (MHz) | "
+           "late mean shift (mV) | ripple 30–80 ns (mV) | ripple 190–240 ns (mV) | "
            "overshoot (%) | ringing (MHz) | Transient verdict | Agrees? |",
            "|---|---:|---|---:|---:|---:|---:|---:|---:|---|---|"]
     for c in checks:
-        for s in STATES:
-            t = c["step"][s]
-            out.append(
-                f"| {fmt_corner(c['corner'])}, state {s} | {_fmt(c['pm_1'], '.1f')} / {_fmt(c['pm_0'], '.1f')} | "
-                f"{c['ac']} | {_fmt(c['f180_1'] / 1e6 if c['f180_1'] is not None else None, '.1f')} | "
-                f"{_fmt(t['delta'] * 1e3 if t['delta'] is not None else None, '.2f')} | "
-                f"{_fmt(t['pp_early'] * 1e3 if t['pp_early'] is not None else None, '.2f')} | "
-                f"{_fmt(t['pp_late'] * 1e3 if t['pp_late'] is not None else None, '.2f')} | "
-                f"{_fmt(t['ovr'], '.0f')} | {_fmt(t['ring_mhz'], '.1f')} | {c['transient'][s]} | "
-                f"{'yes' if c['agree'] else 'no'} |")
+        t = c["step"]
+        agreement = {True: "yes", False: "no", None: "ungradable"}[c["agree"]]
+        out.append(
+            f"| {fmt_corner(c['corner'])}, state {c['state']} | {_fmt(c['pm'], '.1f')} | "
+            f"{c['ac']} | {_fmt(c['f180'] / 1e6 if c['f180'] is not None else None, '.1f')} | "
+            f"{_fmt(t['delta'] * 1e3 if t['delta'] is not None else None, '.2f')} | "
+            f"{_fmt(t['pp_early'] * 1e3 if t['pp_early'] is not None else None, '.2f')} | "
+            f"{_fmt(t['pp_late'] * 1e3 if t['pp_late'] is not None else None, '.2f')} | "
+            f"{_fmt(t['ovr'], '.0f')} | {_fmt(t['ring_mhz'], '.1f')} | {c['transient']} | "
+            f"{agreement} |")
     return "\n".join(out)
 
 
 def negctl_table(negctl):
-    out = ["| Condition | C on VCMS (pF) | C on VCMFB_A (nF) | PM state 1 / state 0 (°) | GM state 1 (dB) | f_ug (MHz) | Outcome |",
+    out = ["| Condition | C on VCMS (pF) | C on VCMFB_A (nF) | PM state 1 / state 0 (°) | GM state 1 (dB) | f_ug (kHz) | Outcome |",
            "|---|---:|---:|---:|---:|---:|---|"]
     for r in negctl["rows"]:
         params = r["params"] or {}
@@ -225,7 +254,7 @@ def negctl_table(negctl):
 
         out.append(f"| {fmt_corner(r['corner'])} | {pico('cextra', 1e-12)} | {pico('cvcm', 1e-9)} | "
                    f"{_fmt(r['pm_1'], '.1f')} / {_fmt(r['pm_0'], '.1f')} | {_fmt(r['gm_1'], '.1f')} | "
-                   f"{_fmt(r['fug_1'] / 1e6 if r['fug_1'] is not None else None, '.1f')} | {r['class']} |")
+                   f"{_fmt(r['fug_1'] / 1e3 if r['fug_1'] is not None else None, '.1f')} | {r['class']} |")
     return "\n".join(out)
 
 
@@ -338,8 +367,10 @@ def build(loop_report, step_reports=(), negctl_reports=()):
     if step_reports:
         step = grade_step(merge(step_reports))
         checks = cross_check(loop, step)
-        summary["step"] = {"status": step["status"], "rows": step["rows"], "cross_check": checks,
-                           "all_agree": all(c["agree"] for c in checks)}
+        summary["step"] = {"status": step["status"], "cross_check": checks,
+                           "agree": sum(c["agree"] is True for c in checks),
+                           "disagree": sum(c["agree"] is False for c in checks),
+                           "ungradable": sum(c["agree"] is None for c in checks)}
         tables["step"] = step_table(checks)
     if negctl_reports:
         negctl = merge(negctl_reports)
@@ -355,6 +386,8 @@ def main(argv=None):
     parser.add_argument("--step", action="append", help="a step report (repeatable)")
     parser.add_argument("--negctl", action="append", help="a negative-control report (repeatable)")
     parser.add_argument("--out")
+    parser.add_argument("--worst-step-request", type=Path, metavar="PATH",
+                        help="write the nominal step request at the grid's lowest graded margin")
     parser.add_argument("--tables", action="store_true")
     parser.add_argument("--bode", metavar="CORNER_DIR",
                         help="re-derive T and the margins from a kept local run's AC pass rawfiles")
@@ -369,6 +402,12 @@ def main(argv=None):
     summary, tables = build(read_json(args.loop),
                             [read_json(p) for p in args.step or []],
                             [read_json(p) for p in args.negctl or []])
+    if args.worst_step_request:
+        try:
+            request = worst_step_request(summary["loop"], args.worst_step_request)
+        except ValueError as error:
+            parser.error(str(error))
+        args.worst_step_request.write_text(json.dumps(request, indent=2) + "\n")
     if args.out:
         Path(args.out).write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
     if args.tables:

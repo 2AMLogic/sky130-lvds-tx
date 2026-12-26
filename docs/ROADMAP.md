@@ -116,9 +116,9 @@ All four pull requests are held; see "Blocked and waiting".
 - **The benches `sim/driver-characterization/RECORD.md` lists as missing**
   ("Remaining gaps"): the D2 CMFB loop-gain and phase-margin bench now
   exists (#333, `sim/driver-cmfb/`) and finds the loop unstable at the
-  nominal point, −50.5° of phase margin and a sustained 70 MHz oscillation
-  in the closed loop; its G75 grid is still owed, the batch fleet having
-  refused every launch that session. The pre-emphasis settings (D3,
+  nominal point, with −50.5° phase margin and 90 MHz sustained ringing over
+  190–240 ns. Of 75 G75 conditions, 74 miss phase margin in regulation and
+  one has no falling unity-gain crossing. The pre-emphasis settings (D3,
   unexercised in every committed run) and steady-state V_OD / V_OS at the
   pad have no issue yet. First evidence uses an ideal clock and says so, as
   `DR-007` requires.

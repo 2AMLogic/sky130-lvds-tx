@@ -23,6 +23,8 @@ jobs:
           python-version: "3.12"
       - name: Driver transient grading regressions
         run: python3 -m unittest discover -s sim/driver-tran
+      - name: CMFB probe freshness and grading regressions
+        run: python3 -m unittest discover -s sim/driver-cmfb
       - name: Driver characterization coverage regressions
         run: python3 -m unittest discover -s sim/driver-characterization
       - name: Unpowered-pad sweep request regressions

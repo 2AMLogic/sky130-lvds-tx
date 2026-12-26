@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Derive the CMFB loop-probe driver from the committed driver netlist.
 
-Usage: gen_probe.py [DRIVER_SPICE [PROBE_SPICE]]
+Usage: gen_probe.py [--check] [DRIVER_SPICE [PROBE_SPICE]]
 
 The driver's common-mode feedback loop runs VCMFB (the error-amplifier
 output) -> NG -> the slice tail sink -> OUTP/OUTN -> the sense resistors ->
@@ -21,6 +21,7 @@ the edit exactly -- the test suite requires the reversal to reproduce the
 committed bytes.
 """
 
+import argparse
 from pathlib import Path
 import re
 import sys
@@ -217,13 +218,20 @@ def unsplit(probe, pins=PINS):
 
 
 def main(argv):
-    driver = Path(argv[1]) if len(argv) > 1 else DRIVER
-    probe = Path(argv[2]) if len(argv) > 2 else PROBE
-    text = driver.read_text()
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--check", action="store_true", help="verify the probe without writing it")
+    parser.add_argument("driver", type=Path, nargs="?", default=DRIVER)
+    parser.add_argument("probe", type=Path, nargs="?", default=PROBE)
+    args = parser.parse_args(argv[1:])
+    text = args.driver.read_bytes().decode()
     result = probe_text(text)
     if unsplit(result) != text:
         raise ProbeError("unsplit(probe) does not reproduce the committed driver")
-    probe.write_text(result)
+    if args.check:
+        if not args.probe.is_file() or args.probe.read_bytes() != result.encode():
+            raise ProbeError("stale loop probe; regenerate with python3 sim/driver-cmfb/gen_probe.py")
+    else:
+        args.probe.write_bytes(result.encode())
     return 0
 
 

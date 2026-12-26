@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Unit tests for summarize.py, the CMFB loop-gain record's reducer."""
 
+from collections import Counter
 import json
+import re
 from pathlib import Path
 import unittest
 
@@ -63,51 +65,87 @@ class ClassifyTest(unittest.TestCase):
         self.assertEqual(row["class"], "out_of_regulation")
         self.assertEqual(row["pm_1"], 60.0)
 
-    def test_missing_margin_is_an_error_not_a_pass(self):
+    def test_unqualified_solve_with_numeric_cards_never_passes(self):
         for status in ("error", "inconclusive"):
-            row = summarize.classify(corner(pm=(None, None), pm_status="error", status=status))
-            self.assertEqual(row["class"], "error")
+            with self.subTest(status=status):
+                row = summarize.classify(corner(status=status))
+                self.assertEqual(row["class"], status)
+                self.assertEqual(row["status"], status)
+
+    def test_missing_measurements_are_not_a_regulation_miss(self):
+        for bad in (corner(vos=None), corner(pm=(None, 60.0)), corner(vos_status="error")):
+            self.assertEqual(summarize.classify(bad)["class"], "error")
 
     def test_counts_partition_the_grid(self):
         loop = summarize.grade_loop(report([corner(), corner(pm=(30.0, 30.0), pm_status="fail"),
                                             corner(vos=1.55, vos_status="fail"),
-                                            corner(pm=(None, None), pm_status="error", status="error")]))
-        self.assertEqual(loop["counts"], {"pass": 1, "fail": 1, "out_of_regulation": 1, "error": 1})
+                                            corner(status="inconclusive"), corner(status="error")]))
+        self.assertEqual(loop["counts"], dict.fromkeys(summarize.CLASSES, 1))
         self.assertEqual(loop["pm_min_graded"]["pm_1"], 30.0)
         self.assertEqual(loop["nominal"]["class"], "pass")
 
+    def test_partial_grid_cannot_select_the_worst_step(self):
+        loop = summarize.grade_loop(report([corner()]))
+        with self.assertRaisesRegex(ValueError, "each requested G75 condition"):
+            summarize.worst_step_request(loop, HERE / "worst.json")
+
 
 class CrossCheckTest(unittest.TestCase):
-    def loop_with(self, *corners):
-        return summarize.grade_loop(report(list(corners)))
+    def compare(self, ac, tran):
+        summary, _ = summarize.build(report([ac]), [report([tran])])
+        return summary["step"]
+
+    def test_both_ring_observers_count_adjacent_samples_of_the_late_window(self):
+        request = summarize.read_json(HERE / "request-step-nominal.json")
+        exprs = {m["name"]: m["expr"] for m in request["measurements"]}
+        for state in summarize.STATES:
+            expr = exprs[f"vos{state}_ring_mhz"]
+            self.assertEqual(re.findall(r"\[(\d+),(\d+)\]", expr),
+                             [("19001", "24000"), ("19000", "23999")])
 
     def test_transient_verdict_definition(self):
-        self.assertEqual(summarize.transient_verdict({"pp_late": 0.001, "ovr": 20.0}), "well_damped")
-        self.assertEqual(summarize.transient_verdict({"pp_late": 0.001, "ovr": 31.0}), "rings")
-        self.assertEqual(summarize.transient_verdict({"pp_late": 1.7, "ovr": 20.0}), "rings")
-        self.assertEqual(summarize.transient_verdict({"pp_late": None, "ovr": 20.0}), "error")
+        for ripple, overshoot, verdict in ((0.001, 20.0, "well_damped"), (0.001, 31.0, "rings"),
+                                          (1.7, 20.0, "rings"), (None, 20.0, "ungradable")):
+            with self.subTest(ripple=ripple, overshoot=overshoot):
+                state = {"npts": 24001, "pp_late": ripple, "ovr": overshoot}
+                self.assertEqual(summarize.transient_verdict("pass", state), verdict)
 
-    def test_agreement_when_both_say_rings(self):
-        loop = self.loop_with(corner(pm=(-50.5, -50.5), pm_status="fail"))
-        step = summarize.grade_step(report([step_corner(1.70, 4900.0)]))
-        check = summarize.cross_check(loop, step)[0]
-        self.assertEqual((check["ac"], check["transient"]["1"], check["agree"]),
-                         ("rings", "rings", True))
+    def test_each_state_has_its_own_ac_verdict_and_agreement(self):
+        check = self.compare(corner(pm=(60, 30)), step_corner(1.7, 4900))
+        rows = check["cross_check"]
+        self.assertEqual([(r["state"], r["ac"], r["transient"], r["agree"]) for r in rows],
+                         [("1", "well_damped", "rings", False), ("0", "rings", "rings", True)])
+        self.assertEqual((check["agree"], check["disagree"], check["ungradable"]), (1, 1, 0))
 
-    def test_agreement_when_both_say_well_damped(self):
-        loop = self.loop_with(corner())
-        step = summarize.grade_step(report([step_corner(0.0005, 15.0)]))
-        check = summarize.cross_check(loop, step)[0]
-        self.assertEqual((check["ac"], check["transient"]["0"], check["agree"]),
-                         ("well_damped", "well_damped", True))
+    def test_step_status_qualifies_even_numeric_observers(self):
+        for status in ("error", "inconclusive"):
+            step = step_corner(0.0005, 15)
+            step["status"] = status
+            check = self.compare(corner(), step)
+            self.assertEqual((check["agree"], check["disagree"], check["ungradable"]), (0, 0, 2))
+            for row in check["cross_check"]:
+                self.assertIsNone(row["agree"])
+                self.assertEqual(row["step_status"], status)
 
-    def test_disagreement_is_reported_not_hidden(self):
-        loop = self.loop_with(corner())
-        step = summarize.grade_step(report([step_corner(0.5, 200.0)]))
-        self.assertFalse(summarize.cross_check(loop, step)[0]["agree"])
-        loop = self.loop_with(corner(pm=(-50.5, -50.5), pm_status="fail"))
-        step = summarize.grade_step(report([step_corner(0.0005, 15.0)]))
-        self.assertFalse(summarize.cross_check(loop, step)[0]["agree"])
+    def test_partial_waveform_and_missing_loop_are_ungradable(self):
+        step = step_corner(0.0005, 15)
+        step["measurements"][0]["value"] = 5001
+        result = self.compare(corner(), step)
+        self.assertEqual((result["agree"], result["ungradable"]), (1, 1))
+        self.assertEqual(self.compare(corner(cid="ss/other"), step)["ungradable"], 2)
+
+    def test_out_of_regulation_and_invalid_solves_cannot_agree(self):
+        for ac in (corner(vos=1.55), corner(vos=None), corner(status="inconclusive"),
+                   corner(status="error")):
+            check = self.compare(ac, step_corner(1.7, 4900))
+            self.assertEqual((check["agree"], check["ungradable"]), (0, 2))
+            for row in check["cross_check"]:
+                self.assertEqual(row["ac"], "ungradable")
+                self.assertIsNone(row["agree"])
+
+    def test_one_invalid_state_does_not_invalidate_its_independent_neighbor(self):
+        check = self.compare(corner(pm=(60, None)), step_corner(0.0005, 15))
+        self.assertEqual([r["agree"] for r in check["cross_check"]], [True, None])
 
 
 class BodeTest(unittest.TestCase):
@@ -162,64 +200,84 @@ class BodeTest(unittest.TestCase):
 class CommittedEvidenceTest(unittest.TestCase):
     """The committed record carries the tables the committed reports produce."""
 
-    def setUp(self):
+    @classmethod
+    def setUpClass(cls):
         results = HERE / "results"
-        grid = results / "report.json.gz"
-        self.loop = grid if grid.exists() else results / "nominal-local.json"
-        if not self.loop.exists():
-            self.skipTest("no committed loop-gain report")
-        self.steps = [p for p in (results / "step.json.gz", results / "step-nominal-local.json")
-                      if p.exists()]
-        # The committed (0 F, 0 F) point is the controls' baseline row.
-        self.controls = [p for p in (results / "nominal-local.json", results / "negctl.json.gz",
-                                     results / "negctl-10p-local.json", results / "negctl-3n-local.json",
-                                     results / "posctl-local.json")
-                         if p.exists()]
-        self.record = (HERE / "RECORD.md").read_text()
-        self.summary, self.tables = summarize.build(
-            summarize.read_json(self.loop),
-            [summarize.read_json(p) for p in self.steps],
-            [summarize.read_json(p) for p in self.controls])
+        cls.report = summarize.read_json(results / "report.json.gz")
+        steps = [summarize.read_json(results / name) for name in
+                 ("step-nominal-r2.json", "step-worst.json")]
+        cls.controls = [summarize.read_json(results / name) for name in
+                        ("matched-positive.json", "matched-negative.json")]
+        cls.summary, cls.tables = summarize.build(cls.report, steps, cls.controls)
+        cls.record = (HERE / "RECORD.md").read_text()
 
-    def test_record_tables_are_verbatim(self):
+    def test_record_and_summary_reproduce_the_committed_reports(self):
+        self.assertEqual(json.loads(json.dumps(self.summary)),
+                         summarize.read_json(HERE / "results" / "summary.json"))
         for name, table in self.tables.items():
-            self.assertIn(table, self.record, f"RECORD.md does not carry the {name} table verbatim")
+            self.assertIn(table, self.record, f"missing {name} table in RECORD.md")
 
-    def test_grid_grades_both_states_at_every_condition(self):
+    def test_grid_accounts_for_exactly_the_requested_g75_keys(self):
+        grid = summarize.read_json(HERE.parent / "driver-dc" / "request.json")["corners"]
+        self.assertEqual(grid, summarize.read_json(HERE / "request.json")["corners"])
+        rails = grid["supply_v"]
+        keys = {(p, t, core, io) for p in grid["process"] for t in grid["temperature_c"]
+                for core, io in zip(rails["VVCCD"], rails["VVDDIO"], strict=True)}
+        self.assertEqual(len(keys), 75)
+        rows = self.summary["loop"]["rows"]
+        self.assertEqual(Counter(r["corner"] for r in rows), Counter(keys))
+        for row in rows:
+            with self.subTest(corner=row["corner"]):
+                if row["status"] in ("inconclusive", "error"):
+                    self.assertEqual(row["class"], row["status"])
+                elif row["class"] in ("pass", "fail"):
+                    for state in summarize.STATES:
+                        self.assertIsNotNone(row[f"vos_{state}"])
+                        self.assertIsNotNone(row[f"pm_{state}"])
+                else:
+                    self.assertIn(row["class"], ("out_of_regulation", "error"))
+
+    def test_duplicate_condition_cannot_replace_a_missing_one(self):
         loop = self.summary["loop"]
-        if self.loop.name != "report.json.gz":
-            self.skipTest("the G75 grid report is not committed")
-        self.assertEqual(loop["conditions"], 75)
-        self.assertIn(str(loop["counts"]["pass"]), self.record)
-        for row in loop["rows"]:
-            self.assertIsNotNone(row["vos_0"])
-            self.assertIsNotNone(row["pm_0"])
+        duplicate = [*loop["rows"][:-1], loop["rows"][0]]
+        with self.assertRaisesRegex(ValueError, "each requested G75 condition"):
+            summarize.worst_step_request({**loop, "rows": duplicate}, HERE / "worst.json")
 
     def test_committed_loop_misses_at_the_nominal_point(self):
         nominal = self.summary["loop"]["nominal"]
         self.assertEqual(nominal["class"], "fail")
-        self.assertLess(nominal["pm_1"], summarize.PM_MIN)
+        self.assertAlmostEqual(nominal["pm_1"], -50.49, delta=0.02)
         self.assertAlmostEqual(nominal["pm_1"], nominal["pm_0"], delta=0.01)
 
-    def test_cross_check_agrees_with_the_ac_result(self):
-        if not self.steps:
-            self.skipTest("no committed step report")
-        checks = self.summary["step"]["cross_check"]
-        self.assertTrue(checks)
-        self.assertTrue(self.summary["step"]["all_agree"])
-        self.assertTrue(all(c["ac"] == "rings" and c["transient"] == {"1": "rings", "0": "rings"}
-                            for c in checks))
+    def test_cross_check_measures_nominal_and_worst_in_both_states(self):
+        step = self.summary["step"]
+        worst = self.summary["loop"]["pm_min_graded"]["corner"]
+        expected = [(point, state) for point in (summarize.NOMINAL, worst)
+                    for state in summarize.STATES]
+        self.assertEqual(Counter((r["corner"], r["state"]) for r in step["cross_check"]),
+                         Counter(expected))
+        self.assertEqual(step["agree"], len(expected))
+        for row in step["cross_check"]:
+            if row["corner"] == summarize.NOMINAL:
+                self.assertEqual(row["step"]["ring_mhz"], 90.0)
 
-    def test_controls_show_the_bench_failing_and_passing(self):
-        if not self.controls:
-            self.skipTest("no committed control")
-        rows = self.summary["negctl"]["rows"]
-        base = [r for r in rows if not _param(r, "cextra") and not _param(r, "cvcm")]
-        self.assertTrue(base and all(r["class"] == "fail" for r in base))
-        extra = [r for r in rows if _param(r, "cextra")]
-        self.assertTrue(extra and all(r["class"] == "fail" for r in extra))
-        damped = [r for r in rows if _param(r, "cvcm")]
-        self.assertTrue(damped and all(r["class"] == "pass" for r in damped))
+    def test_adding_only_vcms_capacitance_spoils_passing_phase_margin(self):
+        pos_request = summarize.read_json(HERE / "request-posctl.json")
+        neg_request = summarize.read_json(HERE / "request-negctl.json")
+        self.assertGreater(neg_request["corners"]["params"].pop("cextra")[0], 0)
+        self.assertEqual(neg_request, pos_request)
+        pos_report, neg_report = self.controls
+        for field in ("netlist_closure", "models_lib_sha256", "engine_build", "netlist_identity"):
+            self.assertEqual(pos_report["environment"][field], neg_report["environment"][field])
+        pos, neg = (summarize.classify(r["corners"][0]) for r in self.controls)
+        self.assertEqual(pos["corner"], neg["corner"])
+        self.assertEqual(pos["params"]["cvcm"], neg["params"]["cvcm"])
+        self.assertEqual(_param(pos, "cextra"), 0)
+        self.assertGreater(_param(neg, "cextra"), 0)
+        self.assertEqual((pos["class"], neg["class"]), ("pass", "fail"))
+        for state in summarize.STATES:
+            self.assertGreaterEqual(pos[f"pm_{state}"], summarize.PM_MIN)
+            self.assertLess(neg[f"pm_{state}"], summarize.PM_MIN)
 
 
 def _param(row, name):

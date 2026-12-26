@@ -53,13 +53,13 @@
       "name": "vos1_pp_early",
       "expr": "(vecmax((v(outp1)+v(outn1))[3000,8000]) - vecmin((v(outp1)+v(outn1))[3000,8000]))/2",
       "unit": "V",
-      "comment": "peak-to-peak common-mode ripple over 30-80 ns after the step, state 1"
+      "comment": "peak-to-peak common-mode ripple at t = 30-80 ns, state 1"
     },
     {
       "name": "vos1_pp_late",
       "expr": "(vecmax((v(outp1)+v(outn1))[19000,24000]) - vecmin((v(outp1)+v(outn1))[19000,24000]))/2",
       "unit": "V",
-      "comment": "peak-to-peak common-mode ripple over 190-240 ns after the step, state 1: a settled loop leaves ~0, a ringing one does not"
+      "comment": "peak-to-peak common-mode ripple at t = 190-240 ns, state 1: a settled loop leaves ~0, a ringing one does not"
     },
     {
       "name": "vos1_peak",
@@ -75,7 +75,7 @@
     },
     {
       "name": "vos1_ring_mhz",
-      "expr": "mean(abs(((v(outp1)+v(outn1))/2 gt vos1_mean_late)[1,5000] - ((v(outp1)+v(outn1))/2 gt vos1_mean_late)[0,4999]))*5000/(2*50e-9)/1e6",
+      "expr": "mean(abs(((v(outp1)+v(outn1))/2 gt vos1_mean_late)[19001,24000] - ((v(outp1)+v(outn1))/2 gt vos1_mean_late)[19000,23999]))*5000/(2*50e-9)/1e6",
       "unit": "MHz",
       "comment": "DIAGNOSTIC OBSERVER, ungraded: mean crossings of the late mean over 190-240 ns give the ringing frequency, state 1; meaningful only while pp_late is far above the solver floor"
     },
@@ -106,13 +106,13 @@
       "name": "vos0_pp_early",
       "expr": "(vecmax((v(outp0)+v(outn0))[3000,8000]) - vecmin((v(outp0)+v(outn0))[3000,8000]))/2",
       "unit": "V",
-      "comment": "peak-to-peak common-mode ripple over 30-80 ns after the step, state 0"
+      "comment": "peak-to-peak common-mode ripple at t = 30-80 ns, state 0"
     },
     {
       "name": "vos0_pp_late",
       "expr": "(vecmax((v(outp0)+v(outn0))[19000,24000]) - vecmin((v(outp0)+v(outn0))[19000,24000]))/2",
       "unit": "V",
-      "comment": "peak-to-peak common-mode ripple over 190-240 ns after the step, state 0: a settled loop leaves ~0, a ringing one does not"
+      "comment": "peak-to-peak common-mode ripple at t = 190-240 ns, state 0: a settled loop leaves ~0, a ringing one does not"
     },
     {
       "name": "vos0_peak",
@@ -128,7 +128,7 @@
     },
     {
       "name": "vos0_ring_mhz",
-      "expr": "mean(abs(((v(outp0)+v(outn0))/2 gt vos0_mean_late)[1,5000] - ((v(outp0)+v(outn0))/2 gt vos0_mean_late)[0,4999]))*5000/(2*50e-9)/1e6",
+      "expr": "mean(abs(((v(outp0)+v(outn0))/2 gt vos0_mean_late)[19001,24000] - ((v(outp0)+v(outn0))/2 gt vos0_mean_late)[19000,23999]))*5000/(2*50e-9)/1e6",
       "unit": "MHz",
       "comment": "DIAGNOSTIC OBSERVER, ungraded: mean crossings of the late mean over 190-240 ns give the ringing frequency, state 0; meaningful only while pp_late is far above the solver floor"
     }

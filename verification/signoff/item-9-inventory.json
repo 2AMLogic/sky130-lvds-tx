@@ -35,6 +35,7 @@
     "sim/driver-tran/test_compare.py",
     "sim/driver-tran/test_gen_bench.py",
     "verification/signoff/cold-start.sh",
+    "sim/driver-cmfb/run-ac.sh",
     "sim/driver-cmfb/gen_probe.py",
     "sim/driver-cmfb/test_gen_probe.py",
     "sim/driver-cmfb/driver_cmfb_probe.spice",

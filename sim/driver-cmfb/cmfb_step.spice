@@ -9,8 +9,8 @@
 * fixed windows, to what says whether the loop is well damped: the
 * peak-to-peak ripple early and late after the step (a growing or sustained
 * ripple is a loop that rings; a ripple that has died away is one that
-* settled), the overshoot beyond the step, and the ringing frequency, which
-* should sit near the AC bench's phase crossover.
+* settled), the overshoot beyond the late mean, and the ringing frequency
+* measured from crossings in the 190-240 ns window.
 *
 * Two `driver` instances, one per static data state, share the rails and the
 * stepped reference; each has the row E5 load (100 ohm differential, 1.0 pF

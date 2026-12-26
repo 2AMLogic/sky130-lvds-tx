@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """Unit tests for gen_probe.py, the CMFB loop-probe driver."""
 
+import os
 from pathlib import Path
+import shutil
+import subprocess
+import tempfile
 import unittest
 
 import gen_probe
@@ -18,6 +22,31 @@ class ProbeTest(unittest.TestCase):
 
     def test_committed_probe_is_current(self):
         self.assertEqual(self.probe, PROBE.read_text())
+
+    def test_ac_entry_point_submits_only_a_fresh_probe(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            root = Path(scratch)
+            bench = root / "sim" / "driver-cmfb"
+            bench.mkdir(parents=True)
+            driver = root / "design" / "driver" / "driver.spice"
+            driver.parent.mkdir(parents=True)
+            driver.write_text(self.driver)
+            (bench / PROBE.name).write_text(self.probe)
+            for name in ("run-ac.sh", "gen_probe.py"):
+                shutil.copy(HERE / name, bench / name)
+            # Stand in for the submitter so a stale probe can never launch a real job.
+            klt = root / "klt"
+            klt.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\n')
+            klt.chmod(0o755)
+            cmd = [str(bench / "run-ac.sh"), "request.json", "--dry-run"]
+            env = {**os.environ, "PATH": str(root) + os.pathsep + os.environ["PATH"]}
+            current = subprocess.run(cmd, cwd=bench, env=env, capture_output=True, text=True, check=True)
+            self.assertEqual(current.stdout.splitlines(), ["sim", "request.json", "--dry-run"])
+            driver.write_text(self.driver + "* changed driver revision\n")
+            stale = subprocess.run(cmd, cwd=bench, env=env, capture_output=True, text=True)
+            self.assertNotEqual(stale.returncode, 0)
+            self.assertIn("stale loop probe", stale.stderr)
+            self.assertEqual(stale.stdout, "")
 
     def test_unsplit_reproduces_the_driver(self):
         self.assertEqual(gen_probe.unsplit(self.probe), self.driver)

@@ -387,10 +387,9 @@ generator (`gen_probe.py`, which derives the broken-loop driver from
 their unit tests are inventoried, as are the Tian series-injection bench
 with its G75, nominal and control requests and the closed-loop VCMREF-step
 bench with its request, and `check-hygiene.sh` runs the same `comm -23` over
-`git ls-files 'sim/driver-cmfb/*.py'`. The generated `driver_cmfb_probe.spice` is hashed
-too, and `test_gen_probe.py` fails when it no longer equals what the generator
-produces from the committed driver, so a re-sized driver cannot leave a stale
-probe in the inventory.
+`git ls-files 'sim/driver-cmfb/*.py'`. The inventoried `run-ac.sh` checks the
+probe against the current driver before submitting an AC request. CI runs the
+same generator's freshness and reversal tests alongside the CMFB grading tests.
 
 ## T1 item 11: power delivery (`klt erc` supply spec)
 
