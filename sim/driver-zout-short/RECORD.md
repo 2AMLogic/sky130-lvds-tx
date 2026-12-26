@@ -1,0 +1,284 @@
+# Driver output-impedance (E6) and short-circuit (E7) record
+
+**Simulated, not measured.** No silicon exists. Every number below is an
+ngspice result on the committed `driver` netlist (`design/driver/driver.spice`
+sha256 `f478e74d71d6…`, the sizing merged in #166; `pad_cell.spice`
+`11be4ca2e27e`) against the **PROPOSED** spec (`spec/target-spec.md` is a
+proposal, not a ratified datasheet). External bias and reference sources are
+**ideal**, as `DR-007` requires every ideal source to be labelled.
+
+**It changes no device size, bias or schematic, and no spec row.** A miss is
+recorded as a miss.
+
+## Headline
+
+| Spec row | What this bench grades | Limits | Conditions graded | Result |
+|---|---|---|---|---|
+| E6 | the driver's own small-signal differential output impedance, both states, V_OS moved across its window | ≥ 2 kΩ target, ≥ 1 kΩ fallback | **1 of 75** (nominal, local) | resistive part 6 / 6 readings pass; 1 MHz magnitude 6 / 6 pass; 0 below the fallback |
+| E6 control | a known 2 kΩ across the outputs | added admittance × 2 kΩ = 1 ± 1 %; recovered impedance within ±5 % | 1 of 75 | 6 / 6 and 6 / 6 pass |
+| E7, 100 Ω load kept | OUTP to ground, OUTN to ground, outputs together; both states; current and per-class terminal stress | 24 mA, 12 mA; thin oxide ≤ 1.98 V; `g5v0d10v5` per PDK documentation | 1 of 75 | current 6 / 6 pass (2.9–3.6 mA); every device class within its rating |
+| E7, partner output open | OUTP to ground or OUTN to ground with the other output unloaded; both states | same | 1 of 75 | current 4 / 4 pass; **thin-oxide stress fails in 2 of 4 shorts**: the unloaded pad rises to 2.735 V and the `*_01v8` switches see 2.74–2.77 V |
+
+**The G75 grid has not been run.** Both full-grid `klt sim` submits were
+refused by the batch fleet for capacity on 2026-12-26 — `batch_no_capacity`:
+"shared vCPU budget exceeded … N vCPU already running + M vCPU in flight …
+exceeds BATCH_MAX_VCPU=224" — through two 600 s `--wait-for-capacity` waits
+per request, and again while this record was written. The committed reports
+are the nominal condition only (`tt`/27 °C/1.80 V/3.30 V, `--backend local`,
+ngspice 47): `results/local-nominal-zout.json.gz` and
+`results/local-nominal-short.json.gz`. They are evidence at one condition, not a
+G75 grade; the other 74 conditions are **missing evidence, not passes**. The
+grid was not run on this host (it is not a simulation box).
+
+Reproduce the grid when the fleet has capacity (the reports then replace the
+local probes at `results/report.json.gz` and `results/report-short.json.gz`,
+and `sim/driver-characterization/summarize_coverage.py` picks them up):
+
+```console
+klt sim sim/driver-zout-short/request.json --wait-for-capacity 600 --timeout-s 300 \
+    --report-out sim/driver-zout-short/results/report.json.gz
+klt sim sim/driver-zout-short/request-short.json --wait-for-capacity 600 --timeout-s 600 \
+    --report-out sim/driver-zout-short/results/report-short.json.gz
+```
+
+Single-condition probes (what is committed here):
+
+```console
+klt sim <request with one corner> --backend local --report-out results/local-nominal-<zout|short>.json
+```
+
+## Provenance of the committed probes
+
+| Field | Value |
+|---|---|
+| DUT netlist sha256 | `f478e74d71d625e560f0f289af3fac3681d5714233b1d2666e5ecefeaffd6811` (`design/driver/driver.spice`, `.include`d, not copied) |
+| Pad cell sha256 | `11be4ca2e27e2f1fa4968792dd61a3af6a8bad9f7f755e344a306ff54f18e116` (`design/pad_cell/pad_cell.spice`) |
+| Decks | `driver_zout.spice` `bd6e07f08d2a…`, `driver_short.spice` `f0e1421e0b59…` |
+| Client | `klt 0.10.12.dev16+g9ff9a5764e1a`, klayout 0.30.14 |
+| Engine | ngspice 47 on this host (`environment.backend.resolved: local`) |
+| ngspice init | `set wnflag=1`, `set num_threads=1`, declared in each request (`options.ngspice_init`) |
+| Models | pinned sky130A, `options.stage_model_inputs: true` |
+
+Both probes report one recovered `nonconvergence` warning each ("Dynamic gmin
+stepping failed", then `dc_homotopy_recovery`: the operating point was
+recovered and every card produced a value). The grade is on the recovered
+point, as the #193 DC run's was.
+
+## E6 — method and what the reading is
+
+`driver_zout.spice` is `sim/driver-dc/driver_dc.spice` plus, per instance, an
+ideal 1 µA differential AC current source (`IAC`) and a control resistor
+(`RCTL`) across the outputs. The AC analysis is linearised about the DC
+operating point the 100 Ω load holds, so the source sees the driver in
+parallel with that load. `request.json` removes the load on an admittance
+basis, complex part by complex part, in the step's own expressions:
+`Z_meas = (v(outp) − v(outn)) / 1 µA`, `Y_drv = 1/Z_meas − 1/100 Ω − 1/RCTL`,
+and reports two figures:
+
+- **`rout` = 1/real(Y_drv)** — the resistive part. This is the figure the
+  row's rationale ("≥ 2 kΩ, load error ≤ 5 %": 100 Ω against 2 kΩ steals
+  4.8 % of the current) is about, and it is the headline reading.
+- **`zout` = 1/abs(Y_drv)** — the magnitude at the reading frequency. It is
+  smaller than `rout` because the output capacitance shunts too.
+
+**Frequency: 1 MHz**, the frequency `sim/pad-dc/request.json` reads the pad
+capacitance at. The imaginary part of the loaded reading is committed beside
+each value (`zim_*`) so the reactive share is visible; at nominal it is
+1.5–2.2 Ω against 98 Ω, i.e. the pad pair looks like ~31 pF across the
+outputs, which is why `zout` < `rout`. A lower frequency would move `zout`
+toward `rout`; a higher one would move it below the threshold. Neither is
+claimed; the row states no frequency, so the reading frequency is stated here
+and both figures are graded.
+
+**V_OS window**: `VVCMREF`, the CMFB target, is altered to 1.125, 1.25 and
+1.375 V (the window edges and centre) and an `op` step before each AC step
+records the V_OS the loop actually settles at. Both data states are
+instantiated; they agree to every printed digit (the deck is a mirror).
+
+Nominal condition, both states identical:
+
+| VCMREF | V_OS reached | V_OD | `rout` = 1/real(Y) | `zout` = 1/abs(Y) at 1 MHz | loaded reading abs(Z_meas) | imaginary part |
+|---|---:|---:|---:|---:|---:|---:|
+| 1.125 V | 1.1205 V | 351.1 mV | **8468.1 Ω** | **5064.9 Ω** | 98.821 Ω | −1.545 Ω |
+| 1.25 V | 1.2454 V | 333.0 mV | **6728.5 Ω** | **4087.6 Ω** | 98.517 Ω | −1.886 Ω |
+| 1.375 V | 1.3703 V | 331.1 mV | **5522.3 Ω** | **3463.1 Ω** | 98.197 Ω | −2.169 Ω |
+
+The impedance falls as V_OS rises: the N-side sink and switch sit at a larger
+V_DS and the P-side source at a smaller one. The lowest figure, 3463 Ω, is
+1.73× the 2 kΩ target and 3.46× the 1 kΩ fallback, at one condition.
+
+### E6 control — the bench removes the load correctly
+
+With `RCTL` altered from 1 TΩ (open) to 2 kΩ, the AC source sees the driver,
+the 100 Ω load and the 2 kΩ in parallel; the loaded reading drops from
+98.82 Ω to 94.18 Ω. Two cards grade the arithmetic at every reading:
+
+- **`gctl`** — the admittance the 2 kΩ adds, `abs(Y_meas,ctl − Y_meas)`,
+  times 2 kΩ. It must be 1 within ±1 %. Nominal: **0.99674 / 0.99685 /
+  0.99567** (lo/mid/hi) — the known resistor is recovered to 0.43 %.
+- **`dctl`** — the driver impedance recovered with the 2 kΩ in place, over the
+  E6 reading, minus 1. It must be within ±5 %. Nominal: **+1.28 % / +1.12 % /
+  +1.04 %**.
+
+`dctl` is held at ±5 % and not tighter for a stated reason: the 2 kΩ sits
+directly across the outputs, so it also loads the DC operating point (100 Ω in
+parallel with 2 kΩ), the devices sit at a different V_DS, and their own
+impedance legitimately moves about 1 % between the two readings. The figure
+is also a small difference of large admittances (the driver's ~2 × 10⁻⁴ S
+against the load's 10⁻² S), so the AC solve's own run-to-run reproducibility —
+measured at ~10⁻⁴ relative of the loaded reading on this deck — is amplified
+about fiftyfold in it. A bench that forgot to remove the 2 kΩ would read
+`dctl` ≈ −50 %; the control separates that from a 1 % operating-point shift.
+
+## E7 — method and what the reading is
+
+`driver_short.spice` holds **ten** `driver` instances in one operating point:
+five shorts × two data states, each with the DC bench's supplies, `VCMREF`,
+per-instance `IREF`, gate-drive pattern and a `pad_cell` on every pad node.
+Each short is an ideal 0 V source used as an ammeter, so the shorted pad sits
+at exactly 0 V and `i(vsh_*)` is the current through the short itself.
+
+| Suffix | Short | 100 Ω load | Why |
+|---|---|---|---|
+| `pg`, `ng` | OUTP, then OUTN, to ground | kept across the pair | `spec/target-spec.md` "Electrical" opens with "All outputs measured into a 100 Ω differential load across the pair": the termination sits at the receiver, across the pair, and stays there when one wire shorts |
+| `pn` | OUTP and OUTN together (V_OD = 0) | kept | the row's second short; the load carries no current at V_OD = 0 |
+| `po`, `no` | OUTP, then OUTN, to ground | **other output open** | the harsher reading of "either output shorted to ground": with the partner unloaded the common-mode loop runs to an extreme and the floating pad goes to a rail |
+
+Per instance the request grades the short current and, **per device class**,
+the largest gate-source, gate-drain and drain-source voltage over every
+device of that class below the instance (135 FETs: 11 `nfet_01v8`, 11
+`pfet_01v8`, 30 `nfet_g5v0d10v5`, 83 `pfet_g5v0d10v5`), plus each pad cell's
+`esd_nfet_g5v0d10v5` and its diode. The cards are rendered by
+`gen_short_bench.py` from the netlists themselves — it resolves every FET to
+its simulator node names — and `gen_short_bench.py --check` fails if the
+committed request differs, so the request cannot drift from the design tree.
+Terminal voltages are differences of node voltages, not the simulator's
+`[vgs]`/`[vds]` device parameters: for a PMOS, and for any device whose source
+and drain the model swaps in reverse mode, those are relative to the model's
+own choice of source, which is not the wired terminal.
+
+### Ratings, and where they come from
+
+| Class | abs(V_GS), abs(V_GD) | abs(V_DS) | Source |
+|---|---:|---:|---|
+| `nfet_01v8`, `pfet_01v8` | ≤ 1.98 V | ≤ 1.98 V | `DR-002` item 2 and row E8: every thin-oxide terminal pair ≤ 1.98 V. (The PDK documentation gives 1.95 V as the top of the range in which its models are valid; 1.98 V is the spec's figure and is the one graded.) |
+| `nfet_g5v0d10v5` | ≤ 5.5 V | ≤ 11.0 V | SkyWater sky130 PDK documentation, *Device Details*, "Operating Voltages where SPICE models are valid": V_GS 0 to 5.5 V, V_DS 0 to 11.0 V, V_BS 0 to −5.5 V |
+| `pfet_g5v0d10v5` | ≤ 5.5 V | ≤ 11.0 V | same table: V_GS 0 to −5.5 V, V_DS 0 to −11.0 V, V_BS 0 to +5.5 V |
+| `esd_nfet_g5v0d10v5` | ≤ 5.0 V | ≤ 11.0 V | same page, ESD NMOS FET table: V_GS 0 to 5.0 V, V_DS 0 to 11.0 V |
+
+<https://skywater-pdk.readthedocs.io/en/main/rules/device-details.html>, read
+2026-12-25. Two things that page does not say, stated as this bench's
+reading of it: the tables give a gate-source range only, and the gate-drain
+pair is graded against the same figure because it is the same gate oxide;
+and the tables are model-validity ranges, not absolute-maximum ratings. The
+pad diode (`diode_pw2nd_11v0`) is an ungraded observer; the page's diode
+table gives 5.0 V as its model-validity range and the P4c row (`DR-013`)
+already treats that standoff.
+
+### E7 at the nominal condition
+
+Currents through the short (limit 24 mA to ground, 12 mA together), pad
+voltages, the loop's state, and the class maxima in V (n18 / p18 / nhv / phv
+as abs(V_GS) / abs(V_GD) / abs(V_DS)):
+
+| Instance | abs(I) | OUTP | OUTN | VCMFB | NG | n18 | p18 | nhv | phv |
+|---|---:|---:|---:|---:|---:|---|---|---|---|
+| `pg1` | 3.573 mA | 0.000 | 0.000 | 0.000 | 0.000 | 1.80 / 1.80 / 1.80 | 1.80 / 1.80 / 1.80 | ≤ 3.30 | ≤ 3.30 |
+| `ng1` | 3.565 mA | 0.356 | 0.000 | 0.000 | 0.000 | 1.80 / 1.80 / 1.80 | 1.80 / 1.80 / 1.80 | ≤ 3.30 | ≤ 3.30 |
+| `pn1` | 3.522 mA | 1.245 | 1.245 | 1.227 | 1.227 | 1.80 / 1.80 / 1.80 | 1.80 / 1.80 / 1.80 | ≤ 3.30 | ≤ 3.30 |
+| `po1` | 3.573 mA | 0.000 | 0.000 | 0.000 | 0.000 | 1.80 / 1.80 / 1.80 | 1.80 / 1.80 / 1.80 | ≤ 3.30 | ≤ 3.30 |
+| `no1` | 3.049 mA | **2.735** | 0.000 | 3.232 | 2.655 | 1.80 / **2.74** / **2.74** | **2.77** / **2.74** / **2.77** | ≤ 3.30 | ≤ 3.30 |
+| `pg0` | 3.565 mA | 0.000 | 0.356 | 0.000 | 0.000 | 1.80 / 1.80 / 1.80 | 1.80 / 1.80 / 1.80 | ≤ 3.30 | ≤ 3.30 |
+| `ng0` | 3.573 mA | 0.000 | 0.000 | 0.000 | 0.000 | 1.80 / 1.80 / 1.80 | 1.80 / 1.80 / 1.80 | ≤ 3.30 | ≤ 3.30 |
+| `pn0` | 3.522 mA | 1.245 | 1.245 | 1.227 | 1.227 | 1.80 / 1.80 / 1.80 | 1.80 / 1.80 / 1.80 | ≤ 3.30 | ≤ 3.30 |
+| `po0` | 3.049 mA | 0.000 | **2.735** | 3.232 | 2.655 | 1.80 / **2.74** / **2.74** | **2.77** / **2.74** / **2.77** | ≤ 3.30 | ≤ 3.30 |
+| `no0` | 3.573 mA | 0.000 | 0.000 | 0.000 | 0.000 | 1.80 / 1.80 / 1.80 | 1.80 / 1.80 / 1.80 | ≤ 3.30 | ≤ 3.30 |
+
+**The current clause passes every short by a wide margin.** A current-steering
+driver into a ground short delivers its tail current and no more: with the
+sinking output shorted to ground, the sink's own path is ground-to-ground and
+carries nothing, so the short reads only what the top source delivers (3.5 mA
+through the load, or 3.0 mA through the partly-on "off" P switch when the
+partner is open). With the outputs shorted together the loop still regulates
+V_OS to 1.245 V and the short carries the normal 3.5 mA. The largest reading
+is 3.573 mA against 24 mA, and 3.522 mA against 12 mA.
+
+**The stress clause passes with the load kept and fails with the partner
+open, in the two shorts where the sinking output is shorted.** With the 100 Ω
+across the pair, the other pad is held at 0.356 V (the source current through
+the load) or at the regulated 1.245 V, and every class is inside its rating.
+With the partner open, the sourcing pad floats to 2.735 V (`TOP` to 2.768 V):
+the off `nfet_01v8` switch sees abs(V_GD) = abs(V_DS) = 2.735 V and the on
+`pfet_01v8` switch abs(V_GS) = 2.768 V — **2.74–2.77 V against the 1.98 V
+thin-oxide rating, a recorded miss.** The `g5v0d10v5` classes stay at or
+below the rail (≤ 3.30 V) and pass. This is row E8's documented limitation
+(a pad above 1.98 V on a thin-oxide switch, `DR-002`) reached through a short
+to ground rather than a short to VDDIO; it is recorded here as the E7 stress
+result of that stimulus, and the row E8 analysis is unchanged.
+
+The two shorts that short the *sourcing* output with the partner open
+(`po1`, `no0`) pass everything: the unloaded sinking pad falls to 0 V.
+
+### E7 negative control — the grader fails when the source is scaled up
+
+`negctl/` holds a scratch copy of the driver whose current source `XMPS`
+carries 8× its multiplier (`mult={8*SCALE} m={8*SCALE}`, one line changed;
+`gen_negctl.py` renders it from the design netlist and `--check` fails if the
+design netlist moves without the control being re-run), run through the same
+deck and the same graded cards at the nominal condition. The short currents
+become 8.0–28.4 mA and the grader reports failures: `i_pg1` **28.44 mA**
+(limit 24 mA), `i_po1` 25.31 mA, `i_pn1` **13.14 mA** (limit 12 mA), plus the
+thin-oxide stress cards. Report: `negctl/report.json.gz`, `status: fail`, 0
+passed / 1 failed; its `netlist_closure` records the scratch copy's digest
+(`6575aae25ba5…`). A bench that still passed these cards would not be grading
+the short-circuit current.
+
+## Checks run on the benches themselves
+
+- `python3 sim/driver-zout-short/gen_short_bench.py --check`,
+  `gen_zout_request.py --check`, `negctl/gen_negctl.py --check`: the
+  committed requests are what the netlists render.
+- `python3 sim/driver-characterization/summarize_coverage.py --check` and
+  `python3 -m unittest discover -s sim/driver-characterization` (28 tests):
+  the coverage record is regenerated from these reports, both rows appear in
+  it with their status, and a report bound to another deck, DUT or request is
+  refused.
+- The E6 deck's AC arithmetic was cross-checked on a linear reference circuit
+  beside it in one probe (100 Ω in parallel with 4 kΩ, a 2 kΩ control branch
+  across it): the 2 kΩ inserted 0.0005 S exactly, so the control's 0.3 %
+  residual at nominal is the driver's operating-point shift described above,
+  not the extraction.
+
+## Stated limitations
+
+- **One condition.** Everything above is `tt`/27 °C/1.80 V/3.30 V. Across
+  G75 the impedance falls at fast corners and low VDDIO (higher device
+  g_ds) and the stress figures move with the rails; none of that is measured
+  here. The 74 ungraded conditions are the row's open item.
+- **Schematic, pre-layout.** No extracted parasitics; the ~31 pF seen across
+  the pads is the devices' own capacitance and will grow with extraction,
+  which lowers `zout` at 1 MHz further.
+- **Deterministic.** E6 and E7 are deterministic rows and need no Monte
+  Carlo, but the deck is perfectly matched: the two data states agree to
+  every digit by construction.
+- **Solver reproducibility.** `rout` and `zout` are a small difference of
+  large admittances; two AC solves of the same deck differed by ~10⁻⁴ relative
+  in the loaded reading, about 1 % in the extracted impedance. The 1.73×
+  margin at nominal is far outside that; a reading within a few percent of
+  2 kΩ should be read with it in mind.
+- **ngspice evaluates nested function calls in exponential time**: a chain of
+  eight nested `max()` calls took seconds and twelve took over a minute
+  (measured, ngspice 47). The class maxima are therefore folded as chains of
+  flat intermediate lets (4220 per corner), not as one nested expression.
+
+## Tool friction
+
+- The batch fleet refused both G75 submits throughout this work
+  (`batch_no_capacity`, `limit: shared_vcpu_budget`: 80–112 vCPU running and
+  192–640 vCPU "in flight" against `BATCH_MAX_VCPU=224`, with launch
+  reservations up to 22 h old). `--wait-for-capacity 600` drained nothing.
+  Filed with `loom-daemon report-friction`; the grid is owed.
+- `klt sim --op-lint` does not expand the sky130 device wrappers on this
+  deck (`model_bin_range: could not find a valid modelname` on every wrapped
+  FET, `unexpanded_instance_count: 40`), so it cannot lint the E7 deck's
+  operating point; the graded cards were checked by running them instead.

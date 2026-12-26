@@ -29,6 +29,17 @@ ANALOG_R3 = "1885eec576235f7be805b403ae0d6ff5b3bd8d0aa50ba89a4c579e122c601032"
 STIM_1G_360 = "4e54adaf44c03a1499162a0cc24a9807aaaeb9a1afe9898b4482367de9fca6ba"
 STIM_1G_409 = "89d878fd16c416156b63bcdd59f18e1bb08d7972de6e2549d1fc3341000c78d0"
 STIM_400M = "16742e61db270ff2d29befadb5ace58f624200ce8a39a70a841ad9b3797963e2"
+# The merged #166 resize (PR #186), the DUT of the E6/E7 benches (issue #335).
+DRIVER_335 = "f478e74d71d625e560f0f289af3fac3681d5714233b1d2666e5ecefeaffd6811"
+# The same netlist with comments, blank lines, case and layout removed: the
+# E6/E7 groups count as current under a comment-only edit to the design
+# netlist, as `klt sim --check` grades it (cosmetic, measurements intact).
+DRIVER_335_NORMALIZED = "c88e2ef17727dadc06856c3bdcb1268692efcd5be7faa2d14ca58c4a8c30aa08"
+ZOUT_DIR = "sim/driver-zout-short"
+# The G75 fleet report of each bench, then the single-condition local probe
+# that stands in until the fleet run is committed (first existing path wins).
+ZOUT_REPORTS = (f"{ZOUT_DIR}/results/report.json.gz", f"{ZOUT_DIR}/results/local-nominal-zout.json.gz")
+SHORT_REPORTS = (f"{ZOUT_DIR}/results/report-short.json.gz", f"{ZOUT_DIR}/results/local-nominal-short.json.gz")
 
 # sim/driver-dc/RECORD.md at 1d18d15, before the pad-loaded addenda.
 # Hash the G75 Markdown table from its header through row 75, excluding the final LF.
@@ -45,6 +56,8 @@ HISTORICAL_DECK_SHA256 = {
     "driver_tran_1g.spice": "b258e87d9e6e64baa14357019f7348f73a30057303741d689ae889e37a68e692",
     "driver_tran_400m.spice": "9717577e518de492dfa825ecd9f36add1fab6394f2439983d86b4a97936aa361",
     "pad_shunt.spice": "ce27b60c0905e18fd337fa55aab6868946ca3a2cef8abedbc982712fe5399bb4",
+    "driver_zout.spice": "bd6e07f08d2a631de7e5d77c908d047f83d7bf5b60caca15607a9995e1c0adbc",
+    "driver_short.spice": "f0e1421e0b591ddb74f246ed0d68b8429239c6cfb53552b24faa3c8b37c4f09b",
 }
 
 # spec/target-spec.md at 594f898. Hash the complete table cells joined by
@@ -53,6 +66,8 @@ REVIEWED_SPEC_ROWS = {
     "E1": "d2da64325a2173e3db214ceed722289c94f50acbdb3aab9048be6585eb63aa89",
     "E2": "74294708560299c6b515ccb0159e1e6d5de7d93d36ac25d583d8e6861ab8613d",
     "D2": "190452b2e765466d57b2e34686d7452359b74401268a44a87dc2c4dd2782e397",
+    "E6": "b7426463c6d2b9bbbbb388a850de3498382f6f95efe20340d97bd5a18256ec40",
+    "E7": "70d269f26bba6028e4c949390a8060faaecf7ed8c11b742e842ec4a9f183d567",
 }
 
 SPICE_SUFFIXES = {
@@ -79,6 +94,20 @@ class IncompatibleLoadError(ValueError):
 
 class SpecBaselineError(ValueError):
     """The cited specification differs from the baseline for the recorded grades."""
+
+
+def normalized_netlist_sha256(text: str) -> str:
+    lines: list[str] = []
+    for raw in text.splitlines():
+        stripped = raw.split("$", 1)[0].split(";", 1)[0].strip()
+        if not stripped or stripped.startswith("*"):
+            continue
+        if stripped.startswith("+") and lines:
+            lines[-1] += " " + stripped[1:].strip()
+        else:
+            lines.append(stripped)
+    joined = "\n".join(re.sub(r"\s+", " ", line) for line in lines).lower()
+    return hashlib.sha256(joined.encode()).hexdigest()
 
 
 def sha256_file(path: Path) -> str:
@@ -1178,6 +1207,335 @@ def extract_nominal_cross_checks(
     return checks
 
 
+def summarize_names(
+    corners: list[dict[str, Any]],
+    names: list[str],
+    *,
+    spec_row: str,
+    definition: str,
+    provisional_limit: str,
+    default_unit: str,
+) -> dict[str, Any]:
+    """One metric over several named readings per corner (every reading counts)."""
+    values: list[tuple[float, str, str]] = []
+    pass_count = fail_count = missing_count = 0
+    inconclusive = 0
+    unit = default_unit
+    for corner in corners:
+        if corner.get("status") == "inconclusive":
+            inconclusive += 1
+        by_name = {m["name"]: m for m in corner.get("measurements", [])}
+        for name in names:
+            card = by_name.get(name)
+            if card is None:
+                missing_count += 1
+                continue
+            if card.get("unit"):
+                unit = card["unit"]
+            val = measured_value(card)
+            if val is None:
+                missing_count += 1
+                continue
+            values.append((float(val), corner["corner_id"], name))
+            if card.get("status") == "pass":
+                pass_count += 1
+            elif card.get("status") == "fail":
+                fail_count += 1
+    mn = min(values, key=lambda x: x[0]) if values else None
+    mx = max(values, key=lambda x: x[0]) if values else None
+    return {
+        "name": ", ".join(names),
+        "spec_row": spec_row,
+        "definition": definition,
+        "provisional_limit": provisional_limit,
+        "unit": unit,
+        "min_value": mn[0] if mn else None,
+        "min_corner": mn[1] if mn else None,
+        "min_state_or_sample": mn[2] if mn else None,
+        "max_value": mx[0] if mx else None,
+        "max_corner": mx[1] if mx else None,
+        "max_state_or_sample": mx[2] if mx else None,
+        "pass": pass_count,
+        "fail": fail_count,
+        "missing": missing_count,
+        "inconclusive": inconclusive,
+        "total": len(corners) * len(names),
+        "status": "missing" if not values else ("fail" if fail_count else "pass"),
+    }
+
+
+def g75_conditions() -> set[tuple[str, int, float, float]]:
+    grid = json.loads(json.dumps(G75_GRID))
+    rails = list(zip(grid["supply_v"]["VVCCD"], grid["supply_v"]["VVDDIO"], strict=True))
+    return {(p, t, vccd, vddio) for p in grid["process"] for t in grid["temperature_c"] for vccd, vddio in rails}
+
+
+G75_GRID = {
+    "process": ["tt", "ff", "ss", "sf", "fs"],
+    "temperature_c": [-40, 27, 125],
+    "supply_v": {"VVCCD": [1.62, 1.8, 1.98, 1.62, 1.98], "VVDDIO": [2.97, 3.3, 3.63, 3.63, 2.97]},
+}
+
+
+def first_existing(repo_root: Path, rels: tuple[str, ...]) -> str:
+    for rel in rels:
+        if (repo_root / rel).is_file():
+            return rel
+    raise FileNotFoundError(f"none of the E6/E7 reports exist: {', '.join(rels)}")
+
+
+def load_bench_report(
+    repo_root: Path,
+    *,
+    report_rels: tuple[str, ...],
+    deck_rel: str,
+    request_rel: str,
+    deck_checks: list[tuple[dict[str, Any], dict[str, tuple[str, str, float]], dict[str, tuple[str, str, float]]]],
+    group_label: str,
+) -> tuple[dict[str, Any], str, dict[str, Any], int]:
+    """Validate one E6/E7 report against its deck, request and DUT; return it with its G75 coverage.
+
+    ``deck_checks`` holds one (alter map, resistors, capacitors) triple per
+    analysis step shape: the resistors are what the deck must read under that
+    step's alters.
+    """
+    report_rel = first_existing(repo_root, report_rels)
+    report = load_json(repo_root / report_rel)
+    deck_path = repo_root / deck_rel
+    for alters, resistors, capacitors in deck_checks:
+        validate_deck_load(
+            deck_path,
+            expected_resistors=resistors,
+            expected_capacitors=capacitors,
+            alters=alters,
+            require_pad_cell=True,
+            require_driver=True,
+            group_label=group_label,
+        )
+    validate_report_binding(
+        report,
+        deck_path,
+        included_digests={"design/driver/driver.spice": DRIVER_335, "design/pad_cell/pad_cell.spice": PAD_CELL},
+        deck_rel=deck_rel,
+        group_label=group_label,
+    )
+    if not report.get("corners"):
+        raise IncompatibleLoadError(f"{group_label}: report contains no corners")
+    covered = {
+        (
+            c["process"],
+            c["temperature_c"],
+            c["supply_v"].get("VVCCD"),
+            c["supply_v"].get("VVDDIO"),
+        )
+        for c in report["corners"]
+    }
+    expected = g75_conditions()
+    if not covered <= expected or len(covered) != len(report["corners"]):
+        raise IncompatibleLoadError(f"{group_label}: report corners are not distinct G75 conditions")
+    request = load_json(repo_root / request_rel)
+    declared = requested_cards(request)
+    for step in request.get("analysis_steps", []):
+        declared.update(f"{step['name']}.{m['name']}" for m in step["measurements"] if not m.get("intermediate"))
+    if declared != {m["name"] for m in report["measurements"]}:
+        raise IncompatibleLoadError(f"{group_label}: request differs from the recorded measurement inventory")
+    env = report["environment"]
+    return report, report_rel, request, len(covered)
+
+
+def parse_zout_group(repo_root: Path) -> dict[str, Any]:
+    report, report_rel, _, coverage = load_bench_report(
+        repo_root,
+        report_rels=ZOUT_REPORTS,
+        deck_rel=f"{ZOUT_DIR}/driver_zout.spice",
+        request_rel=f"{ZOUT_DIR}/request.json",
+        deck_checks=[
+            (
+                {},
+                {
+                    "RL1": ("outp1", "outn1", 100.0),
+                    "RL0": ("outp0", "outn0", 100.0),
+                    "RCTL1": ("outp1", "outn1", 1e12),
+                    "RCTL0": ("outp0", "outn0", 1e12),
+                },
+                {},
+            ),
+            (
+                {"RCTL1": 2000.0, "RCTL0": 2000.0},
+                {
+                    "RL1": ("outp1", "outn1", 100.0),
+                    "RL0": ("outp0", "outn0", 100.0),
+                    "RCTL1": ("outp1", "outn1", 2000.0),
+                    "RCTL0": ("outp0", "outn0", 2000.0),
+                },
+                {},
+            ),
+        ],
+        group_label="zout_335",
+    )
+    corners = report["corners"]
+    points = ("lo", "mid", "hi")
+    states = (1, 0)
+    names = lambda stem: [f"{stem}_{pt}_{st}" for pt in points for st in states]  # noqa: E731
+    fallback = [
+        v
+        for c in corners
+        for m in c.get("measurements", [])
+        if m["name"].startswith(("zout_", "rout_")) and (v := measured_value(m)) is not None
+    ]
+    metrics = [
+        summarize_names(
+            corners, names("rout"), spec_row="E6 (resistive part)", default_unit="ohm",
+            definition="1/real(Y_drv): the resistive part of the driver's own differential output impedance, 100 Ω load removed on an admittance basis, at VCMREF 1.125/1.25/1.375 V (lo/mid/hi) in both states",
+            provisional_limit=">= 2000 ohm target, >= 1000 ohm fallback (provisional)",
+        ),
+        summarize_names(
+            corners, names("zout"), spec_row="E6 (magnitude at 1 MHz)", default_unit="ohm",
+            definition="1/abs(Y_drv): magnitude of the driver's own differential output impedance at 1 MHz, same points and states; carries the output capacitance as well as the resistance",
+            provisional_limit=">= 2000 ohm target, >= 1000 ohm fallback (provisional)",
+        ),
+        summarize_names(
+            corners, names("gctl"), spec_row="E6 control (added admittance)", default_unit="1",
+            definition="admittance the 2 kΩ control resistor adds across the outputs, read from the two loaded AC readings, times 2 kΩ",
+            provisional_limit="1 +/- 0.01 (bench control)",
+        ),
+        summarize_names(
+            corners, names("dctl"), spec_row="E6 control (recovered impedance)", default_unit="1",
+            definition="driver impedance recovered with the 2 kΩ control in place over the E6 reading, minus 1",
+            provisional_limit="0 +/- 0.05 (bench control)",
+        ),
+        summarize_names(
+            corners, names("vos"), spec_row="E6 (V_OS reached)", default_unit="V",
+            definition="DIAGNOSTIC OBSERVER: V_OS the loop settles at for each VCMREF point (1.125/1.25/1.375 V asked)",
+            provisional_limit="ungraded observer (E2 window 1.125-1.375 V provisional)",
+        ),
+    ]
+    return {
+        "id": "zout_335",
+        "title": "Output impedance, E6 (100 Ω diff + 4× pad_cell, 1 µA differential AC at 1 MHz, V_OS swept by VCMREF)",
+        "domain": "AC (1 MHz) + op",
+        "attachment": "pad-loaded",
+        "load": "100 Ω differential + 4× pad_cell (shunt-only)",
+        "rate_or_mode": f"static, 1 µA differential AC at 1 MHz, VCMREF 1.125/1.25/1.375 V; {coverage} of 75 G75 conditions",
+        "design_revision": f"design/driver/driver.spice `{DRIVER_335[:12]}`, pad_cell `{PAD_CELL[:12]}` ({report['environment'].get('backend', {}).get('resolved', 'batch')} backend)",
+        "dut_path": "design/driver/driver.spice",
+        "dut_sha256": DRIVER_335,
+        "source_path": report_rel,
+        "source_note": f"Coverage: {coverage} of 75 G75 conditions in this report." + (
+            " The fleet G75 run was refused for capacity (`batch_no_capacity`, shared vCPU budget) on 2026-12-26; the committed local probe is the nominal condition only."
+            if coverage < 75 else ""
+        ),
+        "corners_total": report["corner_count"],
+        "passed_corners": report["passed"],
+        "failed_corners": report["failed"],
+        "errored_corners": report["errored"],
+        "inconclusive_corners": report["inconclusive"],
+        "report_status": report["status"],
+        "report_missing_measurements": missing_card_counts(report, requested_cards(load_json(repo_root / (ZOUT_DIR + '/request.json')))).total(),
+        "e1_e2_d2_applicability": "Not applicable (E6 bench: differential small-signal impedance; E1/E2/D2 are graded by sim/driver-dc)",
+        "metrics": metrics,
+        "coverage": coverage,
+        "fallback_fail": sum(1 for v in fallback if v < 1000.0),
+        "readings": len(fallback),
+    }
+
+
+E7_SHORTS_LOADED = ("pg", "ng", "pn")
+E7_SHORTS_OPEN = ("po", "no")
+E7_CLASSES = (("n18", "nfet_01v8"), ("p18", "pfet_01v8"), ("nhv", "nfet_g5v0d10v5"), ("phv", "pfet_g5v0d10v5"))
+
+
+def parse_short_group(repo_root: Path) -> dict[str, Any]:
+    report, report_rel, _, coverage = load_bench_report(
+        repo_root,
+        report_rels=SHORT_REPORTS,
+        deck_rel=f"{ZOUT_DIR}/driver_short.spice",
+        request_rel=f"{ZOUT_DIR}/request-short.json",
+        deck_checks=[
+            (
+                {},
+                {f"RL_{s}{st}".upper(): (f"outp_{s}{st}", f"outn_{s}{st}", 100.0) for s in E7_SHORTS_LOADED for st in (1, 0)},
+                {},
+            )
+        ],
+        group_label="short_335",
+    )
+    corners = report["corners"]
+    tags = lambda shorts: [f"{s}{st}" for s in shorts for st in (1, 0)]  # noqa: E731
+    limit_text = {
+        "n18": "<= 1.98 V (DR-002 item 2, row E8; provisional)",
+        "p18": "<= 1.98 V (DR-002 item 2, row E8; provisional)",
+        "nhv": "abs(V_GS),abs(V_GD) <= 5.5 V, abs(V_DS) <= 11.0 V (PDK documentation model-validity ranges)",
+        "phv": "abs(V_GS),abs(V_GD) <= 5.5 V, abs(V_DS) <= 11.0 V (PDK documentation model-validity ranges)",
+        "esd": "abs(V_GS),abs(V_GD) <= 5.0 V, abs(V_DS) <= 11.0 V (PDK documentation model-validity ranges)",
+    }
+    metrics = [
+        summarize_names(
+            corners, [f"i_{t}" for t in tags(E7_SHORTS_LOADED[:2])], spec_row="E7 (current, load kept)", default_unit="A",
+            definition="current through a ground short on OUTP or OUTN with the 100 Ω load kept across the pair, both data states",
+            provisional_limit="<= 24 mA (provisional)",
+        ),
+        summarize_names(
+            corners, [f"i_{t}" for t in tags(E7_SHORTS_OPEN)], spec_row="E7 (current, partner open)", default_unit="A",
+            definition="current through a ground short on OUTP or OUTN with the other output open, both data states (harsher reading of 'either output shorted to ground')",
+            provisional_limit="<= 24 mA (provisional)",
+        ),
+        summarize_names(
+            corners, [f"i_{t}" for t in tags(("pn",))], spec_row="E7 (current, outputs together)", default_unit="A",
+            definition="current through the short between OUTP and OUTN (V_OD = 0), 100 Ω load kept, both data states",
+            provisional_limit="<= 12 mA (provisional)",
+        ),
+    ]
+    for where, shorts in (("load kept", E7_SHORTS_LOADED), ("partner open", E7_SHORTS_OPEN)):
+        for key, _ in E7_CLASSES:
+            metrics.append(
+                summarize_names(
+                    corners,
+                    [f"m_{t}_{key}_{pair}" for t in tags(shorts) for pair in ("gs", "gd", "ds")],
+                    spec_row=f"E7 (stress {key}, {where})",
+                    default_unit="V",
+                    definition=f"largest abs(V_GS), abs(V_GD), abs(V_DS) over the {key} devices of each instance, shorts with {where}",
+                    provisional_limit=limit_text[key],
+                )
+            )
+        metrics.append(
+            summarize_names(
+                corners,
+                [f"m_{p}_{t}_esd_{pair}" for t in tags(shorts) for p in ("p", "n") for pair in ("gs", "gd", "ds")],
+                spec_row=f"E7 (stress esd_nfet_g5v0d10v5, {where})",
+                default_unit="V",
+                definition=f"largest abs(V_GS), abs(V_GD), abs(V_DS) over each pad cell's esd_nfet_g5v0d10v5, shorts with {where}",
+                provisional_limit=limit_text["esd"],
+            )
+        )
+    return {
+        "id": "short_335",
+        "title": "Short-circuit current and device stress, E7 (five shorts × two states, pad cells attached)",
+        "domain": "DC (op)",
+        "attachment": "pad-loaded",
+        "load": "100 Ω differential + 4× pad_cell per loaded instance; none for the partner-open instances",
+        "rate_or_mode": f"static op, 10 instances: OUTP/OUTN to ground with load kept, outputs together, OUTP/OUTN to ground with partner open; {coverage} of 75 G75 conditions",
+        "design_revision": f"design/driver/driver.spice `{DRIVER_335[:12]}`, pad_cell `{PAD_CELL[:12]}` ({report['environment'].get('backend', {}).get('resolved', 'batch')} backend)",
+        "dut_path": "design/driver/driver.spice",
+        "dut_sha256": DRIVER_335,
+        "source_path": report_rel,
+        "source_note": f"Coverage: {coverage} of 75 G75 conditions in this report." + (
+            " The fleet G75 run was refused for capacity (`batch_no_capacity`, shared vCPU budget) on 2026-12-26; the committed local probe is the nominal condition only."
+            if coverage < 75 else ""
+        ),
+        "corners_total": report["corner_count"],
+        "passed_corners": report["passed"],
+        "failed_corners": report["failed"],
+        "errored_corners": report["errored"],
+        "inconclusive_corners": report["inconclusive"],
+        "report_status": report["status"],
+        "report_missing_measurements": missing_card_counts(report, requested_cards(load_json(repo_root / (ZOUT_DIR + '/request-short.json')))).total(),
+        "e1_e2_d2_applicability": "Not applicable (E7 bench: short-circuit operating points; E1/E2/D2 are graded by sim/driver-dc)",
+        "metrics": metrics,
+        "coverage": coverage,
+    }
+
+
 def collect_coverage(repo_root: Path) -> dict[str, Any]:
     spec_path = repo_root / "spec/target-spec.md"
     if not spec_path.is_file():
@@ -1333,6 +1691,8 @@ def collect_coverage(repo_root: Path) -> dict[str, Any]:
         external_paths=True,
     )
     pad_only = parse_pad_only_probe(repo_root)
+    zout = parse_zout_group(repo_root)
+    short = parse_short_group(repo_root)
 
     cross_checks = extract_nominal_cross_checks(dc_pad_193)
 
@@ -1348,11 +1708,18 @@ def collect_coverage(repo_root: Path) -> dict[str, Any]:
         tran_1g_r3_360,
         tran_1g_r3_409,
         pad_only,
+        zout,
+        short,
     ]
     for g in groups:
         g.pop("_raw_corners", None)
         head_sha = head_digests[g["dut_path"]]
         g["matches_working_tree_head"] = g["dut_sha256"] == head_sha
+        if g["id"] in ("zout_335", "short_335") and not g["matches_working_tree_head"]:
+            g["matches_working_tree_head"] = (
+                normalized_netlist_sha256((repo_root / g["dut_path"]).read_text(encoding="utf-8"))
+                == DRIVER_335_NORMALIZED
+            )
         g["working_tree_head_sha256"] = head_sha
 
     return {
@@ -1418,6 +1785,10 @@ def render_markdown(data: dict[str, Any]) -> str:
     t1g_r3_360 = {m["name"]: m for m in g_t1g_r3_360["metrics"]}
     t1g_r3_409 = {m["name"]: m for m in g_t1g_r3_409["metrics"]}
 
+    zout = groups_by_id["zout_335"]
+    short = groups_by_id["short_335"]
+    zm = {m["spec_row"]: m for m in zout["metrics"]}
+    sm = {m["spec_row"]: m for m in short["metrics"]}
     driver_groups = [g for g in groups if g["attachment"] != "pad-only"]
     matching_drivers = sum(g["matches_working_tree_head"] for g in driver_groups)
     dc_grades = latest_dc["dc_grades"]
@@ -1434,6 +1805,19 @@ def render_markdown(data: dict[str, Any]) -> str:
             f"| `{group['dut_path']}` | `{group['dut_sha256'][:12]}` ({run}) | "
             f"{current} |"
         )
+
+    cov6 = f"{zout['coverage']} of 75 conditions, `{zout['source_path']}`"
+    e6_status = (
+        f"resistive part `1/Re(Y)` passes `{tally(zm['E6 (resistive part)'], 'pass')}` readings and the 1 MHz magnitude `{tally(zm['E6 (magnitude at 1 MHz)'], 'pass')}` "
+        f"against 2 kΩ ({zout['readings']} readings, {zout['fallback_fail']} below the 1 kΩ fallback); control `gctl` passes `{tally(zm['E6 control (added admittance)'], 'pass')}`; {cov6}"
+    )
+    cov7 = f"{short['coverage']} of 75 conditions, `{short['source_path']}`"
+    e7_status = (
+        f"load kept: ground-short current `{tally(sm['E7 (current, load kept)'], 'pass')}` pass, together `{tally(sm['E7 (current, outputs together)'], 'pass')}`; "
+        f"partner open: ground-short current `{tally(sm['E7 (current, partner open)'], 'pass')}` pass. "
+        f"Stress, load kept: thin-oxide `{tally(sm['E7 (stress n18, load kept)'], 'pass')}` / `{tally(sm['E7 (stress p18, load kept)'], 'pass')}` pass; "
+        f"partner open: thin-oxide `{tally(sm['E7 (stress n18, partner open)'], 'pass')}` / `{tally(sm['E7 (stress p18, partner open)'], 'pass')}` pass; {cov7}"
+    )
 
     lines: list[str] = [
         "# Driver differential swing (E1) and common-mode (E2, D2) coverage by load",
@@ -1459,6 +1843,8 @@ def render_markdown(data: dict[str, Any]) -> str:
         f"| **E1** | Differential output voltage `V_OD` (into 100 Ω diff) | `0.247–0.454 V` (nominal `0.350 V`, follows TIA/EIA-644; **provisional**) | Simulated DC/transient at the pad, G75 + local-mismatch MC (statistical) | DC fails `{tally(dc_grades['E1'])}` corners (latest pad-loaded DC, {dc_grades['E1']['missing']} missing); transient static `V_OD` missing; MC missing |",
         f"| **E2** | Output common mode `V_OS` (into 100 Ω diff) | `1.125–1.375 V` window; `1.175–1.325 V` regulation target (follows TIA/EIA-644; **provisional**) | Simulated DC/transient at the pad, G75 + local-mismatch MC (statistical) | DC fails `{tally(dc_grades['E2'])}` corners ({dc_grades['E2']['missing']} missing); transient static `V_OS` missing; MC missing |",
         f"| **D2** | Common-mode feedback (CMFB) | `V_OS` within `1.175–1.325 V` at 1 Gb/s or `1.125–1.375 V` at 400 Mb/s, with loop phase margin `≥ 45°` at both rates (**provisional**) | Simulated AC loop gain + transient + offset under G75 + MC (statistical) | DC regulation band fails `{tally(dc_grades['D2'])}` corners ({dc_grades['D2']['missing']} missing). AC loop gain & phase margin missing. MC missing |",
+        f"| **E6** | Small-signal differential output impedance, at the V_OS window | `≥ 2 kΩ` (load error ≤ 5 %); fallback `≥ 1 kΩ` (**provisional**) | Simulated AC, G75 (deterministic) | {e6_status} |",
+        f"| **E7** | Output short-circuit current, no device over its rating | either output to ground `abs(I) ≤ 24 mA`; outputs together `abs(I) ≤ 12 mA`; thin-oxide terminal pairs `≤ 1.98 V`, `*_g5v0d10v5` within the PDK documentation's ranges (**provisional**) | Simulated DC, both shorts, G75 (deterministic) | {e7_status} |",
         f"| *Context: E4 dynamic / E9 / P1 / P4* | Dynamic `V_OS(PP)`, PRBS-7 eye height `m_eye_h_v`, pad shunt/capacitance | `V_OS(PP) ≤ 0.150 V`; `E9 ≥ 0.150 V` (1 Gb/s) / `0.120 V` (400 Mb/s); `P1 ≤ 2.0 pF`; `P4 ≤ ±20 µA` (**provisional**) | Distinct measurement definitions from static E1/E2; kept separate below | `V_OS(PP)` fails `{tally(t1g_r2['seq.m_vos_pp'])}` (r2, 1 Gb/s); `E9` height fails `{tally(t1g_r2['seq.m_eye_h_v'])}` (r2, 1 Gb/s) / `{tally(t1g_r3_360['seq.m_eye_h_v'])}` (r3, 1 Gb/s at 360 ps); `pad-dc` passes `{tally(pad['pad_grades'], 'pass')}` (E1/E2/D2 inapplicable) |",
         "",
         "DC grades span both data states. A corner fails if either state fails and passes only when both pass.",
@@ -1601,6 +1987,15 @@ def render_markdown(data: dict[str, Any]) -> str:
             "3. **Missing applicable Monte Carlo coverage**: `spec/target-spec.md` marks E1, E2, E3, E4, D2, and D3 as *statistical* rows requiring local-mismatch Monte Carlo (`N ≥ 200` proposed) at `tt`/27 °C/1.80 V/3.30 V, `ss`/125 °C/1.62 V/2.97 V, and `ff`/−40 °C/1.98 V/3.63 V. Zero local-mismatch Monte Carlo runs are committed.",
             f"4. **Missing D2 CMFB loop-gain and phase-margin evidence**: Row D2 requires simulated AC open-loop gain and phase margin `≥ 45°` across G75 + MC in addition to transient settling and offset. Only the DC regulation-band check (`v_os_reg_0/1` within `1.175–1.325 V`, {tally(dc_grades['D2'], 'pass')} pass, {tally(dc_grades['D2'])} fail, {dc_grades['D2']['missing']} missing) is committed; no AC loop-stability simulation exists.",
             f"5. **Unresolved misses and unratified provisional specification**: Even deterministically at schematic level, E1 misses `{tally(dc_grades['E1'])}`, E2 misses `{tally(dc_grades['E2'])}`, D2 misses `{tally(dc_grades['D2'])}`, E4 dynamic `V_OS(PP)` misses `{tally(t1g_r2['seq.m_vos_pp'])}` (r2, 1 Gb/s), and E9 eye height misses `{tally(t1g_r2['seq.m_eye_h_v'])}` (r2, 1 Gb/s) or `{tally(t1g_r3_360['seq.m_eye_h_v'])}` (r3, 1 Gb/s at 360 ps). Meanwhile `spec/target-spec.md` remains **`{data['spec_status']}`**, so every comparison above is provisional and cannot earn T1 item 8 signoff or a manifest citation.",
+            f"6. **E6 and E7 coverage** (`sim/driver-zout-short/`, issue #335): both rows are graded from `{zout['source_path']}` and `{short['source_path']}`, which cover {zout['coverage']} and {short['coverage']} of the 75 G75 conditions respectively. "
+            + (
+                "The full-grid fleet runs were refused for capacity (`batch_no_capacity`, shared vCPU budget) when this record was generated, so the rows are graded at the committed conditions only and the remaining conditions are missing evidence, not passes. "
+                if (zout["coverage"] < 75 or short["coverage"] < 75) else ""
+            )
+            + (
+                f"E7 misses with the 100 Ω load kept: ground-short current `{tally(sm['E7 (current, load kept)'])}`, together `{tally(sm['E7 (current, outputs together)'])}`, thin-oxide stress n18 `{tally(sm['E7 (stress n18, load kept)'])}` / p18 `{tally(sm['E7 (stress p18, load kept)'])}`; with the partner output open: current `{tally(sm['E7 (current, partner open)'])}`, thin-oxide stress n18 `{tally(sm['E7 (stress n18, partner open)'])}` / p18 `{tally(sm['E7 (stress p18, partner open)'])}` (the unloaded pad rises to the current source's rail, the row E8 limitation reached by another route). "
+            )
+            + f"E6 resistive-part misses `{tally(zm['E6 (resistive part)'])}`, 1 MHz magnitude misses `{tally(zm['E6 (magnitude at 1 MHz)'])}` against the 2 kΩ target. Both benches are pre-layout schematic simulations.",
             "",
         ]
     )
