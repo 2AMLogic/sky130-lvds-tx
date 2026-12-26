@@ -1332,11 +1332,10 @@ At this corner the engine's three DC homotopies fail in sequence and it
 returns the end of its last-resort pseudo-transient ("Transient op started /
 finished successfully"). That state is a slow quasi-steady point of the
 floating well, not a DC solution: a Newton solve that converges gives the
-expected point, and a real transient started at the solver's point leaves it
-in under 5 ms and settles at the expected point. Under ramped supply and
-enable sequencing the question is **not closed**: the start-up bench is
-committed, but its transient did not complete within this step's budget at
-this corner (details and the open items are below).
+expected point. In a fixed-supply transient, the floating well recharges from
+the fallback state and V_OD is 332.3 mV at the 5 ms sample. Whether a ramped
+supply and enable sequence reaches the fallback state remains open. The
+start-up runs at this corner are recorded below.
 
 ### The two points, with the `XMPS` body and channel currents
 
@@ -1378,25 +1377,29 @@ depends on `XMPW` sitting below VDDIO, which only a not-yet-settled well does.
 
 ### The solver's point does not hold
 
-`results/issue-340/probes/hold.json`: the solver's point, then the supplies
-held and a 100 ms transient at a 20 µs step.
+With the supplies held at the corner values, ngspice runs `op` and then a
+100 ms `tran` with a 20 µs maximum step. As the two stepping sequences in
+`results/issue-340/probes/hold.json` show, `tran` solves its own initial
+operating point. Its first V_OD sample is 896.8 mV, compared with 897.020 mV
+in the standalone `op` probe.
 
-| Time | V_OD | V_OS | `VCMFB` = `NG` | `TOP` | `XMPW` | I(VDDIO) |
-|---|---:|---:|---:|---:|---:|---:|
-| 0 | 896.8 mV | 1.3706 V | 2.931 V | 2.566 V | 2.319 V | 19.734 mA |
-| 116 µs | 903.9 mV | 1.2530 V | 1.851 V | 2.483 V | 2.353 V | 19.438 mA |
-| 1.0 ms | 840.0 mV | 1.2521 V | 1.728 V | 2.420 V | 2.420 V | 17.745 mA |
-| 5.0 ms | 332.3 mV | 1.2492 V | 1.279 V | 1.801 V | 2.970 V | 6.954 mA |
-| 100 ms | 332.3 mV | 1.2492 V | 1.279 V | 1.801 V | 2.970 V | 6.954 mA |
+| Time | V_OD | V_OS | `VCMFB` | `NG` | `TOP` | `XMPW` | I(VDDIO) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 896.8 mV | 1.3706 V | 2.931 V | 1.880 V | 2.566 V | 2.319 V | 19.734 mA |
+| 116 µs | 903.9 mV | 1.2530 V | 1.850 V | 1.881 V | 2.483 V | 2.353 V | 19.438 mA |
+| 1.0 ms | 840.0 mV | 1.2521 V | 1.728 V | 1.728 V | 2.420 V | 2.420 V | 17.745 mA |
+| 5.0 ms | 332.3 mV | 1.2492 V | 1.279 V | 1.279 V | 1.801 V | 2.970 V | 6.954 mA |
+| 100 ms | 332.3 mV | 1.2492 V | 1.279 V | 1.279 V | 1.801 V | 2.970 V | 6.954 mA |
 
 The well recharges through the forward-biased source–bulk junction and the
-subthreshold `XMPVA`, the body bias goes away, and the circuit lands on the
-expected point (E1, E2 and the D2 band met in both states). Over 80–100 ms no
-observed node moves more than 81 µV. The largest V_OD and supply current on
-the way out are 920 mV and 19.906 mA — the excursion grows slightly before
-it collapses. So the committed 897 mV is what the engine returns when it
-stops on that slow well, and a circuit left at that state does not stay in
-it.
+subthreshold `XMPVA`. At the 5 ms and 100 ms samples, V_OD and V_OS are
+within E1, E2 and the D2 DC regulation band in both data states. Over 80–100 ms
+the largest peak-to-peak variation among the sampled voltages is 81.2 µV
+(state 1 V_OS). The 20 µs maximum step resolves the well's slow recovery but
+cannot establish small-signal stability at the CMFB crossover. The D2
+phase-margin measurement is in `sim/driver-cmfb/RECORD.md` (#339).
+During recovery the sampled V_OD and supply current peak at 920 mV and
+19.906 mA before falling as the well approaches VDDIO.
 
 ### Supply and enable sequencing — committed bench, no settled verdict yet
 

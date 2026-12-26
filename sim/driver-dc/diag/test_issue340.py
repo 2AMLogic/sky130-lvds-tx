@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 """Unit tests for gen_startup.py and run_probes.py (issue #340)."""
 
+from contextlib import redirect_stderr
+from io import StringIO
 import json
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import gen_startup
 import run_probes
@@ -74,6 +78,30 @@ class StartupDeckTest(unittest.TestCase):
 
 
 class ProbeTest(unittest.TestCase):
+    def test_failed_hold_reports_the_engine_log_without_publishing_a_result(self):
+        cases = [
+            (1, "simulation aborted\n", "ngspice exit 1"),
+            (0, "Error: timestep too small\n", "Error: timestep too small"),
+            (0, "ngspice done\n", "hold.dat"),
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            library = root / run_probes.LIB
+            library.parent.mkdir(parents=True)
+            library.touch()
+            results = root / "results"
+            args = ["--pdk-root", str(root), "--out", str(results), "hold"]
+            for status, output, reason in cases:
+                with self.subTest(status=status, output=output):
+                    proc = subprocess.CompletedProcess(["ngspice"], status, stdout=output)
+                    stderr = StringIO()
+                    with patch.object(subprocess, "run", return_value=proc), redirect_stderr(stderr):
+                        rc = run_probes.main(args)
+                    self.assertEqual(rc, 1)
+                    self.assertIn(reason, stderr.getvalue())
+                    self.assertIn(output.strip(), stderr.getvalue())
+                    self.assertFalse((results / "hold.json").exists())
+
     def test_bench_text_rewrites_includes_and_supplies(self):
         rendered = run_probes.bench_text(run_probes.CORNER)
         self.assertNotIn(".include ../../design", rendered)

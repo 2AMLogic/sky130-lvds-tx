@@ -12,13 +12,13 @@ on the production deck `sim/driver-dc/driver_dc.spice` with the committed
                   engine's last-resort operating point
   expected-point  the two supply sources rendered at the corner values, no
                   `alter`, then `op`: the Newton operating point
-  hold            the solver point, then a 100 ms transient that holds the
-                  supplies there and writes the circuit's state against time
+  hold            a 100 ms transient with fixed supplies, starting from the
+                  fallback point ngspice computes for the transient
 
 The two operating-point probes print the internal nodes and, for every device
-in DEVICES, the operating points in PARAMS. For every probe the engine output
-is kept as <probe>.out beside a parsed <probe>.json: the printed values, the
-engine's own solver narration and, for `hold`, the reduced waveform.
+in DEVICES, the operating points in PARAMS. With --out, successful probes write
+the engine output to <probe>.out beside a parsed <probe>.json. Engine failures
+report the log on stderr.
 """
 
 import argparse
@@ -26,7 +26,6 @@ import json
 import os
 from pathlib import Path
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -175,8 +174,8 @@ def run_probe(name, pdk_root, tstep="20u"):
     if not lib.is_file():
         raise ProbeError(f"PDK library not found: {lib} (set --pdk-root)")
     supplies = CORNER if name == "expected-point" else None
-    scratch = Path(tempfile.mkdtemp(prefix="issue-340-probe."))
-    try:
+    with tempfile.TemporaryDirectory(prefix="issue-340-probe.") as directory:
+        scratch = Path(directory)
         deck = render((HERE / TEMPLATES[name]).read_text(), lib, bench_text(supplies),
                       tstep, scratch / WAVEFORM)
         (scratch / ".spiceinit").write_text("set wnflag=1\nset num_threads=1\n")
@@ -186,17 +185,14 @@ def run_probe(name, pdk_root, tstep="20u"):
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
         )
         output = proc.stdout
+        if proc.returncode != 0 or "Error:" in output:
+            raise ProbeError(f"{name}: ngspice exit {proc.returncode}\n{output.rstrip()}")
         parsed = parse(output)
-        waveform = scratch / WAVEFORM
-        if name == "hold" and waveform.is_file():
+        if name == "hold":
+            waveform = scratch / WAVEFORM
+            if not waveform.is_file():
+                raise ProbeError(f"{name}: ngspice did not write {WAVEFORM}\n{output.rstrip()}")
             parsed["waveform"] = reduce_waveform(waveform)
-    finally:
-        shutil.rmtree(scratch, ignore_errors=True)
-    failed = proc.returncode != 0 or "Error:" in output
-    if name == "hold":
-        failed = failed or "waveform" not in parsed
-    if failed:
-        raise ProbeError(f"{name}: ngspice exit {proc.returncode}; output kept")
     return output, parsed
 
 

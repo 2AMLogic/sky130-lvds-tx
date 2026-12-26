@@ -98,9 +98,9 @@ What the table does not show:
    N-switches and reports E1/E2/D2 passing at 74/75; `ss` / −40 °C / 1.62 V /
    2.97 V still misses E1 and the D2 regulation band (#340). The probes of
    December 26 (`sim/driver-dc/RECORD.md`) show that unit's 897 mV is the
-   engine's last-resort pseudo-transient state, which a real transient leaves
-   within 5 ms for the expected point; whether a ramped start enters it is
-   open, because the start-up bench did not complete within budget. A passing
+   engine's last-resort pseudo-transient state. With the rails held, the well
+   recharges and V_OD reads 332.3 mV at 5 ms. Whether a ramped start enters
+   the high-current state and how the strict G75 grid grades remain open. A passing
    grid closes no row on its own; the Monte Carlo is still owed.
 3. **Make row P4a closable (#211, #277).** #211 carries an operator ruling
    (2026-12-01) to widen P4a's junction list without moving a limit or a
