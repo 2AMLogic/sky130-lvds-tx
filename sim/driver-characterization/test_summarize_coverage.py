@@ -59,10 +59,10 @@ def copy_inputs(dst_root: Path) -> None:
         "sim/driver-tran/results/r3-isolation/rephase-409ps/batch-receipt-1g.json",
         "sim/driver-zout-short/driver_zout.spice",
         "sim/driver-zout-short/request.json",
-        "sim/driver-zout-short/results/local-nominal-zout.json.gz",
+        "sim/driver-zout-short/results/report.json.gz",
+        "sim/driver-zout-short/results/batch-receipt.json",
         "sim/driver-zout-short/driver_short.spice",
         "sim/driver-zout-short/request-short.json",
-        "sim/driver-zout-short/results/local-nominal-short.json.gz",
         "sim/driver-zout-short/results/report-short.json.gz",
         "sim/driver-zout-short/results/batch-receipt-short.json",
     ]
@@ -701,22 +701,22 @@ class DriverCharacterizationCoverageTests(unittest.TestCase):
             if name.startswith("dctl_"):
                 self.assertTrue(-0.05 <= card["value"] <= 0.05, name)
         self.assertEqual(short["coverage"], 75)
-        self.assertEqual(zout["coverage"], 1)
+        self.assertEqual(zout["coverage"], 75)
         self.assertEqual(short["errored_corners"], 0)
         self.assertEqual(sm["E7 (current, load kept)"]["fail"], 0)
         self.assertEqual(sm["E7 (current, partner open)"]["fail"], 0)
         self.assertEqual(sm["E7 (current, outputs together)"]["fail"], 0)
         self.assertLess(sm["E7 (current, outputs together)"]["max_value"], 12e-3)
-        self.assertEqual(sm["E7 (stress n18, load kept)"]["fail"], 3)
-        self.assertEqual(sm["E7 (stress p18, load kept)"]["fail"], 23)
+        self.assertEqual(sm["E7 (stress n18, load kept)"]["fail"], 0)
+        self.assertEqual(sm["E7 (stress p18, load kept)"]["fail"], 0)
         self.assertEqual(sm["E7 (stress n18, partner open)"]["fail"], 300)
-        self.assertEqual(sm["E7 (stress p18, partner open)"]["fail"], 458)
+        self.assertEqual(sm["E7 (stress p18, partner open)"]["fail"], 450)
         self.assertEqual(sm["E7 (stress nhv, load kept)"]["fail"], 0)
         self.assertEqual(sm["E7 (stress phv, partner open)"]["fail"], 0)
-        self.assertEqual(zc["rout_hi_1"]["value"], 5522.312)
-        self.assertEqual(zc["zout_hi_1"]["value"], 3463.122)
-        self.assertEqual(zc["vos_lo_1"]["value"], 1.120457)
-        self.assertEqual(zc["vos_hi_1"]["value"], 1.370287)
+        self.assertEqual(zc["rout_hi_1"]["value"], 5313.274)
+        self.assertEqual(zc["zout_hi_1"]["value"], 3389.788)
+        self.assertEqual(zc["vos_lo_1"]["value"], 1.119232)
+        self.assertEqual(zc["vos_hi_1"]["value"], 1.3689)
 
         cards = {m["name"]: m for m in nominal(short)["measurements"]}
         for tag in ("pg1", "ng1", "pn1", "po1", "no1", "pg0", "ng0", "pn0", "po0", "no0"):
@@ -733,9 +733,9 @@ class DriverCharacterizationCoverageTests(unittest.TestCase):
                 statuses = [cards[f"m_{tag}_{key}_{pair}"]["status"] for pair in ("gs", "gd", "ds")]
                 self.assertEqual(statuses.count("fail"), fails, (tag, key))
         self.assertEqual(cards["i_pg1"]["value"], 0.00357328)
-        self.assertEqual(cards["i_no1"]["value"], 0.00304891)
+        self.assertEqual(cards["i_no1"]["value"], 0.003049017)
         self.assertGreater(cards["m_no1_p18_gs"]["value"], 2.7)
-        self.assertEqual(cards["vp_no1"]["value"], 2.735149)
+        self.assertEqual(cards["vp_no1"]["value"], 2.735161)
         self.assertIn("**E6**", self.rendered)
         self.assertIn("**E7**", self.rendered)
         self.assertIn("E6 and E7 coverage", self.rendered)

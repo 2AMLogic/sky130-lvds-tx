@@ -20,6 +20,11 @@ voltage pass, ac_pass_1.raw the current pass), re-forms the Tian return ratio
 from v(VCMFB_B) and i(VINJ) independently of `klt sim`, and prints a decimated
 Bode table with the margins it recomputes, so the report's `tian` scalars can
 be checked against the raw phasors.
+
+`--nodes CORNER_DIR` reads the seven pass rawfiles of a kept local run of
+request-nodes.json (cmfb_nodes.spice: the loop cut for real, one excitation
+per pass) and prints the forward path node by node and each probed node's
+impedance, decimated, as the two tables of the compensation addendum.
 """
 
 import argparse
@@ -396,6 +401,62 @@ def bode(corner_dir, state="1", every=25):
     return scalars, "\n".join(rows)
 
 
+# ---------------------------------------------------------------------------
+# Node-by-node probe of the cut loop (cmfb_nodes.spice, request-nodes.json).
+# ---------------------------------------------------------------------------
+
+NODE_FREQUENCIES = (1e2, 1e3, 1e4, 3e4, 1e5, 3e5, 1e6, 3e6, 1e7, 3e7, 1e8)
+FORWARD_NODES = (("NG / VCMFB_B", "v(xdrv1.ngm)"), ("sink drain / VCMFB_B", "v(xdrv1.xsl_main.bot)"),
+                 ("VCM / VCMFB_B", None), ("VCMS / VCMFB_B", "v(vcms1)"), ("N1 / VCMFB_B", "v(xdrv1.n1)"),
+                 ("VCMFB_A / VCMFB_B", "v(vcmfba1)"), ("TAIL / VCMFB_B", "v(xdrv1.tail)"))
+IMPEDANCES = (("Z at VCMFB_A", 1, "v(vcmfba1)"), ("Z at NG", 2, "v(xdrv1.ngm)"), ("Z at OUTP", 3, "v(outp1)"),
+              ("OUTN per amp into OUTP", 3, "v(outn1)"), ("sink drain per amp into OUTP", 3, "v(xdrv1.xsl_main.bot)"),
+              ("Z at VCMS", 4, "v(vcms1)"), ("Z at N1", 5, "v(xdrv1.n1)"), ("Z at TAIL", 6, "v(xdrv1.tail)"))
+
+
+def _decimate(frequency):
+    """Index of the sweep point nearest to each decade triple, in order."""
+    out, last = [], -1
+    for target in NODE_FREQUENCIES:
+        k = min(range(len(frequency)), key=lambda k: abs(math.log(frequency[k] / target)))
+        if k > last:
+            out.append(k)
+            last = k
+    return out
+
+
+def _db_deg(z):
+    return (20 * math.log10(abs(z)) if abs(z) > 0 else -float("inf"), math.degrees(math.atan2(z.imag, z.real)))
+
+
+def nodes(corner_dir, every=25):
+    """Decimate the kept node-probe rawfiles into the record's two tables."""
+    directory = Path(corner_dir)
+    passes = [read_raw(directory / f"ac_pass_{k}.raw") for k in range(7)]
+    frequency = [x.real for x in passes[0]["frequency"]]
+    if any([x.real for x in p["frequency"]] != frequency for p in passes):
+        raise ValueError("node probe passes do not share one frequency grid")
+    vcm = [(a + b) / 2 for a, b in zip(passes[0]["v(outp1)"], passes[0]["v(outn1)"])]
+    rows = ["| f (Hz) | " + " | ".join(name for name, _ in FORWARD_NODES) + " |",
+            "|---:|" + "---:|" * len(FORWARD_NODES)]
+    for k in _decimate(frequency):
+        drive = passes[0]["v(vcmfbb1)"][k]
+        cells = []
+        for _, key in FORWARD_NODES:
+            db, phase = _db_deg((vcm[k] if key is None else passes[0][key][k]) / drive)
+            cells.append(f"{db:.1f} dB @ {phase:.0f}°")
+        rows.append(f"| {frequency[k]:.0f} | " + " | ".join(cells) + " |")
+    out = ["Forward path, 1 V on VCMFB_B (gain relative to VCMFB_B):", "\n".join(rows), ""]
+    rows = ["| f (Hz) | " + " | ".join(name for name, _, _ in IMPEDANCES) + " |",
+            "|---:|" + "---:|" * len(IMPEDANCES)]
+    for k in _decimate(frequency):
+        cells = [f"{abs(passes[n][key][k]) / 1e3:.4g} kΩ @ {math.degrees(math.atan2(passes[n][key][k].imag, passes[n][key][k].real)):.0f}°"
+                 for _, n, key in IMPEDANCES]
+        rows.append(f"| {frequency[k]:.0f} | " + " | ".join(cells) + " |")
+    out += ["Node impedances, 1 A into one node at a time (voltage per amp):", "\n".join(rows), ""]
+    return "\n".join(out)
+
+
 def _control_key(row):
     params = row["params"] or {}
     return (row["corner"], float(params.get("cextra", 0) or 0), float(params.get("cvcm", 0) or 0))
@@ -441,7 +502,12 @@ def main(argv=None):
     parser.add_argument("--tables", action="store_true")
     parser.add_argument("--bode", metavar="CORNER_DIR",
                         help="re-derive T and the margins from a kept local run's AC pass rawfiles")
+    parser.add_argument("--nodes", metavar="CORNER_DIR",
+                        help="decimate a kept local node-probe run (request-nodes.json) into its two tables")
     args = parser.parse_args(argv)
+    if args.nodes:
+        print(nodes(args.nodes))
+        return 0
     if args.bode:
         scalars, table = bode(args.bode)
         print(json.dumps(scalars, indent=1))

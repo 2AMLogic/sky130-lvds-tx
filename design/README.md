@@ -23,6 +23,17 @@ Sizing closure and the testbenches are separate work.
 Grounds are `VSSIO` throughout; rails are `VCCD` (1.8 V) and `VDDIO` (3.3 V).
 Pin names are the ones layout and LVS should use.
 
+The CMFB OTA (`driver/`) is compensated for loop phase margin (spec row D2,
+#339): its tail, input pair and mirror load are scaled to a quarter of their
+earlier width and current together (27.2 µA tail, same gate-source voltages),
+and the MOS capacitor `CC` at `VCMFB` is about 16 pF (`L=10 W=625 nf=32`).
+Above the OTA's first pole the loop's unity-gain frequency is
+gm_OTA · |plant| / (2π C), independent of the OTA's output resistance, so the
+crossover is set by the OTA's current, this capacitor and the output stage's
+high-frequency gain; the sizing is evidenced in `sim/driver-cmfb/RECORD.md`
+(addendum of 2026-12-26: 55.7° at nominal, 72 of 75 G75 conditions at 45° or
+better, the three `fs` / 3.63 V conditions at 44.4–45.0°). The layout does not yet carry these devices (#185).
+
 Known open points, not decided here: the previous-bit tap assumes the
 serializer holds `D1` through the following `CLK`-high phase (the digital
 interface to the mux is the serializer issue's; the mux's input timing is

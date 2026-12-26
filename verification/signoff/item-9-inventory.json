@@ -46,6 +46,8 @@
     "sim/driver-cmfb/request-posctl.json",
     "sim/driver-cmfb/cmfb_step.spice",
     "sim/driver-cmfb/request-step-nominal.json",
+    "sim/driver-cmfb/cmfb_nodes.spice",
+    "sim/driver-cmfb/request-nodes.json",
     "sim/driver-cmfb/summarize.py",
     "sim/driver-cmfb/test_summarize.py"
   ],

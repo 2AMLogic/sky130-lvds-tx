@@ -26,7 +26,11 @@ record**, produced by the regeneration command below. Never hand-edit it.
     The manifest's `content_hash` is the envelope's `provenance.input.content_hash`
     (the input-set digest over the inventoried files; klt 0.9.1 expands an
     `--inventory` into `provenance.input.paths` and pins the set digest, no longer
-    the inventory file's own sha256).
+    the inventory file's own sha256). Revision 9 (issue #339) re-attests the
+    set after the CMFB OTA of `design/driver/` was compensated (its tail, input
+    pair and mirror load scaled to a quarter, the `VCMFB` MOS capacitor grown
+    to about 16 pF; `sim/driver-cmfb/RECORD.md`, addendum of 2026-12-26); r8
+    stays as history.
   - **Item 1, digital (`evidence."1.digital"`)** cites the design-source
     attestation produced by `klt signoff --attest 1` from
     [`verification/signoff/item-1-digital-inventory.json`](../verification/signoff/item-1-digital-inventory.json)
@@ -172,6 +176,14 @@ record**, produced by the regeneration command below. Never hand-edit it.
     the local backend. Revision 22 adds the measured rising-response
     regression and the late mean-crossing criterion for grading ringing.
     Its three-corner analog smoke used the local backend.
+    Revision 23 (issue #339) adds the cut-loop node probe to the inventory
+    (`sim/driver-cmfb/cmfb_nodes.spice` with `request-nodes.json`, which
+    located the poles behind the CMFB compensation) and binds the regenerated
+    loop-probe driver, the reducer's new `--nodes` decimation and the
+    compensated-record regressions; revision 22 binds 46 files, revision 23
+    binds 48. Its three-corner analog smoke used the local backend: the
+    batch fleet refused every launch that session (`batch_no_capacity`, a
+    shared vCPU budget held by stale launch reservations).
     When an inventoried file changes, keep the earlier envelopes and commit
     a new attestation with a message explaining why it changed.
     The #177 envelopes superseded in that branch are archived under

@@ -14,7 +14,12 @@ ngspice testbenches and PVT corner results.
   the PROPOSED spec. The loop is cut at `VCMFB` inside a probe driver that
   `gen_probe.py` derives from the committed `driver.spice` by path. Simulated,
   schematic level; it closes no spec row, and its Monte Carlo half is not
-  run here. [CMFB loop record](driver-cmfb/RECORD.md).
+  run here. The pinned blocks record the uncompensated driver, whose loop
+  was unstable (−50.5° at nominal); the addendum of 2026-12-26 (#339) records
+  the compensated driver (55.7° at nominal; 72 of 75 G75 conditions pass 45°,
+  the three `fs` / 3.63 V conditions miss by under 0.7°; step cross-check) and
+  `cmfb_nodes.spice`, the cut-loop node probe that located the poles.
+  [CMFB loop record](driver-cmfb/RECORD.md).
 - `pad-dc/` — the pad cell's DC shunt current and junction capacitance at the
   pad, over G75's process and temperature axes (the supply axis is collapsed:
   the cell has no supply pin). Evidence for `P1` and the pad-side spot check of
