@@ -37,6 +37,10 @@ ngspice testbenches and PVT corner results.
   V_OS(PP), W1 analog subtotal). The record gives per-pad slew times, folded
   differential eye openings, dynamic common-mode misses and the applicable
   power margins against the proposed spec. [Transient record](driver-tran/RECORD.md).
+  `driver-tran/eye_loss.py` pairs two `design/` revisions at the one nominal
+  condition to split an E9 height change into its sampling-phase and
+  per-bit-spread parts and to carry the limiting bits through the chain's
+  signal points (issue #343). It grades nothing and keeps the fixed E9 strobe.
 
 **Provenance convention:** a `RECORD.md` provenance block's `Client` row
 klayout figure is the run's own `provenance.klayout_version` — the `klayout`

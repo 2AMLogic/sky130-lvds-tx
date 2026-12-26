@@ -34,6 +34,8 @@
     "sim/driver-tran/compare_isolation.py",
     "sim/driver-tran/test_compare.py",
     "sim/driver-tran/test_gen_bench.py",
+    "sim/driver-tran/eye_loss.py",
+    "sim/driver-tran/test_eye_loss.py",
     "verification/signoff/cold-start.sh"
   ],
   "cold_start": {
