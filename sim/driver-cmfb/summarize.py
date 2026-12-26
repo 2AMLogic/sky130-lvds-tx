@@ -42,7 +42,7 @@ RIPPLE_LATE_MAX = 0.1 * STEP_V
 OVERSHOOT_MAX = 30.0
 
 # In increasing order of precedence when the two data states differ.
-CLASSES = ("pass", "fail", "out_of_regulation", "inconclusive", "error")
+CLASSES = ("pass", "fail", "inconclusive", "error", "out_of_regulation")
 
 
 def read_json(path):
@@ -71,10 +71,34 @@ def cards(corner):
     return {m["name"]: m for m in corner.get("measurements", [])}
 
 
-def state_grade(status, vos, pm):
+def ac_solve_status(corner):
+    """Qualify the engine and injection passes independently of measurement grades."""
+    status = corner["status"]
     if status == "inconclusive":
         return "inconclusive"
-    if status not in ("pass", "fail") or vos is None:
+    if (status not in ("pass", "fail", "error") or corner.get("engine_exit_code") != 0
+            or corner.get("engine_killed_by_signal")):
+        return "error"
+
+    passes = corner.get("passes", [])
+    if len(passes) != 2 or {p["name"] for p in passes} != {"inj_v", "inj_i"}:
+        return "error"
+    points = passes[0]["points"]
+    if points < 2 or any(p["status"] != "ok" or p["points"] != points for p in passes):
+        return "error"
+
+    # KLT aggregates missing crossings and other measurement errors into the
+    # corner status. An engine or analysis error still disqualifies both states.
+    errors = {d["code"] for d in corner.get("diagnostics", []) if d["severity"] == "error"}
+    if errors - {"measurement"} or (status == "error" and not errors):
+        return "error"
+    return "ok"
+
+
+def state_grade(solve_status, vos, pm):
+    if solve_status != "ok":
+        return solve_status
+    if vos is None:
         return "error"
     if not VOS_BAND[0] <= vos <= VOS_BAND[1]:
         return "out_of_regulation"
@@ -86,15 +110,20 @@ def state_grade(status, vos, pm):
 def classify(corner):
     """Grade each static data state at its own qualified operating point."""
     m = cards(corner)
+    diagnostics = corner.get("diagnostics", [])
     row = {"corner": corner_key(corner), "corner_id": corner["corner_id"],
-           "params": corner.get("params"), "status": corner["status"], "state_grades": {},
-           "diagnostics": sorted({d["code"] for d in corner.get("diagnostics", []) if d.get("code")})}
+           "params": corner.get("params"), "status": corner["status"],
+           "solve_status": ac_solve_status(corner), "state_grades": {},
+           "diagnostics": sorted({d["code"] for d in diagnostics if d.get("code")})}
+    measurement_messages = [d["message"] for d in diagnostics if d["code"] == "measurement"]
+    if measurement_messages:
+        row["measurement_diagnostics"] = measurement_messages
     for state in STATES:
         for metric in ("vos", "pm", "gm", "fug", "phug", "tlfdb", "f180"):
             name = f"{metric}_{state}"
             row[name] = value(m.get(name))
         row["state_grades"][state] = state_grade(
-            row["status"], row[f"vos_{state}"], row[f"pm_{state}"])
+            row["solve_status"], row[f"vos_{state}"], row[f"pm_{state}"])
     row["class"] = max(row["state_grades"].values(), key=CLASSES.index)
     return row
 

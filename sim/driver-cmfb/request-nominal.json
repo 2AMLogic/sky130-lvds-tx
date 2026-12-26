@@ -293,6 +293,7 @@
     }
   ],
   "options": {
+    "keep_artifacts": true,
     "stage_model_inputs": true,
     "ngspice_init": [
       "set wnflag=1",

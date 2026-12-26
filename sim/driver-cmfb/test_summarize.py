@@ -30,10 +30,26 @@ def corner(vos=1.2454, pm=(60.0, 59.0), status=None, pm_status="pass", vos_statu
     c = {"corner_id": cid, "process": cid.split("/")[0], "temperature_c": 27,
          "supply_v": {"VVCCD": 1.8, "VVDDIO": 3.3},
          "status": status or ("pass" if pm_status == "pass" and vos_status == "pass" else "fail"),
+         "engine_exit_code": 0, "engine_killed_by_signal": None,
+         "passes": [{"name": name, "status": "ok", "points": 451, "raw": None}
+                    for name in ("inj_v", "inj_i")],
          "measurements": measurements, "diagnostics": []}
     if params is not None:
         c["params"] = params
     return c
+
+
+def missing_crossings(corner, names, reason):
+    corner["status"] = "error"
+    for card in corner["measurements"]:
+        name = card["name"]
+        if name in names:
+            card.update(value=None, status="error")
+            corner["diagnostics"].append({
+                "severity": "error", "code": "measurement",
+                "message": f"[tian_metric_unavailable] measurement '{name}': unavailable ({reason})",
+            })
+    return corner
 
 
 def step_corner(pp_late, ovr, cid=NOMINAL_ID):
@@ -71,6 +87,56 @@ class ClassifyTest(unittest.TestCase):
                 row = summarize.classify(corner(status=status))
                 self.assertEqual(row["class"], status)
                 self.assertEqual(row["status"], status)
+
+    def test_missing_unity_crossing_preserves_measured_regulation_miss(self):
+        ac = missing_crossings(corner(vos=0.2823745, vos_status="fail"),
+                               ("pm_1", "pm_0"), "no_falling_unity_crossing")
+        loop = summarize.grade_loop(report([ac]))
+        row = loop["nominal"]
+        self.assertEqual(row["status"], "error")
+        self.assertEqual(row["solve_status"], "ok")
+        self.assertEqual(row["state_grades"], dict.fromkeys(summarize.STATES, "out_of_regulation"))
+        self.assertEqual(loop["counts"]["out_of_regulation"], 1)
+        self.assertIsNone(row["pm_1"])
+        self.assertEqual(row["vos_1"], 0.2823745)
+
+        # The measured miss still counts if the other state is in band and lacks PM.
+        next(m for m in ac["measurements"] if m["name"] == "vos_0").update(value=1.245, status="pass")
+        self.assertEqual(summarize.classify(ac)["class"], "out_of_regulation")
+
+    def test_missing_observers_preserve_phase_margin(self):
+        ac = missing_crossings(corner(), ("gm_1", "gm_0", "f180_1", "f180_0"),
+                               "no_downward_phase_crossing")
+        for injection in ac["passes"]:
+            injection["points"] = 351
+        row = summarize.classify(ac)
+        self.assertEqual((row["status"], row["solve_status"], row["class"]), ("error", "ok", "pass"))
+        self.assertEqual(row["pm_1"], 60.0)
+        self.assertIsNone(row["gm_1"])
+        self.assertIsNone(row["f180_1"])
+        self.assertEqual(row["measurement_diagnostics"], [d["message"] for d in ac["diagnostics"]])
+
+    def test_measurement_errors_do_not_hide_engine_or_injection_failures(self):
+        for kind in ("engine_exit", "signal", "missing_pass", "failed_pass", "unequal_points",
+                     "nonconvergence"):
+            with self.subTest(kind=kind):
+                ac = missing_crossings(corner(), ("gm_1",), "no_downward_phase_crossing")
+                if kind == "engine_exit":
+                    ac["engine_exit_code"] = 1
+                elif kind == "signal":
+                    ac.update(engine_exit_code=None, engine_killed_by_signal="SIGKILL")
+                elif kind == "missing_pass":
+                    ac["passes"].pop()
+                elif kind == "failed_pass":
+                    ac["passes"][1].update(status="error", points=0)
+                elif kind == "unequal_points":
+                    ac["passes"][1]["points"] -= 1
+                else:
+                    ac["diagnostics"].append({"severity": "error", "code": "nonconvergence",
+                                              "message": "Warning: Dynamic gmin stepping failed"})
+                row = summarize.classify(ac)
+                self.assertEqual(row["solve_status"], "error")
+                self.assertEqual(row["state_grades"], dict.fromkeys(summarize.STATES, "error"))
 
     def test_missing_measurements_are_not_a_regulation_miss(self):
         for bad in (corner(vos=None), corner(pm=(None, 60.0)), corner(vos_status="error")):
@@ -144,12 +210,17 @@ class CrossCheckTest(unittest.TestCase):
                 self.assertIsNone(row["agree"])
 
     def test_one_invalid_state_does_not_invalidate_its_independent_neighbor(self):
-        check = self.compare(corner(pm=(60, None)), step_corner(0.0005, 15))
+        ac = missing_crossings(corner(), ("pm_0",), "no_falling_unity_crossing")
+        check = self.compare(ac, step_corner(0.0005, 15))
         self.assertEqual([r["agree"] for r in check["cross_check"]], [True, None])
 
 
 class BodeTest(unittest.TestCase):
     """The independent re-derivation of T and of the margins (--bode)."""
+
+    def test_nominal_request_keeps_the_two_pass_rawfiles(self):
+        request = summarize.read_json(HERE / "request-nominal.json")
+        self.assertTrue(request["options"]["keep_artifacts"])
 
     def test_series_injection_identity_is_the_tian_formula(self):
         tv, ti = complex(80.0, -40.0), complex(0.5, 0.25)
@@ -228,8 +299,8 @@ class CommittedEvidenceTest(unittest.TestCase):
         self.assertEqual(Counter(r["corner"] for r in rows), Counter(keys))
         for row in rows:
             with self.subTest(corner=row["corner"]):
-                if row["status"] in ("inconclusive", "error"):
-                    self.assertEqual(row["class"], row["status"])
+                if row["solve_status"] != "ok":
+                    self.assertEqual(row["class"], row["solve_status"])
                 elif row["class"] in ("pass", "fail"):
                     for state in summarize.STATES:
                         self.assertIsNotNone(row[f"vos_{state}"])

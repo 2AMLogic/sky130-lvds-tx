@@ -28,17 +28,23 @@ count gives 90 MHz over 190–240 ns. The AC and transient results agree on
 instability. The two frequencies describe different measurements.
 
 The grid covers **75 distinct G75 conditions** in both static data states.
-Both states are in the DC regulation band at every measured point. Of the
-75 conditions, 74 miss the 45° threshold and one has no phase-margin measurement.
+The AC probe's V_OS readings fall inside the DC regulation band in both
+states throughout this run. Of the 75 conditions, 74 miss the 45° threshold
+and one has no phase-margin measurement.
 The lowest qualified margin is **-66.2°** at `ss/-40C/1.98/2.97`.
 
 At `ss/−40C/1.62/2.97`, ngspice exited 0 and each injection pass returned
-451 frequency samples. The measured V_OS values were 1.2871 V and 1.2845 V.
+451 frequency samples. This probe solve reported V_OS of 1.2871 V and
+1.2845 V for states 1 and 0. The [driver DC rerun on the same DUT](../driver-dc/RECORD.md#addendum-2026-12-25--g75-rerun-on-the-merged-166-driver)
+reported 1.3680 V and 1.3744 V, outside the regulation band, and its
+single-condition repeat reproduced the miss. Issue #340 tracks the
+high-current DC operating point and whether startup can reach it.
 The return ratio was already −23.9 dB at 1 Hz and had no falling 0 dB crossing
 through 1 GHz in either state. The raw report gives `no_falling_unity_crossing`.
 That condition has no numeric phase margin and is excluded from the worst-point
 selection. The raw report also flags dynamic gmin stepping at 36 conditions.
-The summary preserves those diagnostics alongside each corner's final status.
+The summary records each corner's klt status, AC solve qualification and
+diagnostics.
 
 ## Method
 
@@ -131,13 +137,19 @@ each is about 230 Ω/sq × 150 / 1.41 + end resistance ≈ 24.7 kΩ, 12.4 kΩ at
 
 ### How each condition is graded
 
-The reducer preserves each corner's solver status. An inconclusive or errored
-solve cannot earn a phase-margin grade, even if it produced numeric cards.
-For a qualified solve, each state needs a measured DC common mode. A value
-outside 1.175–1.325 V marks that state out of regulation. In regulation, a
-finite phase margin of at least 45° passes. Missing required measurements are
-errors. Both states must pass for the condition to pass. The lowest margin
-used for the transient cross-check comes from the conditions with qualified
+The reducer keeps klt's aggregate corner status and qualifies the AC solve
+using the engine exit code, both injection passes and the solver diagnostics.
+An inconclusive solve, a failed injection pass or an engine or analysis error
+leaves both states ungradable. Measurement-only errors leave the solve
+qualified and their diagnostics appear in the summary.
+
+On a qualified solve, a V_OS value outside 1.175–1.325 V marks the condition
+out of regulation, even when a phase margin is unavailable. An in-band
+state passes at 45° or above. A missing V_OS or a missing in-band phase
+margin leaves that state ungradable. Ungraded observers such as gain margin
+and phase crossover appear as unavailable when their crossing is absent.
+Both states must pass for the condition to pass. The lowest margin used for
+the transient cross-check comes from the conditions with qualified
 in-regulation measurements in both states.
 
 ## Provenance
@@ -165,15 +177,22 @@ because the `batch-runner-submit` profile was unavailable. The grid report
 identifies the backend that produced these measurements.
 
 Run from `sim/driver-cmfb/` with the PDK pin above and a Tian-capable `klt`.
-The commands below reproduce the nominal AC probe and submit the grid on a
-batch-enabled host. Reports go into a new directory. The recorded grid
-returned exit 4 for the missing crossover, with all 75 conditions present. A measured specification miss can return exit 3. Inspect
-the report before continuing.
+The nominal request keeps both pass rawfiles. Expect exit 3 for the nominal
+phase margin miss. Use the voltage-pass path from the report to find the
+corner directory for the independent Bode reduction.
 
 ```sh
 export PDK_ROOT="${PDK_ROOT:-$HOME/.ciel}"
 out=$(mktemp -d)
 ./run-ac.sh request-nominal.json --backend local -o "$out/bode" --report-out "$out/nominal-local.json"
+voltage_pass=$(jq -er '.corners[0].passes[0].raw' "$out/nominal-local.json")
+python3 summarize.py --bode "$(dirname "$voltage_pass")"
+```
+
+Submit the grid on a batch-enabled host. The recorded grid returned exit 4
+for the missing crossover and contains all 75 conditions.
+
+```sh
 ./run-ac.sh request.json --backend batch --wait-for-capacity 600 --report-out "$out/report.json.gz"
 ```
 

@@ -164,6 +164,9 @@ record**, produced by the regeneration command below. Never hand-edit it.
     check, the corrected step windows, the matched capacitor controls, and the
     per-state grader and its regressions. Its three-corner cold-start smoke
     used the local backend on the verification worker.
+    Revision 20 binds the separate AC solve and measurement grading, its
+    regression tests, and the nominal request that retains the AC pass
+    rawfiles. Its three-corner cold-start smoke also used the local backend.
     When an inventoried file changes, keep the earlier envelopes and commit
     a new attestation with a message explaining why it changed.
     The #177 envelopes superseded in that branch are archived under
