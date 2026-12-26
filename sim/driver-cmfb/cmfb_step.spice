@@ -1,0 +1,60 @@
+* CMFB closed-loop transient step on VCMREF -- the cross-check of the AC
+* loop-gain bench (cmfb_loop.spice), spec row D2 of the PROPOSED
+* spec/target-spec.md. Simulated, not measured; a schematic-level result
+* against a proposed spec, not a pass claim.
+*
+* The loop is NOT broken here: the committed `driver` is included by path,
+* unmodified, so this deck is the closed-loop circuit itself. VCMREF steps
+* by 20 mV at 20 ns and the output common mode's response is reduced, over
+* fixed windows, to what says whether the loop is well damped: the
+* peak-to-peak ripple early and late after the step (a growing or sustained
+* ripple is a loop that rings; a ripple that has died away is one that
+* settled), the overshoot beyond the late mean, and the ringing frequency
+* measured from crossings in the 190-240 ns window.
+*
+* Two `driver` instances, one per static data state, share the rails and the
+* stepped reference; each has the row E5 load (100 ohm differential, 1.0 pF
+* per side, pad cells on all four pads). Stimulus is the driver DC bench's
+* frozen set (IREF = 54.3 uA, VCMREF = 1.25 V before the step, EN = VCCD,
+* EM0 = EM1 = 0 V). Every source is IDEAL (DR-007).
+*
+* Circuit body only: klt sim supplies .lib/.temp/.control (no .end here).
+
+.include ../../design/driver/driver.spice
+.include ../../design/pad_cell/pad_cell.spice
+
+VVCCD  vccd  0 DC 1.8
+VVDDIO vddio 0 DC 3.3
+
+* ---------------------------------------------------------------------------
+* IDEAL reference (DR-007): 1.25 V, then a single +20 mV step at 20 ns with
+* a 50 ps edge (far faster than the loop, far slower than one solver step).
+* ---------------------------------------------------------------------------
+VVCMREF vcmref 0 DC 1.25 PULSE(1.25 1.27 20n 50p 50p 1 2)
+IIREF1  0 iref1 DC 54.3u
+IIREF0  0 iref0 DC 54.3u
+
+* ---------------------------------------------------------------------------
+* Instance 1 -- data state 1 (side A gates low, side B gates high). Port
+* order is the committed `driver` order:
+*   GPA GPB GNA GNB XPA XPB XNA XNB EN EM0 EM1 IREF VCMREF OUTP OUTN VCCD
+*   VDDIO VSSIO
+* ---------------------------------------------------------------------------
+xdrv1 0 vccd 0 vccd  0 vccd 0 vccd  vccd 0 0  iref1 vcmref
++ outp1 outn1  vccd vddio 0  driver
+RL1 outp1 outn1 100
+CLP1 outp1 0 1.0p
+CLN1 outn1 0 1.0p
+XPADP1 outp1 0 pad_cell
+XPADN1 outn1 0 pad_cell
+
+* ---------------------------------------------------------------------------
+* Instance 0 -- data state 0 (side A gates high, side B gates low).
+* ---------------------------------------------------------------------------
+xdrv0 vccd 0 vccd 0  vccd 0 vccd 0  vccd 0 0  iref0 vcmref
++ outp0 outn0  vccd vddio 0  driver
+RL0 outp0 outn0 100
+CLP0 outp0 0 1.0p
+CLN0 outn0 0 1.0p
+XPADP0 outp0 0 pad_cell
+XPADN0 outn0 0 pad_cell
