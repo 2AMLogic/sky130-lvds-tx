@@ -8,11 +8,11 @@ gate-drain and drain-source voltage of every device class in that instance.
 
 The per-device cards cannot be written by hand, so this script derives them
 from the netlists themselves: it resolves every MOSFET below each ``driver``
-instance and each pad cell to its simulator node names and emits one
-expression per (instance, class, terminal pair) that takes the maximum over
-the class. The committed request is the rendered output; ``--check`` fails
-when it differs, so the request cannot drift from ``design/driver/driver.spice``
-or ``design/pad_cell/pad_cell.spice``.
+instance and each pad cell to its simulator node names and, per (instance,
+class, terminal pair), a chain of flat intermediate lets whose last one is
+the maximum over the class. The committed request is the rendered output;
+``--check`` fails when it differs, so the request cannot drift from
+``design/driver/driver.spice`` or ``design/pad_cell/pad_cell.spice``.
 
 The terminal voltages are differences of node voltages (``v(g)-v(s)`` and so
 on), not the simulator's ``[vgs]``/``[vds]`` device parameters: for a PMOS, and
