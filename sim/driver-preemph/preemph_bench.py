@@ -13,6 +13,7 @@ Emits into this directory:
   prbs7_stim_aligned.spice    PRBS-7 stimulus, data updated on its launch edge
   driver_preemph_<v>.spice    transient decks, v in aligned/committed/tapinv
   request-<v>.json            nominal point, one unit (four codes in one deck)
+  request-eye-aligned.json    code-0 crossing phases for strobe calibration
 
 The committed design/ netlists are only read.
 """
@@ -28,7 +29,9 @@ import gen_bench as tran  # noqa: E402  (PRBS, PWL and G75 helpers)
 
 UI = 1.0e-9
 TE = 50e-12
-LATENCY = 360e-12            # pad latency, the committed 1 Gb/s sample phase
+# Midpoint of the resized code-0 crossing phases for each stimulus (RECORD.md).
+# The tap-inverted leg uses the aligned positive control's receiver clock.
+PAD_LATENCY = {"committed": 465e-12, "aligned": 470e-12, "tapinv": 470e-12}
 PHASES = (0.25, 0.5, 0.75)   # pad-side sample points within a bit
 TAP_PHASES = (0.25, 0.75)    # input-side points at which PREV is read
 CODES = (0, 1, 2, 3)         # EM1:EM0
@@ -249,13 +252,13 @@ def sample_name(code, kind, bit, phase):
     return f"m_{kind}{code}_{bit}_{int(phase * 100)}"
 
 
-def tran_measurements():
+def tran_measurements(latency):
     m = []
     for code in CODES:
         for bit in range(tran.WIN_FIRST, tran.WIN_LAST + 1):
             for f in PHASES:
                 name = sample_name(code, "d", bit, f)
-                t = (bit + 1 + f) * UI + LATENCY
+                t = (bit + 1 + f) * UI + latency
                 m.append({"name": name, "unit": "V", "spice":
                           f".meas tran {name} find v(diff{code}) at={tran.fmt_t(t)}"})
             for f in TAP_PHASES:
@@ -267,18 +270,28 @@ def tran_measurements():
     return m
 
 
-def tran_request(variant):
+def tran_request(variant, *, calibrate=False):
     tstop = (tran.N_BITS + tran.TAIL_UI) * UI
+    analysis = {"kind": "tran",
+                "args": f"{tran.fmt_t(2e-12)} {tran.fmt_t(tstop)} 0 "
+                        f"{tran.fmt_t(10e-12)}"}
+    if calibrate:
+        # The differential voltage of the code-0 copy timestamps the eye
+        # independently of the data strobes or bit labels.
+        crossings = [dict(name="m_vd", expr="v(diff0)", unit="V", intermediate=True)]
+        crossings.extend(tran.folded_crossing_measurements(
+            UI, (tran.WIN_FIRST + 1) * UI, (tran.WIN_LAST + 2) * UI))
+        run = {"analysis_steps": [{"name": "eye", "analysis": analysis,
+                                   "measurements": crossings}]}
+    else:
+        run = {"analysis": analysis, "measurements": tran_measurements(PAD_LATENCY[variant])}
     return {
         "netlist": f"driver_preemph_{variant}.spice",
         "netlist_source": "schematic",
         "models": {"pdk": "sky130A", "lib": "libs.tech/ngspice/sky130.lib.spice"},
         "corners": {"process": ["tt"], "temperature_c": [27],
                     "supply_v": {"VVCCD": [1.8], "VVDDIO": [3.3]}},
-        "analysis": {"kind": "tran",
-                     "args": f"{tran.fmt_t(2e-12)} {tran.fmt_t(tstop)} 0 "
-                             f"{tran.fmt_t(10e-12)}"},
-        "measurements": tran_measurements(),
+        **run,
         "options": {
             "timeout_s": 3000,
             "stage_model_inputs": True,
@@ -297,6 +310,7 @@ def artifacts():
     out = {
         "driver_preemph_dc.spice": dc_deck(),
         "request-dc.json": dump(dc_request()),
+        "request-eye-aligned.json": dump(tran_request("aligned", calibrate=True)),
         "driver_preemph_dc_nominal.spice": nominal_dc_deck(),
         "request-dc-nominal.json": dump(nominal_dc_request()),
         "lvds_tx_analog_tapinv.spice": tapinv_netlist(),

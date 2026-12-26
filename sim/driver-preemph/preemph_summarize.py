@@ -18,6 +18,7 @@ from pathlib import Path
 import sys
 
 import preemph_bench as gb
+from summarize import condition_grid  # shared driver-tran PVT rail pairing
 
 NOMINAL_V_OD = 0.350
 E1 = (0.247, 0.454)
@@ -60,17 +61,26 @@ def label(k):
 
 
 def static_rows(report):
-    """{(condition, code): row}; every value must be present."""
+    """Require the full G75 × code grid before publishing per-code grades."""
+    cards = {m["name"] for m in gb.dc_measurements()}
     rows = {}
     for c in report["corners"]:
         v = values(c)
-        missing = [n for n, x in v.items() if x is None]
-        if missing or len(v) != 2 * len(gb.INSTANCES):
+        missing = sorted(name for name in cards if v.get(name) is None)
+        if missing:
             raise ValueError(f"{c.get('corner_id')}: missing {missing}")
-        rows[(condition(c), code_of(c["supply_v"]))] = v
-    conditions = {k for k, _ in rows}
-    if len(rows) != len(conditions) * len(gb.CODES):
-        raise ValueError("incomplete code set")
+        supply = c["supply_v"]
+        if any(supply[em] not in (0, supply["VVCCD"]) for em in ("VEM0", "VEM1")):
+            raise ValueError(f"{c.get('corner_id')}: invalid enable voltage")
+        key = condition(c), code_of(supply)
+        if key in rows:
+            raise ValueError(f"duplicate G75 row {key}")
+        rows[key] = v
+    grid, _ = condition_grid({"corners": gb.tran.g75_corners()})
+    expected = {(cond, code) for cond in grid for code in gb.CODES}
+    if rows.keys() != expected:
+        raise ValueError(f"incomplete G75 grid: {len(expected - rows.keys())} missing, "
+                         f"{len(rows.keys() - expected)} unexpected")
     return rows
 
 

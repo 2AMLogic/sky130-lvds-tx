@@ -24,6 +24,33 @@ class GenBench(unittest.TestCase):
         for name, text in gb.artifacts().items():
             self.assertEqual((gb.HERE / name).read_text(), text, name)
 
+    def test_pad_strobes_follow_the_resized_code_zero_eye(self):
+        # The control uses the positive leg's strobe. PREV is always read
+        # relative to the input clock, without the pad latency.
+        for variant in gb.VARIANTS:
+            if variant == "committed":
+                report, step = "driver-tran-nominal-1g", "seq"
+            else:
+                report, step = "eye-aligned", "eye"
+            eye = summarize.read(gb.HERE / "results" / f"report-{report}.json.gz")
+            (corner,) = eye["corners"]
+            self.assertEqual(summarize.condition(corner), summarize.NOMINAL)
+            v = summarize.values(corner)
+            first, last = v[f"{step}.m_phase_first"], v[f"{step}.m_phase_last"]
+            self.assertTrue(0 <= first <= last < 1)
+            latency = (first + last) / 2 * gb.UI
+            cards = gb.tran_request(variant)["measurements"]
+            times = {m["name"]: float(m["spice"].split("at=")[1]) for m in cards}
+            for bit in (gb.tran.WIN_FIRST, gb.tran.WIN_LAST):
+                launch = (bit + 1) * gb.UI
+                for f in gb.PHASES:
+                    for code in gb.CODES:
+                        t = times[gb.sample_name(code, "d", bit, f)]
+                        self.assertAlmostEqual(t, launch + f * gb.UI + latency, delta=0.5e-12)
+                for f in gb.TAP_PHASES:
+                    t = times[gb.sample_name(0, "t", bit, f)]
+                    self.assertAlmostEqual(t, launch + f * gb.UI, delta=1e-15)
+
     def test_tapinv_only_swaps_the_tap(self):
         top = (gb.ROOT / "design" / "lvds_tx_analog.spice").read_text()
         inv = gb.tapinv_netlist()
@@ -67,6 +94,21 @@ class Grader(unittest.TestCase):
         report = {"corners": [{"measurements": [{"name": "v_od_a1"}]}]}
         with self.assertRaises(ValueError):
             summarize.static_rows(report)
+
+    def test_g75_requires_each_requested_unit_exactly_once(self):
+        grid = gb.dc_request()["corners"]
+        supplies = grid["supply_v"]
+        measurements = [dict(name=m["name"], value=1) for m in gb.dc_measurements()]
+        corners = [dict(process=p, temperature_c=t,
+                        supply_v=dict(zip(supplies, rails)), measurements=measurements)
+                   for p in grid["process"] for t in grid["temperature_c"]
+                   for rails in zip(*supplies.values(), strict=True)]
+        self.assertEqual(len(summarize.static_rows({"corners": corners})), 300)
+        # Losing a whole process leaves four codes at every remaining condition.
+        with self.assertRaisesRegex(ValueError, "incomplete G75 grid"):
+            summarize.static_rows({"corners": [c for c in corners if c["process"] != "ss"]})
+        with self.assertRaisesRegex(ValueError, "duplicate G75 row"):
+            summarize.static_rows({"corners": corners[:-1] + corners[:1]})
 
     def test_non_positive_v_od_is_graded_not_raised(self):
         good = {f"{q}_{k}": x for k in gb.INSTANCES

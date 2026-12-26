@@ -46,6 +46,7 @@
     "sim/driver-preemph/driver_preemph_dc_nominal.spice",
     "sim/driver-preemph/request-dc-nominal.json",
     "sim/driver-preemph/request-dc.json",
+    "sim/driver-preemph/request-eye-aligned.json",
     "sim/driver-preemph/request-aligned.json",
     "sim/driver-preemph/request-committed.json",
     "sim/driver-preemph/request-tapinv.json",
