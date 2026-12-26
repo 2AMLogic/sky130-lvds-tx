@@ -1,0 +1,408 @@
+{
+ "netlist": "../startup.spice",
+ "models": {
+  "pdk": "sky130A",
+  "lib": "libs.tech/ngspice/sky130.lib.spice"
+ },
+ "corners": {
+  "process": [
+   "ss"
+  ],
+  "temperature_c": [
+   -40
+  ],
+  "supply_v": {
+   "VVCCD": [
+    1.62
+   ],
+   "VVDDIO": [
+    2.97
+   ]
+  },
+  "params": {
+   "tr": [
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.01,
+    0.01,
+    0.01,
+    0.01,
+    0.01,
+    0.01,
+    0.01,
+    0.01,
+    0.01,
+    0.01,
+    0.01,
+    0.01
+   ],
+   "t_io": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.01,
+    0.01,
+    0.01,
+    0.01
+   ],
+   "t_cd": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.001,
+    0.001,
+    0.001,
+    0.001,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.01,
+    0.01,
+    0.01,
+    0.01,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "t_en": [
+    -1,
+    -1,
+    0.0002,
+    0.0002,
+    -1,
+    -1,
+    0.00030000000000000003,
+    0.00030000000000000003,
+    -1,
+    -1,
+    0.00030000000000000003,
+    0.00030000000000000003,
+    -1,
+    -1,
+    0.002,
+    0.002,
+    -1,
+    -1,
+    0.003,
+    0.003,
+    -1,
+    -1,
+    0.003,
+    0.003,
+    -1,
+    -1,
+    0.02,
+    0.02,
+    -1,
+    -1,
+    0.03,
+    0.03,
+    -1,
+    -1,
+    0.03,
+    0.03
+   ],
+   "t_ref": [
+    0,
+    0.0001,
+    0,
+    0.0001,
+    0,
+    0.0002,
+    0,
+    0.0002,
+    0,
+    0.0002,
+    0,
+    0.0002,
+    0,
+    0.001,
+    0,
+    0.001,
+    0,
+    0.002,
+    0,
+    0.002,
+    0,
+    0.002,
+    0,
+    0.002,
+    0,
+    0.01,
+    0,
+    0.01,
+    0,
+    0.02,
+    0,
+    0.02,
+    0,
+    0.02,
+    0,
+    0.02
+   ]
+  }
+ },
+ "analysis": {
+  "kind": "tran",
+  "args": "10u 100m 0 20u"
+ },
+ "measurements": [
+  {
+   "name": "v_od_1",
+   "spice": ".meas tran v_od_1 FIND v(vod1) AT=100m",
+   "unit": "V",
+   "limits": {
+    "min": 0.247,
+    "max": 0.454
+   },
+   "spec_row": "spec row E1",
+   "comment": "differential output voltage, data state 1, at the end of the sequence"
+  },
+  {
+   "name": "v_od_0",
+   "spice": ".meas tran v_od_0 FIND v(vod0) AT=100m",
+   "unit": "V",
+   "limits": {
+    "min": 0.247,
+    "max": 0.454
+   },
+   "spec_row": "spec row E1",
+   "comment": "differential output voltage, data state 0, at the end of the sequence"
+  },
+  {
+   "name": "v_os_1",
+   "spice": ".meas tran v_os_1 FIND v(vos1) AT=100m",
+   "unit": "V",
+   "limits": {
+    "min": 1.125,
+    "max": 1.375
+   },
+   "spec_row": "spec row E2",
+   "comment": "output common mode, data state 1, against the TIA/EIA-644 window"
+  },
+  {
+   "name": "v_os_0",
+   "spice": ".meas tran v_os_0 FIND v(vos0) AT=100m",
+   "unit": "V",
+   "limits": {
+    "min": 1.125,
+    "max": 1.375
+   },
+   "spec_row": "spec row E2",
+   "comment": "output common mode, data state 0, against the TIA/EIA-644 window"
+  },
+  {
+   "name": "v_os_reg_1",
+   "spice": ".meas tran v_os_reg_1 FIND v(vos1) AT=100m",
+   "unit": "V",
+   "limits": {
+    "min": 1.175,
+    "max": 1.325
+   },
+   "spec_row": "spec row E2",
+   "comment": "same quantity as v_os_1, graded against the 1.25 V +/- 75 mV regulation band (D2's DC half)"
+  },
+  {
+   "name": "v_os_reg_0",
+   "spice": ".meas tran v_os_reg_0 FIND v(vos0) AT=100m",
+   "unit": "V",
+   "limits": {
+    "min": 1.175,
+    "max": 1.325
+   },
+   "spec_row": "spec row E2",
+   "comment": "same quantity as v_os_0, graded against the 1.25 V +/- 75 mV regulation band (D2's DC half)"
+  },
+  {
+   "name": "i_vddio",
+   "spice": ".meas tran i_vddio FIND i(vam_io) AT=100m",
+   "unit": "A",
+   "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): total current drawn from VDDIO by both instances, at the end of the sequence"
+  },
+  {
+   "name": "i_vccd",
+   "spice": ".meas tran i_vccd FIND i(vam_cd) AT=100m",
+   "unit": "A",
+   "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): total current drawn from VCCD by both instances, at the end of the sequence"
+  },
+  {
+   "name": "vcmfb",
+   "spice": ".meas tran vcmfb FIND v(xdrv1.vcmfb) AT=100m",
+   "unit": "V",
+   "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): CMFB error-amplifier output, instance 1"
+  },
+  {
+   "name": "ngm",
+   "spice": ".meas tran ngm FIND v(xdrv1.ngm) AT=100m",
+   "unit": "V",
+   "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): sink gate, instance 1"
+  },
+  {
+   "name": "top",
+   "spice": ".meas tran top FIND v(xdrv1.xsl_main.top) AT=100m",
+   "unit": "V",
+   "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): main-slice tail-source drain, instance 1"
+  },
+  {
+   "name": "xmpw",
+   "spice": ".meas tran xmpw FIND v(xdrv1.xsl_main.xmpw) AT=100m",
+   "unit": "V",
+   "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): main-slice floating well on the XMPS bulk, instance 1"
+  },
+  {
+   "name": "v_od_1_pp",
+   "spice": ".meas tran v_od_1_pp PP v(vod1) FROM=60m TO=100m",
+   "unit": "V",
+   "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): peak-to-peak of v_od_1 over the last 40 ms"
+  },
+  {
+   "name": "v_os_1_pp",
+   "spice": ".meas tran v_os_1_pp PP v(vos1) FROM=60m TO=100m",
+   "unit": "V",
+   "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): peak-to-peak of v_os_1 over the last 40 ms"
+  },
+  {
+   "name": "v_od_0_pp",
+   "spice": ".meas tran v_od_0_pp PP v(vod0) FROM=60m TO=100m",
+   "unit": "V",
+   "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): peak-to-peak of v_od_0 over the last 40 ms"
+  },
+  {
+   "name": "v_os_0_pp",
+   "spice": ".meas tran v_os_0_pp PP v(vos0) FROM=60m TO=100m",
+   "unit": "V",
+   "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): peak-to-peak of v_os_0 over the last 40 ms"
+  },
+  {
+   "name": "xmpw_pp",
+   "spice": ".meas tran xmpw_pp PP v(xdrv1.xsl_main.xmpw) FROM=60m TO=100m",
+   "unit": "V",
+   "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): peak-to-peak of xmpw over the last 40 ms"
+  },
+  {
+   "name": "vcmfb_pp",
+   "spice": ".meas tran vcmfb_pp PP v(xdrv1.vcmfb) FROM=60m TO=100m",
+   "unit": "V",
+   "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): peak-to-peak of vcmfb over the last 40 ms"
+  },
+  {
+   "name": "settled",
+   "spice": ".meas tran settled param='max(max(max(max(max(v_od_1_pp, v_os_1_pp), v_od_0_pp), v_os_0_pp), xmpw_pp), vcmfb_pp)'",
+   "unit": "V",
+   "limits": {
+    "max": 0.005
+   },
+   "comment": "settling: the largest peak-to-peak of V_OD, V_OS (both states), the floating well XMPW and VCMFB over the last 40 ms, graded at <= 5 mV"
+  },
+  {
+   "name": "v_od_1_max",
+   "spice": ".meas tran v_od_1_max MAX v(vod1) FROM=0 TO=100m",
+   "unit": "V",
+   "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): largest v_od_1 during the whole sequence"
+  },
+  {
+   "name": "v_os_1_max",
+   "spice": ".meas tran v_os_1_max MAX v(vos1) FROM=0 TO=100m",
+   "unit": "V",
+   "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): largest v_os_1 during the whole sequence"
+  },
+  {
+   "name": "i_vddio_max",
+   "spice": ".meas tran i_vddio_max MAX i(vam_io) FROM=0 TO=100m",
+   "unit": "A",
+   "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): largest i_vddio during the whole sequence"
+  }
+ ],
+ "options": {
+  "stage_model_inputs": true,
+  "ngspice_init": [
+   "set wnflag=1",
+   "set num_threads=1"
+  ],
+  "node_voltage_bounds": {
+   "min": -0.5,
+   "max": 4.0
+  },
+  "timeout_s": 300,
+  "fail_on_diagnostic": [
+   "nonconvergence",
+   "singular_matrix"
+  ]
+ },
+ "remote": {
+  "hosts": 4
+ },
+ "batch": {
+  "capacity_wait_s": 600
+ }
+}
