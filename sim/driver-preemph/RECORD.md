@@ -122,10 +122,12 @@ from the latest crossing to the earliest crossing in the next UI.
 For bit `n` the pad sample is at `(n + 1 + f) × UI + latency` for
 `f = 0.25, 0.5, 0.75`. The middle sample is the eye centre rounded to
 the nearest ps. All codes share the code-0 phase of their stimulus, and
-the inverted-tap control shares the edge-aligned phase. Input-side tap
-samples stay at 0.25 and 0.75 UI from launch. The earlier 360 ps results
-are archived under [`results/fixed-360ps/`](results/fixed-360ps/). The requests
-for those reports are at `82eedfa`.
+the inverted-tap control shares the edge-aligned phase. The simulator's pad
+measurement names carry the stimulus variant and latency in ps, and the
+grader requires those names before using the readings. Input-side tap samples
+stay at 0.25 and 0.75 UI from launch. The earlier 360 ps results are archived
+under [`results/fixed-360ps/`](results/fixed-360ps/). The requests for those
+reports are at `82eedfa`.
 
 `Δ` is the change in a bit's sample from code 0 to code k. The strict check passes when
 the smallest transition-bit gain exceeds the largest repeated-bit gain and
@@ -210,11 +212,18 @@ report retains a number.
 `request-dc.json` expands to 300 units (G75 × 4 codes). It was submitted to the
 Spot batch fleet with `--wait-for-capacity`, repeatedly, on 2026-12-25: between
 about 08:00 and 10:45 UTC, and again from 21:43 UTC on the resized driver.
-Every launch was refused (`batch_no_capacity` or `batch_concurrency_cap`). No
-unit ran. The subsequent Codex submission stopped before upload because the seat
-lacks the AWS CLI and batch submit profile. The grid still needs a host
-runtime with batch access. The grader requires each of the 300 distinct
-condition/code pairs exactly once before emitting a G75 summary.
+Every launch was refused (`batch_no_capacity` or `batch_concurrency_cap`). The
+revised request validated all 300 units, then stopped before submission because
+the Codex seat lacks the batch provisioner and submit profile. The grid still
+needs a host runtime with batch access. The grader requires each of the 300
+distinct condition/code pairs exactly once before emitting a G75 summary.
+
+The revised request allows 180 s per unit. Code 3 at ss, −40 °C, VCCD 1.62 V
+and VDDIO 2.97 V timed out at the original 30 s limit in review. A local
+single-corner verification with the longer limit took 67.8 s and returned
+all eight readings, with four E1 misses and a dynamic gmin stepping warning.
+The batch backend splits the request to fit the fleet's whole-job ceiling and
+keeps up to three shard jobs in flight.
 
 ```console
 cd sim/driver-preemph

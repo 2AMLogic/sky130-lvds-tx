@@ -45,10 +45,11 @@ class GenBench(unittest.TestCase):
                 launch = (bit + 1) * gb.UI
                 for f in gb.PHASES:
                     for code in gb.CODES:
-                        t = times[gb.sample_name(code, "d", bit, f)]
+                        name = gb.pad_sample_name(variant, code, bit, f)
+                        t = times[name]
                         self.assertAlmostEqual(t, launch + f * gb.UI + latency, delta=0.5e-12)
                 for f in gb.TAP_PHASES:
-                    t = times[gb.sample_name(0, "t", bit, f)]
+                    t = times[gb.tap_sample_name(0, bit, f)]
                     self.assertAlmostEqual(t, launch + f * gb.UI, delta=1e-15)
 
     def test_tapinv_only_swaps_the_tap(self):
@@ -137,7 +138,8 @@ class Grader(unittest.TestCase):
 
     def test_nominal_readers_require_measured_values_at_nominal(self):
         for name, reader in (("dc-nominal", summarize.nominal_rows),
-                             ("aligned", lambda r: summarize.grade_transient(r, gb.prbs_bits()))):
+                             ("aligned", lambda r: summarize.grade_transient(
+                                 r, gb.prbs_bits(), "aligned"))):
             report = summarize.read(gb.HERE / "results" / f"report-{name}.json.gz")
             (corner,) = report["corners"]
             for fields, key, value in ((corner, "process", "ss"),
@@ -158,6 +160,19 @@ class Grader(unittest.TestCase):
                         reader(report)
                     target["status"] = "pass"
             self.assertTrue(reader(report))
+
+    def test_transient_rejects_old_strobe_or_wrong_variant(self):
+        results = gb.HERE / "results"
+        bits = gb.prbs_bits()
+        for variant in gb.VARIANTS:
+            with self.subTest(variant=variant):
+                old = summarize.read(results / "fixed-360ps" / f"report-{variant}.json.gz")
+                with self.assertRaisesRegex(ValueError, f"{variant}_[0-9]+ps"):
+                    summarize.grade_transient(old, bits, variant)
+        # These legs share the same latency, but reversing the tap changes the DUT.
+        tapinv = summarize.read(results / "report-tapinv.json.gz")
+        with self.assertRaisesRegex(ValueError, "aligned_470ps"):
+            summarize.grade_transient(tapinv, bits, "aligned")
 
     def test_non_positive_v_od_is_graded_not_raised(self):
         good = {f"{q}_{k}": x for k in gb.INSTANCES

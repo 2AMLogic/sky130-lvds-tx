@@ -196,7 +196,7 @@
   }
  ],
  "options": {
-  "timeout_s": 30,
+  "timeout_s": 180,
   "stage_model_inputs": true,
   "ngspice_init": [
    "set wnflag=1",
@@ -208,9 +208,8 @@
   }
  },
  "batch": {
-  "capacity_wait_s": 600
- },
- "remote": {
-  "hosts": 3
+  "capacity_wait_s": 600,
+  "job_ceiling_check": "split",
+  "max_concurrent_jobs": 3
  }
 }

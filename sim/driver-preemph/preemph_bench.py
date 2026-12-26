@@ -31,7 +31,7 @@ UI = 1.0e-9
 TE = 50e-12
 # Midpoint of the resized code-0 crossing phases for each stimulus (RECORD.md).
 # The tap-inverted leg uses the aligned positive control's receiver clock.
-PAD_LATENCY = {"committed": 465e-12, "aligned": 470e-12, "tapinv": 470e-12}
+PAD_LATENCY_PS = {"committed": 465, "aligned": 470, "tapinv": 470}
 PHASES = (0.25, 0.5, 0.75)   # pad-side sample points within a bit
 TAP_PHASES = (0.25, 0.75)    # input-side points at which PREV is read
 CODES = (0, 1, 2, 3)         # EM1:EM0
@@ -87,7 +87,7 @@ def nominal_dc_request():
              expr=m["expr"].replace(")-", f"_c{c})-").replace(")+", f"_c{c})+").replace("))/2", f"_c{c}))/2") if m["name"].startswith("v_os") else m["expr"].replace(")-", f"_c{c})-")[:-1] + f"_c{c})")
         for c in CODES for m in dc_measurements()]
     req["options"].pop("timeout_s")
-    del req["batch"], req["remote"]
+    del req["batch"]
     return req
 
 
@@ -150,13 +150,13 @@ def dc_request():
         "analysis": {"kind": "op", "args": ""},
         "measurements": dc_measurements(),
         "options": {
-            "timeout_s": 30,
+            "timeout_s": 180,
             "stage_model_inputs": True,
             "ngspice_init": ["set wnflag=1", "set num_threads=1"],
             "node_voltage_bounds": {"min": -0.5, "max": 4.0},
         },
-        "batch": {"capacity_wait_s": 600},
-        "remote": {"hosts": 3},
+        "batch": {"capacity_wait_s": 600, "job_ceiling_check": "split",
+                  "max_concurrent_jobs": 3},
     }
 
 
@@ -248,21 +248,27 @@ def tran_deck(variant):
     return "\n".join(lines) + "\n"
 
 
-def sample_name(code, kind, bit, phase):
-    return f"m_{kind}{code}_{bit}_{int(phase * 100)}"
+def pad_sample_name(variant, code, bit, phase):
+    latency_ps = PAD_LATENCY_PS[variant]
+    return f"m_d{code}_{bit}_{int(phase * 100)}_{variant}_{latency_ps}ps"
 
 
-def tran_measurements(latency):
+def tap_sample_name(code, bit, phase):
+    return f"m_t{code}_{bit}_{int(phase * 100)}"
+
+
+def tran_measurements(variant):
+    latency = PAD_LATENCY_PS[variant] * 1e-12
     m = []
     for code in CODES:
         for bit in range(tran.WIN_FIRST, tran.WIN_LAST + 1):
             for f in PHASES:
-                name = sample_name(code, "d", bit, f)
+                name = pad_sample_name(variant, code, bit, f)
                 t = (bit + 1 + f) * UI + latency
                 m.append({"name": name, "unit": "V", "spice":
                           f".meas tran {name} find v(diff{code}) at={tran.fmt_t(t)}"})
             for f in TAP_PHASES:
-                name = sample_name(code, "t", bit, f)
+                name = tap_sample_name(code, bit, f)
                 t = (bit + 1 + f) * UI
                 m.append({"name": name, "unit": "V", "spice":
                           f".meas tran {name} find v(xtx{code}.prev) "
@@ -284,7 +290,7 @@ def tran_request(variant, *, calibrate=False):
         run = {"analysis_steps": [{"name": "eye", "analysis": analysis,
                                    "measurements": crossings}]}
     else:
-        run = {"analysis": analysis, "measurements": tran_measurements(PAD_LATENCY[variant])}
+        run = {"analysis": analysis, "measurements": tran_measurements(variant)}
     return {
         "netlist": f"driver_preemph_{variant}.spice",
         "netlist_source": "schematic",

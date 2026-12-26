@@ -49,7 +49,8 @@ def required_values(corner, names):
     got = values(corner)
     missing = sorted(n for n in names if got.get(n) is None)
     if missing:
-        raise ValueError(f"{corner.get('corner_id')}: missing or ungraded {missing}")
+        raise ValueError(f"{corner.get('corner_id')}: {len(missing)} missing or ungraded "
+                         f"measurements (first: {missing[0]})")
     return got
 
 
@@ -201,11 +202,10 @@ def grade_static(rows):
             "rows": table}
 
 
-def grade_transient(report, bits):
+def grade_transient(report, bits, variant):
     """Sign-aligned samples per code; delta against code 0 of the same run."""
     window = range(gb.tran.WIN_FIRST, gb.tran.WIN_LAST + 1)
-    # Latency changes sample times only. All variants share the same card names.
-    names = (m["name"] for m in gb.tran_measurements(0))
+    names = (m["name"] for m in gb.tran_measurements(variant))
     got = nominal_values(report, names)
     sign = {n: 1 if bits[n] else -1 for n in window}
     trans = [n for n in window if bits[n] != bits[n - 1]]
@@ -216,7 +216,7 @@ def grade_transient(report, bits):
     tap = {}
     for f in gb.TAP_PHASES:
         vccd = 1.8
-        read_prev = {n: got[gb.sample_name(0, "t", n, f)] > vccd / 2
+        read_prev = {n: got[gb.tap_sample_name(0, n, f)] > vccd / 2
                      for n in window}
         tap[str(f)] = {
             "matches_previous_bit": sum(read_prev[n] == bool(bits[n - 1])
@@ -230,9 +230,9 @@ def grade_transient(report, bits):
     for code in gb.CODES:
         entry = {}
         for f in gb.PHASES:
-            a = {n: sign[n] * got[gb.sample_name(code, "d", n, f)]
+            a = {n: sign[n] * got[gb.pad_sample_name(variant, code, n, f)]
                  for n in window}
-            a0 = {n: sign[n] * got[gb.sample_name(0, "d", n, f)]
+            a0 = {n: sign[n] * got[gb.pad_sample_name(variant, 0, n, f)]
                   for n in window}
             d = {n: a[n] - a0[n] for n in window}
             r = {"level_transition_mean_v": mean([a[n] for n in trans]),
@@ -281,7 +281,7 @@ def main():
         out["static_g75"] = grade_static(static_rows(reports["dc"]))
     else:
         out["static_g75"] = {"status": "not_run"}
-    out["transient"] = {v: grade_transient(reports[v], bits)
+    out["transient"] = {v: grade_transient(reports[v], bits, v)
                         for v in gb.VARIANTS}
     out["netlists"] = {n: netlist_hashes(r) for n, r in reports.items()}
     (results / "summary.json").write_text(json.dumps(out, indent=1) + "\n")
