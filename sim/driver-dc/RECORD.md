@@ -1316,6 +1316,174 @@ the committed analog `r8` report byte for byte. The layout's earlier widths
 and sense-resistor length produce the documented mismatch. Analog items 4
 and 11 remain unmet pending the layout refresh (#185).
 
+## Addendum 2026-12-26 — the cold `ss` unit: where the 897 mV point lives (#340)
+
+The unit is `ss` / −40 °C / 1.62 V / 2.97 V on the merged #166 driver
+(`design/driver/driver.spice` `f478e74d…`, bench deck `c522327d…`, request
+`ae71cd45…`, all unchanged). Everything below is simulated at schematic level
+with ngspice 47 and the pinned sky130A library (`17c208a6…`), one process per
+probe at one corner. No device, tie, spec row, grid or limit was changed, so
+P4 and P4c were not re-run.
+
+### Headline
+
+**The high-current point is the operating-point solver's, not the circuit's.**
+At this corner the engine's three DC homotopies fail in sequence and it
+returns the end of its last-resort pseudo-transient ("Transient op started /
+finished successfully"). That state is a slow quasi-steady point of the
+floating well, not a DC solution: a Newton solve that converges gives the
+expected point. In a fixed-supply transient, the floating well recharges from
+the fallback state and V_OD is 332.3 mV at the 5 ms sample. Whether a ramped
+supply and enable sequence reaches the fallback state remains open. The
+start-up runs at this corner are recorded below.
+
+### The two points, with the `XMPS` body and channel currents
+
+`diag/run_probes.py` renders the production deck and runs it two ways; the
+parsed outputs are committed in `results/issue-340/probes/` with the raw
+engine logs. `solver-point` is the deck exactly as `klt sim` drives it (its
+own 1.8 V / 3.3 V sources, `alter` to the corner, `op`) and reproduces the
+committed report's 897.0199 mV; `expected-point` renders the two supplies at
+the corner values with no `alter`. Instance 1, main slice (`m=11`, `W=124`,
+`nf=2`):
+
+| Quantity | Solver point | Expected point |
+|---|---:|---:|
+| Engine path | dynamic gmin, true gmin and source stepping all **failed**; "Transient op finished" | dynamic gmin failed; **true gmin stepping completed** |
+| V_OD / V_OS, state 1 | 897.020 mV / 1.367985 V | 331.836 mV / 1.249188 V |
+| OUTP / OUTN | 1.816495 / 0.919475 V | 1.415106 / 1.083270 V |
+| I(VDDIO), both instances | 19.740 mA | 6.945 mA |
+| `VCMFB` / `NG` | 2.929232 / 1.880021 V | 1.278258 / 1.278258 V |
+| `TOP` (XMPS drain) | 2.563792 V | 1.817340 V |
+| `XMPW` (XMPS bulk) | **2.320477 V** (0.650 V below VDDIO) | 2.969996 V (3.8 µV below VDDIO) |
+| `XMPS` channel current `id` | **9.7127 mA** | 3.3233 mA |
+| `XMPS` source–bulk junction `ibs` | **1.8125 nA** (forward-biased 0.6495 V) | 3.4e-17 A |
+| `XMPS` drain–bulk junction `ibd` / `isub` | 2.68 pA / 1e-16 A | −12.7 pA / 4e-16 A |
+| `XMPS` `vgs` / `vds` / `vbs` | 1.4819 / 0.4062 / **0.6495 V** | 1.4818 / 1.1527 / 0.0000 V |
+| `XMPS` `vth` / `vdsat` | **0.8847** / 0.3657 V | **1.1986** / 0.2381 V |
+| `XMPVA` (well pull-up) `id`, `\|vgs\|` vs `vth` | 37.4 pA; 0.406 V < 0.800 V — **off** | 13.8 pA; 1.153 V > 1.062 V — on, `vds` 3.8 µV |
+| `XMNP` (NG pass) `vgs`, `id` | 0.041 V, 3.7 nA — cut off | 1.692 V, on |
+
+The body current is not the excess current: it is 1.8 nA. The excess is
+channel current that a **forward body bias** lets through. In the solver's
+state `TOP` sits 0.406 V below VDDIO, so the well pull-up `XMPVA` is off and
+`XMPW` floats 0.65 V under its rail; BSIM4 reports that as `vbs = +0.65 V`
+and lowers `XMPS`'s threshold from 1.199 V to 0.885 V, which raises the
+overdrive from 0.28 V to 0.60 V and the slice current from 3.3 mA to
+9.7 mA. The sink cannot take it (the N switch starves at VCCD = 1.62 V),
+V_OS rides to 1.37 V, the amplifier rails `VCMFB`, and `XMNP` cuts off so
+`NG` floats at the 1.88 V its own leakage sets. Every step of that chain
+depends on `XMPW` sitting below VDDIO, which only a not-yet-settled well does.
+
+### The solver's point does not hold
+
+With the supplies held at the corner values, ngspice runs `op` and then a
+100 ms `tran` with a 20 µs maximum step. As the two stepping sequences in
+`results/issue-340/probes/hold.json` show, `tran` solves its own initial
+operating point. Its first V_OD sample is 896.8 mV, compared with 897.020 mV
+in the standalone `op` probe.
+
+| Time | V_OD | V_OS | `VCMFB` | `NG` | `TOP` | `XMPW` | I(VDDIO) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 896.8 mV | 1.3706 V | 2.931 V | 1.880 V | 2.566 V | 2.319 V | 19.734 mA |
+| 116 µs | 903.9 mV | 1.2530 V | 1.850 V | 1.881 V | 2.483 V | 2.353 V | 19.438 mA |
+| 1.0 ms | 840.0 mV | 1.2521 V | 1.728 V | 1.728 V | 2.420 V | 2.420 V | 17.745 mA |
+| 5.0 ms | 332.3 mV | 1.2492 V | 1.279 V | 1.279 V | 1.801 V | 2.970 V | 6.954 mA |
+| 100 ms | 332.3 mV | 1.2492 V | 1.279 V | 1.279 V | 1.801 V | 2.970 V | 6.954 mA |
+
+The well recharges through the forward-biased source–bulk junction and the
+subthreshold `XMPVA`. At the 5 ms and 100 ms samples, V_OD and V_OS are
+within E1, E2 and the D2 DC regulation band in both data states. Over 80–100 ms
+the largest peak-to-peak variation among the sampled voltages is 81.2 µV
+(state 1 V_OS). The 20 µs maximum step resolves the well's slow recovery but
+cannot establish small-signal stability at the CMFB crossover. The D2
+phase-margin measurement is in `sim/driver-cmfb/RECORD.md` (#339).
+During recovery the sampled V_OD and supply current peak at 920 mV and
+19.906 mA before falling as the well approaches VDDIO.
+
+### Supply and enable sequencing — committed bench, no settled verdict yet
+
+`startup.spice` is the production bench with sequenced sources only: the same
+two instances, loads, pad cells and gate pattern. The high data inputs track
+VCCD even while `EN` is low. The rail ammeters read positive current from
+source to load, in amperes. The initial solve has both rails, `EN`, `VCMREF`
+and both `IREF` sources at zero. The references switch to 1.25 V and 54.3 µA
+per instance at the first sample strictly after `t_ref`.
+
+`diag/gen_startup.py` writes `diag/request-startup.json` (36 rows: ramp
+100 µs / 1 ms / 10 ms × order together / VDDIO first / VCCD first × enable
+tracking / one ramp after both rails × references just after t = 0 / after
+both rails). The request grades
+E1, E2 and the D2 band at the end of each 100 ms run. The `settled` row
+requires peak-to-peak variation of V_OD, V_OS, `XMPW` and `VCMFB` over the
+last 40 ms ≤ 5 mV. `klt sim --dry-run` accepts it (36 units).
+
+The two local attempts below used the earlier deck, in which the high data
+inputs followed `EN`, the ammeters read load-to-source current and `u(0)`
+applied half-strength references at the initial solve for `t_ref=0`.
+Neither attempt reached the settling window
+(`tran 10u … 0 20u`, default tolerances, klt `0.10.11.dev1174`):
+
+| Sequence | Window | Outcome |
+|---|---|---|
+| VDDIO first, 10 ms ramps, EN one ramp after both rails, references after both rails | 3 ms | completed in 37 s wall; VDDIO had reached 0.9 V and both pads were still at millivolts |
+| together, 1 ms ramps, EN tracking VCCD, references at t = 0 | 2.5 ms (also 100 ms) | **not completed**: 420 s (900 s) wall, run stopped; the time step collapses once the rails reach their values |
+
+Neither row has an end-of-sequence V_OD, V_OS, supply current or settling
+verdict. Whether a ramped start enters the well-low state, and what the
+circuit does on that path, is open (next section).
+
+### What this does not close
+
+- **The sequencing grid** has to run somewhere that can afford the collapsed
+  time step, or with a shorter window and a step that completes. Local
+  single-sequence runs on a shared worker and a 300 s fleet unit budget are
+  not enough. Nothing here says a ramped start is safe.
+- **G75 with nonconvergence graded `inconclusive`.** `diag/request-g75-strict.json`
+  is the production request plus `fail_on_diagnostic: ["nonconvergence",
+  "singular_matrix"]` and five instance-1 observers. Its batch submission
+  (`--submit-only --wait-for-capacity 600`) blocked past 900 s and no report
+  was collected, so the 74/75 figure of the December 25 addendum is unchanged
+  and this addendum re-grades nothing. The committed merged report carries 31
+  `nonconvergence` warnings: the failing unit and 30 units graded `pass`; under
+  the strict request those 30 would read `inconclusive`, not `pass`.
+  The request selects three hosts, and klt 0.9.1 supports `--submit-only`
+  for a single host. Run the blocking batch command from the checkout root
+  with `PDK_ROOT` set to the pinned installation.
+
+  ```console
+  klt sim sim/driver-dc/diag/request-g75-strict.json \
+      --backend batch --wait-for-capacity 600 --report-out g75-strict.json
+  ```
+
+  After the run, `jq -e '.corners | length == 75' g75-strict.json` verifies
+  that the saved report contains all 75 corner results.
+
+- **The engine's path is fragile, and that is the finding.** With the same
+  circuit and corner, an `alter` before `op` ends in the pseudo-transient and
+  a supply rendered at its final value converges by true gmin stepping. A
+  failed dynamic-gmin attempt appears in both logs, so the strict policy
+  flags both for `nonconvergence`. The subsequent solver messages distinguish
+  true gmin recovery from the pseudo-transient fallback.
+- **The floating well's margin is thin by design.** The well pull-up `XMPVA`
+  needs `VDDIO − TOP > |V_th|` to hold `XMPW` at the rail: at this corner that
+  is 1.153 V against 1.062 V. Raising `TOP` by about 91 mV at that threshold
+  would reduce the overdrive to zero. A state that lifts `TOP` towards VDDIO
+  (disable, a fast enable, an overshoot) puts the bulk tie in its deadband
+  until the well recharges. Whether a design change is warranted is a decision
+  for #340's follow-up. A change to the tie would need P4 and P4c re-run
+  and a decision record beside `DR-008`.
+
+### Provenance
+
+| Field | Value |
+|---|---|
+| DUT / top-level netlist | `f478e74d…` / `0a9d14f8…` (unchanged from the December 25 addendum) |
+| Deck / request | `driver_dc.spice` `c522327d…`, `request.json` `ae71cd45…` (unchanged) |
+| Probes | `diag/probe-340-{solver,expected}-point.cir.in`, `diag/probe-340-hold.cir.in`, run by `diag/run_probes.py` |
+| Engine | ngspice 47, local, `set wnflag=1` / `set num_threads=1` |
+| Reproduce | `sim/driver-dc/diag/run_probes.py --out <dir>` (all three, one process each) |
+
 ## Addendum — 2026-12-26: G75 on the compensated CMFB driver (#339)
 
 **Nothing above this section has been rewritten.** Issue #339 compensated the
@@ -1358,9 +1526,13 @@ stepping failed) followed by `dc_homotopy_recovery` (recovered by true gmin
 stepping); the #166 run's unit at this condition carried only the first and
 settled on the high-current point. So this is the solver's DC answer at a
 recovered operating point, not a claim about startup: the transient bench
-still errors at that condition (`../driver-tran/RECORD.md`, r5). Whether
-#340's high-current point was a second equilibrium that the compensated loop
-no longer holds, or a solver path, is for #340 to decide on this evidence.
+still errors at that condition (`../driver-tran/RECORD.md`,
+`r5-compensated`). The preceding #340 probes on the uncompensated #166 driver
+show that its high-current point was the solver's pseudo-transient fallback
+and decays as the well recharges. The 75/75 above uses the existing request;
+the strict-diagnostic grid and the ramped-start study remain open. To replay
+#340's probes on the original DUT, use `main` at `b496601` (the merge of #351,
+with the diagnostic decks and the uncompensated #166 design).
 
 ### What did NOT change
 

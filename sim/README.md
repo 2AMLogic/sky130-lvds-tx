@@ -8,6 +8,11 @@ ngspice testbenches and PVT corner results.
   data states, pre-emphasis disabled, over the G75 PVT grid (spec rows E1-E4,
   DC only). Simulated, against a proposed spec; it closes no spec row on its
   own, because E1-E4 are statistical rows and the Monte Carlo is not run here.
+  `startup.spice` and `diag/request-startup.json` sequence the supplies,
+  enable and references of the same two instances at one corner and grade
+  E1/E2/D2 at the end of each sequence (issue #340; committed, not yet run
+  to a settled result). `diag/run_probes.py` runs the one-corner probes that
+  read the engine's cold `ss` point against the circuit's own.
 - `driver-cmfb/` — the common-mode feedback loop's return ratio (spec row
   D2, loop phase margin ≥ 45°): a Tian series-injection AC bench over the G75
   grid, a closed-loop VCMREF-step cross-check and a negative control, against
@@ -49,6 +54,10 @@ ngspice testbenches and PVT corner results.
   V_OS(PP), W1 analog subtotal). The record gives per-pad slew times, folded
   differential eye openings, dynamic common-mode misses and the applicable
   power margins against the proposed spec. [Transient record](driver-tran/RECORD.md).
+  `driver-tran/eye_loss.py` pairs two `design/` revisions at the one nominal
+  condition to split an E9 height change into its sampling-phase and
+  per-bit-spread parts and to carry the limiting bits through the chain's
+  signal points (issue #343). It grades nothing and keeps the fixed E9 strobe.
 - `ddr-mux-timing/` — input-timing bench for the custom 2:1 DDR mux: both
   instances of `design/ddr_mux/ddr_mux.spice`, loaded by
   `design/predriver/predriver.spice` and wired as in `lvds_tx_analog`, under a

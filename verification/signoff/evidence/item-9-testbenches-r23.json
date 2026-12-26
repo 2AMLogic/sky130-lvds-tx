@@ -43,13 +43,6 @@
       {
         "check": "present",
         "role": "testbench",
-        "path": "sim/driver-cmfb/cmfb_nodes.spice",
-        "passed": true,
-        "content_hash": "sha256:d9caf243d097c8b70e9f14bc115102fd026b6cbfe4b3ec1c7995ccb2269277e6"
-      },
-      {
-        "check": "present",
-        "role": "testbench",
         "path": "sim/driver-cmfb/cmfb_step.spice",
         "passed": true,
         "content_hash": "sha256:a8237cda0a72111428e21e01460e1e472c30f6adbc0c94a0e59e9052735084d4"
@@ -59,7 +52,7 @@
         "role": "testbench",
         "path": "sim/driver-cmfb/driver_cmfb_probe.spice",
         "passed": true,
-        "content_hash": "sha256:c6d4b1e5dd1f010f4206a555d7b8cf6aaa5821b7f2a0fab88b778888c1c70caf"
+        "content_hash": "sha256:30059875c10431bab10f73e9e619b6702d2ccd7ec4b32d79f74b91281c3d4b75"
       },
       {
         "check": "present",
@@ -74,13 +67,6 @@
         "path": "sim/driver-cmfb/request-negctl.json",
         "passed": true,
         "content_hash": "sha256:7bdb2f12b94b6ee8ec77f51b17940776edde318204d09ca301c3da257c3e0386"
-      },
-      {
-        "check": "present",
-        "role": "testbench",
-        "path": "sim/driver-cmfb/request-nodes.json",
-        "passed": true,
-        "content_hash": "sha256:b75da9f056269f2f04145e768afb84bd8f352f457a45cd14fc6107a9cecec976"
       },
       {
         "check": "present",
@@ -122,7 +108,7 @@
         "role": "testbench",
         "path": "sim/driver-cmfb/summarize.py",
         "passed": true,
-        "content_hash": "sha256:bd3b5b89932d8e05c9a6fef1297ad9f779b3eb4f9c35ab66cb938a61df6eed35"
+        "content_hash": "sha256:dfa8bb9b98183e93701d147e816616a05d6609f73acb9027c9562698908f433f"
       },
       {
         "check": "present",
@@ -136,7 +122,7 @@
         "role": "testbench",
         "path": "sim/driver-cmfb/test_summarize.py",
         "passed": true,
-        "content_hash": "sha256:dc4a97a753edc7794869fda671241a72ffe04ab34e2a4fb59be052bfc4a09f16"
+        "content_hash": "sha256:3117a9a1436c5e8a42460ebb21d21c596999026a0876227bf46fb917d5ed3fb8"
       },
       {
         "check": "present",
@@ -158,6 +144,13 @@
         "path": "sim/driver-tran/driver_tran_400m.spice",
         "passed": true,
         "content_hash": "sha256:9717577e518de492dfa825ecd9f36add1fab6394f2439983d86b4a97936aa361"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-tran/eye_loss.py",
+        "passed": true,
+        "content_hash": "sha256:72794b18b9f13c9421c021640b728a4ba65648dd9ef39929e31fafb8bec528fc"
       },
       {
         "check": "present",
@@ -263,6 +256,13 @@
         "path": "sim/driver-tran/test_compare.py",
         "passed": true,
         "content_hash": "sha256:806b901b84778c298e4fbd411a8c4e1b779e9377c434e7fc23b781a804a964a0"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-tran/test_eye_loss.py",
+        "passed": true,
+        "content_hash": "sha256:d3b18f0df253b1cb4b84d41a2884ff46c92e4ebe6d258eb74c162b6c1164fded"
       },
       {
         "check": "present",
@@ -380,7 +380,7 @@
         "path": "verification/signoff/item-9-inventory.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:7b1ed6e57d92f85ae92bf12794eef2e68199dc9a6ac19d0a4cdf8169a0a13f51"
+      "content_hash": "sha256:45a667831d3f797b85f96c411ffbceb86f06154e31f0feceb18f9fbcdb08a887"
     }
   }
 }

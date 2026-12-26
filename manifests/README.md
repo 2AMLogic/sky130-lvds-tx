@@ -176,14 +176,20 @@ record**, produced by the regeneration command below. Never hand-edit it.
     the local backend. Revision 22 adds the measured rising-response
     regression and the late mean-crossing criterion for grading ringing.
     Its three-corner analog smoke used the local backend.
-    Revision 23 (issue #339) adds the cut-loop node probe to the inventory
+    The parallel revision 23 (issue #339, preserved as
+    [r23-issue-339](../verification/signoff/evidence/item-9-testbenches-r23-issue-339.json))
+    adds the cut-loop node probe to the inventory
     (`sim/driver-cmfb/cmfb_nodes.spice` with `request-nodes.json`, which
     located the poles behind the CMFB compensation) and binds the regenerated
     loop-probe driver, the reducer's new `--nodes` decimation and the
-    compensated-record regressions; revision 22 binds 46 files, revision 23
-    binds 48. Its three-corner analog smoke used the local backend: the
-    batch fleet refused every launch that session (`batch_no_capacity`, a
-    shared vCPU budget held by stale launch reservations).
+    compensated-record regressions. Its three-corner analog smoke used the
+    local backend: the batch fleet refused every launch that session
+    (`batch_no_capacity`, a shared vCPU budget held by stale launch reservations).
+    Revisions 23–26 on the #343 branch bind `eye_loss.py` and its regression
+    tests. Revision 27 combines both sets of changes (48 inventoried
+    testbenches, 51 attestation checks, up from 46 and 49 on each branch).
+    Its cold start passed with the three-corner analog smoke on the local
+    backend. The earlier envelopes remain as history.
     When an inventoried file changes, keep the earlier envelopes and commit
     a new attestation with a message explaining why it changed.
     The #177 envelopes superseded in that branch are archived under

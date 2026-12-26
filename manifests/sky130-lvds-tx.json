@@ -15,8 +15,8 @@
       "content_hash": "sha256:94653ab3d75fd3d45df02e572dfa8024fe76812c29ea9cc89483dae91526a1bf"
     },
     "9": {
-      "file": "verification/signoff/evidence/item-9-testbenches-r23.json",
-      "content_hash": "sha256:7b1ed6e57d92f85ae92bf12794eef2e68199dc9a6ac19d0a4cdf8169a0a13f51"
+      "file": "verification/signoff/evidence/item-9-testbenches-r27.json",
+      "content_hash": "sha256:981d9b6c28bcac05c0cd83cb5f98f138694907c56b74b0db8b1ec416ec6c2ad9"
     },
     "10": {
       "file": "verification/signoff/evidence/item-10-repo-hygiene-r39.json",
