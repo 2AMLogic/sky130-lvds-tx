@@ -361,29 +361,29 @@ The two nominal data states give the same margins at the precision shown.
 loop is closed and the deck is the real circuit, which also checks that the
 probe driver's cut did not alter the loop. `VCMREF` steps +20 mV at 20 ns and
 the common mode is read on a 10 ps grid over two fixed windows. The reducer
-grades each state independently. Late ripple above 2 mV or overshoot above
-30% of the step gives `rings`. Overshoot uses the late mean as its baseline,
-so a slow response can have small ripple and overshoot while still rising.
+grades each state from its 190–240 ns window.
 
-For `well_damped`, the late mean must also rise by 18–22 mV from the pre-step
-value. This uses the same 10% tolerance as the ripple limit around the ideal
-20 mV shift. The 50 ns late window must span at least two periods at that
-state's measured unity-gain frequency, with at least ten samples per period.
-That requires 40 MHz to 10 GHz on this grid. The frequency sets the time
-scale for the check. The transient verdict uses no phase-margin threshold.
-These are bench criteria for the cross-check. The D2 limit remains 45°.
+- **Late peak-to-peak range above 2 mV.** A single rise can span this range.
+  The reducer grades `rings` when the trace crosses its late mean at least
+  four times and the estimated period spans at least ten samples. Each
+  crossing contributes 10 MHz to the frequency estimate in this 50 ns
+  window. A large range with insufficient crossing evidence is `ungradable`.
+- **Late range of 2 mV or less.** To use the late mean as the baseline for
+  overshoot, its shift from the pre-step value must be 18–22 mV, and the
+  window must span at least two periods at that state's unity-gain frequency
+  with at least ten samples per period (40 MHz to 10 GHz). Once qualified,
+  overshoot above 30% of the 20 mV step gives `rings`, and overshoot at or
+  below 30% gives `well_damped`. A premature window is `ungradable`.
 
-The ringing estimate counts crossings of the late-window mean on adjacent
-samples in the same window. Each crossing contributes 10 MHz to this 50 ns
-estimate. The AC verdict for each state uses its own phase margin and DC
-qualification. An unqualified solve, missing required measurement, truncated
-trace or quiet response without enough evidence of settling leaves the
-comparison ungradable. Such a response needs a longer run.
+The AC verdict uses each state's phase margin and DC qualification. An
+unqualified solve, a truncated trace, or missing evidence for either verdict
+excludes that state from the agreement and disagreement counts. The proposed
+D2 phase-margin limit is 45°.
 
 The worst-margin step uses `ss/-40C/1.98/2.97`. There are 4 agreements,
 0 disagreements and 0 ungradable state comparisons.
 
-| Condition | AC PM (°) | AC verdict | AC f_180 (MHz) | late mean shift (mV) | ripple 30–80 ns (mV) | ripple 190–240 ns (mV) | overshoot (%) | ringing (MHz) | Transient verdict | Agrees? |
+| Condition | AC PM (°) | AC verdict | AC f_180 (MHz) | late mean shift (mV) | range 30–80 ns (mV) | range 190–240 ns (mV) | overshoot (%) | late mean-crossing estimate (MHz) | Transient verdict | Agrees? |
 |---|---:|---|---:|---:|---:|---:|---:|---:|---|---|
 | `tt/27C/1.80/3.30`, state 1 | -50.5 | rings | 70.7 | 53.98 | 1709.25 | 1696.59 | 4925 | 90.0 | rings | yes |
 | `tt/27C/1.80/3.30`, state 0 | -50.5 | rings | 70.7 | 53.98 | 1709.25 | 1696.59 | 4925 | 90.0 | rings | yes |
@@ -433,6 +433,29 @@ CXTRA0 xdrv0.vcms 0 3n
 For the extended run, set `analysis.args` to `5n 120u 0 5n` and replace the
 measurements with `vecmin((v(outp1)+v(outn1))[12000,24000])/2` and
 `vecmax((v(outp1)+v(outn1))[12000,24000])/2`, repeating for state 0.
+
+### Rising-response regression
+
+At `fs/125C/1.62/3.63`, 2 nF on each amplifier output gives **+58.62°**
+phase margin at **0.774 MHz** unity gain in both states. Over 190–240 ns,
+V_OS rose from 1.248917 V to 1.251977 V. All 5,000 adjacent-sample changes
+were positive. Across that 3.061 mV range, each trace crossed its mean once,
+giving a 10 MHz crossing estimate. Both short traces grade `ungradable`. The
+nominal and worst-margin traces in the table each crossed their late mean nine times.
+
+Extending this control to 20 µs gave a peak of 1.262451 V. Over 10–20 µs
+both states held 1.260279 V at the reported precision, giving 10.9%
+overshoot relative to the settled level. To reproduce the control, set the
+PVT above in copies of the positive AC and nominal step requests. Set
+`cvcm=2e-9` in the AC request. Add `CXVCM1 xdrv1.vcmfb 0 2n` and
+`CXVCM0 xdrv0.vcmfb 0 2n` to a scratch copy of the step deck and point
+the step request at that copy. For the extended run use `1n 20u 0 1n`.
+Measure the peak over indices 20–20000 and the settled minimum and maximum
+over 10000–20000.
+
+The regression reads the ngspice 47 AC and short-step reports directly.
+To replay the grading from this directory, run
+`python3 summarize.py results/rising-control-ac.json.gz --step results/rising-control-step.json.gz --tables`.
 
 ## What this record does not say
 

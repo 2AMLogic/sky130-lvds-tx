@@ -59,7 +59,7 @@
       "name": "vos1_pp_late",
       "expr": "(vecmax((v(outp1)+v(outn1))[19000,24000]) - vecmin((v(outp1)+v(outn1))[19000,24000]))/2",
       "unit": "V",
-      "comment": "peak-to-peak common-mode ripple at t = 190-240 ns, state 1: a settled loop leaves ~0, a ringing one does not"
+      "comment": "peak-to-peak common-mode range at 190-240 ns, state 1, including any ongoing rise or fall"
     },
     {
       "name": "vos1_peak",
@@ -77,7 +77,7 @@
       "name": "vos1_ring_mhz",
       "expr": "mean(abs(((v(outp1)+v(outn1))/2 gt vos1_mean_late)[19001,24000] - ((v(outp1)+v(outn1))/2 gt vos1_mean_late)[19000,23999]))*5000/(2*50e-9)/1e6",
       "unit": "MHz",
-      "comment": "DIAGNOSTIC OBSERVER, ungraded: mean crossings of the late mean over 190-240 ns give the ringing frequency, state 1; meaningful only while pp_late is far above the solver floor"
+      "comment": "late mean-crossing estimate at 190-240 ns, state 1. Each crossing contributes 10 MHz. The reducer checks this estimate when the late range exceeds 2 mV."
     },
     {
       "name": "vos0_npts",
@@ -112,7 +112,7 @@
       "name": "vos0_pp_late",
       "expr": "(vecmax((v(outp0)+v(outn0))[19000,24000]) - vecmin((v(outp0)+v(outn0))[19000,24000]))/2",
       "unit": "V",
-      "comment": "peak-to-peak common-mode ripple at t = 190-240 ns, state 0: a settled loop leaves ~0, a ringing one does not"
+      "comment": "peak-to-peak common-mode range at 190-240 ns, state 0, including any ongoing rise or fall"
     },
     {
       "name": "vos0_peak",
@@ -130,7 +130,7 @@
       "name": "vos0_ring_mhz",
       "expr": "mean(abs(((v(outp0)+v(outn0))/2 gt vos0_mean_late)[19001,24000] - ((v(outp0)+v(outn0))/2 gt vos0_mean_late)[19000,23999]))*5000/(2*50e-9)/1e6",
       "unit": "MHz",
-      "comment": "DIAGNOSTIC OBSERVER, ungraded: mean crossings of the late mean over 190-240 ns give the ringing frequency, state 0; meaningful only while pp_late is far above the solver floor"
+      "comment": "late mean-crossing estimate at 190-240 ns, state 0. Each crossing contributes 10 MHz. The reducer checks this estimate when the late range exceeds 2 mV."
     }
   ],
   "options": {

@@ -169,7 +169,9 @@ record**, produced by the regeneration command below. Never hand-edit it.
     rawfiles. Its three-corner cold-start smoke also used the local backend.
     Revision 21 binds the CMFB step reducer's settling and window checks
     and the slow-response regression. Its three-corner analog smoke used
-    the local backend.
+    the local backend. Revision 22 adds the measured rising-response
+    regression and the late mean-crossing criterion for grading ringing.
+    Its three-corner analog smoke used the local backend.
     When an inventoried file changes, keep the earlier envelopes and commit
     a new attestation with a message explaining why it changed.
     The #177 envelopes superseded in that branch are archived under

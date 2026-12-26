@@ -190,23 +190,32 @@ def grade_step(report):
     return {"status": report.get("status"), "rows": rows}
 
 
+def late_window_resolves(frequency_hz):
+    """At least two periods per window and ten samples per period."""
+    return frequency_hz is not None and 2 / LATE_WINDOW_S <= frequency_hz <= 1 / (10 * STEP_SAMPLE_S)
+
+
 def transient_verdict(status, state, fug_hz=None):
-    """A quiet trace needs evidence of settling on the loop's time scale."""
+    """Grade repeated oscillation directly, or overshoot against a settled level."""
     if (status not in ("pass", "fail") or state["npts"] != 24001
             or state["pp_late"] is None or state["ovr"] is None):
         return "ungradable"
-    if state["pp_late"] > RIPPLE_LATE_MAX or state["ovr"] > OVERSHOOT_MAX:
-        return "rings"
+    if state["pp_late"] > RIPPLE_LATE_MAX:
+        # A monotonic rise crosses the late mean once. The frequency observer
+        # counts both crossing directions, so two estimated periods need four crossings.
+        ring_mhz = state.get("ring_mhz")
+        if ring_mhz is not None and late_window_resolves(ring_mhz * 1e6):
+            return "rings"
+        return "ungradable"
 
-    # Overshoot is relative to the late mean. A slow response can look flat
-    # there even before the output has followed the reference step.
+    # The late mean is a usable baseline for overshoot only after the output
+    # has followed the step on the loop's time scale.
     delta = state.get("delta")
     if delta is None or not SETTLED_SHIFT_V[0] <= delta <= SETTLED_SHIFT_V[1]:
         return "ungradable"
-    # Require two unity-gain periods in the late window and ten samples per period.
-    if fug_hz is None or not 2 / LATE_WINDOW_S <= fug_hz <= 1 / (10 * STEP_SAMPLE_S):
+    if not late_window_resolves(fug_hz):
         return "ungradable"
-    return "well_damped"
+    return "rings" if state["ovr"] > OVERSHOOT_MAX else "well_damped"
 
 
 def cross_check(loop, step):
@@ -265,8 +274,8 @@ def loop_tables(loop):
 
 def step_table(checks):
     out = ["| Condition | AC PM (°) | AC verdict | AC f_180 (MHz) | "
-           "late mean shift (mV) | ripple 30–80 ns (mV) | ripple 190–240 ns (mV) | "
-           "overshoot (%) | ringing (MHz) | Transient verdict | Agrees? |",
+           "late mean shift (mV) | range 30–80 ns (mV) | range 190–240 ns (mV) | "
+           "overshoot (%) | late mean-crossing estimate (MHz) | Transient verdict | Agrees? |",
            "|---|---:|---|---:|---:|---:|---:|---:|---:|---|---|"]
     for c in checks:
         t = c["step"]

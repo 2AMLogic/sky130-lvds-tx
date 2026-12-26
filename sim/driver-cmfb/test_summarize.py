@@ -52,14 +52,14 @@ def missing_crossings(corner, names, reason):
     return corner
 
 
-def step_corner(pp_late, ovr, cid=NOMINAL_ID, delta=0.02):
+def step_corner(pp_late, ovr, cid=NOMINAL_ID, delta=0.02, ring_mhz=0.0):
     measurements = []
     for s in ("1", "0"):
         mean = 1.2454 + delta if delta is not None else None
         peak = mean + summarize.STEP_V * ovr / 100 if mean is not None else None
         for k, v in (("npts", 24001), ("init", 1.2454), ("mean_late", mean), ("delta", delta),
                      ("pp_early", 0.01), ("pp_late", pp_late), ("peak", peak), ("ovr", ovr),
-                     ("ring_mhz", 0.0)):
+                     ("ring_mhz", ring_mhz)):
             measurements.append({"name": f"vos{s}_{k}", "value": v, "status": "pass"})
     return {"corner_id": cid, "process": "tt", "temperature_c": 27,
             "supply_v": {"VVCCD": 1.8, "VVDDIO": 3.3}, "status": "pass",
@@ -175,8 +175,35 @@ class CrossCheckTest(unittest.TestCase):
         for ripple, overshoot, verdict in ((0.001, 20.0, "well_damped"), (0.001, 31.0, "rings"),
                                           (1.7, 20.0, "rings"), (None, 20.0, "ungradable")):
             with self.subTest(ripple=ripple, overshoot=overshoot):
-                state = {"npts": 24001, "pp_late": ripple, "ovr": overshoot, "delta": 0.02}
+                state = {"npts": 24001, "pp_late": ripple, "ovr": overshoot, "delta": 0.02,
+                         "ring_mhz": 90.0}
                 self.assertEqual(summarize.transient_verdict("pass", state, 100e6), verdict)
+
+    def test_monotonic_rise_is_ungradable_in_the_short_window(self):
+        # 2 nF on VCMFB at fs / 125 C / 1.62 V / 3.63 V. Both states rise
+        # 3.061 mV across their late mean once. The 20 us repeat settles.
+        ac, step = (summarize.read_json(HERE / "results" / name) for name in
+                    ("rising-control-ac.json.gz", "rising-control-step.json.gz"))
+        summary, _ = summarize.build(ac, [step])
+        check = summary["step"]
+        self.assertEqual((check["agree"], check["disagree"], check["ungradable"]), (0, 0, 2))
+        for row in check["cross_check"]:
+            self.assertEqual((row["ac"], row["transient"], row["agree"]),
+                             ("well_damped", "ungradable", None))
+
+    def test_large_range_needs_repeated_resolved_crossings_in_each_state(self):
+        for ring_mhz in (None, 0, 10, 30, 20_000):
+            with self.subTest(ring_mhz=ring_mhz):
+                step = step_corner(0.003, 40, ring_mhz=40)
+                next(m for m in step["measurements"] if m["name"] == "vos0_ring_mhz")["value"] = ring_mhz
+                check = self.compare(corner(pm=(30, 30)), step)
+                self.assertEqual([r["transient"] for r in check["cross_check"]], ["rings", "ungradable"])
+
+    def test_overshoot_needs_a_settled_baseline(self):
+        for shift, fug in ((0.010, 100e6), (0.020, 0.774e6)):
+            with self.subTest(shift=shift, fug=fug):
+                state = {"npts": 24001, "pp_late": 0.001, "ovr": 40, "delta": shift}
+                self.assertEqual(summarize.transient_verdict("pass", state, fug), "ungradable")
 
     def test_slow_negative_control_is_ungradable_in_the_short_window(self):
         # 30 nF on VCMFB and 3 nF on VCMS. The 60–120 us trace swings 254 mV.
@@ -211,7 +238,7 @@ class CrossCheckTest(unittest.TestCase):
                 self.assertEqual(summarize.transient_verdict("pass", state, fug), "well_damped")
 
     def test_each_state_has_its_own_ac_verdict_and_agreement(self):
-        check = self.compare(corner(pm=(60, 30)), step_corner(1.7, 4900))
+        check = self.compare(corner(pm=(60, 30)), step_corner(1.7, 4900, ring_mhz=90))
         rows = check["cross_check"]
         self.assertEqual([(r["state"], r["ac"], r["transient"], r["agree"]) for r in rows],
                          [("1", "well_damped", "rings", False), ("0", "rings", "rings", True)])
@@ -237,10 +264,10 @@ class CrossCheckTest(unittest.TestCase):
     def test_out_of_regulation_and_invalid_solves_cannot_agree(self):
         for ac in (corner(vos=1.55), corner(vos=None), corner(status="inconclusive"),
                    corner(status="error")):
-            check = self.compare(ac, step_corner(1.7, 4900))
+            check = self.compare(ac, step_corner(1.7, 4900, ring_mhz=90))
             self.assertEqual((check["agree"], check["ungradable"]), (0, 2))
             for row in check["cross_check"]:
-                self.assertEqual(row["ac"], "ungradable")
+                self.assertEqual((row["ac"], row["transient"]), ("ungradable", "rings"))
                 self.assertIsNone(row["agree"])
 
     def test_one_invalid_state_does_not_invalidate_its_independent_neighbor(self):
