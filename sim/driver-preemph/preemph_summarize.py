@@ -18,7 +18,7 @@ from pathlib import Path
 import sys
 
 import preemph_bench as gb
-from summarize import condition_grid  # shared driver-tran PVT rail pairing
+from summarize import condition_grid, measure_value
 
 NOMINAL_V_OD = 0.350
 E1 = (0.247, 0.454)
@@ -39,12 +39,18 @@ def code_of(supply):
 
 
 def values(corner):
-    out = {}
-    for m in corner["measurements"]:
-        v = m.get("value")
-        ok = isinstance(v, (int, float)) and math.isfinite(v)
-        out[m["name"]] = v if ok else None
-    return out
+    return {m["name"]: measure_value(m) for m in corner["measurements"]}
+
+
+def required_values(corner, names):
+    """Refuse an incomplete grade. A measured limit failure is still evidence."""
+    if corner.get("status") not in ("pass", "fail"):
+        raise ValueError(f"{corner.get('corner_id')}: ungraded corner {corner.get('status')}")
+    got = values(corner)
+    missing = sorted(n for n in names if got.get(n) is None)
+    if missing:
+        raise ValueError(f"{corner.get('corner_id')}: missing or ungraded {missing}")
+    return got
 
 
 def db(a, b):
@@ -65,10 +71,7 @@ def static_rows(report):
     cards = {m["name"] for m in gb.dc_measurements()}
     rows = {}
     for c in report["corners"]:
-        v = values(c)
-        missing = sorted(name for name in cards if v.get(name) is None)
-        if missing:
-            raise ValueError(f"{c.get('corner_id')}: missing {missing}")
+        v = required_values(c, cards)
         supply = c["supply_v"]
         if any(supply[em] not in (0, supply["VVCCD"]) for em in ("VEM0", "VEM1")):
             raise ValueError(f"{c.get('corner_id')}: invalid enable voltage")
@@ -84,18 +87,23 @@ def static_rows(report):
     return rows
 
 
+def nominal_values(report, names):
+    (corner,) = report["corners"]
+    actual = condition(corner)
+    if actual != NOMINAL:
+        raise ValueError(f"expected nominal {NOMINAL}, got {actual}")
+    return required_values(corner, names)
+
+
 def nominal_rows(report):
     """The one-unit nominal deck, reshaped like static_rows()."""
-    (corner,) = report["corners"]
-    got = values(corner)
+    names = [m["name"] for m in gb.nominal_dc_request()["measurements"]]
+    got = nominal_values(report, names)
     rows = {}
     for code in gb.CODES:
-        v = {f"{q}_{k}": got.get(f"{q}_{k}_c{code}")
-             for k in gb.INSTANCES for q in ("v_od", "v_os")}
-        missing = [n for n, x in v.items() if x is None]
-        if missing:
-            raise ValueError(f"code {code}: missing {missing}")
-        rows[(NOMINAL, code)] = v
+        rows[(NOMINAL, code)] = {
+            f"{q}_{k}": got[f"{q}_{k}_c{code}"]
+            for k in gb.INSTANCES for q in ("v_od", "v_os")}
     return rows
 
 
@@ -103,8 +111,8 @@ def control(rows):
     """Code 0, data state 1, against the committed driver DC bench."""
     ref_path = (gb.ROOT /
                 "sim/driver-dc/results/issue-166-merged/resized-g75.json.gz")
-    ref = next(values(c) for c in read(ref_path)["corners"]
-               if condition(c) == NOMINAL)
+    corner = next(c for c in read(ref_path)["corners"] if condition(c) == NOMINAL)
+    ref = required_values(corner, ("v_od_1", "v_os_1"))
     got = rows[(NOMINAL, 0)]
     return {n: {"bench": got[f"{n}_a1"], "driver_dc": ref[f"{n}_1"],
                 "difference": got[f"{n}_a1"] - ref[f"{n}_1"]}
@@ -195,9 +203,10 @@ def grade_static(rows):
 
 def grade_transient(report, bits):
     """Sign-aligned samples per code; delta against code 0 of the same run."""
-    (corner,) = report["corners"]
-    got = values(corner)
     window = range(gb.tran.WIN_FIRST, gb.tran.WIN_LAST + 1)
+    # Latency changes sample times only. All variants share the same card names.
+    names = (m["name"] for m in gb.tran_measurements(0))
+    got = nominal_values(report, names)
     sign = {n: 1 if bits[n] else -1 for n in window}
     trans = [n for n in window if bits[n] != bits[n - 1]]
     reps = [n for n in window if bits[n] == bits[n - 1]]

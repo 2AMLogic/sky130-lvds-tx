@@ -91,24 +91,73 @@ class Grader(unittest.TestCase):
         self.assertAlmostEqual(summarize.db(0.441, 0.350), 2.007, places=3)
 
     def test_missing_value_is_refused(self):
-        report = {"corners": [{"measurements": [{"name": "v_od_a1"}]}]}
-        with self.assertRaises(ValueError):
+        report = self.grid()
+        del report["corners"][0]["measurements"][0]["value"]
+        with self.assertRaisesRegex(ValueError, "missing or ungraded"):
             summarize.static_rows(report)
 
-    def test_g75_requires_each_requested_unit_exactly_once(self):
+    def grid(self):
         grid = gb.dc_request()["corners"]
         supplies = grid["supply_v"]
-        measurements = [dict(name=m["name"], value=1) for m in gb.dc_measurements()]
-        corners = [dict(process=p, temperature_c=t,
-                        supply_v=dict(zip(supplies, rails)), measurements=measurements)
+        corners = [dict(process=p, temperature_c=t, status="pass",
+                        supply_v=dict(zip(supplies, rails)),
+                        measurements=[dict(name=m["name"], status="pass",
+                                           value=0.35 if m["spec_row"] == "E1" else 1.25)
+                                      for m in gb.dc_measurements()])
                    for p in grid["process"] for t in grid["temperature_c"]
                    for rails in zip(*supplies.values(), strict=True)]
+        return {"corners": corners}
+
+    def test_g75_requires_each_requested_unit_exactly_once(self):
+        corners = self.grid()["corners"]
         self.assertEqual(len(summarize.static_rows({"corners": corners})), 300)
         # Losing a whole process leaves four codes at every remaining condition.
         with self.assertRaisesRegex(ValueError, "incomplete G75 grid"):
             summarize.static_rows({"corners": [c for c in corners if c["process"] != "ss"]})
         with self.assertRaisesRegex(ValueError, "duplicate G75 row"):
             summarize.static_rows({"corners": corners[:-1] + corners[:1]})
+
+    def test_g75_status_distinguishes_ungraded_from_limit_miss(self):
+        report = self.grid()
+        corner = next(c for c in report["corners"]
+                      if summarize.condition(c) == summarize.NOMINAL
+                      and summarize.code_of(c["supply_v"]) == 1)
+        card = corner["measurements"][0]
+        for target in (card, corner):
+            for status in ("inconclusive", "error"):
+                with self.subTest(status=status, name=target.get("name")):
+                    target["status"] = status
+                    with self.assertRaisesRegex(ValueError, "ungraded"):
+                        summarize.static_rows(report)
+                    target["status"] = "pass"
+        corner["status"] = "fail"
+        card.update(status="fail", value=0.5)
+        grade = summarize.grade_static(summarize.static_rows(report))
+        self.assertEqual(grade["per_code"]["1"]["e1_passing"], 74)
+
+    def test_nominal_readers_require_measured_values_at_nominal(self):
+        for name, reader in (("dc-nominal", summarize.nominal_rows),
+                             ("aligned", lambda r: summarize.grade_transient(r, gb.prbs_bits()))):
+            report = summarize.read(gb.HERE / "results" / f"report-{name}.json.gz")
+            (corner,) = report["corners"]
+            for fields, key, value in ((corner, "process", "ss"),
+                                       (corner, "temperature_c", 125),
+                                       (corner["supply_v"], "VVCCD", 1.62),
+                                       (corner["supply_v"], "VVDDIO", 2.97)):
+                with self.subTest(report=name, field=key):
+                    original = fields[key]
+                    fields[key] = value
+                    with self.assertRaisesRegex(ValueError, "expected nominal"):
+                        reader(report)
+                    fields[key] = original
+            card = corner["measurements"][0]
+            for target in (card, corner):
+                with self.subTest(report=name, measurement=target.get("name")):
+                    target["status"] = "inconclusive"
+                    with self.assertRaisesRegex(ValueError, "ungraded"):
+                        reader(report)
+                    target["status"] = "pass"
+            self.assertTrue(reader(report))
 
     def test_non_positive_v_od_is_graded_not_raised(self):
         good = {f"{q}_{k}": x for k in gb.INSTANCES

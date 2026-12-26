@@ -196,6 +196,15 @@ The differential samples now reach −0.62 V, so the transient requests'
 plausibility floor was widened from −0.5 V to −1.5 V. No measurement limit
 changed.
 
+## Grading inputs
+
+The nominal DC and transient readers require tt, 27 °C, VCCD = 1.80 V and
+VDDIO = 3.30 V. For both nominal and grid runs, each corner and each required
+measurement must have status `pass` or `fail`, with a finite reading on
+each card. A measured limit violation still counts as a miss. An inconclusive
+or errored result stops grading before the summary is written, even if the
+report retains a number.
+
 ## G75 grid
 
 `request-dc.json` expands to 300 units (G75 × 4 codes). It was submitted to the
