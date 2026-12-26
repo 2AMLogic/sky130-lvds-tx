@@ -107,23 +107,19 @@ binding values over all 45 G75 points at the 2 ps step, relative to the mux
 with bit 0 on the rising edge. The 4 ps half of the step-halving check ran at
 two of the points, so they are provisional until that grid runs.
 
-| Port | `clk` edge | Physical bound at the port | Proposed constraint |
+| Port | Mux `CLK` edge | Physical bound at the port | One binding corner |
 |---|---|---|---|
-| `dout[0]` | rise (selects it) | latest arrival: at the edge (the limit runs from 0 to 20 ps after the edge, binding at `ff`/−40 °C/1.8 V) | `set_output_delay -max 0.000 -clock clk [get_ports dout[0]]` |
-| `dout[0]` | fall (releases it) | earliest change: no earlier than the edge (the limit runs from 30 ps before the edge to 0, binding at `tt`/125 °C/1.98 V) | `set_output_delay -min 0.000 -clock clk -clock_fall [get_ports dout[0]]` |
-| `dout[1]` | fall (selects it) | latest arrival: 30 ps before the edge (the limit runs from −30 to +20 ps, binding at `ff`/125 °C/1.62 V) | `set_output_delay -max 0.030 -clock clk -clock_fall [get_ports dout[1]]` |
-| `dout[1]` | rise (releases it) | earliest change: 10 ps after the edge (the limit runs from −10 to +10 ps, binding at `ff`/−40 °C/1.98 V) | `set_output_delay -min -0.010 -clock clk [get_ports dout[1]]` |
+| `dout[0]` | rise (selects it) | arrive by the edge | `ff`/−40 °C/1.8 V |
+| `dout[0]` | fall (releases it) | hold through the edge | `ff`/−40 °C/1.98 V |
+| `dout[1]` | fall (selects it) | arrive at least 30 ps before the edge | `ff`/125 °C/1.62 V |
+| `dout[1]` | rise (releases it) | hold until 10 ps after the edge | `ff`/−40 °C/1.98 V |
 
-In these commands `-clock_fall` selects the falling clock edge, and `-rise`
-or `-fall` would select the *data* transition on the port, so neither is
-given: both data polarities are meant, and the limits are the same for both
-at the measured points to the 10 ps grid. The launch edge is the `clk` rising
-edge, so the `dout[0]` `-max` check is a same-edge (zero-cycle) check and the
-two `-clock_fall` checks are half-cycle checks. OpenSTA's defaults take the
-next like edge for setup and the previous like edge for hold, so applying
-these needs the edge relationships stated explicitly (a phase-shifted virtual
-capture clock or multicycle exceptions). That is the implementer's step; the
-physical bounds above are the requirement.
+Each bound covers both data polarities, taking the earliest setup limit and
+the latest hold limit. For example, at `ff`/125 °C/1.62 V the main mux needs
+`dout[1]` 30 ps before the falling edge for rising data and 10 ps before it
+for falling data. For a launch at time zero, the in-phase mux rises at 0 ps
+and falls at 1000 ps. The first `dout[0]` arrival deadline is therefore 0 ps
+on that same rise, and the first `dout[1]` deadline is 970 ps.
 
 These cover the main mux alone. In the top level each bit also feeds the
 previous-bit tap, selected in the other phase, and the two windows do not
@@ -137,9 +133,9 @@ clock phase.** Both bits are launched by `_116_` and `_117_` on the rising
 edge of `clk` and reach the ports 0.55–0.64 ns later at `ss_n40C_1v60`
 (estimate from the committed SDF and Liberty, no clock insertion delay). With
 `CLK` in phase, `dout[0]` reaches the port 0.55–0.64 ns after its selecting
-edge, whose limit is 0 ps, so its `-max` check fails by that much, while
+edge, whose limit is 0 ps, so it misses the deadline by that much, while
 `dout[1]` passes both of its checks; with `CLK` inverted the two bits swap
-and `dout[1]` fails by 0.58–0.67 ns (its limit is −30 ps). The tap fails in
+and `dout[1]` fails by 0.58–0.65 ns (its limit is −30 ps). The tap fails in
 both cases. Nor does any common clock shift help: the two bits change
 together, `dout[0]` would have to change in the 10 ps after a rising edge and
 `dout[1]` in the 10 ps before a falling edge 1000 ps later. The retiming or a

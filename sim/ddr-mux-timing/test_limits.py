@@ -116,6 +116,7 @@ class TimingLimits(unittest.TestCase):
 
     def test_summary_binds_the_minimum_for_setup_and_the_maximum_for_hold(self):
         import contextlib
+        import csv
         import io
         from limits import summary
         table = [
@@ -128,10 +129,21 @@ class TimingLimits(unittest.TestCase):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             summary(table)
-        lines = out.getvalue().strip().split("\n")[1:]
-        self.assertEqual(lines[0].split(",")[3:13], ["fall", "hold", "2", "-10", "tt/27/1.8", "-10", "2", "-10", "tt/27/1.8", "-10"])
-        self.assertEqual(lines[1].split(",")[3:13], ["rise", "setup", "2", "10", "ss/-40/1.62", "20", "2", "10", "ss/-40/1.62", "20"])
-        self.assertEqual(lines[2].split(",")[5:13], ["0", "", "", "", "1", "-10", "ff/-40/1.62", "-10"])
+        hold, setup, single = csv.DictReader(io.StringIO(out.getvalue()))
+        for step in ("4ps", "2ps"):
+            self.assertEqual(hold[f"min_{step}"], "-30")
+            self.assertEqual(hold[f"max_{step}"], "-10")
+            self.assertEqual(hold[f"binding_{step}"], "-10")
+            self.assertEqual(hold[f"at_binding_{step}"], "tt/27/1.8")
+            self.assertEqual(setup[f"min_{step}"], "10")
+            self.assertEqual(setup[f"max_{step}"], "20")
+            self.assertEqual(setup[f"binding_{step}"], "10")
+            self.assertEqual(setup[f"at_binding_{step}"], "ss/-40/1.62")
+        self.assertEqual(single["points_4ps"], "0")
+        self.assertEqual(single["binding_4ps"], "")
+        self.assertEqual(single["points_2ps"], "1")
+        self.assertEqual(single["binding_2ps"], "-10")
+        self.assertEqual(single["at_binding_2ps"], "ff/-40/1.62")
 
 
 if __name__ == "__main__":

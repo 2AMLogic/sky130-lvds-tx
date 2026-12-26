@@ -9,8 +9,7 @@ sha256 `8ca584c8d54b…`), loaded by the committed `predriver`
 `DR-007` requires. The spec is PROPOSED, not ratified.
 
 **It changes no device size, bias, schematic, spec row or STA constraint.**
-The constraints in `flow/serializer/STA.md` are stated there as proposals,
-marked not yet applied.
+`flow/serializer/STA.md` gives the proposed physical bounds at the ports.
 
 ## Headline
 
@@ -142,9 +141,10 @@ not a simulation box).
 against the 10 ps tolerance), and no arc is `step-sensitive`. The other 43
 points carry the 2 ps step only; their 4 ps half is still owed.
 
-**Reading the table.** Each cell is the limit over both data edges; the
-binding value is the smallest setup-type and the largest hold-type limit over
-the points each step covers.
+**Reading the table.** Each cell covers both data edges. For each step,
+`limits.py --summary` reports the range for each data direction and names one
+corner at the binding limit (minimum for setup, maximum for hold). The table
+takes the stricter of the two directions for each bound.
 
 - **The fast corners are the tight ones, and they shift the requirement
   earlier.** A pin selected by the falling edge must have arrived 30 ps before

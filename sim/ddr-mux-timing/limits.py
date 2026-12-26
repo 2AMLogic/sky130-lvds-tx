@@ -182,18 +182,20 @@ def summary(table):
             for step, value in ((4, row[9]), (2, row[10])):
                 if value != "":
                     covered[row[3:8]][step].append((value, row[:3]))
-    print("instance,data,direction,clk_edge,limit,points_4ps,min_4ps,at_min_4ps,max_4ps,"
-          "points_2ps,min_2ps,at_min_2ps,max_2ps")
+    print("instance,data,direction,clk_edge,limit,points_4ps,min_4ps,max_4ps,binding_4ps,at_binding_4ps,"
+          "points_2ps,min_2ps,max_2ps,binding_2ps,at_binding_2ps")
     for arc in sorted(covered):
         cells = []
         for step in (4, 2):
             found = covered[arc][step]
             if not found:
-                cells += ["0", "", "", ""]
+                cells += ["0", "", "", "", ""]
                 continue
-            binding = (min if arc[-1] == "setup" else max)(found, key=lambda item: item[0])
-            cells += [str(len(found)), str(binding[0]), "/".join(map(str, binding[1])),
-                      str(max(v for v, _ in found))]
+            values = [value for value, _ in found]
+            low, high = min(values), max(values)
+            binding = low if arc[-1] == "setup" else high
+            corner = next(point for value, point in found if value == binding)
+            cells.extend((len(found), low, high, binding, "/".join(map(str, corner))))
         print(",".join(map(str, (*arc, *cells))))
 
 
