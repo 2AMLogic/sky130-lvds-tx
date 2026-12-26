@@ -22,7 +22,7 @@ def corner(vos=1.2454, pm=(60.0, 59.0), status=None, pm_status="pass", vos_statu
             {"name": f"vos_{s}", "value": vos, "status": vos_status},
             {"name": f"pm_{s}", "value": pms, "status": pm_status},
             {"name": f"gm_{s}", "value": 12.0, "status": "pass"},
-            {"name": f"fug_{s}", "value": 2e6, "status": "pass"},
+            {"name": f"fug_{s}", "value": 100e6, "status": "pass"},
             {"name": f"phug_{s}", "value": None if pms is None else -pms, "status": pm_status},
             {"name": f"tlfdb_{s}", "value": 70.0, "status": "pass"},
             {"name": f"f180_{s}", "value": 30e6, "status": "pass"},
@@ -52,11 +52,13 @@ def missing_crossings(corner, names, reason):
     return corner
 
 
-def step_corner(pp_late, ovr, cid=NOMINAL_ID):
+def step_corner(pp_late, ovr, cid=NOMINAL_ID, delta=0.02):
     measurements = []
     for s in ("1", "0"):
-        for k, v in (("npts", 24001), ("init", 1.2454), ("mean_late", 1.2654), ("delta", 0.02),
-                     ("pp_early", 0.01), ("pp_late", pp_late), ("peak", 1.27), ("ovr", ovr),
+        mean = 1.2454 + delta if delta is not None else None
+        peak = mean + summarize.STEP_V * ovr / 100 if mean is not None else None
+        for k, v in (("npts", 24001), ("init", 1.2454), ("mean_late", mean), ("delta", delta),
+                     ("pp_early", 0.01), ("pp_late", pp_late), ("peak", peak), ("ovr", ovr),
                      ("ring_mhz", 0.0)):
             measurements.append({"name": f"vos{s}_{k}", "value": v, "status": "pass"})
     return {"corner_id": cid, "process": "tt", "temperature_c": 27,
@@ -173,8 +175,40 @@ class CrossCheckTest(unittest.TestCase):
         for ripple, overshoot, verdict in ((0.001, 20.0, "well_damped"), (0.001, 31.0, "rings"),
                                           (1.7, 20.0, "rings"), (None, 20.0, "ungradable")):
             with self.subTest(ripple=ripple, overshoot=overshoot):
-                state = {"npts": 24001, "pp_late": ripple, "ovr": overshoot}
-                self.assertEqual(summarize.transient_verdict("pass", state), verdict)
+                state = {"npts": 24001, "pp_late": ripple, "ovr": overshoot, "delta": 0.02}
+                self.assertEqual(summarize.transient_verdict("pass", state, 100e6), verdict)
+
+    def test_slow_negative_control_is_ungradable_in_the_short_window(self):
+        # 30 nF on VCMFB and 3 nF on VCMS. The 60–120 us trace swings 254 mV.
+        ac = summarize.read_json(HERE / "results" / "matched-negative.json")["corners"][0]
+        step = step_corner(0.000634, 1.62, delta=0.001879)
+        check = self.compare(ac, step)
+        self.assertEqual((check["agree"], check["disagree"], check["ungradable"]), (0, 0, 2))
+        for row in check["cross_check"]:
+            self.assertEqual((row["ac"], row["transient"], row["agree"]),
+                             ("rings", "ungradable", None))
+
+    def test_small_ripple_requires_the_expected_shift_in_each_state(self):
+        for delta in (None, 0.0, -0.02, 0.017, 0.023):
+            with self.subTest(delta=delta):
+                step = step_corner(0.0005, 15, delta=delta)
+                next(m for m in step["measurements"] if m["name"] == "vos0_delta")["value"] = 0.02
+                check = self.compare(corner(), step)
+                self.assertEqual([r["agree"] for r in check["cross_check"]], [None, True])
+
+    def test_quiet_trace_requires_a_resolved_period_per_state(self):
+        for fug in (None, 25.2e3, 20e9):
+            with self.subTest(fug=fug):
+                ac = corner()
+                next(m for m in ac["measurements"] if m["name"] == "fug_0")["value"] = fug
+                check = self.compare(ac, step_corner(0.0005, 15))
+                self.assertEqual([r["agree"] for r in check["cross_check"]], [True, None])
+
+    def test_settling_and_window_limits_are_inclusive(self):
+        for delta, fug in ((0.018, 40e6), (0.022, 10e9)):
+            with self.subTest(delta=delta, fug=fug):
+                state = {"npts": 24001, "pp_late": 0.002, "ovr": 30, "delta": delta}
+                self.assertEqual(summarize.transient_verdict("pass", state, fug), "well_damped")
 
     def test_each_state_has_its_own_ac_verdict_and_agreement(self):
         check = self.compare(corner(pm=(60, 30)), step_corner(1.7, 4900))

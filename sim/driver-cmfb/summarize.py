@@ -35,11 +35,13 @@ VOS_BAND = (1.175, 1.325)
 STATES = ("1", "0")
 NOMINAL = ("tt", 27, 1.8, 3.3)
 STEP_V = 0.020
-# Transient-side definition of "well damped", fixed before any step was run:
-# a second-order loop at 45 deg of phase margin overshoots about 23 %, so the
-# late ripple must be under a tenth of the step and the overshoot under 30 %.
+# A second-order loop at 45 deg of phase margin overshoots about 23 %.
+# Use a tenth of the step for both the ripple and the settling tolerance.
 RIPPLE_LATE_MAX = 0.1 * STEP_V
+SETTLED_SHIFT_V = (0.018, 0.022)
 OVERSHOOT_MAX = 30.0
+STEP_SAMPLE_S = 10e-12
+LATE_WINDOW_S = 50e-9
 
 # In increasing order of precedence when the two data states differ.
 CLASSES = ("pass", "fail", "inconclusive", "error", "out_of_regulation")
@@ -188,14 +190,23 @@ def grade_step(report):
     return {"status": report.get("status"), "rows": rows}
 
 
-def transient_verdict(status, state):
-    """Compare ripple and overshoot only for a qualified, full-length trace."""
+def transient_verdict(status, state, fug_hz=None):
+    """A quiet trace needs evidence of settling on the loop's time scale."""
     if (status not in ("pass", "fail") or state["npts"] != 24001
             or state["pp_late"] is None or state["ovr"] is None):
         return "ungradable"
-    if state["pp_late"] <= RIPPLE_LATE_MAX and state["ovr"] <= OVERSHOOT_MAX:
-        return "well_damped"
-    return "rings"
+    if state["pp_late"] > RIPPLE_LATE_MAX or state["ovr"] > OVERSHOOT_MAX:
+        return "rings"
+
+    # Overshoot is relative to the late mean. A slow response can look flat
+    # there even before the output has followed the reference step.
+    delta = state.get("delta")
+    if delta is None or not SETTLED_SHIFT_V[0] <= delta <= SETTLED_SHIFT_V[1]:
+        return "ungradable"
+    # Require two unity-gain periods in the late window and ten samples per period.
+    if fug_hz is None or not 2 / LATE_WINDOW_S <= fug_hz <= 1 / (10 * STEP_SAMPLE_S):
+        return "ungradable"
+    return "well_damped"
 
 
 def cross_check(loop, step):
@@ -206,7 +217,8 @@ def cross_check(loop, step):
         for state in STATES:
             grade = lrow["state_grades"][state] if lrow else "missing"
             ac = {"pass": "well_damped", "fail": "rings"}.get(grade, "ungradable")
-            tr = transient_verdict(srow["status"], srow[state])
+            fug = lrow.get(f"fug_{state}") if lrow and lrow["solve_status"] == "ok" else None
+            tr = transient_verdict(srow["status"], srow[state], fug)
             agree = None if "ungradable" in (ac, tr) else ac == tr
             checks.append({"corner": srow["corner"], "state": state, "ac_grade": grade,
                            "step_status": srow["status"], "pm": lrow[f"pm_{state}"] if lrow else None,

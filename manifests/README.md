@@ -167,6 +167,9 @@ record**, produced by the regeneration command below. Never hand-edit it.
     Revision 20 binds the separate AC solve and measurement grading, its
     regression tests, and the nominal request that retains the AC pass
     rawfiles. Its three-corner cold-start smoke also used the local backend.
+    Revision 21 binds the CMFB step reducer's settling and window checks
+    and the slow-response regression. Its three-corner analog smoke used
+    the local backend.
     When an inventoried file changes, keep the earlier envelopes and commit
     a new attestation with a message explaining why it changed.
     The #177 envelopes superseded in that branch are archived under

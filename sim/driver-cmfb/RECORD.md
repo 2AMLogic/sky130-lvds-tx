@@ -360,13 +360,25 @@ The two nominal data states give the same margins at the precision shown.
 `cmfb_step.spice` includes the committed `driver` by path, unmodified: the
 loop is closed and the deck is the real circuit, which also checks that the
 probe driver's cut did not alter the loop. `VCMREF` steps +20 mV at 20 ns and
-the common mode is read on a 10 ps grid over two fixed windows. "Well damped"
-requires late ripple at most 2 mV and overshoot at most 30% of the 20 mV step.
+the common mode is read on a 10 ps grid over two fixed windows. The reducer
+grades each state independently. Late ripple above 2 mV or overshoot above
+30% of the step gives `rings`. Overshoot uses the late mean as its baseline,
+so a slow response can have small ripple and overshoot while still rising.
+
+For `well_damped`, the late mean must also rise by 18–22 mV from the pre-step
+value. This uses the same 10% tolerance as the ripple limit around the ideal
+20 mV shift. The 50 ns late window must span at least two periods at that
+state's measured unity-gain frequency, with at least ten samples per period.
+That requires 40 MHz to 10 GHz on this grid. The frequency sets the time
+scale for the check. The transient verdict uses no phase-margin threshold.
+These are bench criteria for the cross-check. The D2 limit remains 45°.
+
 The ringing estimate counts crossings of the late-window mean on adjacent
 samples in the same window. Each crossing contributes 10 MHz to this 50 ns
 estimate. The AC verdict for each state uses its own phase margin and DC
-qualification. An unqualified solve, missing measurement or truncated step
-leaves the comparison ungradable.
+qualification. An unqualified solve, missing required measurement, truncated
+trace or quiet response without enough evidence of settling leaves the
+comparison ungradable. Such a response needs a longer run.
 
 The worst-margin step uses `ss/-40C/1.98/2.97`. There are 4 agreements,
 0 disagreements and 0 ungradable state comparisons.
@@ -390,6 +402,37 @@ temperature and supplies. These ideal capacitors are bench fixtures.
 |---|---:|---:|---:|---:|---:|---|
 | `tt/27C/1.80/3.30` | 0 | 30 | 60.2 / 60.2 | 69.0 | 231.6 | pass |
 | `tt/27C/1.80/3.30` | 3000 | 30 | 2.4 / 2.4 | 5.3 | 25.2 | fail |
+
+### Slow-response regression
+
+The window check repeats the nominal step with the negative control's
+30 nF on `VCMFB` and 3 nF on `VCMS` to ground in each driver. Both states
+showed a late mean shift of **1.879 mV**, 0.634 mV peak-to-peak ripple and
+1.62% overshoot. At 25.2 kHz the unity-gain period is about 39.6 µs. The
+50 ns window covers only 0.13% of that period. The reducer marks both
+comparisons `ungradable` and excludes them from the agreement counts.
+
+With the same stimulus and load, extending the run to 120 µs gave V_OS
+from 1.131098 to 1.385258 V over 60–120 µs in both states, a **254.16 mV**
+peak-to-peak swing. The short-window values are regression inputs in
+`test_summarize.py`. These local ngspice 47 checks used the grid's engine,
+client and PDK above. The four comparisons in the step table use the
+unmodified driver.
+
+To reproduce the control, add these lines to a scratch copy of
+`cmfb_step.spice` beside the original and point a copy of
+`request-step-nominal.json` at it.
+
+```spice
+CXVCM1 xdrv1.vcmfb 0 30n
+CXTRA1 xdrv1.vcms 0 3n
+CXVCM0 xdrv0.vcmfb 0 30n
+CXTRA0 xdrv0.vcms 0 3n
+```
+
+For the extended run, set `analysis.args` to `5n 120u 0 5n` and replace the
+measurements with `vecmin((v(outp1)+v(outn1))[12000,24000])/2` and
+`vecmax((v(outp1)+v(outn1))[12000,24000])/2`, repeating for state 0.
 
 ## What this record does not say
 
