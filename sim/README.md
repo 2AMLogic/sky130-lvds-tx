@@ -28,6 +28,16 @@ ngspice testbenches and PVT corner results.
   `unpowered-pad/RECORD.md`. Row P4c (`DR-013`, proposed, no operator ruling)
   adds one operating point at 2.4 V on both pads that reads each pad-facing
   junction's reverse current per device, over the same corners.
+- `driver-zout-short/` — static benches for the driver's own differential
+  output impedance (row E6: 1 µA differential AC at 1 MHz, V_OS swept across
+  its window by `VCMREF`, the 100 Ω load removed on an admittance basis, a 2 kΩ
+  inserted-resistor control) and for the output short-circuit current and
+  per-device-class voltage stress (row E7: five shorts × two states in one
+  operating point, a scaled-up-source negative control). Requests are
+  rendered from the netlists by `gen_short_bench.py`/`gen_zout_request.py`.
+  E7 has its G75 grid on the fleet; E6 is committed at the nominal condition
+  only because its fleet run was refused for capacity (`batch_no_capacity`).
+  [Output-impedance and short-circuit record](driver-zout-short/RECORD.md).
 - `driver-tran/` — powered transient bench: PRBS-7 through one
   `lvds_tx_analog` into the 100 Ω ‖ 1 pF-per-side pad load, at 1 Gb/s and
   the 400 Mb/s fallback, over G75 (spec rows E5 edges, E9 eye, E4 dynamic
