@@ -348,7 +348,7 @@ Annotation to the r4 section: its base `d714b3c` **predates** the #166 merge
 | Leg | Revision | `design/lvds_tx_analog.spice` SHA-256 |
 |---|---|---|
 | Base (pre-#166) | `d714b3c`, `main` before `9de2936` | `57d2db973e4f67b9ff6a7c9fda1764e604d7ec6ac2db3bcbad02fd9829cdb0ff` |
-| Resized (#166) | `12b9e38`, current `main`; unchanged since `9de2936` | `0a9d14f8c920b8f8bec74aafd5126d26602ae014872e7e21eb9d18d32e851e33` |
+| Resized (#166) | `12b9e38` on `main`, with the same netlist as `9de2936` | `0a9d14f8c920b8f8bec74aafd5126d26602ae014872e7e21eb9d18d32e851e33` |
 
 Both legs run the same bench files from this directory: deck
 `driver_tran_1g.spice` `b258e87d…`, stimulus `prbs7_stim_1g.spice` `88ea06d7…`

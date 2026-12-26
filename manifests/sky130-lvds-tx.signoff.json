@@ -798,11 +798,11 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "verification/signoff/evidence/item-9-testbenches-r19-issue-343.json",
+        "file": "verification/signoff/evidence/item-9-testbenches-r23.json",
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:3a7595b869dd56fb6c563332139790a3db30d38698c1b812f06770f7dcf4f550",
+        "content_hash": "sha256:45a667831d3f797b85f96c411ffbceb86f06154e31f0feceb18f9fbcdb08a887",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -811,15 +811,15 @@
             "path": "verification/signoff/item-9-inventory.json",
             "scope": "repo"
           },
-          "content_hash": "sha256:3a7595b869dd56fb6c563332139790a3db30d38698c1b812f06770f7dcf4f550",
+          "content_hash": "sha256:45a667831d3f797b85f96c411ffbceb86f06154e31f0feceb18f9fbcdb08a887",
           "input_verified": true,
-          "summary": "T1 item 9 (Testbenches shipped): 36/36 attestation checks passed (klt signoff --attest)",
+          "summary": "T1 item 9 (Testbenches shipped): 49/49 attestation checks passed (klt signoff --attest)",
           "source": "verification/signoff/item-9-inventory.json",
           "attestation": {
             "producer": "klt signoff --attest",
             "inventory_schema_version": 1,
-            "check_count": 36,
-            "passed_count": 36
+            "check_count": 49,
+            "passed_count": 49
           }
         }
       }
@@ -836,11 +836,11 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "verification/signoff/evidence/item-9-testbenches-r19-issue-343.json",
+        "file": "verification/signoff/evidence/item-9-testbenches-r23.json",
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:3a7595b869dd56fb6c563332139790a3db30d38698c1b812f06770f7dcf4f550",
+        "content_hash": "sha256:45a667831d3f797b85f96c411ffbceb86f06154e31f0feceb18f9fbcdb08a887",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -849,15 +849,15 @@
             "path": "verification/signoff/item-9-inventory.json",
             "scope": "repo"
           },
-          "content_hash": "sha256:3a7595b869dd56fb6c563332139790a3db30d38698c1b812f06770f7dcf4f550",
+          "content_hash": "sha256:45a667831d3f797b85f96c411ffbceb86f06154e31f0feceb18f9fbcdb08a887",
           "input_verified": true,
-          "summary": "T1 item 9 (Testbenches shipped): 36/36 attestation checks passed (klt signoff --attest)",
+          "summary": "T1 item 9 (Testbenches shipped): 49/49 attestation checks passed (klt signoff --attest)",
           "source": "verification/signoff/item-9-inventory.json",
           "attestation": {
             "producer": "klt signoff --attest",
             "inventory_schema_version": 1,
-            "check_count": 36,
-            "passed_count": 36
+            "check_count": 49,
+            "passed_count": 49
           }
         }
       }

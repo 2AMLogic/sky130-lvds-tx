@@ -1,0 +1,317 @@
+{
+  "netlist": "cmfb_loop.spice",
+  "models": {
+    "pdk": "sky130A",
+    "lib": "libs.tech/ngspice/sky130.lib.spice"
+  },
+  "corners": {
+    "process": [
+      "tt"
+    ],
+    "temperature_c": [
+      27
+    ],
+    "supply_v": {
+      "VVCCD": [
+        1.8
+      ],
+      "VVDDIO": [
+        3.3
+      ]
+    },
+    "params": {
+      "cextra": [
+        3e-9
+      ],
+      "cvcm": [
+        3e-08
+      ]
+    }
+  },
+  "analysis": {
+    "kind": "ac",
+    "args": "dec 50 1 1e9",
+    "passes": [
+      {
+        "name": "inj_v",
+        "alter": [
+          {
+            "target": "VINJ1",
+            "value": 1
+          },
+          {
+            "target": "IINJ1",
+            "value": 0
+          },
+          {
+            "target": "VINJ0",
+            "value": 1
+          },
+          {
+            "target": "IINJ0",
+            "value": 0
+          }
+        ]
+      },
+      {
+        "name": "inj_i",
+        "alter": [
+          {
+            "target": "VINJ1",
+            "value": 0
+          },
+          {
+            "target": "IINJ1",
+            "value": 1
+          },
+          {
+            "target": "VINJ0",
+            "value": 0
+          },
+          {
+            "target": "IINJ0",
+            "value": 1
+          }
+        ]
+      }
+    ]
+  },
+  "measurements": [
+    {
+      "name": "vos_1",
+      "expr": "(v(outp1)+v(outn1))/2",
+      "unit": "V",
+      "limits": {
+        "min": 1.175,
+        "max": 1.325
+      },
+      "spec_row": "D2",
+      "comment": "DC output common mode, state 1, against the 1.25 V +/- 75 mV regulation band: the operating point the loop gain is taken at. A miss marks the condition out of regulation, and its phase margin is then not counted as a pass"
+    },
+    {
+      "name": "vod_1",
+      "expr": "v(outp1)-v(outn1)",
+      "unit": "V",
+      "comment": "DIAGNOSTIC OBSERVER, ungraded: differential output, state 1"
+    },
+    {
+      "name": "vcmfb_1",
+      "expr": "v(vcmfba1)",
+      "unit": "V",
+      "comment": "DIAGNOSTIC OBSERVER, ungraded: error-amplifier output, the loop's control voltage, state 1"
+    },
+    {
+      "name": "pm_1",
+      "unit": "deg",
+      "limits": {
+        "min": 45
+      },
+      "spec_row": "D2",
+      "tian": {
+        "voltage_pass": "inj_v",
+        "current_pass": "inj_i",
+        "series_injection": {
+          "load_node": "vcmfbb1",
+          "source": "vinj1"
+        },
+        "metric": "phase_margin_deg"
+      },
+      "comment": "Tian return-ratio phase margin at the first falling 0 dB crossing, state 1: 180 deg plus the unwrapped phase there (row D2: >= 45 deg)"
+    },
+    {
+      "name": "gm_1",
+      "unit": "dB",
+      "tian": {
+        "voltage_pass": "inj_v",
+        "current_pass": "inj_i",
+        "series_injection": {
+          "load_node": "vcmfbb1",
+          "source": "vinj1"
+        },
+        "metric": "gain_margin_db"
+      },
+      "comment": "DIAGNOSTIC OBSERVER, ungraded: minus the dB magnitude where the unwrapped phase first crosses -180 deg, state 1; negative means the loop is already past -180 deg with gain above 0 dB"
+    },
+    {
+      "name": "fug_1",
+      "unit": "Hz",
+      "tian": {
+        "voltage_pass": "inj_v",
+        "current_pass": "inj_i",
+        "series_injection": {
+          "load_node": "vcmfbb1",
+          "source": "vinj1"
+        },
+        "metric": "unity_crossing_hz"
+      },
+      "comment": "DIAGNOSTIC OBSERVER, ungraded: unity-gain (0 dB crossing) frequency, state 1"
+    },
+    {
+      "name": "phug_1",
+      "unit": "deg",
+      "tian": {
+        "voltage_pass": "inj_v",
+        "current_pass": "inj_i",
+        "series_injection": {
+          "load_node": "vcmfbb1",
+          "source": "vinj1"
+        },
+        "metric": "phase_at_unity_deg"
+      },
+      "comment": "DIAGNOSTIC OBSERVER, ungraded: unwrapped loop phase at the unity-gain frequency, state 1"
+    },
+    {
+      "name": "tlfdb_1",
+      "unit": "dB",
+      "tian": {
+        "voltage_pass": "inj_v",
+        "current_pass": "inj_i",
+        "series_injection": {
+          "load_node": "vcmfbb1",
+          "source": "vinj1"
+        },
+        "metric": "low_frequency_gain_db"
+      },
+      "comment": "DIAGNOSTIC OBSERVER, ungraded: loop gain at the first sweep point (1 Hz), the DC loop gain, state 1"
+    },
+    {
+      "name": "f180_1",
+      "unit": "Hz",
+      "tian": {
+        "voltage_pass": "inj_v",
+        "current_pass": "inj_i",
+        "series_injection": {
+          "load_node": "vcmfbb1",
+          "source": "vinj1"
+        },
+        "metric": "phase_crossover_hz"
+      },
+      "comment": "DIAGNOSTIC OBSERVER, ungraded: frequency of the first downward -180 deg phase crossing, state 1"
+    },
+    {
+      "name": "vos_0",
+      "expr": "(v(outp0)+v(outn0))/2",
+      "unit": "V",
+      "limits": {
+        "min": 1.175,
+        "max": 1.325
+      },
+      "spec_row": "D2",
+      "comment": "DC output common mode, state 0, against the 1.25 V +/- 75 mV regulation band: the operating point the loop gain is taken at. A miss marks the condition out of regulation, and its phase margin is then not counted as a pass"
+    },
+    {
+      "name": "vod_0",
+      "expr": "v(outn0)-v(outp0)",
+      "unit": "V",
+      "comment": "DIAGNOSTIC OBSERVER, ungraded: differential output, state 0"
+    },
+    {
+      "name": "vcmfb_0",
+      "expr": "v(vcmfba0)",
+      "unit": "V",
+      "comment": "DIAGNOSTIC OBSERVER, ungraded: error-amplifier output, the loop's control voltage, state 0"
+    },
+    {
+      "name": "pm_0",
+      "unit": "deg",
+      "limits": {
+        "min": 45
+      },
+      "spec_row": "D2",
+      "tian": {
+        "voltage_pass": "inj_v",
+        "current_pass": "inj_i",
+        "series_injection": {
+          "load_node": "vcmfbb0",
+          "source": "vinj0"
+        },
+        "metric": "phase_margin_deg"
+      },
+      "comment": "Tian return-ratio phase margin at the first falling 0 dB crossing, state 0: 180 deg plus the unwrapped phase there (row D2: >= 45 deg)"
+    },
+    {
+      "name": "gm_0",
+      "unit": "dB",
+      "tian": {
+        "voltage_pass": "inj_v",
+        "current_pass": "inj_i",
+        "series_injection": {
+          "load_node": "vcmfbb0",
+          "source": "vinj0"
+        },
+        "metric": "gain_margin_db"
+      },
+      "comment": "DIAGNOSTIC OBSERVER, ungraded: minus the dB magnitude where the unwrapped phase first crosses -180 deg, state 0; negative means the loop is already past -180 deg with gain above 0 dB"
+    },
+    {
+      "name": "fug_0",
+      "unit": "Hz",
+      "tian": {
+        "voltage_pass": "inj_v",
+        "current_pass": "inj_i",
+        "series_injection": {
+          "load_node": "vcmfbb0",
+          "source": "vinj0"
+        },
+        "metric": "unity_crossing_hz"
+      },
+      "comment": "DIAGNOSTIC OBSERVER, ungraded: unity-gain (0 dB crossing) frequency, state 0"
+    },
+    {
+      "name": "phug_0",
+      "unit": "deg",
+      "tian": {
+        "voltage_pass": "inj_v",
+        "current_pass": "inj_i",
+        "series_injection": {
+          "load_node": "vcmfbb0",
+          "source": "vinj0"
+        },
+        "metric": "phase_at_unity_deg"
+      },
+      "comment": "DIAGNOSTIC OBSERVER, ungraded: unwrapped loop phase at the unity-gain frequency, state 0"
+    },
+    {
+      "name": "tlfdb_0",
+      "unit": "dB",
+      "tian": {
+        "voltage_pass": "inj_v",
+        "current_pass": "inj_i",
+        "series_injection": {
+          "load_node": "vcmfbb0",
+          "source": "vinj0"
+        },
+        "metric": "low_frequency_gain_db"
+      },
+      "comment": "DIAGNOSTIC OBSERVER, ungraded: loop gain at the first sweep point (1 Hz), the DC loop gain, state 0"
+    },
+    {
+      "name": "f180_0",
+      "unit": "Hz",
+      "tian": {
+        "voltage_pass": "inj_v",
+        "current_pass": "inj_i",
+        "series_injection": {
+          "load_node": "vcmfbb0",
+          "source": "vinj0"
+        },
+        "metric": "phase_crossover_hz"
+      },
+      "comment": "DIAGNOSTIC OBSERVER, ungraded: frequency of the first downward -180 deg phase crossing, state 0"
+    }
+  ],
+  "options": {
+    "stage_model_inputs": true,
+    "ngspice_init": [
+      "set wnflag=1",
+      "set num_threads=1"
+    ],
+    "node_voltage_bounds": {
+      "min": -0.5,
+      "max": 4.0
+    }
+  },
+  "batch": {
+    "capacity_wait_s": 600
+  }
+}
