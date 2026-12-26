@@ -122,11 +122,12 @@ and falls at 1000 ps. The first `dout[0]` arrival deadline is therefore 0 ps
 on that same rise, and the first `dout[1]` deadline is 970 ps.
 
 These cover the main mux alone. In the top level each bit also feeds the
-previous-bit tap, selected in the other phase, and the two windows do not
-always overlap: over the grid the window in which `dout[0]` may change is
-−10 to +30 ps wide at the `clk` rising edge and `dout[1]`'s is −30 to +50 ps
-at the falling edge, negative at 5 of the 45 points for `dout[0]` and 17 for
-`dout[1]` (`sim/ddr-mux-timing/RECORD.md`, "Reading the table").
+previous-bit tap, which selects it in the other phase. Subtracting the tap's
+sampled release limit from the main mux's sampled arrival limit gives −10 to
++30 ps for `dout[0]` at the rising edge and −30 to +50 ps for `dout[1]` at
+the falling edge. The passing brackets share no sampled offset on the 10 ps
+sweep at 5 of the 45 points for `dout[0]` and 17 for `dout[1]`
+(`sim/ddr-mux-timing/RECORD.md`, "Reading the table").
 
 **No pair closes for the serializer as it launches today, under either mux
 clock phase.** Both bits are launched by `_116_` and `_117_` on the rising
@@ -136,9 +137,10 @@ edge of `clk` and reach the ports 0.55–0.64 ns later at `ss_n40C_1v60`
 edge, whose limit is 0 ps, so it misses the deadline by that much, while
 `dout[1]` passes both of its checks; with `CLK` inverted the two bits swap
 and `dout[1]` fails by 0.58–0.65 ns (its limit is −30 ps). The tap fails in
-both cases. Nor does any common clock shift help: the two bits change
-together, `dout[0]` would have to change in the 10 ps after a rising edge and
-`dout[1]` in the 10 ps before a falling edge 1000 ps later. The retiming or a
+both cases. At nominal, the two bits' sampled change intervals are about
+1 ns apart, while the bits launch together and their estimated clock-to-Q
+delays differ by at most 13 ps. A common clock shift preserves that delay
+difference and cannot align both changes. The retiming or a
 latching mux is #349; the values above are the requirement that change has to
 meet, and are to be applied, with STA re-run, once it lands.
 

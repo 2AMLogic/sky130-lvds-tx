@@ -39,6 +39,8 @@ def read_reports(paths):
         names = {sha: name for name, sha in digest.items()}
         for missing in expected - closure:
             raise ValueError(f"{path}: netlist closure does not match {names[missing]}")
+        if not report["corners"]:
+            raise ValueError(f"{path}: report has no PVT points")
         for c in report["corners"]:
             key = (c["process"], c["temperature_c"], c["supply_v"]["VVCCD"])
             if key in corners:
@@ -135,7 +137,7 @@ def bracket(cases, kind):
 
 def evaluate(corner, step):
     if corner is None:
-        return {}, "unmeasured"
+        return {}, "missing"
     try:
         return grade_corner(corner, step), ""
     except (KeyError, ValueError) as exc:
@@ -147,20 +149,27 @@ def rows(coarse, fine):
     if (coarse.keys() | fine.keys()) - points:
         raise ValueError("report includes a point outside the 45-point grid")
     for point in sorted(points):
+        missing_coarse, missing_fine = point not in coarse, point not in fine
+        if missing_coarse and missing_fine:
+            yield (*point, "", "", "", "", "", "missing", "", "", "", "")
+            continue
         a, problem_a = evaluate(coarse.get(point), 4)
         b, problem_b = evaluate(fine.get(point), 2)
         if problem_a and problem_b:
-            yield (*point, "", "", "", "", "", f"4ps={problem_a or 'ok'} 2ps={problem_b or 'ok'}",
-                   "", "", "", "")
+            yield (*point, "", "", "", "", "", "unmeasured", "", "", "",
+                   f"4ps={problem_a}, 2ps={problem_b}")
             continue
         if problem_a or problem_b:
-            # One step bracketed and the other did not: report what exists.
+            # Report the available arcs even if a supplied run failed.
             have, step, other = (a, 4, problem_b) if not problem_a else (b, 2, problem_a)
-            for arc in sorted(have):
-                lo, _, why = have[arc]
-                yield (*point, *arc, "single-step" if lo is not None else "unmeasured",
-                       lo if step == 4 else "", lo if step == 2 else "", have[arc][2],
-                       f"{step}ps only; the other step: {other}")
+            for arc, (limit, fail_offset, control) in sorted(have.items()):
+                status = "unmeasured"
+                if not (missing_coarse or missing_fine):
+                    control = f"{control}. Other step failed with {other}"
+                elif limit is not None:
+                    status = "single-step"
+                yield (*point, *arc, status, limit if step == 4 else "", limit if step == 2 else "",
+                       fail_offset, control)
             continue
         for arc in sorted(a):
             lo, _, why = a[arc]
@@ -203,7 +212,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--coarse", nargs="+", type=Path, required=True, help="4 ps reports")
     parser.add_argument("--fine", nargs="+", type=Path, required=True, help="2 ps reports")
-    parser.add_argument("--probe", action="store_true", help="allow PVT points absent from both runs")
+    parser.add_argument("--probe", action="store_true",
+                        help="allow missing coverage but require valid brackets from supplied runs")
     parser.add_argument("--summary", action="store_true", help="print the binding limit per arc")
     args = parser.parse_args()
     coarse, fine = read_reports(args.coarse), read_reports(args.fine)
@@ -214,12 +224,8 @@ def main():
         writer = csv.writer(sys.stdout, lineterminator="\n")
         writer.writerow(FIELDS)
         writer.writerows(table)
-    ok = bool(coarse and fine)
-    for row in table:
-        one_sided = row[:3] not in coarse or row[:3] not in fine
-        if row[8] != "measured" and not (args.probe and one_sided):
-            ok = False
-    return 0 if ok else 1
+    accepted = {"measured", "single-step", "missing"} if args.probe else {"measured"}
+    return 0 if all(row[8] in accepted for row in table) else 1
 
 
 if __name__ == "__main__":

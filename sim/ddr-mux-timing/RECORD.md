@@ -32,13 +32,11 @@ sha256 `8ca584c8d54b…`), loaded by the committed `predriver`
   inverted, `dout[1]` does. The previous-bit tap fails the same way in both
   cases. The retiming or clocking change is filed separately (#349) and is
   not made here.
-- **The tap is stricter than any retiming of the serializer can satisfy.** In
-  the top level each `dout` bit feeds both instances, so each bit is selected
-  during the whole period. The window in which `dout[0]` may change, at the
-  `CLK` rising edge, is 10 ps wide at nominal and runs from −10 to +30 ps over
-  the grid; `dout[1]`'s, at the falling edge, runs from −30 to +50 ps. It is
-  negative at 5 and 17 of the 45 points: at those corners no instant lets the
-  bit change without disturbing one of the two instances.
+- **The tap narrows each bit's change window to a clock edge.** In the top
+  level each `dout` bit feeds both instances and is selected in both phases.
+  On the 10 ps offset sweep, the passing brackets share no sampled offset
+  at 5 of the 45 points for `dout[0]` and 17 for `dout[1]`. A focused check
+  found a passing offset between samples for one of those `dout[0]` points.
 - **`word_clk` is a word-rate output with no such requirement.** It is the
   registered ÷4 word boundary (125 MHz at 1 Gb/s, spec row S1), driven straight
   from flop `_131_` to the port, and nothing in this block samples it.
@@ -85,14 +83,17 @@ directions, and both must pass.
 - **Hold-type limit** at the edge that *releases* it: the earliest change
   (smallest offset) that still passes, walking from late to early. A negative
   value means data may change before the clock's 50 % crossing.
-- The first failing offset is kept as the control for each limit. Over
-  several points the binding value is the smallest setup-type and the
-  *largest* hold-type limit. Limits are quantised by the 10 ps offset grid,
-  so the step-halving tolerance is 10 ps:
-  a limit is `measured` when the 4 ps and 2 ps runs agree within 10 ps,
-  `single-step` when only one of the two runs brackets it (reported, but not a
-  pass), `step-sensitive` when the two disagree, `unmeasured` when neither
-  brackets it.
+- The CSV records the first failing offset in `fail_offset_ps` and the
+  waveform explanation in `control`. The failure comes from the 2 ps run
+  when both steps bracket the limit, or from the available run for a
+  single-step result. Over several points the binding value is the smallest
+  setup-type and the *largest* hold-type limit.
+- The 10 ps offset grid sets the step-halving tolerance. A limit is
+  `measured` when the 4 ps and 2 ps runs agree within 10 ps,
+  `single-step` when one run brackets it and the other was omitted,
+  `step-sensitive` when the two brackets disagree by more than 10 ps,
+  `unmeasured` when a supplied run fails to bracket it, and `missing` when
+  neither run was supplied at that point.
 
 **Time step.** `.tran` with a maximum step of 4 ps and again of 2 ps
 (`method=gear maxord=2`), the second being the first halved.
@@ -153,9 +154,9 @@ takes the stricter of the two directions for each bound.
   follows its edge before late data can, and lets go of its old data after
   early data has gone. At nominal and at the cold corner the limits sit within
   10 to 30 ps of their edges.
-- Pins selected while `CLK` is high get the wider arrival tolerance (0 to
-  +20 ps after the selecting edge over the grid) and those selected while it
-  is low the wider release tolerance (−30 to 0 ps before the releasing edge).
+- Pins selected while `CLK` is high have arrival limits of 0 to +20 ps
+  relative to the selecting rise and release limits of −30 to 0 ps
+  relative to the releasing fall.
   The clock inverter inside the mux is why: at a rising edge the n-enable
   follows `CLK` at once and the p-enable follows `CLKB` a delay later, so the
   output responds to the edge slowly and data a few picoseconds late still
@@ -164,14 +165,21 @@ takes the stricter of the two directions for each bound.
   one whole phase: `dout[0]` from the `CLK` falling edge to the rising edge,
   `dout[1]` from 10 ps after the rising edge to 30 ps before the falling
   edge, taking the binding values.
-- **For the port as wired in the top level**, where each bit feeds both
-  instances, the permitted change window is the overlap of the two instances'
-  windows at the edge they share: `dout[0]` from the tap's release to the main
-  mux's latest arrival, both at the rising edge; `dout[1]` both at the falling
-  edge. Over the grid `dout[0]`'s window is −10 to +30 ps wide (negative at
-  `ff`/−40 °C/1.98 V and four `sf` points, zero at four more) and `dout[1]`'s
-  is −30 to +50 ps (negative at 17 points, zero at 7). At the nominal
-  condition they are 10 ps and 10 ps; at the cold corner 20 ps and 50 ps.
+- **For the port as wired in the top level**, each bit's sampled change
+  interval runs from the tap's release limit to the main mux's latest arrival.
+  Both limits refer to the rising edge for `dout[0]` and the falling edge
+  for `dout[1]`. Subtracting the sampled release limit from the sampled
+  arrival limit gives −10 to +30 ps for `dout[0]` and −30 to +50 ps for
+  `dout[1]`. A negative difference means the passing brackets share no sampled
+  offset. This occurs at `ff`/−40 °C/1.98 V and four `sf` points for `dout[0]`,
+  and at 17 points for `dout[1]`. The difference is zero at four and seven
+  points respectively. At nominal both intervals span 10 ps, and at the
+  cold corner they span 20 ps and 50 ps.
+- At `ff`/−40 °C/1.98 V the `dout[0]` 2 ps sweep puts the main arrival limit
+  at 0 ps and the tap release limit at +10 ps. A focused rerun on the rising
+  `CLK` edge found that +3 ps passes in both instances on both rails for both
+  data directions and both `D1` levels at 2 ps and 4 ps. In the committed
+  2 ps sweep, the tap failed at 0 ps and the main mux failed at +10 ps.
 - The mux's own delays, for scale: a data edge on a selected pin reaches its
   output 45 ps (`QB`) to 71 ps (`Q`) later, and a clock edge reaches the
   output 29 ps to 96 ps later, at the nominal condition.
@@ -215,17 +223,13 @@ the launch edge. The two phase assumptions, for the main mux and the tap:
 | **B: inverted.** `dout[1]` is selected 0–1 ns, `dout[0]` 1–2 ns; the tap reads `dout[0]` 0–1 ns and `dout[1]` 1–2 ns | changes 0.36–0.45 ns before its selecting edge: passes | selected from the launch edge; changes 0.55–0.64 ns into it: **fails** | reads `dout[0]` while it changes: **fails** |
 
 **Neither assumption closes at 1 Gb/s, and the tap fails under both.** No
-common clock shift helps either, even at a single corner. The two bits change
-together, so both must fit their windows under one skew; at the nominal
-condition `dout[0]` would have to change in the 10 ps after a `CLK` rising
-edge and `dout[1]` in the 10 ps before the falling edge 1000 ps later. A skew
-that puts one there puts the other 1000 ps away from its window, and the two
-flops' launch instants differ by only about 8 ps (`layout_delay.py` at
-`tt_025C_1v80`). On top of that, the windows are negative at 5 (`dout[0]`)
-and 17 (`dout[1]`) of the 45 points, and t_CQ alone moves 0.47 ns between
-`ff_n40C_1v95` and `ss_n40C_1v60`, before any clock-tree skew. The same
-argument holds at every other PVT point, since the two bits always change
-together.
+common clock shift closes both bits at nominal. The sampled change intervals
+are [0, +10] ps from the rising edge for `dout[0]` and [−10, 0] ps from the
+falling edge for `dout[1]`. With 1000 ps between edges, these intervals are
+separated by at least 980 ps. The two flops launch on the same edge and their
+estimated clock-to-Q delays differ by at most 13 ps across both polarities
+at `tt_025C_1v80` (`layout_delay.py`). A common shift preserves that small
+separation between the data transitions.
 
 The 400 Mb/s fallback (200 MHz clock, 2.5 ns phases) has the same structure
 and the same verdict; it was not simulated (the bench is built at 500 MHz).
@@ -287,11 +291,12 @@ klt sim request-grid-2ps.json --backend batch --hosts 2 \
     --report-out results/fleet-2ps/report.json.gz
 ```
 
-Reduce the committed reports. `--probe` lets the 43 single-step points
-through; without it the exit status is 1 because they are not `measured`. The
-per-point table is `results/limits.csv`; the committed one is this command's
-output. Once the 4 ps grid exists, drop the two probe files from `--coarse`
-and the `--probe` flag.
+Reduce the committed reports. `--probe` allows missing PVT coverage while
+requiring valid brackets from every supplied run and agreement within 10 ps
+where both steps ran. Strict reduction exits 1 with 43 single-step points.
+The first command below generates `results/limits.csv`. Once the 4 ps grid
+exists, pass its report to `--coarse` in place of the two probes and drop
+`--probe`.
 
 ```console
 cd sim/ddr-mux-timing

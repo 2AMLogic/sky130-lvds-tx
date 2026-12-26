@@ -1,7 +1,14 @@
+import csv
+import gzip
+import io
+import json
+import subprocess
+import sys
+import tempfile
 import unittest
+from pathlib import Path
 
 from bench import HERE, LEVELS, OFFSETS, RAILS, trials
-from pathlib import Path
 
 from limits import bracket, check_wave, crossings, delay_error, evaluate, grade_corner, read_reports, rows
 
@@ -63,6 +70,62 @@ class TimingLimits(unittest.TestCase):
         self.assertEqual(status, {"measured": 32, "single-step": 43 * 16})
         one_sided = [row for row in table if row[8] == "single-step"]
         self.assertTrue(all(row[9] == "" and -30 <= row[10] <= 20 for row in one_sided))
+        for row in one_sided:
+            kind, limit, fail_offset, control = row[7], row[10], row[11], row[12]
+            self.assertEqual(fail_offset, limit + (10 if kind == "setup" else -10))
+            self.assertIn("other=", control)
+        self.assertEqual(one_sided[0][11], -20)
+        self.assertIn("qb at 20% expected steady, saw rise/fall", one_sided[0][12])
+
+    def run_probe(self, coarse, *fine):
+        result = subprocess.run(
+            [sys.executable, HERE / "limits.py", "--coarse", HERE / "results" / coarse,
+             "--fine", *(HERE / "results" / path for path in fine), "--probe"],
+            capture_output=True, text=True,
+        )
+        return result, list(csv.DictReader(io.StringIO(result.stdout)))
+
+    def test_probe_accepts_missing_coverage(self):
+        result, table = self.run_probe("nominal-4ps.json.gz", "nominal-2ps.json.gz", "cold-2ps.json.gz")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(sum(row["status"] == "measured" for row in table), 16)
+        self.assertEqual(sum(row["status"] == "single-step" for row in table), 16)
+        self.assertEqual(sum(row["status"] == "missing" for row in table), 43)
+
+    def test_probe_rejects_a_failed_one_sided_corner(self):
+        with gzip.open(HERE / "results/cold-2ps.json.gz", "rt") as report:
+            failed = json.load(report)
+        failed["corners"][0]["status"] = "error"
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "failed.json.gz"
+            with gzip.open(path, "wt") as report:
+                json.dump(failed, report)
+            result, table = self.run_probe("nominal-4ps.json.gz", "nominal-2ps.json.gz", path)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        cold, = [
+            row for row in table
+            if (row["process"], row["temp_c"], row["vccd_v"]) == ("ss", "-40", "1.62")
+        ]
+        self.assertEqual(cold["status"], "unmeasured")
+        self.assertIn("klt corner error", cold["control"])
+
+    def test_probe_rejects_wrong_steps_when_no_corner_overlaps(self):
+        result, table = self.run_probe("cold-2ps.json.gz", "nominal-4ps.json.gz")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        failures = [row for row in table if row["status"] == "unmeasured"]
+        self.assertEqual(len(failures), 2)
+        self.assertTrue(all("final_vccd_" in row["control"] for row in failures))
+
+    def test_an_empty_report_is_refused(self):
+        with gzip.open(HERE / "results/nominal-4ps.json.gz", "rt") as report:
+            empty = json.load(report)
+        empty["corners"] = []
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "empty.json.gz"
+            with gzip.open(path, "wt") as report:
+                json.dump(empty, report)
+            with self.assertRaisesRegex(ValueError, "report has no PVT points"):
+                read_reports([HERE / "results/nominal-4ps.json.gz", path])
 
     def test_binding_limits_over_the_grid(self):
         grid = read_reports([HERE / "results/fleet-2ps/report.json.gz"])
@@ -92,10 +155,6 @@ class TimingLimits(unittest.TestCase):
         self.assertFalse(any(row[:3] == ("ss", -40, 1.62) and row[8] == "measured" for row in table))
 
     def test_reports_are_bound_to_the_root_deck_wiring(self):
-        import gzip
-        import io
-        import json
-        import tempfile
         original = json.load(gzip.open(HERE / "results/nominal-4ps.json.gz", "rt"))
         import hashlib
         self.assertEqual(original["environment"]["netlist_sha256"], hashlib.sha256((HERE / "mux.spice").read_bytes()).hexdigest())
@@ -116,8 +175,6 @@ class TimingLimits(unittest.TestCase):
 
     def test_summary_binds_the_minimum_for_setup_and_the_maximum_for_hold(self):
         import contextlib
-        import csv
-        import io
         from limits import summary
         table = [
             ("ss", -40, 1.62, "main", "D0", "rise", "rise", "setup", "measured", 10, 10, 20, ""),
