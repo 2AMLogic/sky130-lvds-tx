@@ -384,10 +384,10 @@ which prints nothing while the inventory is complete.
 **The same rule covers `sim/driver-cmfb/`** (issue #333): its loop-probe
 generator (`gen_probe.py`, which derives the broken-loop driver from
 `design/driver/driver.spice` by path), its record reducer (`summarize.py`) and
-their unit tests are inventoried, the two Tian series-injection benches, the
-closed-loop VCMREF-step bench and their requests likewise, and
-`check-hygiene.sh` runs the same `comm -23` over `git ls-files
-'sim/driver-cmfb/*.py'`. The generated `driver_cmfb_probe.spice` is hashed
+their unit tests are inventoried, as are the Tian series-injection bench
+with its G75, nominal and control requests and the closed-loop VCMREF-step
+bench with its request, and `check-hygiene.sh` runs the same `comm -23` over
+`git ls-files 'sim/driver-cmfb/*.py'`. The generated `driver_cmfb_probe.spice` is hashed
 too, and `test_gen_probe.py` fails when it no longer equals what the generator
 produces from the committed driver, so a re-sized driver cannot leave a stale
 probe in the inventory.
