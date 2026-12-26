@@ -31,8 +31,9 @@ Above the OTA's first pole the loop's unity-gain frequency is
 gm_OTA · |plant| / (2π C), independent of the OTA's output resistance, so the
 crossover is set by the OTA's current, this capacitor and the output stage's
 high-frequency gain; the sizing is evidenced in `sim/driver-cmfb/RECORD.md`
-(addendum of 2026-12-26: 55.7° at nominal, 72 of 75 G75 conditions at 45° or
-better, the three `fs` / 3.63 V conditions at 44.4–45.0°). The layout does not yet carry these devices (#185).
+(addendum of 2026-12-26). Nominal phase margin is 55.7°, and 72 of 75 G75
+conditions reach 45°. The three `fs` / 3.63 V conditions fall short at
+44.37°, 44.61°, and 44.97°. The layout update is tracked in #185.
 
 Known open points, not decided here: the previous-bit tap assumes the
 serializer holds `D1` through the following `CLK`-high phase (the digital
