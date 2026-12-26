@@ -154,8 +154,9 @@ class CaptureValidationTests(unittest.TestCase):
         points = [[t, v, *([0.0] * (len(vectors) - 1))]
                   for t, v in ((start, -0.1), (150 * UI, 0.1), (stop, -0.1))]
         klt_wave(trace / "waveform.raw.json", vectors, points)
+        return [point[:3] for point in points]
 
-    def current(self, leg):
+    def current(self, leg, pad_samples=((0, 1.0, 1.0), (256 * UI, 1.0, 1.0))):
         # Only the main steering drain currents and the load elements enter
         # the pad sums. Both pads have nonzero branches with distinct signs.
         values = {}
@@ -174,7 +175,8 @@ class CaptureValidationTests(unittest.TestCase):
             for i, name in enumerate(values, 1):
                 stream.write(f"{i} {name} {'voltage' if name.startswith('v(') else 'current'}\n")
             stream.write("Values:\n")
-            for i, t in enumerate([0, 256 * UI]):
+            for i, (t, padp, padn) in enumerate(pad_samples):
+                values.update({"v(padp)": padp, "v(padn)": padn})
                 stream.write(f"{i} {t}\n")
                 stream.writelines(f"{v}\n" for v in values.values())
 
@@ -194,12 +196,36 @@ class CaptureValidationTests(unittest.TestCase):
         self.assertEqual(self.output.read_text(), "prior evidence")
 
     def test_missing_requested_current_capture_cannot_write_evidence(self):
-        for leg in eye_loss.LEGS:
-            self.trace(leg, 128 * UI, 255 * UI)
-        self.current("base")
+        self.current("base", self.trace("base", 128 * UI, 255 * UI))
+        self.trace("resized", 128 * UI, 255 * UI)
         with self.assertRaisesRegex(ValueError, "resized: missing requested current capture"):
             eye_loss.main(["analyse", str(self.root), str(self.output), "--current-probe"])
         self.assertFalse(self.output.exists())
+
+    def test_disagreeing_pad_voltages_cannot_replace_evidence(self):
+        for signal, shifts in (("differential", (0.001, -0.001)),
+                               ("common-mode", (0.001, 0.001))):
+            with self.subTest(signal=signal), tempfile.TemporaryDirectory() as tmp:
+                self.root = Path(tmp)
+                self.output = self.root / "analysis.json"
+                self.output.write_text("prior evidence")
+                for leg in eye_loss.LEGS:
+                    samples = self.trace(leg, 128 * UI, 255 * UI)
+                    if leg == "resized":
+                        samples = [(t, p + shifts[0], n + shifts[1]) for t, p, n in samples]
+                    self.current(leg, samples)
+                with self.assertRaisesRegex(ValueError, f"resized bit 127:.*{signal}"):
+                    eye_loss.main(["analyse", str(self.root), str(self.output), "--current-probe"])
+                self.assertEqual(self.output.read_text(), "prior evidence")
+
+    def test_pad_voltages_within_tolerance_allow_combined_evidence(self):
+        for leg in eye_loss.LEGS:
+            samples = self.trace(leg, 128 * UI, 255 * UI)
+            self.current(leg, [(t, p + 2e-6, n) for t, p, n in samples])
+        eye_loss.main(["analyse", str(self.root), str(self.output), "--current-probe"])
+        result = eye_loss.read_json(self.output)
+        for leg in eye_loss.LEGS:
+            self.assertEqual(len(result["current_probe"][leg]["per_bit"]), 127)
 
     def test_late_start_in_current_capture_is_rejected(self):
         path = self.bench("resized") / "out-current/waveform.raw"
@@ -229,7 +255,7 @@ class CaptureValidationTests(unittest.TestCase):
         report = {"corners": [{"engine_exit_code": engine_exit,
                                "steps": [{"name": "seq", "status": step_status}]}]}
 
-        def launch(cmd, cwd, log):
+        def launch(cmd, cwd, log, *, env=None):
             out = Path(cwd) / cmd[cmd.index("--report-out") + 1]
             with gzip.open(out, "wt") as stream:
                 json.dump(report, stream)
@@ -268,6 +294,47 @@ class CaptureValidationTests(unittest.TestCase):
             for leg in eye_loss.LEGS:
                 deck = (self.bench(leg) / "probe-current.cir").read_text()
                 self.assertIn(f'.lib "{selected / library}" tt', deck.splitlines())
+
+    def test_current_probe_and_klt_share_the_overridden_ngspice(self):
+        paired = self.root / "paired"
+        ambient = self.root / "ngspice"
+        selected = self.root / "ngspice-selected"
+        for binary in (ambient, selected):
+            binary.touch(mode=0o755)
+        with mock.patch.object(eye_loss.subprocess, "check_output", return_value=b"* test netlist\n"):
+            eye_loss.main(["prepare", "--out", str(paired)])
+
+        def launch(cmd, cwd, log, *, env=None):
+            if cmd[0] == "klt":
+                self.assertEqual((env or os.environ)["KLT_NGSPICE_BINARY"], str(selected))
+                report = cwd / cmd[cmd.index("--report-out") + 1]
+                with gzip.open(report, "wt") as stream:
+                    json.dump({"corners": [{"engine_exit_code": 0, "status": "pass"}]}, stream)
+            else:
+                self.assertEqual(cmd[0], str(selected))
+                (cwd / "waveform.raw").touch()
+            return mock.Mock(wait=mock.Mock(return_value=0))
+
+        with mock.patch.dict(os.environ, {"PATH": str(self.root), "KLT_NGSPICE_BINARY": str(selected)}), \
+                mock.patch.object(eye_loss, "_launch", side_effect=launch) as launched:
+            self.assertEqual(eye_loss.main(["run", str(paired), "--current-probe"]), 0)
+            self.assertEqual(launched.call_count, 6)
+
+    def test_current_probe_refuses_a_conflicting_request_engine_before_launch(self):
+        selected = self.root / "ngspice"
+        selected.touch(mode=0o755)
+        paired = self.root / "paired"
+        with mock.patch.object(eye_loss.subprocess, "check_output", return_value=b"* test netlist\n"):
+            eye_loss.main(["prepare", "--out", str(paired)])
+        request = paired / "resized/sim/driver-tran/request-trace-1g.json"
+        changed = eye_loss.read_json(request)
+        changed["options"]["ngspice_binary"] = "/other/ngspice"
+        request.write_text(json.dumps(changed))
+        with mock.patch.dict(os.environ, {"PATH": str(self.root), "KLT_NGSPICE_BINARY": ""}), \
+                mock.patch.object(eye_loss, "_launch") as launch:
+            with self.assertRaisesRegex(ValueError, "options.ngspice_binary conflicts"):
+                eye_loss.main(["run", str(paired), "--current-probe"])
+            launch.assert_not_called()
 
     def test_run_requires_a_prepared_pdk_before_launch(self):
         (self.root / "manifest.json").write_text("{}")

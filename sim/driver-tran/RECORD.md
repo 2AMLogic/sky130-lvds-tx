@@ -386,10 +386,11 @@ present and `pass` in both. The resized report adds one `implausible_solution`
 warning: the ungraded bit-order observer `m_bit190` reads −0.504448 V, 4 mV
 under the bench's −0.5 V node floor, and is graded `inconclusive`; it is a
 zero bit at the low end of the spread described below, not a solver fault, and
-it touches no E9 card. Re-run here, both reports reproduce their committed
-predecessors to every printed digit: the base equals
-[`r4-v9/probe-nominal/report-base-1g.json.gz`](results/r4-v9/probe-nominal/report-base-1g.json.gz)
-and the resized equals PR #338's report at `82eedfa`
+it touches no E9 card. The re-run matches all 728 measurements shared with
+the historical base report
+[`r4-v9/probe-nominal/report-base-1g.json.gz`](results/r4-v9/probe-nominal/report-base-1g.json.gz).
+The new base report also includes `m_bit126` and `m_bit254`. The resized run
+matches the measurements in PR #338's report at `82eedfa`
 ([base](results/issue-343/report-base-1g.json.gz),
 [resized](results/issue-343/report-resized-1g.json.gz)).
 
@@ -511,9 +512,14 @@ each leg's bench from the two revisions and the trace and current-probe
 decks; `run` launches four single-unit local `klt sim` runs and, with the
 flag, two single-unit `ngspice -b` captures (the PDK wraps its binned models
 in subcircuits and ngspice expands subcircuits only at the first analysis, so
-that deck runs one discarded transient before its `save`); `analyse` writes
-the per-bit evidence. The capture files are 17 to 50 MB and are not committed;
-their SHA-256 values are in `analysis.json`.
+that deck runs one discarded transient before its `save`). With
+`--current-probe`, `run` resolves `KLT_NGSPICE_BINARY` or the first `ngspice`
+on `PATH` once and uses that executable for all six jobs. Before writing
+combined evidence, `analyse` checks that the captures' differential and
+common-mode pad voltages at every centred strobe agree within 10 µV absolute.
+The comparison uses the per-bit voltages rounded to 1 µV. The capture files
+are 17 to 50 MB and are not committed. Their SHA-256 values are in
+`analysis.json`.
 
 ```bash
 cd sim/driver-tran

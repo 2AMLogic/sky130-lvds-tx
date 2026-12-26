@@ -36,6 +36,7 @@ WIN_FIRST, WIN_LAST = 127, 253
 WINDOW_START, WINDOW_STOP = (WIN_FIRST + 1) * UI, (WIN_LAST + 2) * UI
 FIXED_PHASE = 360e-12          # gen_bench.py's committed sample phase
 HISTORY = 6                    # bits printed before each measured bit
+PAD_VOLTAGE_TOLERANCE_V = 10e-6  # compared rows are rounded to 1 µV
 TRACE_VECTORS = [
     "v(d0)", "v(d1)", "v(clk)",
     "v(xtx.q)", "v(xtx.qb)",
@@ -228,15 +229,13 @@ def cmd_prepare(args):
         json.dump(manifest, stream, indent=1, sort_keys=True)
         stream.write("\n")
     print(json.dumps(manifest, indent=1, sort_keys=True))
-    print(f"\ncd <leg>/sim/driver-tran in {out}; then, per leg:")
-    for kind in KLT_REQUESTS:
-        print("  " + shlex.join(klt_command(kind, pdk_root)))
-    print("  cd out-current && ngspice -b ../probe-current.cir   (opt-in current probe)")
-    print("or: python3 eye_loss.py run", out, "[--current-probe]")
+    print("\nRun:", shlex.join(["python3", str(HERE / "eye_loss.py"), "run", str(out)]),
+          "[--current-probe]")
 
 
-def _launch(cmd, cwd, log):
-    return subprocess.Popen(cmd, cwd=cwd, stdout=open(log, "w"), stderr=subprocess.STDOUT)
+def _launch(cmd, cwd, log, *, env):
+    with log.open("w") as stream:
+        return subprocess.Popen(cmd, cwd=cwd, env=env, stdout=stream, stderr=subprocess.STDOUT)
 
 
 def cmd_run(args):
@@ -252,25 +251,42 @@ def cmd_run(args):
     pdk_root = read_json(run_dir / "manifest.json").get("pdk_root")
     if not pdk_root or not Path(pdk_root).is_absolute():
         raise ValueError(f"{run_dir}: missing absolute PDK root; prepare into a new directory")
+
+    ngspice, env = None, None
+    if args.current_probe:
+        selection = os.environ.get("KLT_NGSPICE_BINARY") or "ngspice"
+        binary = shutil.which(os.path.expanduser(os.path.expandvars(selection)))
+        if binary is None:
+            raise ValueError(f"{selection!r} does not name a runnable ngspice executable")
+        # Resolve from the caller's cwd before switching into each job directory.
+        ngspice = os.path.abspath(binary)
+        env = dict(os.environ, KLT_NGSPICE_BINARY=ngspice)
+
     jobs = []
     for leg in LEGS:
         bench = run_dir / leg / "sim" / "driver-tran"
-        for kind in KLT_REQUESTS:
+        for kind, request_name in KLT_REQUESTS.items():
+            if ngspice:
+                # klt gives request options precedence over the environment.
+                request = bench / request_name
+                override = read_json(request).get("options", {}).get("ngspice_binary")
+                if override and override != ngspice:
+                    raise ValueError(f"{request}: options.ngspice_binary conflicts with "
+                                     f"the shared ngspice executable {ngspice}")
             out = bench / f"out-{kind}"
-            out.mkdir(exist_ok=True)
             jobs.append((leg, kind, (0, 3, 4), bench, klt_command(kind, pdk_root),
                          out / "stderr.txt"))
-    if args.current_probe:
+    if ngspice:
         for leg in LEGS:
             out = run_dir / leg / "sim" / "driver-tran" / "out-current"
-            out.mkdir(exist_ok=True)
-            jobs.append((leg, "current", (0,), out, ["ngspice", "-b", "../probe-current.cir"],
+            jobs.append((leg, "current", (0,), out, [ngspice, "-b", "../probe-current.cir"],
                          out / "stdout.txt"))
     failed, running = False, []
     while jobs or running:
         while jobs and len(running) < 2:
             leg, kind, expected, cwd, cmd, log = jobs.pop(0)
-            running.append((leg, kind, expected, _launch(cmd, cwd, log)))
+            log.parent.mkdir(exist_ok=True)
+            running.append((leg, kind, expected, _launch(cmd, cwd, log, env=env)))
         leg, kind, expected, proc = running.pop(0)
         code = proc.wait()
         print(f"{leg} {kind}: exit {code}")
@@ -625,8 +641,20 @@ def cmd_analyse(args):
                                               - legs[leg]["fixed"]["sample_after_launch_s"] for leg in LEGS}
     currents = None
     if args.current_probe:
-        currents = {leg: current_analysis(run_dir, leg, bits, legs[leg]["centred"]["phase_after_launch_s"])
-                    for leg in LEGS}
+        currents = {}
+        for leg in LEGS:
+            centre = legs[leg]["centred"]["phase_after_launch_s"]
+            current = current_analysis(run_dir, leg, bits, centre)
+            for trace_row, current_row in zip(legs[leg]["per_bit"], current["per_bit"], strict=True):
+                for signal, key in (("differential", "vd"), ("common-mode", "vos")):
+                    trace_v = trace_row[f"centred:{key}"]
+                    current_v = current_row[f"{key}_v"]
+                    if not abs(trace_v - current_v) <= PAD_VOLTAGE_TOLERANCE_V:
+                        raise ValueError(f"{leg} bit {trace_row['bit']}: {signal} pad voltage "
+                                         f"differs between the voltage trace ({trace_v:.6f} V) "
+                                         f"and current capture ({current_v:.6f} V) "
+                                         f"beyond the {PAD_VOLTAGE_TOLERANCE_V:g} V tolerance")
+            currents[leg] = current
     result = {
         "what": "Paired single-condition nominal probe of the E9 eye height across the #166 "
                 "driver resize (issue #343). SIMULATED, not measured: tt, 27 C, VCCD 1.80 V, "
