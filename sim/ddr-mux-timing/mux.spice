@@ -1,0 +1,20 @@
+* DDR mux input-aperture bench. klt supplies the model library and analysis.
+.include ../../design/ddr_mux/ddr_mux.spice
+.include ../../design/predriver/predriver.spice
+.include stimulus.spice
+.options method=gear maxord=2
+
+VVCCD vccd 0 DC 1.8
+* 500 MHz, 40 ps clock and 50 ps data full ramps, half-rail crossings at
+* 1, 2, 3, ... ns.
+Bclk clk 0 V=v(phase)*v(vccd)
+Bd0  d0  0 V=v(s0)*v(vccd)
+Bd0b d0b 0 V=(1-v(s0))*v(vccd)
+Bd1  d1  0 V=v(s1)*v(vccd)
+Bd1b d1b 0 V=(1-v(s1))*v(vccd)
+
+* Pin order and active EN from design/lvds_tx_analog.spice. Measure the
+* predriver inputs. Its eight gate-drive outputs have no external load.
+xmux  d0 d0b d1 d1b clk q qb vccd 0 ddr_mux
+xmuxp d1 d1b d0 d0b clk prev prevb vccd 0 ddr_mux
+xpre q qb prevb prev vccd gpa gna gpb gnb xpa xna xpb xnb vccd 0 predriver
