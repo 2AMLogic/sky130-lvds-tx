@@ -113,9 +113,10 @@ enabled, schematic level.
 **Not graded, and not implied by anything below:** the D3 pre-emphasis
 settings (raising `EM0`/`EM1` adds three slices to the loop's plant); `EN` low
 (the loop is off, `NG` pulled to VSSIO); the Monte Carlo half of D2; post-layout
-loop gain; and the bit rates as such — the small-signal loop gain does not
-depend on the data rate, and the spec's "at both rates" clause is about the
-transient half of D2, which this bench does not attempt.
+loop gain; and the two data rates — this is the small-signal loop at a static
+data state, which has no bit rate in it, while a running lane's steering
+switches make the plant periodically time-varying; the spec's "at both rates"
+clause is about that transient half of D2, which this bench does not attempt.
 
 **Model corners:** the poly sense resistors `XRS1`/`XRS2` stay at typical
 across all five process sections (every `sky130.lib.spice` section includes
