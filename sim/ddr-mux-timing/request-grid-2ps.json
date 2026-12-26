@@ -1,0 +1,167 @@
+{
+  "netlist": "mux.spice",
+  "models": {
+    "pdk": "sky130A",
+    "lib": "libs.tech/ngspice/sky130.lib.spice"
+  },
+  "corners": {
+    "process": [
+      "tt",
+      "ff",
+      "ss",
+      "sf",
+      "fs"
+    ],
+    "temperature_c": [
+      -40,
+      27,
+      125
+    ],
+    "supply_v": {
+      "VVCCD": [
+        1.62,
+        1.8,
+        1.98
+      ]
+    }
+  },
+  "analysis": {
+    "kind": "tran",
+    "args": "2p 964900p 0 2p"
+  },
+  "measurements": [
+    {
+      "name": "q_20",
+      "crossings": {
+        "signal": "v(q)/v(vccd)",
+        "level": 0.2,
+        "edge": "either",
+        "max": 10000
+      }
+    },
+    {
+      "name": "q_50",
+      "crossings": {
+        "signal": "v(q)/v(vccd)",
+        "level": 0.5,
+        "edge": "either",
+        "max": 10000
+      }
+    },
+    {
+      "name": "q_80",
+      "crossings": {
+        "signal": "v(q)/v(vccd)",
+        "level": 0.8,
+        "edge": "either",
+        "max": 10000
+      }
+    },
+    {
+      "name": "qb_20",
+      "crossings": {
+        "signal": "v(qb)/v(vccd)",
+        "level": 0.2,
+        "edge": "either",
+        "max": 10000
+      }
+    },
+    {
+      "name": "qb_50",
+      "crossings": {
+        "signal": "v(qb)/v(vccd)",
+        "level": 0.5,
+        "edge": "either",
+        "max": 10000
+      }
+    },
+    {
+      "name": "qb_80",
+      "crossings": {
+        "signal": "v(qb)/v(vccd)",
+        "level": 0.8,
+        "edge": "either",
+        "max": 10000
+      }
+    },
+    {
+      "name": "prev_20",
+      "crossings": {
+        "signal": "v(prev)/v(vccd)",
+        "level": 0.2,
+        "edge": "either",
+        "max": 10000
+      }
+    },
+    {
+      "name": "prev_50",
+      "crossings": {
+        "signal": "v(prev)/v(vccd)",
+        "level": 0.5,
+        "edge": "either",
+        "max": 10000
+      }
+    },
+    {
+      "name": "prev_80",
+      "crossings": {
+        "signal": "v(prev)/v(vccd)",
+        "level": 0.8,
+        "edge": "either",
+        "max": 10000
+      }
+    },
+    {
+      "name": "prevb_20",
+      "crossings": {
+        "signal": "v(prevb)/v(vccd)",
+        "level": 0.2,
+        "edge": "either",
+        "max": 10000
+      }
+    },
+    {
+      "name": "prevb_50",
+      "crossings": {
+        "signal": "v(prevb)/v(vccd)",
+        "level": 0.5,
+        "edge": "either",
+        "max": 10000
+      }
+    },
+    {
+      "name": "prevb_80",
+      "crossings": {
+        "signal": "v(prevb)/v(vccd)",
+        "level": 0.8,
+        "edge": "either",
+        "max": 10000
+      }
+    },
+    {
+      "name": "final_vccd_2ps",
+      "spice": ".meas tran final_vccd_2ps FIND v(vccd) AT=964899p",
+      "unit": "V",
+      "min": 1.6190000000000002,
+      "max": 1.9809999999999999
+    }
+  ],
+  "options": {
+    "stage_model_inputs": true,
+    "save_vectors": [
+      "v(vccd)",
+      "v(q)",
+      "v(qb)",
+      "v(prev)",
+      "v(prevb)"
+    ],
+    "ngspice_init": [
+      "set wnflag=1",
+      "set num_threads=1"
+    ],
+    "timeout_s": 1200
+  },
+  "batch": {
+    "capacity_wait_s": 600
+  }
+}
