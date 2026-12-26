@@ -1404,17 +1404,24 @@ During recovery the sampled V_OD and supply current peak at 920 mV and
 ### Supply and enable sequencing — committed bench, no settled verdict yet
 
 `startup.spice` is the production bench with sequenced sources only: the same
-two instances, loads, pad cells and gate pattern, with ideal rails that ramp
-to the corner values, an `EN` that either tracks VCCD or steps to it, and
-`VCMREF`/`IREF` that step on. `diag/gen_startup.py` writes
-`diag/request-startup.json` (36 rows: ramp 100 µs / 1 ms / 10 ms × order
-together / VDDIO first / VCCD first × enable tracking / one ramp after both
-rails × references at t = 0 / after both rails) and grades E1, E2 and the
-D2 band at the end of each 100 ms run, with a `settled` row (peak-to-peak of
-V_OD, V_OS, `XMPW` and `VCMFB` over the last 40 ms ≤ 5 mV). `klt sim --dry-run`
-accepts it (36 units).
+two instances, loads, pad cells and gate pattern. The high data inputs track
+VCCD even while `EN` is low. The rail ammeters read positive current from
+source to load, in amperes. The initial solve has both rails, `EN`, `VCMREF`
+and both `IREF` sources at zero. The references switch to 1.25 V and 54.3 µA
+per instance at the first sample strictly after `t_ref`.
 
-It was **not run to a result**. Two single-sequence local attempts
+`diag/gen_startup.py` writes `diag/request-startup.json` (36 rows: ramp
+100 µs / 1 ms / 10 ms × order together / VDDIO first / VCCD first × enable
+tracking / one ramp after both rails × references just after t = 0 / after
+both rails). The request grades
+E1, E2 and the D2 band at the end of each 100 ms run. The `settled` row
+requires peak-to-peak variation of V_OD, V_OS, `XMPW` and `VCMFB` over the
+last 40 ms ≤ 5 mV. `klt sim --dry-run` accepts it (36 units).
+
+The two local attempts below used the earlier deck, in which the high data
+inputs followed `EN`, the ammeters read load-to-source current and `u(0)`
+applied half-strength references at the initial solve for `t_ref=0`.
+Neither attempt reached the settling window
 (`tran 10u … 0 20u`, default tolerances, klt `0.10.11.dev1174`):
 
 | Sequence | Window | Outcome |
@@ -1422,10 +1429,9 @@ It was **not run to a result**. Two single-sequence local attempts
 | VDDIO first, 10 ms ramps, EN one ramp after both rails, references after both rails | 3 ms | completed in 37 s wall; VDDIO had reached 0.9 V and both pads were still at millivolts |
 | together, 1 ms ramps, EN tracking VCCD, references at t = 0 | 2.5 ms (also 100 ms) | **not completed**: 420 s (900 s) wall, run stopped; the time step collapses once the rails reach their values |
 
-The second row is reported as *not settled*, not as a pass or a fail: there
-is no end-of-sequence V_OD, V_OS or supply current for it. Whether a ramped
-start enters the well-low state, and what the circuit does on that path, is
-open (next section).
+Neither row has an end-of-sequence V_OD, V_OS, supply current or settling
+verdict. Whether a ramped start enters the well-low state, and what the
+circuit does on that path, is open (next section).
 
 ### What this does not close
 
@@ -1444,14 +1450,16 @@ open (next section).
 - **The engine's path is fragile, and that is the finding.** With the same
   circuit and corner, an `alter` before `op` ends in the pseudo-transient and
   a supply rendered at its final value converges by true gmin stepping. A
-  bench cannot tell the two apart from the numbers; `fail_on_diagnostic` can.
+  failed dynamic-gmin attempt appears in both logs, so the strict policy
+  flags both for `nonconvergence`. The subsequent solver messages distinguish
+  true gmin recovery from the pseudo-transient fallback.
 - **The floating well's margin is thin by design.** The well pull-up `XMPVA`
   needs `VDDIO − TOP > |V_th|` to hold `XMPW` at the rail: at this corner that
-  is 1.153 V against 1.062 V, and 91 mV of extra drop on `TOP` would let the
-  well float. Any state that lifts `TOP` towards VDDIO (disable, a fast
-  enable, an overshoot) puts the bulk tie in its deadband until the well
-  recharges. Whether a design change is warranted is a decision for #340's
-  follow-up, not made here; a change to the tie would need P4 and P4c re-run
+  is 1.153 V against 1.062 V. Raising `TOP` by about 91 mV at that threshold
+  would reduce the overdrive to zero. A state that lifts `TOP` towards VDDIO
+  (disable, a fast enable, an overshoot) puts the bulk tie in its deadband
+  until the well recharges. Whether a design change is warranted is a decision
+  for #340's follow-up. A change to the tie would need P4 and P4c re-run
   and a decision record beside `DR-008`.
 
 ### Provenance

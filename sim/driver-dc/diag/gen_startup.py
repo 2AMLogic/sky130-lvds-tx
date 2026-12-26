@@ -12,8 +12,8 @@ run by `klt sim` as one unit at ss / -40 C / VCCD 1.62 V / VDDIO 2.97 V on
                     when the first has finished)
   enable            EN tracks VCCD (as the production DC bench ties it), or EN
                     steps to VCCD one ramp after both rails are up
-  references        VCMREF and IREF present from t = 0 (the DC bench's
-                    assumption), or stepped on once both rails are up
+  references        VCMREF and IREF off for the initial solve, then stepped
+                    on just after t = 0 or just after both rails are up
 
 The parameters are times in seconds (`tr`, `t_io`, `t_cd`, `t_en`, `t_ref`),
 zipped by index; `label()` maps a corner's parameters back to the row's name.
@@ -52,8 +52,8 @@ GRADED = [
      "same quantity as v_os_0, graded against the 1.25 V +/- 75 mV regulation band (D2's DC half)"),
 ]
 END_OBSERVERS = {
-    "i_vddio": ("i(vam_io)", "V", "current delivered to VDDIO by both instances, at the end of the sequence"),
-    "i_vccd": ("i(vam_cd)", "A", "current delivered to VCCD, at the end of the sequence"),
+    "i_vddio": ("i(vam_io)", "A", "total current drawn from VDDIO by both instances, at the end of the sequence"),
+    "i_vccd": ("i(vam_cd)", "A", "total current drawn from VCCD by both instances, at the end of the sequence"),
     "vcmfb": ("v(xdrv1.vcmfb)", "V", "CMFB error-amplifier output, instance 1"),
     "ngm": ("v(xdrv1.ngm)", "V", "sink gate, instance 1"),
     "top": ("v(xdrv1.xsl_main.top)", "V", "main-slice tail-source drain, instance 1"),

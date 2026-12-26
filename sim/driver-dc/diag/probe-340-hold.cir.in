@@ -14,7 +14,7 @@
 alter VVCCD=1.62
 alter VVDDIO=2.97
 op
-tran __TSTEP__ 100m 0 __TSTEP__
+tran __TSTEP__ __HOLD_STOP__ 0 __TSTEP__
 set wr_singlescale
 set wr_vecnames
 wrdata __WRDATA__ v(outp1) v(outn1) v(outp0) v(outn0) v(xdrv1.vcmfb) v(xdrv1.ngm) v(xdrv1.xsl_main.top) v(xdrv1.xsl_main.xmpw) i(vvddio)

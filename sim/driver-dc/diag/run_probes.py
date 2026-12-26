@@ -23,6 +23,7 @@ report the log on stderr.
 
 import argparse
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -72,8 +73,9 @@ DERIVED = {
     "xmpw": lambda s: s["xmpw"],
     "i_vddio": lambda s: [-value for value in s["i_vvddio"]],
 }
-SAMPLE_TIMES = [0.0, 1e-5, 1e-4, 1e-3, 5e-3, 1e-2, 2e-2, 5e-2, 1e-1]
-SETTLED_WINDOW = (80e-3, 100e-3)
+HOLD_STOP_S = 0.1
+SAMPLE_TIMES = [0.0, 1e-5, 1e-4, 1e-3, 5e-3, 1e-2, 2e-2, 5e-2, HOLD_STOP_S]
+SETTLED_WINDOW = (80e-3, HOLD_STOP_S)
 RUN_MAXIMA = ("v_od_1", "v_os_1", "i_vddio")
 INCLUDE = re.compile(r"^\.include \.\./\.\./(?P<rel>design/\S+)$", re.MULTILINE)
 SUPPLY = {
@@ -115,6 +117,7 @@ def render(template, lib, bench, tstep="20u", wrdata=WAVEFORM):
     text = text.replace("__DEVICE_PRINTS__", device_prints())
     text = text.replace("__SKY130_LIB__", str(lib))
     text = text.replace("__TSTEP__", tstep)
+    text = text.replace("__HOLD_STOP__", f"{HOLD_STOP_S:g}")
     return text.replace("__WRDATA__", str(wrdata))
 
 
@@ -144,12 +147,16 @@ def reduce_waveform(path):
     """Samples, settled-window spread and run maxima of the hold probe's vectors."""
     lines = Path(path).read_text().splitlines()
     rows = [list(map(float, line.split())) for line in lines[1:] if line.strip()]
+    times = [row[0] for row in rows]
+    if not times:
+        raise ProbeError(f"{WAVEFORM} contains no samples")
+    if not math.isfinite(times[-1]) or times[-1] < HOLD_STOP_S:
+        raise ProbeError(f"{WAVEFORM} ended at {times[-1]:g} s before {HOLD_STOP_S:g} s")
     raw = {name: [row[1 + index] for row in rows] for index, name in enumerate(WAVEFORM_COLUMNS)}
     series = {name: make(raw) for name, make in DERIVED.items()}
-    times = [row[0] for row in rows]
     sample_at = {}
     for target in SAMPLE_TIMES:
-        index = next((i for i, t in enumerate(times) if t >= target), len(times) - 1)
+        index = next(i for i, t in enumerate(times) if t >= target)
         sample_at[f"{target:g}"] = {"time": times[index]}
         sample_at[f"{target:g}"].update({name: values[index] for name, values in series.items()})
     window = [i for i, t in enumerate(times) if SETTLED_WINDOW[0] <= t <= SETTLED_WINDOW[1]]
@@ -190,9 +197,10 @@ def run_probe(name, pdk_root, tstep="20u"):
         parsed = parse(output)
         if name == "hold":
             waveform = scratch / WAVEFORM
-            if not waveform.is_file():
-                raise ProbeError(f"{name}: ngspice did not write {WAVEFORM}\n{output.rstrip()}")
-            parsed["waveform"] = reduce_waveform(waveform)
+            try:
+                parsed["waveform"] = reduce_waveform(waveform)
+            except (OSError, ProbeError) as error:
+                raise ProbeError(f"{name}: {error}\n{output.rstrip()}") from error
     return output, parsed
 
 

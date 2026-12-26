@@ -20,7 +20,7 @@
 *   t_io   VDDIO starts rising at t_io;   t_cd  VCCD starts rising at t_cd
 *   t_en   EN: t_en < 0 tracks VCCD (EN tied to the rail, as `driver_dc.spice`
 *          has it); otherwise EN steps to VCCD at t_en
-*   t_ref  VCMREF (1.25 V) and IREF (54.3 uA, frozen) step on at t_ref
+*   t_ref  VCMREF (1.25 V) and IREF (54.3 uA, frozen) step on just after t_ref
 *
 * The klt sim corner supplies (VVCCD, VVDDIO: `corners.supply_v`) drive the
 * reference nodes vccd_ref / vddio_ref, so the rails ramp TO the corner's own
@@ -42,8 +42,8 @@
 * ---------------------------------------------------------------------------
 VVCCD   vccd_ref  0 DC 1.8
 VVDDIO  vddio_ref 0 DC 3.3
-VAM_CD  vccd  vccd_src  DC 0
-VAM_IO  vddio vddio_src DC 0
+VAM_CD  vccd_src  vccd  DC 0
+VAM_IO  vddio_src vddio DC 0
 Bvccd   vccd_src  0 V = "time < {t_cd} ? 0 : min(V(vccd_ref), (time - {t_cd}) * V(vccd_ref) / {tr})"
 Bvddio  vddio_src 0 V = "time < {t_io} ? 0 : min(V(vddio_ref), (time - {t_io}) * V(vddio_ref) / {tr})"
 
@@ -51,9 +51,10 @@ Bvddio  vddio_src 0 V = "time < {t_io} ? 0 : min(V(vddio_ref), (time - {t_io}) *
 * Enable and the ideal external references (DR-007), switched at t_en/t_ref.
 * ---------------------------------------------------------------------------
 Ben     en 0 V = "{t_en} < 0 ? V(vccd) : V(vccd) * u(time - {t_en})"
-Bvcmref vcmref 0 V = "1.25 * u(time - {t_ref})"
-Biref1  0 iref1 I = "54.3u * u(time - {t_ref})"
-Biref0  0 iref0 I = "54.3u * u(time - {t_ref})"
+* Keep the initial solve unpowered even for t_ref=0. ngspice's u(0) is 0.5.
+Bvcmref vcmref 0 V = "time > {t_ref} ? 1.25 : 0"
+Biref1  0 iref1 I = "time > {t_ref} ? 54.3u : 0"
+Biref0  0 iref0 I = "time > {t_ref} ? 54.3u : 0"
 
 * ---------------------------------------------------------------------------
 * Instance 1 -- data state 1. Port order is the committed `driver` order:
@@ -62,7 +63,7 @@ Biref0  0 iref0 I = "54.3u * u(time - {t_ref})"
 * The gate-drive nodes follow vccd / 0 as in `driver_dc.spice`; only EN is
 * its own node here.
 * ---------------------------------------------------------------------------
-xdrv1 0 en 0 en  0 en 0 en  en 0 0  iref1 vcmref
+xdrv1 0 vccd 0 vccd  0 vccd 0 vccd  en 0 0  iref1 vcmref
 + outp1 outn1  vccd vddio 0  driver
 
 RL1 outp1 outn1 100
@@ -70,7 +71,7 @@ RL1 outp1 outn1 100
 * ---------------------------------------------------------------------------
 * Instance 0 -- data state 0.
 * ---------------------------------------------------------------------------
-xdrv0 en 0 en 0  en 0 en 0  en 0 0  iref0 vcmref
+xdrv0 vccd 0 vccd 0  vccd 0 vccd 0  en 0 0  iref0 vcmref
 + outp0 outn0  vccd vddio 0  driver
 
 RL0 outp0 outn0 100

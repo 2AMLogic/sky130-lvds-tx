@@ -5,6 +5,7 @@ from contextlib import redirect_stderr
 from io import StringIO
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -48,6 +49,11 @@ class StartupRequestTest(unittest.TestCase):
         self.assertEqual(items["settled"]["limits"], {"max": gen_startup.SETTLED_LIMIT_V})
         self.assertEqual(items["v_os_reg_0"]["limits"], limits["v_os_reg_0"])
 
+    def test_rail_currents_are_reported_in_amperes(self):
+        items = {item["name"]: item for item in gen_startup.measurements()}
+        for name in ("i_vddio", "i_vccd", "i_vddio_max"):
+            self.assertEqual(items[name]["unit"], "A")
+
     def test_check_mode_detects_a_stale_request(self):
         with tempfile.TemporaryDirectory() as scratch:
             path = Path(scratch) / "request.json"
@@ -66,9 +72,16 @@ class StartupDeckTest(unittest.TestCase):
             for line in text.lower().splitlines():
                 tokens = line.split()
                 if tokens and tokens[0].startswith(self.DUT):
-                    picked.append(["vccd" if token == "en" else token for token in tokens])
+                    picked.append(tokens)
             return picked
-        self.assertEqual(cards(STARTUP.read_text()), cards(BENCH.read_text()))
+
+        expected = cards(BENCH.read_text())
+        for card in expected:
+            if card[0].startswith("xdrv"):
+                # EN is the ninth port, after the eight main and emphasis gates.
+                self.assertEqual(card[9], "vccd")
+                card[9] = "en"
+        self.assertEqual(cards(STARTUP.read_text()), expected)
 
     def test_every_parameter_the_request_sweeps_is_declared(self):
         declared = next(line for line in STARTUP.read_text().splitlines()
@@ -77,12 +90,73 @@ class StartupDeckTest(unittest.TestCase):
             self.assertIn(f"{name}=", declared)
 
 
+@unittest.skipUnless(shutil.which("ngspice"), "requires ngspice")
+class StartupSourceTest(unittest.TestCase):
+    def measure(self, t_ref, analysis, measurements):
+        # Exercise the actual sources without the PDK. Each instance draws
+        # from each rail through 1 kOhm. The IREF shunts convert A to V.
+        prefixes = ("VV", "VAM_", "Bvccd", "Bvddio", "Ben", "Bvcmref", "Biref")
+        sources = "\n".join(line for line in STARTUP.read_text().splitlines()
+                            if line.startswith(prefixes))
+        sources = sources.replace("DC 1.8", "DC 1.62").replace("DC 3.3", "DC 2.97")
+        deck = f"""Issue #340 start-up source check
+.param tr=100u t_io=0 t_cd=0 t_en=200u t_ref={t_ref}
+{sources}
+Rcd1 vccd 0 1k
+Rcd0 vccd 0 1k
+Rio1 vddio 0 1k
+Rio0 vddio 0 1k
+Rref1 iref1 0 1k
+Rref0 iref0 0 1k
+.tran {analysis}
+{measurements}
+.end
+"""
+        proc = subprocess.run(["ngspice", "-b"], input=deck, text=True,
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        self.assertEqual(proc.returncode, 0, proc.stdout)
+        # ngspice appends "at= ..." to the peak measurement.
+        readings = "\n".join(line.partition(" at=")[0] for line in proc.stdout.splitlines())
+        return run_probes.parse(readings)["nodes"]
+
+    def test_delivered_currents_and_peak(self):
+        request = json.loads(REQUEST.read_text())
+        cards = [item["spice"] for item in request["measurements"] if item["name"].startswith("i_v")]
+        values = self.measure("0", request["analysis"]["args"], "\n".join(cards))
+        self.assertAlmostEqual(values["i_vccd"], 3.24e-3)
+        self.assertAlmostEqual(values["i_vddio"], 5.94e-3)
+        self.assertAlmostEqual(values["i_vddio_max"], 5.94e-3)
+
+    def test_references_are_off_at_initial_solve_and_full_after_switching(self):
+        for t_ref, before, after in [("0", "0", "1u"), ("100u", "99u", "101u")]:
+            with self.subTest(t_ref=t_ref):
+                cards = f""".meas tran ref_start find v(vcmref) at=0
+.meas tran i1_start find v(iref1) at=0
+.meas tran i0_start find v(iref0) at=0
+.meas tran ref_before find v(vcmref) at={before}
+.meas tran i1_before find v(iref1) at={before}
+.meas tran i0_before find v(iref0) at={before}
+.meas tran ref_after find v(vcmref) at={after}
+.meas tran i1_after find v(iref1) at={after}
+.meas tran i0_after find v(iref0) at={after}
+"""
+                values = self.measure(t_ref, "1u 110u 0 0.25u", cards)
+                for name in ("ref", "i1", "i0"):
+                    self.assertEqual(values[f"{name}_start"], 0)
+                    self.assertEqual(values[f"{name}_before"], 0)
+                self.assertAlmostEqual(values["ref_after"], 1.25)
+                self.assertAlmostEqual(values["i1_after"] / 1000, 54.3e-6)
+                self.assertAlmostEqual(values["i0_after"] / 1000, 54.3e-6)
+
+
 class ProbeTest(unittest.TestCase):
     def test_failed_hold_reports_the_engine_log_without_publishing_a_result(self):
         cases = [
-            (1, "simulation aborted\n", "ngspice exit 1"),
-            (0, "Error: timestep too small\n", "Error: timestep too small"),
-            (0, "ngspice done\n", "hold.dat"),
+            (1, "simulation aborted\n", "ngspice exit 1", None),
+            (0, "Error: timestep too small\n", "Error: timestep too small", None),
+            (0, "ngspice done\n", "hold.dat", None),
+            (0, "tran simulation(s) aborted\n", "ended at 0.085 s", 0.085),
+            (0, "ngspice done\n", "no samples", 0),
         ]
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -91,16 +165,25 @@ class ProbeTest(unittest.TestCase):
             library.touch()
             results = root / "results"
             args = ["--pdk-root", str(root), "--out", str(results), "hold"]
-            for status, output, reason in cases:
+            for status, output, reason, stop in cases:
                 with self.subTest(status=status, output=output):
-                    proc = subprocess.CompletedProcess(["ngspice"], status, stdout=output)
+                    def engine(args, cwd, **kwargs):
+                        if stop is not None:
+                            rows = ["time " + " ".join(run_probes.WAVEFORM_COLUMNS)]
+                            if stop:
+                                zeros = " 0" * len(run_probes.WAVEFORM_COLUMNS)
+                                rows.extend(f"{t}{zeros}" for t in (0, 0.08, stop))
+                            (cwd / run_probes.WAVEFORM).write_text("\n".join(rows))
+                        return subprocess.CompletedProcess(args, status, stdout=output)
+
                     stderr = StringIO()
-                    with patch.object(subprocess, "run", return_value=proc), redirect_stderr(stderr):
+                    with patch.object(subprocess, "run", side_effect=engine), redirect_stderr(stderr):
                         rc = run_probes.main(args)
                     self.assertEqual(rc, 1)
                     self.assertIn(reason, stderr.getvalue())
                     self.assertIn(output.strip(), stderr.getvalue())
                     self.assertFalse((results / "hold.json").exists())
+                    self.assertFalse((results / "hold.out").exists())
 
     def test_bench_text_rewrites_includes_and_supplies(self):
         rendered = run_probes.bench_text(run_probes.CORNER)

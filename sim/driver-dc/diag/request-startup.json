@@ -286,14 +286,14 @@
   {
    "name": "i_vddio",
    "spice": ".meas tran i_vddio FIND i(vam_io) AT=100m",
-   "unit": "V",
-   "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): current delivered to VDDIO by both instances, at the end of the sequence"
+   "unit": "A",
+   "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): total current drawn from VDDIO by both instances, at the end of the sequence"
   },
   {
    "name": "i_vccd",
    "spice": ".meas tran i_vccd FIND i(vam_cd) AT=100m",
    "unit": "A",
-   "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): current delivered to VCCD, at the end of the sequence"
+   "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): total current drawn from VCCD by both instances, at the end of the sequence"
   },
   {
    "name": "vcmfb",
