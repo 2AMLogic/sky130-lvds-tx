@@ -1,0 +1,166 @@
+Warning: sky130_fd_pr__diode_pw2nd_11v0: IKR too small - model effect disabled!
+Note: Starting dynamic gmin stepping
+Warning: Dynamic gmin stepping failed
+Note: Starting true gmin stepping
+Warning: True gmin stepping failed
+Note: Starting source stepping
+Warning: source stepping failed
+Note: Transient op started
+Note: Transient op finished successfully
+
+Note: No compatibility mode selected!
+
+
+Circuit: * raw one-corner probe (issue #340): the point klt sim reports at ss / -40 c /
+
+Doing analysis at TEMP = -40.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+ Reference value :  0.00000e+00
+No. of Data Rows : 1
+v(outp1) = 1.816495e+00
+v(outn1) = 9.194747e-01
+v(outp0) = 9.261459e-01
+v(outn0) = 1.822609e+00
+v(xdrv1.vcms) = 1.367923e+00
+v(xdrv1.vcmfb) = 2.929232e+00
+v(xdrv1.ngm) = 1.880021e+00
+v(xdrv1.pgm) = 1.488116e+00
+v(xdrv1.biasp) = 1.488167e+00
+v(xdrv1.n1) = 1.260579e+00
+v(xdrv1.tail) = 2.179747e-01
+v(xdrv1.xsl_main.top) = 2.563792e+00
+v(xdrv1.xsl_main.bot) = 2.195270e-01
+v(xdrv1.xsl_main.xmpw) = 2.320477e+00
+v(xdrv1.xsl_e0.xmpw) = 2.969985e+00
+v(xdrv1.xsl_e1a.xmpw) = 2.969981e+00
+v(xdrv1.xsl_e1b.xmpw) = 2.969981e+00
+v(xdrv0.vcms) = 1.374540e+00
+v(xdrv0.vcmfb) = 2.934210e+00
+v(xdrv0.ngm) = 1.880103e+00
+v(xdrv0.xsl_main.top) = 2.568406e+00
+v(xdrv0.xsl_main.xmpw) = 2.318071e+00
+i_vddio_drawn = 1.974017e-02
+i_vccd_drawn = 1.148000e-05
+@m.xdrv1.xsl_main.xmps.msky130_fd_pr__pfet_g5v0d10v5[id] = 9.712650e-03
+@m.xdrv1.xsl_main.xmps.msky130_fd_pr__pfet_g5v0d10v5[ibs] = 1.812548e-09
+@m.xdrv1.xsl_main.xmps.msky130_fd_pr__pfet_g5v0d10v5[ibd] = 2.676714e-12
+@m.xdrv1.xsl_main.xmps.msky130_fd_pr__pfet_g5v0d10v5[isub] = 9.771078e-17
+@m.xdrv1.xsl_main.xmps.msky130_fd_pr__pfet_g5v0d10v5[vgs] = 1.481882e+00
+@m.xdrv1.xsl_main.xmps.msky130_fd_pr__pfet_g5v0d10v5[vds] = 4.062042e-01
+@m.xdrv1.xsl_main.xmps.msky130_fd_pr__pfet_g5v0d10v5[vbs] = 6.495224e-01
+@m.xdrv1.xsl_main.xmps.msky130_fd_pr__pfet_g5v0d10v5[vth] = 8.847049e-01
+@m.xdrv1.xsl_main.xmps.msky130_fd_pr__pfet_g5v0d10v5[vdsat] = 3.656745e-01
+@m.xdrv1.xsl_main.xmps.msky130_fd_pr__pfet_g5v0d10v5[gm] = 2.822940e-02
+@m.xdrv1.xsl_main.xmps.msky130_fd_pr__pfet_g5v0d10v5[gds] = 5.732846e-03
+@m.xdrv1.xsl_main.xmpva.msky130_fd_pr__pfet_g5v0d10v5[id] = 3.744228e-11
+@m.xdrv1.xsl_main.xmpva.msky130_fd_pr__pfet_g5v0d10v5[ibs] = 1.632172e-12
+@m.xdrv1.xsl_main.xmpva.msky130_fd_pr__pfet_g5v0d10v5[ibd] = 1.842128e-19
+@m.xdrv1.xsl_main.xmpva.msky130_fd_pr__pfet_g5v0d10v5[isub] = 1.324688e-24
+@m.xdrv1.xsl_main.xmpva.msky130_fd_pr__pfet_g5v0d10v5[vgs] = 4.062083e-01
+@m.xdrv1.xsl_main.xmpva.msky130_fd_pr__pfet_g5v0d10v5[vds] = 6.495226e-01
+@m.xdrv1.xsl_main.xmpva.msky130_fd_pr__pfet_g5v0d10v5[vbs] = 6.495230e-01
+@m.xdrv1.xsl_main.xmpva.msky130_fd_pr__pfet_g5v0d10v5[vth] = 8.003266e-01
+@m.xdrv1.xsl_main.xmpva.msky130_fd_pr__pfet_g5v0d10v5[vdsat] = 3.370944e-02
+@m.xdrv1.xsl_main.xmpva.msky130_fd_pr__pfet_g5v0d10v5[gm] = 6.821524e-10
+@m.xdrv1.xsl_main.xmpva.msky130_fd_pr__pfet_g5v0d10v5[gds] = 1.750251e-11
+@m.xdrv1.xsl_main.xmpwa.msky130_fd_pr__pfet_g5v0d10v5[id] = 2.779136e-23
+@m.xdrv1.xsl_main.xmpwa.msky130_fd_pr__pfet_g5v0d10v5[ibs] = 2.433146e-13
+@m.xdrv1.xsl_main.xmpwa.msky130_fd_pr__pfet_g5v0d10v5[ibd] = 1.980721e-20
+@m.xdrv1.xsl_main.xmpwa.msky130_fd_pr__pfet_g5v0d10v5[isub] = 3.329267e-37
+@m.xdrv1.xsl_main.xmpwa.msky130_fd_pr__pfet_g5v0d10v5[vgs] = -4.06208e-01
+@m.xdrv1.xsl_main.xmpwa.msky130_fd_pr__pfet_g5v0d10v5[vds] = 2.433143e-01
+@m.xdrv1.xsl_main.xmpwa.msky130_fd_pr__pfet_g5v0d10v5[vbs] = 2.433143e-01
+@m.xdrv1.xsl_main.xmpwa.msky130_fd_pr__pfet_g5v0d10v5[vth] = 9.822081e-01
+@m.xdrv1.xsl_main.xmpwa.msky130_fd_pr__pfet_g5v0d10v5[vdsat] = 3.627631e-02
+@m.xdrv1.xsl_main.xmpwa.msky130_fd_pr__pfet_g5v0d10v5[gm] = 7.142888e-22
+@m.xdrv1.xsl_main.xmpwa.msky130_fd_pr__pfet_g5v0d10v5[gds] = 2.027867e-23
+@m.xdrv1.xsl_main.xmns.msky130_fd_pr__nfet_g5v0d10v5[id] = 9.714100e-03
+@m.xdrv1.xsl_main.xmns.msky130_fd_pr__nfet_g5v0d10v5[ibs] = -1.08404e-17
+@m.xdrv1.xsl_main.xmns.msky130_fd_pr__nfet_g5v0d10v5[ibd] = -2.41458e-12
+@m.xdrv1.xsl_main.xmns.msky130_fd_pr__nfet_g5v0d10v5[isub] = 3.877737e-18
+@m.xdrv1.xsl_main.xmns.msky130_fd_pr__nfet_g5v0d10v5[vgs] = 1.880012e+00
+@m.xdrv1.xsl_main.xmns.msky130_fd_pr__nfet_g5v0d10v5[vds] = 2.195099e-01
+@m.xdrv1.xsl_main.xmns.msky130_fd_pr__nfet_g5v0d10v5[vbs] = 5.705750e-06
+@m.xdrv1.xsl_main.xmns.msky130_fd_pr__nfet_g5v0d10v5[vth] = 9.329606e-01
+@m.xdrv1.xsl_main.xmns.msky130_fd_pr__nfet_g5v0d10v5[vdsat] = 5.658661e-01
+@m.xdrv1.xsl_main.xmns.msky130_fd_pr__nfet_g5v0d10v5[gm] = 1.065341e-02
+@m.xdrv1.xsl_main.xmns.msky130_fd_pr__nfet_g5v0d10v5[gds] = 3.492421e-02
+@m.xdrv1.xsl_main.xmsna.msky130_fd_pr__nfet_01v8[id] = 1.452790e-20
+@m.xdrv1.xsl_main.xmsna.msky130_fd_pr__nfet_01v8[ibs] = -2.41483e-12
+@m.xdrv1.xsl_main.xmsna.msky130_fd_pr__nfet_01v8[ibd] = -1.99817e-11
+@m.xdrv1.xsl_main.xmsna.msky130_fd_pr__nfet_01v8[isub] = 3.424946e-24
+@m.xdrv1.xsl_main.xmsna.msky130_fd_pr__nfet_01v8[vgs] = -2.19527e-01
+@m.xdrv1.xsl_main.xmsna.msky130_fd_pr__nfet_01v8[vds] = 1.596968e+00
+@m.xdrv1.xsl_main.xmsna.msky130_fd_pr__nfet_01v8[vbs] = -2.19537e-01
+@m.xdrv1.xsl_main.xmsna.msky130_fd_pr__nfet_01v8[vth] = 8.928527e-01
+@m.xdrv1.xsl_main.xmsna.msky130_fd_pr__nfet_01v8[vdsat] = 3.400053e-02
+@m.xdrv1.xsl_main.xmsna.msky130_fd_pr__nfet_01v8[gm] = 5.465938e-19
+@m.xdrv1.xsl_main.xmsna.msky130_fd_pr__nfet_01v8[gds] = 2.027286e-20
+@m.xdrv1.xsl_main.xmsnb.msky130_fd_pr__nfet_01v8[id] = 9.711883e-03
+@m.xdrv1.xsl_main.xmsnb.msky130_fd_pr__nfet_01v8[ibs] = -2.41562e-12
+@m.xdrv1.xsl_main.xmsnb.msky130_fd_pr__nfet_01v8[ibd] = -1.01139e-11
+@m.xdrv1.xsl_main.xmsnb.msky130_fd_pr__nfet_01v8[isub] = 3.776574e-16
+@m.xdrv1.xsl_main.xmsnb.msky130_fd_pr__nfet_01v8[vgs] = 1.400416e+00
+@m.xdrv1.xsl_main.xmsnb.msky130_fd_pr__nfet_01v8[vds] = 6.998341e-01
+@m.xdrv1.xsl_main.xmsnb.msky130_fd_pr__nfet_01v8[vbs] = -2.19624e-01
+@m.xdrv1.xsl_main.xmsnb.msky130_fd_pr__nfet_01v8[vth] = 8.942315e-01
+@m.xdrv1.xsl_main.xmsnb.msky130_fd_pr__nfet_01v8[vdsat] = 2.463178e-01
+@m.xdrv1.xsl_main.xmsnb.msky130_fd_pr__nfet_01v8[gm] = 2.566569e-02
+@m.xdrv1.xsl_main.xmsnb.msky130_fd_pr__nfet_01v8[gds] = 2.134959e-03
+@m.xdrv1.xsl_main.xmspa.msky130_fd_pr__pfet_01v8[id] = 8.982758e-03
+@m.xdrv1.xsl_main.xmspa.msky130_fd_pr__pfet_01v8[ibs] = 7.746640e-09
+@m.xdrv1.xsl_main.xmspa.msky130_fd_pr__pfet_01v8[ibd] = -1.17255e-12
+@m.xdrv1.xsl_main.xmspa.msky130_fd_pr__pfet_01v8[isub] = 1.393196e-22
+@m.xdrv1.xsl_main.xmspa.msky130_fd_pr__pfet_01v8[vgs] = 2.563726e+00
+@m.xdrv1.xsl_main.xmspa.msky130_fd_pr__pfet_01v8[vds] = 7.471656e-01
+@m.xdrv1.xsl_main.xmspa.msky130_fd_pr__pfet_01v8[vbs] = 6.405484e-01
+@m.xdrv1.xsl_main.xmspa.msky130_fd_pr__pfet_01v8[vth] = 5.525760e-01
+@m.xdrv1.xsl_main.xmspa.msky130_fd_pr__pfet_01v8[vdsat] = 1.127116e+00
+@m.xdrv1.xsl_main.xmspa.msky130_fd_pr__pfet_01v8[gm] = 2.653285e-03
+@m.xdrv1.xsl_main.xmspa.msky130_fd_pr__pfet_01v8[gds] = 7.902353e-03
+@m.xdrv1.xsel_en.xmnp.msky130_fd_pr__nfet_g5v0d10v5[id] = 3.695478e-09
+@m.xdrv1.xsel_en.xmnp.msky130_fd_pr__nfet_g5v0d10v5[ibs] = -2.92922e-12
+@m.xdrv1.xsel_en.xmnp.msky130_fd_pr__nfet_g5v0d10v5[ibd] = -1.88000e-12
+@m.xdrv1.xsel_en.xmnp.msky130_fd_pr__nfet_g5v0d10v5[isub] = 2.502809e-22
+@m.xdrv1.xsel_en.xmnp.msky130_fd_pr__nfet_g5v0d10v5[vgs] = 4.097825e-02
+@m.xdrv1.xsel_en.xmnp.msky130_fd_pr__nfet_g5v0d10v5[vds] = -1.04921e+00
+@m.xdrv1.xsel_en.xmnp.msky130_fd_pr__nfet_g5v0d10v5[vbs] = -2.92920e+00
+@m.xdrv1.xsel_en.xmnp.msky130_fd_pr__nfet_g5v0d10v5[vth] = 1.363547e+00
+@m.xdrv1.xsel_en.xmnp.msky130_fd_pr__nfet_g5v0d10v5[vdsat] = 3.604358e-02
+@m.xdrv1.xsel_en.xmnp.msky130_fd_pr__nfet_g5v0d10v5[gm] = 9.776123e-08
+@m.xdrv1.xsel_en.xmnp.msky130_fd_pr__nfet_g5v0d10v5[gds] = 3.006299e-09
+@m.xdrv1.xm1.msky130_fd_pr__nfet_g5v0d10v5[id] = 8.638283e-05
+@m.xdrv1.xm1.msky130_fd_pr__nfet_g5v0d10v5[ibs] = -2.17955e-13
+@m.xdrv1.xm1.msky130_fd_pr__nfet_g5v0d10v5[ibd] = -1.26055e-12
+@m.xdrv1.xm1.msky130_fd_pr__nfet_g5v0d10v5[isub] = 2.236029e-18
+@m.xdrv1.xm1.msky130_fd_pr__nfet_g5v0d10v5[vgs] = 1.149948e+00
+@m.xdrv1.xm1.msky130_fd_pr__nfet_g5v0d10v5[vds] = 1.042603e+00
+@m.xdrv1.xm1.msky130_fd_pr__nfet_g5v0d10v5[vbs] = -2.17954e-01
+@m.xdrv1.xm1.msky130_fd_pr__nfet_g5v0d10v5[vth] = 1.016226e+00
+@m.xdrv1.xm1.msky130_fd_pr__nfet_g5v0d10v5[vdsat] = 1.366614e-01
+@m.xdrv1.xm1.msky130_fd_pr__nfet_g5v0d10v5[gm] = 1.031613e-03
+@m.xdrv1.xm1.msky130_fd_pr__nfet_g5v0d10v5[gds] = 3.236444e-06
+@m.xdrv1.xm2.msky130_fd_pr__nfet_g5v0d10v5[id] = 1.252338e-05
+@m.xdrv1.xm2.msky130_fd_pr__nfet_g5v0d10v5[ibs] = -2.17953e-13
+@m.xdrv1.xm2.msky130_fd_pr__nfet_g5v0d10v5[ibd] = -2.92923e-12
+@m.xdrv1.xm2.msky130_fd_pr__nfet_g5v0d10v5[isub] = 2.572639e-09
+@m.xdrv1.xm2.msky130_fd_pr__nfet_g5v0d10v5[vgs] = 1.032025e+00
+@m.xdrv1.xm2.msky130_fd_pr__nfet_g5v0d10v5[vds] = 2.711257e+00
+@m.xdrv1.xm2.msky130_fd_pr__nfet_g5v0d10v5[vbs] = -2.17950e-01
+@m.xdrv1.xm2.msky130_fd_pr__nfet_g5v0d10v5[vth] = 1.016209e+00
+@m.xdrv1.xm2.msky130_fd_pr__nfet_g5v0d10v5[vdsat] = 6.394889e-02
+@m.xdrv1.xm2.msky130_fd_pr__nfet_g5v0d10v5[gm] = 2.746830e-04
+@m.xdrv1.xm2.msky130_fd_pr__nfet_g5v0d10v5[gds] = 3.713015e-07
+@m.xdrv0.xsl_main.xmps.msky130_fd_pr__pfet_g5v0d10v5[id] = 9.721855e-03
+@m.xdrv0.xsl_main.xmps.msky130_fd_pr__pfet_g5v0d10v5[ibs] = 1.978615e-09
+@m.xdrv0.xsl_main.xmps.msky130_fd_pr__pfet_g5v0d10v5[ibd] = 2.753950e-12
+@m.xdrv0.xsl_main.xmps.msky130_fd_pr__pfet_g5v0d10v5[isub] = 9.376198e-17
+@m.xdrv0.xsl_main.xmps.msky130_fd_pr__pfet_g5v0d10v5[vgs] = 1.481894e+00
+@m.xdrv0.xsl_main.xmps.msky130_fd_pr__pfet_g5v0d10v5[vds] = 4.015902e-01
+@m.xdrv0.xsl_main.xmps.msky130_fd_pr__pfet_g5v0d10v5[vbs] = 6.519285e-01
+@m.xdrv0.xsl_main.xmps.msky130_fd_pr__pfet_g5v0d10v5[vth] = 8.829597e-01
+@m.xdrv0.xsl_main.xmps.msky130_fd_pr__pfet_g5v0d10v5[vdsat] = 3.659705e-01
+@m.xdrv0.xsl_main.xmps.msky130_fd_pr__pfet_g5v0d10v5[gm] = 2.809862e-02
+@m.xdrv0.xsl_main.xmps.msky130_fd_pr__pfet_g5v0d10v5[gds] = 5.949713e-03
+ngspice-47 done

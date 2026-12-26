@@ -40,9 +40,11 @@ jobs:
       - name: Install simulators
         run: |
           sudo apt-get update
-          sudo apt-get install -y iverilog verilator
+          sudo apt-get install -y iverilog verilator ngspice
           iverilog -V | head -1
           verilator --version
+      - name: Driver DC start-up request and probe reducers
+        run: python3 -m unittest discover -s sim/driver-dc/diag -p "test_issue340.py"
       - name: Install cocotb
         run: pip install -r verification/serializer/requirements.txt
       - name: Lint RTL
