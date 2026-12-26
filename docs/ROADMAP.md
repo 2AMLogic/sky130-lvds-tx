@@ -114,10 +114,14 @@ All four pull requests are held; see "Blocked and waiting".
 - **Publish the serializer's SDF-annotated reports for item 7 digital (#169)**
   once the `klt` pin moves (#181).
 - **The benches `sim/driver-characterization/RECORD.md` lists as missing**
-  ("Remaining gaps"): the D2 CMFB loop-gain and phase-margin bench, the
-  pre-emphasis settings (D3, unexercised in every committed run), and
+  ("Remaining gaps"): the D2 CMFB loop-gain and phase-margin bench and
   steady-state V_OD / V_OS at the pad. No issue tracks these yet. First
-  evidence uses an ideal clock and says so, as `DR-007` requires.
+  evidence uses an ideal clock and says so, as `DR-007` requires. The
+  pre-emphasis settings (D3) now have static and transient evidence at the
+  nominal point only ([`sim/driver-preemph/`](../sim/driver-preemph/RECORD.md)); the
+  static G75 grid is requested but not run, the
+  row's transient per setting over G75 + MC is still owed, and the previous-bit
+  tap needs input timing that `rtl/serializer.v` does not supply.
 - **Monte Carlo for the statistical rows** (E1 to E4, D2, D3; `N >= 200`
   proposed) once their deterministic benches pass; feeds items 5 and 6.
 - **Finish the analog layout**: route the `ddr_mux` signal nets, draw the

@@ -1,0 +1,149 @@
+{
+ "netlist": "driver_preemph_aligned.spice",
+ "netlist_source": "schematic",
+ "models": {
+  "pdk": "sky130A",
+  "lib": "libs.tech/ngspice/sky130.lib.spice"
+ },
+ "corners": {
+  "process": [
+   "tt"
+  ],
+  "temperature_c": [
+   27
+  ],
+  "supply_v": {
+   "VVCCD": [
+    1.8
+   ],
+   "VVDDIO": [
+    3.3
+   ]
+  }
+ },
+ "analysis_steps": [
+  {
+   "name": "eye",
+   "analysis": {
+    "kind": "tran",
+    "args": "2.000000e-12 2.585000e-07 0 1.000000e-11"
+   },
+   "measurements": [
+    {
+     "name": "m_vd",
+     "expr": "v(diff0)",
+     "unit": "V",
+     "intermediate": true
+    },
+    {
+     "name": "m_last",
+     "comment": "folded-eye intermediate",
+     "unit": "1",
+     "expr": "length(time)-1",
+     "intermediate": true
+    },
+    {
+     "name": "m_prev",
+     "comment": "folded-eye intermediate",
+     "unit": "1",
+     "expr": "length(time)-2",
+     "intermediate": true
+    },
+    {
+     "name": "m_va",
+     "comment": "folded-eye intermediate",
+     "unit": "1",
+     "expr": "m_vd[0,m_prev]",
+     "intermediate": true
+    },
+    {
+     "name": "m_vb",
+     "comment": "folded-eye intermediate",
+     "unit": "1",
+     "expr": "m_vd[1,m_last]",
+     "intermediate": true
+    },
+    {
+     "name": "m_ta",
+     "comment": "folded-eye intermediate",
+     "unit": "1",
+     "expr": "time[0,m_prev]",
+     "intermediate": true
+    },
+    {
+     "name": "m_tb",
+     "comment": "folded-eye intermediate",
+     "unit": "1",
+     "expr": "time[1,m_last]",
+     "intermediate": true
+    },
+    {
+     "name": "m_dv",
+     "comment": "folded-eye intermediate",
+     "unit": "1",
+     "expr": "m_vb-m_va",
+     "intermediate": true
+    },
+    {
+     "name": "m_zero",
+     "comment": "folded-eye intermediate",
+     "unit": "1",
+     "expr": "((m_va lt 0) and (m_vb ge 0)) or ((m_va gt 0) and (m_vb le 0))",
+     "intermediate": true
+    },
+    {
+     "name": "m_zt",
+     "comment": "folded-eye intermediate",
+     "unit": "1",
+     "expr": "m_ta - m_va*(m_tb-m_ta)/(m_dv + (m_dv eq 0))",
+     "intermediate": true
+    },
+    {
+     "name": "m_mask",
+     "comment": "folded-eye intermediate",
+     "unit": "1",
+     "expr": "m_zero and (m_zt ge 1.280000e-07) and (m_zt lt 2.550000e-07)",
+     "intermediate": true
+    },
+    {
+     "name": "m_ui",
+     "comment": "folded-eye intermediate",
+     "unit": "1",
+     "expr": "m_zt/1.000000e-09",
+     "intermediate": true
+    },
+    {
+     "name": "m_phase",
+     "comment": "folded-eye intermediate",
+     "unit": "1",
+     "expr": "m_ui-floor(m_ui)",
+     "intermediate": true
+    },
+    {
+     "name": "m_phase_first",
+     "comment": "earliest settled zero-crossing phase",
+     "unit": "UI",
+     "expr": "vecmin(m_mask*m_phase + (1-m_mask))"
+    },
+    {
+     "name": "m_phase_last",
+     "comment": "latest settled zero-crossing phase",
+     "unit": "UI",
+     "expr": "vecmax(m_mask*m_phase)"
+    }
+   ]
+  }
+ ],
+ "options": {
+  "timeout_s": 3000,
+  "stage_model_inputs": true,
+  "ngspice_init": [
+   "set wnflag=1",
+   "set num_threads=1"
+  ],
+  "node_voltage_bounds": {
+   "min": -1.5,
+   "max": 4.0
+  }
+ }
+}

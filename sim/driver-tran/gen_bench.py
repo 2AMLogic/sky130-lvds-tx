@@ -250,6 +250,37 @@ def write_deck(rate):
     return path
 
 
+def folded_crossing_measurements(ui, w0, w1):
+    """Fold every zero crossing of the m_vd vector in the settled window."""
+    # Pair adjacent solver samples, linearly interpolate each zero crossing,
+    # and fold its time relative to the launch clock. Include recrossings
+    # even in runs of equal bits. Only the extrema of the phases bound the
+    # common horizontal opening. Entries outside the mask get neutral fills.
+    intermediates = (
+        ("m_last", "length(time)-1"),
+        ("m_prev", "length(time)-2"),
+        ("m_va", "m_vd[0,m_prev]"), ("m_vb", "m_vd[1,m_last]"),
+        ("m_ta", "time[0,m_prev]"), ("m_tb", "time[1,m_last]"),
+        ("m_dv", "m_vb-m_va"),
+        ("m_zero", "((m_va lt 0) and (m_vb ge 0)) or "
+                   "((m_va gt 0) and (m_vb le 0))"),
+        ("m_zt", "m_ta - m_va*(m_tb-m_ta)/(m_dv + (m_dv eq 0))"),
+        ("m_mask", f"m_zero and (m_zt ge {fmt_t(w0)}) and (m_zt lt {fmt_t(w1)})"),
+        ("m_ui", f"m_zt/{fmt_t(ui)}"),
+        ("m_phase", "m_ui-floor(m_ui)"),
+    )
+    measurements = [dict(name=name, comment="folded-eye intermediate", unit="1",
+                         expr=expr, intermediate=True)
+                    for name, expr in intermediates]
+    measurements.extend([
+        dict(name="m_phase_first", comment="earliest settled zero-crossing phase",
+             unit="UI", expr="vecmin(m_mask*m_phase + (1-m_mask))"),
+        dict(name="m_phase_last", comment="latest settled zero-crossing phase",
+             unit="UI", expr="vecmax(m_mask*m_phase)"),
+    ])
+    return measurements
+
+
 def measurements(bits, ui, tsamp, p, bit_observers=BIT_OBSERVERS):
     """The ordered measurement list for one tran step."""
     w0 = 128 * ui
@@ -348,28 +379,7 @@ def measurements(bits, ui, tsamp, p, bit_observers=BIT_OBSERVERS):
         add(name, "spice", f".meas tran {name} when m_vd=0 {direction}=1 {window}",
             "s", f"expected differential crossing into bit {bit}")
 
-    # Pair adjacent solver samples, linearly interpolate each zero crossing,
-    # and fold its time relative to the launch clock. Include recrossings
-    # even in runs of equal bits. Only the extrema of the phases bound the
-    # common horizontal opening. Entries outside the mask get neutral fills.
-    for name, expr in (
-        ("m_last", "length(time)-1"),
-        ("m_prev", "length(time)-2"),
-        ("m_va", "m_vd[0,m_prev]"), ("m_vb", "m_vd[1,m_last]"),
-        ("m_ta", "time[0,m_prev]"), ("m_tb", "time[1,m_last]"),
-        ("m_dv", "m_vb-m_va"),
-        ("m_zero", "((m_va lt 0) and (m_vb ge 0)) or "
-                   "((m_va gt 0) and (m_vb le 0))"),
-        ("m_zt", "m_ta - m_va*(m_tb-m_ta)/(m_dv + (m_dv eq 0))"),
-        ("m_mask", f"m_zero and (m_zt ge {fmt_t(w0)}) and (m_zt lt {fmt_t(w1)})"),
-        ("m_ui", f"m_zt/{fmt_t(ui)}"),
-        ("m_phase", "m_ui-floor(m_ui)"),
-    ):
-        add(name, "expr", expr, "1", "folded-eye intermediate", intermediate=True)
-    add("m_phase_first", "expr", "vecmin(m_mask*m_phase + (1-m_mask))", "UI",
-        "earliest settled zero-crossing phase")
-    add("m_phase_last", "expr", "vecmax(m_mask*m_phase)", "UI",
-        "latest settled zero-crossing phase")
+    m.extend(folded_crossing_measurements(ui, w0, w1))
     # Make the measured width depend on every expected transition: a missing
     # crossing leaves the width unmeasured even if other phases look good.
     witnesses = " + ".join(f"m_z{bit}" for bit in crossings)

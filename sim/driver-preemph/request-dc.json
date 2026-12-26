@@ -1,0 +1,215 @@
+{
+ "netlist": "driver_preemph_dc.spice",
+ "netlist_source": "schematic",
+ "models": {
+  "pdk": "sky130A",
+  "lib": "libs.tech/ngspice/sky130.lib.spice"
+ },
+ "corners": {
+  "process": [
+   "tt",
+   "ff",
+   "ss",
+   "sf",
+   "fs"
+  ],
+  "temperature_c": [
+   -40,
+   27,
+   125
+  ],
+  "supply_v": {
+   "VVCCD": [
+    1.62,
+    1.8,
+    1.98,
+    1.62,
+    1.98,
+    1.62,
+    1.8,
+    1.98,
+    1.62,
+    1.98,
+    1.62,
+    1.8,
+    1.98,
+    1.62,
+    1.98,
+    1.62,
+    1.8,
+    1.98,
+    1.62,
+    1.98
+   ],
+   "VVDDIO": [
+    2.97,
+    3.3,
+    3.63,
+    3.63,
+    2.97,
+    2.97,
+    3.3,
+    3.63,
+    3.63,
+    2.97,
+    2.97,
+    3.3,
+    3.63,
+    3.63,
+    2.97,
+    2.97,
+    3.3,
+    3.63,
+    3.63,
+    2.97
+   ],
+   "VEM0": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1.62,
+    1.8,
+    1.98,
+    1.62,
+    1.98,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1.62,
+    1.8,
+    1.98,
+    1.62,
+    1.98
+   ],
+   "VEM1": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1.62,
+    1.8,
+    1.98,
+    1.62,
+    1.98,
+    1.62,
+    1.8,
+    1.98,
+    1.62,
+    1.98
+   ]
+  }
+ },
+ "analysis": {
+  "kind": "op",
+  "args": ""
+ },
+ "measurements": [
+  {
+   "name": "v_od_a1",
+   "unit": "V",
+   "spec_row": "E1",
+   "expr": "v(outp_a1)-v(outn_a1)",
+   "limits": {
+    "min": 0.247,
+    "max": 0.454
+   }
+  },
+  {
+   "name": "v_os_a1",
+   "unit": "V",
+   "spec_row": "E2",
+   "expr": "(v(outp_a1)+v(outn_a1))/2",
+   "limits": {
+    "min": 1.125,
+    "max": 1.375
+   }
+  },
+  {
+   "name": "v_od_a0",
+   "unit": "V",
+   "spec_row": "E1",
+   "expr": "v(outn_a0)-v(outp_a0)",
+   "limits": {
+    "min": 0.247,
+    "max": 0.454
+   }
+  },
+  {
+   "name": "v_os_a0",
+   "unit": "V",
+   "spec_row": "E2",
+   "expr": "(v(outp_a0)+v(outn_a0))/2",
+   "limits": {
+    "min": 1.125,
+    "max": 1.375
+   }
+  },
+  {
+   "name": "v_od_o1",
+   "unit": "V",
+   "spec_row": "E1",
+   "expr": "v(outp_o1)-v(outn_o1)",
+   "limits": {
+    "min": 0.247,
+    "max": 0.454
+   }
+  },
+  {
+   "name": "v_os_o1",
+   "unit": "V",
+   "spec_row": "E2",
+   "expr": "(v(outp_o1)+v(outn_o1))/2",
+   "limits": {
+    "min": 1.125,
+    "max": 1.375
+   }
+  },
+  {
+   "name": "v_od_o0",
+   "unit": "V",
+   "spec_row": "E1",
+   "expr": "v(outn_o0)-v(outp_o0)",
+   "limits": {
+    "min": 0.247,
+    "max": 0.454
+   }
+  },
+  {
+   "name": "v_os_o0",
+   "unit": "V",
+   "spec_row": "E2",
+   "expr": "(v(outp_o0)+v(outn_o0))/2",
+   "limits": {
+    "min": 1.125,
+    "max": 1.375
+   }
+  }
+ ],
+ "options": {
+  "timeout_s": 180,
+  "stage_model_inputs": true,
+  "ngspice_init": [
+   "set wnflag=1",
+   "set num_threads=1"
+  ],
+  "node_voltage_bounds": {
+   "min": -0.5,
+   "max": 4.0
+  }
+ },
+ "batch": {
+  "capacity_wait_s": 600,
+  "job_ceiling_check": "split",
+  "max_concurrent_jobs": 3
+ }
+}
