@@ -197,8 +197,12 @@ record**, produced by the regeneration command below. Never hand-edit it.
     it, and the loop-probe driver was regenerated for the final `VCMFB`
     capacitor (`sim/driver-cmfb/RECORD.md`, addendum of 2026-12-27); the
     inventory is unchanged (51 checks, same input digest). Its cold start
-    passed with the three-corner analog smoke on the local backend. The
-    earlier envelopes remain as history.
+    passed with the three-corner analog smoke on the local backend.
+    Revision 29 (the #339 review fixes) re-attests after the CMFB reducer and
+    its tests changed to refuse step windows past the end of the trace and to
+    require each step report's timing sidecar; the inventory is unchanged and
+    its cold start passed, run with `KLT_SIM_BACKEND=batch`. The earlier
+    envelopes remain as history.
     When an inventoried file changes, keep the earlier envelopes and commit
     a new attestation with a message explaining why it changed.
     The #177 envelopes superseded in that branch are archived under
