@@ -8,8 +8,19 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ## Entries
 
+### 2026-12-27
+
+- **PR #358**: design(driver): final CMFB capacitor closes G75 loop margin 75/75; 1 us step deck graded from its request (#339)
+- **Issue #339** (closed): design: finish CMFB phase-margin closure across G75 and grade the compensated step response (D2)
+
 ### 2026-12-26
 
+- **PR #356**: chore(loom): resync installed Loom to v0.20.187
+- **PR #354**: design: compensate the CMFB loop and re-grade it over G75 (#339)
+- **PR #355**: fix: remove the retired worktree:return npm script
+- **PR #347**: sim: explain the nominal pad-eye height loss after the #166 resize
+- **Issue #352** (closed): Remove the retired worktree:return package script
+- **Issue #343** (closed): Explain the nominal pad-eye height loss after the #166 driver resize
 - **PR #351**: sim(driver-dc): the cold ss 897 mV point is the engine's last-resort state, not a circuit operating point
 - **PR #350**: sim(ddr-mux-timing): measure the DDR mux input aperture and state the serializer output constraints
 - **PR #344**: sim(driver-cmfb): CMFB loop-gain bench for row D2 (Tian series injection)
@@ -341,28 +352,4 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 - **PR #57**: chore: retire superseded flow/pdk-smoke stand-in counter flow
 - **Issue #39** (closed): Remove flow/pdk-smoke: superseded stand-in counter flow
 - **Issue #24** (closed): T1 item 3 (DRC clean): klt drc on the driver/pad and serializer layouts with coverage disclosed
-
-### 2026-10-27
-
-- **PR #55**: build: pin klayout-tools to the 0.8.0 PyPI release
-- **Issue #54** (closed): Bump klayout-tools pin dac2b5daceb6 → 0.8.0
-- **PR #51**: feat: route the analog driver from its netlist so LVS compares topology
-- **PR #50**: docs: diagnose VNB power finding as abstract-extraction tool gap
-- **Issue #48** (closed): T1 item 4 prerequisite (analog): route the driver/pad layout so LVS compares topology
-- **PR #43**: docs: record probe klt lvs reports for analog and digital partitions
-- **PR #46**: docs: classify stock pad frame met4/met5 DRC findings and re-cite item 3 analog
-- **PR #45**: feat: record klt drc reports per partition and cite them for T1 item 3
-- **Issue #44** (closed): Analog pad frame reports 486 met4/met5 DRC violations under klt drc sky130 deck
-- **PR #41**: feat: place ddr_mux and predriver in the layout generator and attest item 2 analog
-- **PR #38**: feat: place driver, drv_sel and drv_slice devices in the layout generator
-- **PR #36**: docs: sync manifests README verdict count and CI freshness list with signoff record
-- **PR #35**: feat: generate pad-cell GDS with a grounded-gate ESD clamp (stage 1 of T1 item 2 analog)
-- **PR #33**: feat: route serializer netlist with a VCCD power grid for T1 item 2
-- **PR #28**: feat(design): analog schematics and derived netlists for T1 item 1
-- **PR #29**: feat: add 8:1 serializer RTL, cocotb bench, netlist and item 1 digital attestation
-- **Issue #22** (closed): T1 item 2 (layout, analog): driver and pad-cell layout in the 75 µm analog pad slot
-- **Issue #34** (closed): manifests/README.md 'Current verdict' still says 4 of 22 items met after item 2 (digital) landed
-- **Issue #23** (closed): T1 item 2 (layout, digital): place-and-route the serializer to a committed routed GDS with a PDN
-- **Issue #20** (closed): T1 item 1 (design sources, analog): schematics and derived netlists for the DDR mux, predriver, current-steering driver and pad cell
-- **Issue #21** (closed): T1 item 1 (design sources, digital): serializer RTL (8:1→2:1 reduction, ÷4 word counter) and its synthesized netlist
 
