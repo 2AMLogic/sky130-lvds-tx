@@ -6,6 +6,7 @@ import json
 import math
 import re
 from pathlib import Path
+import tempfile
 import unittest
 
 import summarize
@@ -223,6 +224,17 @@ class StepDeckTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "vos1_peak measures"):
             summarize.StepDeck.from_request(request_with("vos1_ovr", "/0.02", "/0.02", "10p 2u 0 10p"))
 
+    def test_windows_past_the_end_of_the_trace_are_refused(self):
+        # ngspice clips such a slice to the last sample: a 240 ns run under the
+        # long observers reads a zero late range over 7 periods it never saw.
+        request = summarize.read_json(summarize.STEP_REQUEST)
+        request["analysis"]["args"] = "10p 240n 0 10p"
+        for m in request["measurements"]:
+            if m["name"].endswith("_peak"):
+                m["expr"] = m["expr"].replace("100000]", "24000]")
+        with self.assertRaisesRegex(ValueError, "inside the 24001-sample trace"):
+            summarize.StepDeck.from_request(request)
+
     def test_window_resolution_needs_two_periods_and_ten_samples_per_period(self):
         long, short = deck(), deck(SHORT_REQUEST)
         self.assertTrue(long.qualification(6.16e6)["resolves"])
@@ -387,6 +399,57 @@ class CrossCheckTest(unittest.TestCase):
         ac = missing_crossings(corner(), ("pm_0",), "no_falling_unity_crossing")
         check = self.compare(ac, step_corner(0.0005, 15))
         self.assertEqual([r["agree"] for r in check["cross_check"]], [True, None])
+
+
+class StepBindingTest(unittest.TestCase):
+    """A step report is graded only against the timing that produced it."""
+
+    RESULTS = HERE / "results"
+    SHORT_REPORTS = ("step-nominal-r2.json", "step-worst.json", "issue-339/step-nominal.json",
+                     "issue-339/step-worst.json")
+    LONG_REPORTS = ("issue-339/final/step-nominal.json", "issue-339/final/step-worst.json",
+                    "issue-339/final/step-fs125-162-363-local.json")
+
+    def test_committed_step_reports_bind_to_their_own_request_only(self):
+        short = summarize.read_json(SHORT_REQUEST)
+        long = summarize.read_json(summarize.STEP_REQUEST)
+        for names, own, other in ((self.SHORT_REPORTS, short, long), (self.LONG_REPORTS, long, short)):
+            for name in names:
+                with self.subTest(report=name):
+                    summarize.check_binding(self.RESULTS / name, own)
+                    with self.assertRaisesRegex(ValueError, "different timing"):
+                        summarize.check_binding(self.RESULTS / name, other)
+
+    def test_the_same_sample_count_on_a_coarser_grid_is_refused(self):
+        # 24,001 samples at 50 ps would read a 500 ns late window out of the
+        # 10 ps report's 50 ns one.
+        request = summarize.read_json(SHORT_REQUEST)
+        request["analysis"]["args"] = "50p 1.2u 0 50p"
+        for m in request["measurements"]:
+            m["expr"] = m["expr"].replace("2*50e-9", "2*250e-9")
+        self.assertEqual(summarize.StepDeck.from_request(request).npts, 24001)
+        with self.assertRaisesRegex(ValueError, "different timing"):
+            summarize.check_binding(self.RESULTS / "issue-339" / "step-nominal.json", request)
+
+    def test_missing_or_stale_binding_is_refused(self):
+        request = summarize.read_json(summarize.STEP_REQUEST)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "step.json"
+            path.write_text("{}")
+            with self.assertRaisesRegex(ValueError, "no step.json.timing.json"):
+                summarize.check_binding(path, request)
+            summarize.write_binding(path, summarize.timing_digest(request))
+            summarize.check_binding(path, request)
+            path.write_text('{"corners": []}')
+            with self.assertRaisesRegex(ValueError, "not the one"):
+                summarize.check_binding(path, request)
+            with self.assertRaisesRegex(ValueError, "exists"):
+                summarize.run_step(summarize.STEP_REQUEST, path)
+
+    def test_the_pvt_point_does_not_enter_the_timing(self):
+        worst = summarize.read_json(self.RESULTS / "issue-339" / "final" / "request-step-worst.json")
+        nominal = summarize.read_json(summarize.STEP_REQUEST)
+        self.assertEqual(summarize.timing_digest(worst), summarize.timing_digest(nominal))
 
 
 class BodeTest(unittest.TestCase):

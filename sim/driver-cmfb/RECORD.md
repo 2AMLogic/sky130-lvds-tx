@@ -218,19 +218,25 @@ then use the same deck and measurement windows.
 
 ```sh
 python3 summarize.py "$out/report.json.gz" --worst-step-request "$out/request-step-worst.json"
-klt sim request-step-nominal.json --backend local --report-out "$out/step-nominal-r2.json"
-klt sim "$out/request-step-worst.json" --backend local --report-out "$out/step-worst.json"
+python3 summarize.py --run-step request-step-nominal.json --report-out "$out/step-nominal-r2.json"
+python3 summarize.py --run-step "$out/request-step-worst.json" --report-out "$out/step-worst.json"
 ./run-ac.sh request-posctl.json --backend local --report-out "$out/matched-positive.json"
 ./run-ac.sh request-negctl.json --backend local --report-out "$out/matched-negative.json"
 ```
 
 Reproduce the tables from the committed reports below. Set `reports="$out"`
-to reduce a fresh grid and its corresponding steps and controls.
+to reduce a fresh grid and its corresponding steps and controls, and then
+drop `--step-deck`: the commands above run today's committed request, while
+the committed reports of this section ran the archived 240 ns one. The reducer
+refuses a step report whose `.timing.json` sidecar names other timing. The
+sidecars of reports committed before 2026-12-27 were written afterwards, from
+the request history recorded here.
 
 ```sh
 reports=results
 python3 summarize.py "$reports/report.json.gz" \
     --step "$reports/step-nominal-r2.json" --step "$reports/step-worst.json" \
+    --step-deck results/issue-339/request-step-nominal.json \
     --negctl "$reports/matched-positive.json" --negctl "$reports/matched-negative.json" \
     --tables
 ```
@@ -470,7 +476,7 @@ over 10000–20000.
 
 The regression reads the ngspice 47 AC and short-step reports directly.
 To replay the grading from this directory, run
-`python3 summarize.py results/rising-control-ac.json.gz --step results/rising-control-step.json.gz --tables`.
+`python3 summarize.py results/rising-control-ac.json.gz --step results/rising-control-step.json.gz --step-deck results/issue-339/request-step-nominal.json --tables`.
 
 ## What this record does not say
 
@@ -807,8 +813,8 @@ export PDK_ROOT="${PDK_ROOT:-$HOME/.ciel}"
 out=$(mktemp -d)
 ./run-ac.sh request.json --backend batch --wait-for-capacity 600 --report-out "$out/report.json.gz"
 python3 summarize.py "$out/report.json.gz" --worst-step-request "$out/request-step-worst.json"
-klt sim request-step-nominal.json --backend local --report-out "$out/step-nominal.json"
-klt sim "$out/request-step-worst.json" --backend local --report-out "$out/step-worst.json"
+python3 summarize.py --run-step request-step-nominal.json --report-out "$out/step-nominal.json"
+python3 summarize.py --run-step "$out/request-step-worst.json" --report-out "$out/step-worst.json"
 ./run-ac.sh request-posctl.json --backend local --report-out "$out/matched-positive.json"
 ./run-ac.sh request-negctl.json --backend local --report-out "$out/matched-negative.json"
 python3 summarize.py "$out/report.json.gz" --step "$out/step-nominal.json" --step "$out/step-worst.json" \\
@@ -1114,12 +1120,29 @@ export PDK_ROOT="${PDK_ROOT:-$HOME/.ciel}"
 out=$(mktemp -d)
 ./run-ac.sh request.json --backend batch --wait-for-capacity 600 --report-out "$out/report.json.gz"
 python3 summarize.py "$out/report.json.gz" --worst-step-request "$out/request-step-worst.json"
-klt sim request-step-nominal.json --backend local --report-out "$out/step-nominal.json"
-klt sim "$out/request-step-worst.json" --backend local --report-out "$out/step-worst.json"
+python3 summarize.py --run-step request-step-nominal.json --report-out "$out/step-nominal.json"
+python3 summarize.py --run-step "$out/request-step-worst.json" --report-out "$out/step-worst.json"
 ./run-ac.sh request-posctl.json --backend local --report-out "$out/matched-positive.json"
 ./run-ac.sh request-negctl.json --backend local --report-out "$out/matched-negative.json"
 python3 summarize.py "$out/report.json.gz" --step "$out/step-nominal.json" --step "$out/step-worst.json" \
     --negctl "$out/matched-positive.json" --negctl "$out/matched-negative.json" --tables
+```
+
+The capacitor sweep ran on the previous (16 pF) netlist, so replaying it
+needs that tree: `cap-exploration/request.json` names `cmfb_loop.spice` beside
+itself and belongs in the bench directory of commit `fd4ed6b` (PR #354). The
+extra step at the previous worst point runs the final driver and is replayed
+in place:
+
+```sh
+base=$(mktemp -d)/base
+git worktree add --detach "$base" fd4ed6b
+cp results/issue-339/final/cap-exploration/request.json "$base/sim/driver-cmfb/request-cap-sweep.json"
+(cd "$base/sim/driver-cmfb" && ./run-ac.sh request-cap-sweep.json --backend batch \
+    --wait-for-capacity 600 --report-out "$out/cap-sweep.json.gz")
+git worktree remove --force "$base"
+python3 summarize.py --run-step results/issue-339/final/request-step-fs125-162-363.json \
+    --report-out "$out/step-fs125-162-363.json"
 ```
 
 The fleet refused the grid's first launch for capacity (`batch_no_capacity`,
@@ -1137,11 +1160,13 @@ wait, and the DC and transient grids likewise; they were resubmitted with a
   points to spare. The capacitor is the only knob this topology has (above
   the OTA's first pole the return ratio is gm · |plant| / (2π f C), so C only
   chooses *where on the plant's phase curve* the loop crosses), and the two
-  binding `fs` conditions pull that choice in opposite directions: the
-  sweep's floor is 45.4° and no capacitor does better. A margin that is
-  comfortable across G75 and Monte Carlo alike needs a zero in the loop — a
-  series resistance with `XCC`, or another compensation — which is a
-  topology change and a decision record, and is not attempted here.
+  binding `fs` conditions pull that choice in opposite directions: of the
+  sampled settings, the best has a G75 floor of 45.4°. Capacitances between
+  the sampled values were not simulated, so this does not show that no
+  capacitor does better, nor that a comfortable margin requires a topology
+  change. A zero in the loop (a series resistance with `XCC`, or another
+  compensation) is a candidate for one; it would need a decision record and
+  is not attempted here.
 - It grades the loop with the driver enabled and pre-emphasis off, in both
   static data states, schematic level. With `EM0`/`EM1` raised three more
   slices hang on `NG`; that is not simulated here. Nothing is post-layout.

@@ -685,8 +685,11 @@ The transient behaviour is the compensated loop's, not the capacitor's: the
 same four E9 height misses (`ss/-40C` and `ss/27C` at VCCD 1.62 V, at VDDIO
 2.97 V and 3.63 V), the same seven errored conditions (`ss/-40C/1.62/2.97`,
 `ss/27C/1.62/2.97`, `ss/125C/1.62/2.97`, `ss/-40C/1.62/3.63`,
-`ss/27C/1.62/3.63`, `ss/125C/1.62/3.63` and `ss/125C/1.80/3.30`, missing
-cards on a transient nonconvergence), E4 failing everywhere on the
+`ss/27C/1.62/3.63`, `ss/125C/1.62/3.63` and `ss/125C/1.80/3.30`). All seven
+errored on measurement errors (missing cards). Three of them,
+`ss/-40C/1.62/2.97`, `ss/-40C/1.62/3.63` and `ss/27C/1.62/3.63`, also report
+`nonconvergence`, which the diagnostic identifies as DC dynamic gmin stepping
+failing before true gmin stepping recovered the operating point. E4 failing everywhere on the
 common-mode movement a data stream makes against a loop of 7–25 MHz, and E5
 failing everywhere on edges below 100 ps. The crossover moved up by about a
 quarter, which changed E4's grid maximum from 1071 to 1104 mV
@@ -700,3 +703,26 @@ model library `17c208a6…`. Results:
 [report](results/r6-final/report-1g.json.gz),
 [summary](results/r6-final/summary-1g.json),
 [receipt](results/r6-final/batch-receipt-1g.json).
+
+**400 Mb/s fallback** (fleet job `klt-sim-1fb871e00d04`, 75 units, none
+errored; same client and engine as the 1 Gb/s run).
+
+| Measure (400 Mb/s, fixed 360 ps phase) | r5-compensated (16 pF) | r6-final (12 pF) |
+|---|---:|---:|
+| E5 conditions passing all 128 pad edges | 0 / 75 | 0 / 75 |
+| E5 edges in band (100–400 ps) | 5622 | 5630 |
+| E5 edges below 100 ps | 3978 | 3970 |
+| E9 height passes (≥ 120 mV) | 75 / 75 | 75 / 75 |
+| E9 height minimum | 649.7 mV at `sf/-40C/1.98/2.97` | 649.5 mV at `sf/-40C/1.98/2.97` |
+| E9 width passes (≥ 1.50 ns) | 75 / 75 | 75 / 75 |
+| E9 width minimum | 2374.8 ps at `sf/-40C/1.62/2.97` | 2374.7 ps at `sf/-40C/1.62/2.97` |
+| E4 dynamic V_OS(PP) passes (≤ 150 mV) | 0 / 75 | 0 / 75 |
+| E4 dynamic V_OS(PP), grid range | 193 – 707 mV | 194 – 703 mV |
+| E4 dynamic V_OS(PP) at nominal `tt/27C/1.80/3.30` | 329 mV | 331 mV |
+| E9 height at nominal | 696 mV | 696 mV |
+| W1 analog subtotal at nominal (18 mW limit for the fallback) | 12.22906 mW | 12.22891 mW |
+
+The capacitor changes no row result at the fallback rate and closes none.
+Results: [report](results/r6-final/report-400m.json.gz),
+[summary](results/r6-final/summary-400m.json),
+[receipt](results/r6-final/batch-receipt-400m.json).

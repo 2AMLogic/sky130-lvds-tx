@@ -1570,9 +1570,8 @@ three `fs` / 3.63 V loop-margin misses over 45° and completes the grid at
 75 / 75 (`../driver-cmfb/RECORD.md`, addendum of 2026-12-27). The issue asks
 that this bench be re-run on the final revision whenever the circuit changes;
 this addendum records that run: the **unchanged** deck and request over the
-full G75 grid on `design/lvds_tx_analog.spice` sha256
-`43c5adcfdae07ef0315576f6e64c05ba78d3a19d071262e954018c1b5fbf60f1` (the
-`driver` it embeds is `4bb17385ec8a…261a`). The *before* column is the
+full G75 grid. The deck includes `design/driver/driver.spice` (sha256
+`4bb17385ec8a…261a`) and `design/pad_cell/pad_cell.spice` directly. The *before* column is the
 compensated run above (`results/issue-339-compensated/`). Simulated, schematic
 level, against the PROPOSED spec; E1–E4 stay statistical and no row is closed.
 
@@ -1585,15 +1584,18 @@ level, against the PROPOSED spec; E1–E4 stay statistical and no row is closed.
 | E4 DC half (ΔV_OS ≤ 50 mV) | 75 / 75 | **75 / 75** |
 | any-miss | 0 / 75 | **0 / 75** |
 
-0 errored, 0 inconclusive; the runner exits 0. **The grid is unchanged card
-for card**, as a capacitor across the amplifier output should leave it: V_OD
+0 errored, 0 inconclusive; the runner exits 0. **All 750 card
+grades are unchanged**; 110 of the 750 numerical values differ (|ΔV_OD| and
+|ΔV_OS| floors, a few V_OD and pad shunt current readings), none by more than
+1.9 µV on a voltage, as a capacitor across the amplifier output should leave
+it: V_OD
 329.7 – 368.2 mV at the same two conditions, V_OS 1.2368 – 1.2488 V at the same
 two, nominal `tt`/27 °C/1.80 V/3.30 V V_OD 349.5 mV and V_OS 1.2441 V to the
 microvolt, |ΔV_OD| and |ΔV_OS| at the same structural floors, pad shunt
 currents ≤ 2.2 nA. `ss/-40C/1.62/2.97`, the condition #340 tracks, solves at
 V_OD 0.3318 V and V_OS 1.2488 / 1.2488 V, in regulation, carrying the same
 `nonconvergence` then `dc_homotopy_recovery` diagnostics as before (33
-conditions carry the pair, as the earlier grids did); this is the solver's
+conditions carry the pair, against 31 in the run before); this is the solver's
 recovered DC answer, not a claim about startup, and #340 remains open.
 
 ### Provenance

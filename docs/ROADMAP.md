@@ -134,9 +134,10 @@ All four pull requests are held; see "Blocked and waiting".
   step is gradable in a 1 µs deck and well damped at nominal and at that
   lowest-margin point (overshoot 29.9 % against 30 %). The margin is thin by
   construction — two `fs` conditions pull the capacitor in opposite
-  directions and no value of it does better — so a comfortable D2 margin
-  still wants a zero in the loop (a series resistance with the capacitor, or
-  another compensation; a topology change and a decision record). The G75
+  directions, and no sampled value does better. Intermediate values were not
+  simulated, so whether a comfortable D2 margin needs a topology change (a
+  zero in the loop, or another compensation, with a decision record) is
+  open. The G75
   grid, the step readings and the DC and transient re-runs are in the
   record's addenda of 2026-12-26 and 2026-12-27. The pre-emphasis settings
   (D3, unexercised in every committed run) and steady-state V_OD / V_OS at

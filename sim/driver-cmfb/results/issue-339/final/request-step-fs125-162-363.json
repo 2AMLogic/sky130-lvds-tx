@@ -1,5 +1,5 @@
 {
-  "netlist": "cmfb_step.spice",
+  "netlist": "../../../cmfb_step.spice",
   "models": {
     "pdk": "sky130A",
     "lib": "libs.tech/ngspice/sky130.lib.spice"

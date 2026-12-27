@@ -1,5 +1,5 @@
 {
- "netlist": "/home/ubuntu/GitHub/sky130-lvds-tx/.loom/worktrees/issue-339/sim/driver-cmfb/cmfb_loop.spice",
+ "netlist": "cmfb_loop.spice",
  "models": {
   "pdk": "sky130A",
   "lib": "libs.tech/ngspice/sky130.lib.spice"

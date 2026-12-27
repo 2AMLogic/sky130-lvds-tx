@@ -17,7 +17,9 @@ produced it: `--step-deck REQUEST` names that request (default: the committed
 request-step-nominal.json). Its duration, sample grid and observer windows are
 read from the request, and the report's actual sample count must match, so a
 window too short to resolve the loop's unity-gain frequency stays ungradable
-whatever the deck.
+whatever the deck. Each step report needs a `REPORT.timing.json` sidecar that
+binds it to that timing; `--run-step REQUEST --report-out REPORT` runs a step
+and writes both.
 
 `--bode CORNER_DIR` reads the two AC pass rawfiles a local run of
 request-nominal.json keeps with `options.keep_artifacts` (ac_pass_0.raw is the
@@ -35,11 +37,13 @@ impedance, decimated, as the two tables of the compensation addendum.
 import argparse
 from dataclasses import dataclass
 import gzip
+import hashlib
 import json
 import math
 import os
 from pathlib import Path
 import re
+import subprocess
 import sys
 
 PM_MIN = 45.0
@@ -273,8 +277,11 @@ class StepDeck:
             for k in OBSERVERS:
                 if windows[k] != expected[k]:
                     raise ValueError(f"vos{s}_{k} measures {windows[k]}, not {expected[k]}")
-            if not init + 1 <= early[0] < early[1] < late[0] < late[1]:
-                raise ValueError(f"vos{s} windows are not in step, early, late order")
+            # ngspice clips a slice that runs past the trace to its last sample
+            # without complaint, so every window has to end inside the trace.
+            if not init + 1 <= early[0] < early[1] < late[0] < late[1] <= npts - 1:
+                raise ValueError(f"vos{s} windows are not in step, early, late order "
+                                 f"inside the {npts}-sample trace")
             ring = [tuple(map(int, w)) for w in WINDOW.findall(exprs.get(f"vos{s}_ring_mhz", ""))]
             if ring != [(late[0] + 1, late[1]), (late[0], late[1] - 1)]:
                 raise ValueError(f"vos{s}_ring_mhz counts {ring}, not the adjacent samples of {late}")
@@ -326,6 +333,55 @@ class StepDeck:
 
 def default_step_deck():
     return StepDeck.from_request(read_json(STEP_REQUEST))
+
+
+# A klt report does not echo the analysis or the expressions it was run with, so
+# a sidecar beside each step report records which timing produced it.
+BINDING_SUFFIX = ".timing.json"
+
+
+def timing_digest(request):
+    """Identity of a step request's timing and observers; its PVT point does not enter."""
+    timing = {"analysis": request["analysis"],
+              "measurements": [[m["name"], m["expr"]] for m in request["measurements"]]}
+    return hashlib.sha256(json.dumps(timing, sort_keys=True).encode()).hexdigest()
+
+
+def file_digest(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def write_binding(report_path, digest):
+    binding = {"report_sha256": file_digest(report_path), "timing_sha256": digest}
+    Path(f"{report_path}{BINDING_SUFFIX}").write_text(json.dumps(binding, indent=2) + "\n")
+
+
+def check_binding(report_path, request):
+    """Refuse to grade a step report against timing other than the one that produced it."""
+    sidecar = Path(f"{report_path}{BINDING_SUFFIX}")
+    if not sidecar.is_file():
+        raise ValueError(f"{report_path}: no {sidecar.name} says which step request produced it "
+                         "(produce step reports with --run-step)")
+    binding = read_json(sidecar)
+    if binding.get("report_sha256") != file_digest(report_path):
+        raise ValueError(f"{report_path}: the report is not the one {sidecar.name} was written for")
+    if binding.get("timing_sha256") != timing_digest(request):
+        raise ValueError(f"{report_path}: produced by different timing or observer windows than "
+                         "the selected request; name its request with --step-deck")
+
+
+def run_step(request_path, report_path):
+    """Run one local step request and bind the report to the timing it ran."""
+    if Path(report_path).exists():
+        raise ValueError(f"{report_path} exists; a binding is only written for a new report")
+    request = read_json(request_path)
+    StepDeck.from_request(request)
+    digest = timing_digest(request)
+    code = subprocess.run(["klt", "sim", str(request_path), "--backend", "local",
+                           "--report-out", str(report_path)], check=False).returncode
+    if Path(report_path).is_file():
+        write_binding(report_path, digest)
+    return code
 
 
 def transient_verdict(status, state, deck, fug_hz=None):
@@ -629,6 +685,9 @@ def main(argv=None):
     parser.add_argument("--step-deck", type=Path, metavar="REQUEST",
                         help="the step request whose timing the step reports are graded against "
                              "(default: request-step-nominal.json)")
+    parser.add_argument("--run-step", type=Path, metavar="REQUEST",
+                        help="run a step request locally, write --report-out and its timing binding")
+    parser.add_argument("--report-out", type=Path, help="the report --run-step writes")
     parser.add_argument("--negctl", action="append", help="a negative-control report (repeatable)")
     parser.add_argument("--out")
     parser.add_argument("--worst-step-request", type=Path, metavar="PATH",
@@ -639,6 +698,13 @@ def main(argv=None):
     parser.add_argument("--nodes", metavar="CORNER_DIR",
                         help="decimate a kept local node-probe run (request-nodes.json) into its two tables")
     args = parser.parse_args(argv)
+    if args.run_step:
+        if not args.report_out:
+            parser.error("--run-step needs --report-out")
+        try:
+            return run_step(args.run_step, args.report_out)
+        except (ValueError, KeyError) as error:
+            parser.error(str(error))
     if args.nodes:
         print(nodes(args.nodes))
         return 0
@@ -649,10 +715,17 @@ def main(argv=None):
         return 0
     if not args.loop:
         parser.error("loop is required unless --bode is given")
+    deck_path = args.step_deck or STEP_REQUEST
     try:
-        deck = StepDeck.from_request(read_json(args.step_deck)) if args.step_deck else None
+        request = read_json(deck_path)
+        deck = StepDeck.from_request(request)
     except (ValueError, KeyError) as error:
-        parser.error(f"{args.step_deck}: {error}")
+        parser.error(f"{deck_path}: {error}")
+    try:
+        for path in args.step or []:
+            check_binding(path, request)
+    except ValueError as error:
+        parser.error(str(error))
     summary, tables = build(read_json(args.loop),
                             [read_json(p) for p in args.step or []],
                             [read_json(p) for p in args.negctl or []], step_deck=deck)

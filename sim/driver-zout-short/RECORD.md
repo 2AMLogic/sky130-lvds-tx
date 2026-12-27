@@ -424,7 +424,10 @@ in brackets:
 | E7 current, outputs together | 150 | 150 | 0 | ≤ 3.7 mA |
 | E7 stress `nfet_01v8`, partner open | 900 | 600 | 300 | ≤ 3.25 V |
 | E7 stress `pfet_01v8`, partner open | 900 | 450 | 450 | ≤ 3.30 V |
-| E7 stress, all other classes and the load-kept shorts | 6 750 | 6 750 | 0 | — |
+| E7 stress, all other classes and the load-kept shorts | 11 700 | 11 700 | 0 | — |
+
+(The last row's count also corrects the 6 750 printed in the table of the
+addendum above; the report holds 13 500 graded stress readings in all.)
 
 E6's pass and fail counts are unchanged, and its eight sub-1 kΩ readings are
 gone: the lowest resistive part is now 1.02 kΩ (`sf/-40C/1.62/2.97`, both
@@ -434,7 +437,9 @@ failed the matched admittance control, so neither value is a qualified
 measurement of the driver's impedance; the capacitor is not in that path, and
 the move is within what the control says about those conditions. At nominal
 the E6 readings moved with V_OS (resistive part 5.36, 6.57 and 8.32 kΩ at
-the three V_OS points in state 1, against 5.31, 6.52 and 8.27 kΩ) and the
-E7 currents are unchanged to 0.001 mA (`i_pg1` 3.777 mA, `i_no1` 4.973 mA).
+the three V_OS points in state 1, against 5.31, 6.52 and 8.27 kΩ). The 750
+E7 current readings move by at most 1.03 µA: nominal `i_pg1` and `i_no1` are
+3.573280 and 3.049017 mA, and their grid maxima are 3.777 mA
+(`ff/125C/1.62/3.63`) and 4.973 mA (`sf/-40C/1.62/3.63`).
 No row is closed. Client klt `0.10.14.dev890+g7f510ae0cc2a` / KLayout
 0.30.14, fleet ngspice 47 binary sha256 `b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e`.
