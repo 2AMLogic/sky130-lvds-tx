@@ -388,3 +388,53 @@ that failed 3 and 23 stress readings in #335 now pass all of theirs. At
 nominal the E6 readings moved with V_OS (resistive part 5.31 kΩ and 3.39 kΩ
 at the top of the window against 5.52 and 3.46 kΩ) and the E7 currents are
 unchanged to 0.03 % (`i_pg1` 3.573 mA, `i_no1` 3.049 mA). No row is closed.
+
+## Addendum — 2026-12-27: both grids re-run on the final CMFB capacitor (#339)
+
+**Nothing above this section has been rewritten.** The driver netlist changed
+once more in #339 — `XCC`, the `VCMFB` MOS capacitor, from `W=625` to `W=480`
+(about 16 pF to 12 pF; `design/driver/driver.spice` sha256
+`4bb17385ec8a546aa02d367459fc769c8ea9763e74864322e862bb2eb149261a`), the
+change that took the CMFB loop's G75 phase margin to 75 / 75
+(`../driver-cmfb/RECORD.md`, addendum of 2026-12-27) — so the E6 and E7
+evidence above, bound to `5a308c39…`, is historical and is kept under
+`results/issue-339/` (and `negctl/report-339.json.gz`). The committed
+requests, decks and generators are byte-identical (`gen_short_bench.py
+--check`, `gen_zout_request.py --check` and `negctl/gen_negctl.py --check`
+pass); only the design netlist they read moved, and with it the negative
+control's scratch copy `negctl/driver_xmps8.spice`.
+
+Both grids ran on the fleet: `results/report.json.gz` (job
+`klt-sim-d23b3a9a49fe`, 75 units, runner exit 4, the same 2 inconclusive
+units as before) and `results/report-short.json.gz` (job
+`klt-sim-b2c77d54c56a`, 75 units, runner exit 3, 0 errored); the negative
+control re-ran locally (`negctl/report.json.gz`, `fail` as it must). The
+fleet refused the E6 grid three times for capacity (`batch_no_capacity`, its
+600 s and two 3000 s waits exhausted by a fleet at its instance cap) before
+this launch. Per-card counts over the 75 conditions, with the previous run
+in brackets:
+
+| Row | Readings | Pass | Fail | Observed |
+|---|---:|---:|---:|---|
+| E6 resistive part (≥ 2 kΩ target) | 450 | 426 | 24 [426 / 24] | 1.02 kΩ to 12.4 kΩ [549 Ω to] |
+| E6 magnitude at 1 MHz (≥ 2 kΩ target) | 450 | 416 | 34 [416 / 34] | 1.01 kΩ to 7.5 kΩ [549 Ω to] |
+| E6 control (added admittance × 2 kΩ = 1 ± 1 %) | 450 | 372 | 78 [370 / 80] | 0.962 to 3.7 [0.745 to 2.71] |
+| E7 current, ground shorts | 300 | 300 | 0 | ≤ 3.8 mA |
+| E7 current, partner open | 300 | 300 | 0 | ≤ 5.0 mA |
+| E7 current, outputs together | 150 | 150 | 0 | ≤ 3.7 mA |
+| E7 stress `nfet_01v8`, partner open | 900 | 600 | 300 | ≤ 3.25 V |
+| E7 stress `pfet_01v8`, partner open | 900 | 450 | 450 | ≤ 3.30 V |
+| E7 stress, all other classes and the load-kept shorts | 6 750 | 6 750 | 0 | — |
+
+E6's pass and fail counts are unchanged, and its eight sub-1 kΩ readings are
+gone: the lowest resistive part is now 1.02 kΩ (`sf/-40C/1.62/2.97`, both
+states, at mid and top V_OS), where the previous run read 549 Ω and 731 Ω.
+Those readings sat in the two conditions the runner marks inconclusive and
+failed the matched admittance control, so neither value is a qualified
+measurement of the driver's impedance; the capacitor is not in that path, and
+the move is within what the control says about those conditions. At nominal
+the E6 readings moved with V_OS (resistive part 5.36, 6.57 and 8.32 kΩ at
+the three V_OS points in state 1, against 5.31, 6.52 and 8.27 kΩ) and the
+E7 currents are unchanged to 0.001 mA (`i_pg1` 3.777 mA, `i_no1` 4.973 mA).
+No row is closed. Client klt `0.10.14.dev890+g7f510ae0cc2a` / KLayout
+0.30.14, fleet ngspice 47 binary sha256 `b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e`.
