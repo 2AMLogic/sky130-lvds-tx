@@ -128,15 +128,21 @@ All four pull requests are held; see "Blocked and waiting".
   nominal point, with −50.5° phase margin and 90 MHz sustained ringing over
   190–240 ns; of 75 G75 conditions, 74 missed phase margin in regulation and
   one had no falling unity-gain crossing. The loop is compensated (#339,
-  OTA at a quarter of its current and a 16 pF capacitor at `VCMFB`): 55.7° at
-  nominal and 72 of 75 G75 conditions at 45° or better; the three `fs` /
-  3.63 V conditions miss by under 0.7° and want a slightly smaller capacitor,
-  and the step cross-check's 240 ns deck is too short to grade the slower
-  loop. The G75 grid, the step readings and the DC and transient re-runs are
-  in the record's addendum of 2026-12-26. The pre-emphasis settings (D3,
-  unexercised in every committed run) and steady-state V_OD / V_OS at the
-  pad have no issue yet. First evidence uses an ideal clock and says so, as
-  `DR-007` requires.
+  OTA at a quarter of its current and a capacitor at `VCMFB`, finally
+  12 pF after a capacitor sweep): 75 of 75 G75 conditions at 45° or better,
+  55.2° at nominal, lowest 45.45° at `fs/-40C/1.98/3.63`; the closed-loop
+  step is gradable in a 1 µs deck and well damped at nominal and at that
+  lowest-margin point (overshoot 29.9 % against 30 %). The margin is thin by
+  construction — two `fs` conditions pull the capacitor in opposite
+  directions, and no sampled value does better. Intermediate values were not
+  simulated, so whether a comfortable D2 margin needs a topology change (a
+  zero in the loop, or another compensation, with a decision record) is
+  open. The G75
+  grid, the step readings and the DC and transient re-runs are in the
+  record's addenda of 2026-12-26 and 2026-12-27. The pre-emphasis settings
+  (D3, unexercised in every committed run) and steady-state V_OD / V_OS at
+  the pad have no issue yet. First evidence uses an ideal clock and says so,
+  as `DR-007` requires.
 - **Monte Carlo for the statistical rows** (E1 to E4, D2, D3; `N >= 200`
   proposed) once their deterministic benches pass; feeds items 5 and 6.
 - **Finish the analog layout**: route the `ddr_mux` signal nets, draw the

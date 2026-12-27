@@ -2686,6 +2686,7 @@
      3.3
     ],
     "f180": 70724331.7752147,
+    "fug": 155786798.67406592,
     "pm": -50.48963263980525,
     "state": "1",
     "step": {
@@ -2700,7 +2701,14 @@
      "ring_mhz": 90.0
     },
     "step_status": "pass",
-    "transient": "rings"
+    "transient": "rings",
+    "window": {
+     "late_window_s": 5e-08,
+     "periods_in_window": 7.789339933703295,
+     "resolves": true,
+     "sample_s": 1e-11,
+     "samples_per_period": 641.9029137970672
+    }
    },
    {
     "ac": "rings",
@@ -2713,6 +2721,7 @@
      3.3
     ],
     "f180": 70724332.46521822,
+    "fug": 155786797.83063078,
     "pm": -50.48963156609844,
     "state": "0",
     "step": {
@@ -2727,7 +2736,14 @@
      "ring_mhz": 90.0
     },
     "step_status": "pass",
-    "transient": "rings"
+    "transient": "rings",
+    "window": {
+     "late_window_s": 5e-08,
+     "periods_in_window": 7.789339891531538,
+     "resolves": true,
+     "sample_s": 1e-11,
+     "samples_per_period": 641.9029172723519
+    }
    },
    {
     "ac": "rings",
@@ -2740,6 +2756,7 @@
      2.97
     ],
     "f180": 64655479.82087437,
+    "fug": 171582368.17626244,
     "pm": -66.22939380953866,
     "state": "1",
     "step": {
@@ -2754,7 +2771,14 @@
      "ring_mhz": 90.0
     },
     "step_status": "pass",
-    "transient": "rings"
+    "transient": "rings",
+    "window": {
+     "late_window_s": 5e-08,
+     "periods_in_window": 8.579118408813121,
+     "resolves": true,
+     "sample_s": 1e-11,
+     "samples_per_period": 582.8104662669792
+    }
    },
    {
     "ac": "rings",
@@ -2767,6 +2791,7 @@
      2.97
     ],
     "f180": 64655496.58384261,
+    "fug": 171582357.37576705,
     "pm": -66.22937453142438,
     "state": "0",
     "step": {
@@ -2781,9 +2806,37 @@
      "ring_mhz": 90.0
     },
     "step_status": "pass",
-    "transient": "rings"
+    "transient": "rings",
+    "window": {
+     "late_window_s": 5e-08,
+     "periods_in_window": 8.579117868788352,
+     "resolves": true,
+     "sample_s": 1e-11,
+     "samples_per_period": 582.8105029528124
+    }
    }
   ],
+  "deck": {
+   "early": [
+    3000,
+    8000
+   ],
+   "init": 1999,
+   "late": [
+    19000,
+    24000
+   ],
+   "late_window_s": 5e-08,
+   "max_resolvable_hz": 10000000000.0,
+   "min_resolvable_hz": 40000000.0,
+   "netlist": "cmfb_step.spice",
+   "npts": 24001,
+   "peak": [
+    2000,
+    24000
+   ],
+   "sample_s": 1e-11
+  },
   "disagree": 0,
   "status": "pass",
   "ungradable": 0

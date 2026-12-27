@@ -12,7 +12,14 @@ band keeps its phase margin in the table but is not counted as a pass.
 `--step` adds the closed-loop VCMREF-step cross-check and
 `--negctl` the negative control (request-negctl.json). `--tables` prints the
 Markdown tables that RECORD.md carries verbatim (test_summarize.py holds the
-record to them).
+record to them). The step is graded against the timing of the request that
+produced it: `--step-deck REQUEST` names that request (default: the committed
+request-step-nominal.json). Its duration, sample grid and observer windows are
+read from the request, and the report's actual sample count must match, so a
+window too short to resolve the loop's unity-gain frequency stays ungradable
+whatever the deck. Each step report needs a `REPORT.timing.json` sidecar that
+binds it to that timing; `--run-step REQUEST --report-out REPORT` runs a step
+and writes both.
 
 `--bode CORNER_DIR` reads the two AC pass rawfiles a local run of
 request-nominal.json keeps with `options.keep_artifacts` (ac_pass_0.raw is the
@@ -28,11 +35,15 @@ impedance, decimated, as the two tables of the compensation addendum.
 """
 
 import argparse
+from dataclasses import dataclass
 import gzip
+import hashlib
 import json
 import math
 import os
 from pathlib import Path
+import re
+import subprocess
 import sys
 
 PM_MIN = 45.0
@@ -45,8 +56,11 @@ STEP_V = 0.020
 RIPPLE_LATE_MAX = 0.1 * STEP_V
 SETTLED_SHIFT_V = (0.018, 0.022)
 OVERSHOOT_MAX = 30.0
-STEP_SAMPLE_S = 10e-12
-LATE_WINDOW_S = 50e-9
+# The late window must hold two periods of the frequency being graded, and
+# the sample grid ten samples per period.
+PERIODS_PER_WINDOW = 2
+SAMPLES_PER_PERIOD = 10
+STEP_REQUEST = Path(__file__).resolve().parent / "request-step-nominal.json"
 
 # In increasing order of precedence when the two data states differ.
 CLASSES = ("pass", "fail", "inconclusive", "error", "out_of_regulation")
@@ -195,21 +209,191 @@ def grade_step(report):
     return {"status": report.get("status"), "rows": rows}
 
 
-def late_window_resolves(frequency_hz):
-    """At least two periods per window and ten samples per period."""
-    return frequency_hz is not None and 2 / LATE_WINDOW_S <= frequency_hz <= 1 / (10 * STEP_SAMPLE_S)
+# ---------------------------------------------------------------------------
+# The closed-loop step: the request's timing, and the windows it qualifies.
+# ---------------------------------------------------------------------------
+
+SI = {"": 1.0, "t": 1e12, "g": 1e9, "meg": 1e6, "k": 1e3, "m": 1e-3, "u": 1e-6, "n": 1e-9,
+      "p": 1e-12, "f": 1e-15}
+WINDOW = re.compile(r"\[(\d+),(\d+)\]")
+RING_SCALE = re.compile(r"\*(\d+(?:\.\d+)?)\s*/\s*\(2\*([\d.e+-]+)\)\s*/\s*1e6\s*$")
+OBSERVERS = ("init", "mean_late", "pp_early", "pp_late", "peak")
 
 
-def transient_verdict(status, state, fug_hz=None):
+def _seconds(token):
+    """A time as the request writes it: a float ('50e-9') or an SI quantity ('10p', '1u')."""
+    try:
+        return float(token)
+    except ValueError:
+        pass
+    match = re.fullmatch(r"(\d+(?:\.\d+)?)([a-z]*)", token.lower())
+    if not match or match[2] not in SI:
+        raise ValueError(f"not a time: {token!r}")
+    return float(match[1]) * SI[match[2]]
+
+
+@dataclass(frozen=True)
+class StepDeck:
+    """The timing of one closed-loop step request.
+
+    The observers of the step request are written against a sample grid: the
+    pre-step sample, the early and late windows and the overshoot window are
+    indices into the linearized trace. The reducer grades the windows that
+    were measured, so it reads them from the request that produced the report
+    and refuses a request whose observers disagree with its own duration.
+    The report's actual sample count is held to `npts` when it is graded.
+    """
+
+    netlist: str
+    sample_s: float
+    npts: int
+    init: int
+    early: tuple
+    late: tuple
+    peak: tuple
+
+    @classmethod
+    def from_request(cls, request):
+        """Read and check the timing of a step request."""
+        analysis = request["analysis"]
+        if analysis.get("kind") != "tran":
+            raise ValueError("a step request is a transient analysis")
+        tstep, tstop = (_seconds(t) for t in analysis["args"].split()[:2])
+        npts = tstop / tstep + 1
+        if abs(npts - round(npts)) > 1e-6:
+            raise ValueError(f"duration {analysis['args']!r} is not a whole number of samples")
+        npts = round(npts)
+        exprs = {m["name"]: m["expr"] for m in request["measurements"]}
+        per_state = []
+        for s in STATES:
+            windows = {k: [tuple(map(int, w)) for w in WINDOW.findall(exprs.get(f"vos{s}_{k}", ""))]
+                       for k in OBSERVERS}
+            init = windows["init"][0][0] if windows["init"] else None
+            late = windows["mean_late"][0] if windows["mean_late"] else None
+            early = windows["pp_early"][0] if windows["pp_early"] else None
+            expected = {"init": [(init, init)], "mean_late": [late], "pp_late": [late, late],
+                        "pp_early": [early, early],
+                        "peak": [(init + 1 if init is not None else None, npts - 1)]}
+            for k in OBSERVERS:
+                if windows[k] != expected[k]:
+                    raise ValueError(f"vos{s}_{k} measures {windows[k]}, not {expected[k]}")
+            # ngspice clips a slice that runs past the trace to its last sample
+            # without complaint, so every window has to end inside the trace.
+            if not init + 1 <= early[0] < early[1] < late[0] < late[1] <= npts - 1:
+                raise ValueError(f"vos{s} windows are not in step, early, late order "
+                                 f"inside the {npts}-sample trace")
+            ring = [tuple(map(int, w)) for w in WINDOW.findall(exprs.get(f"vos{s}_ring_mhz", ""))]
+            if ring != [(late[0] + 1, late[1]), (late[0], late[1] - 1)]:
+                raise ValueError(f"vos{s}_ring_mhz counts {ring}, not the adjacent samples of {late}")
+            scale = RING_SCALE.search(exprs.get(f"vos{s}_ring_mhz", ""))
+            if not scale or (float(scale[1]), _seconds(scale[2])) != (late[1] - late[0],
+                                                                     (late[1] - late[0]) * tstep):
+                raise ValueError(f"vos{s}_ring_mhz does not scale one crossing to 1/(2 x late window)")
+            ovr = exprs.get(f"vos{s}_ovr", "")
+            divisor = re.search(r"/(\S+)$", ovr)
+            if (not divisor or float(divisor[1]) != STEP_V
+                    or f"vos{s}_peak" not in ovr or f"vos{s}_mean_late" not in ovr):
+                raise ValueError(f"vos{s}_ovr is not the overshoot of the {STEP_V * 1e3:g} mV step")
+            if exprs.get(f"vos{s}_delta") != f"vos{s}_mean_late - vos{s}_init":
+                raise ValueError(f"vos{s}_delta is not the late mean minus the pre-step value")
+            per_state.append((init, early, late, tuple(expected["peak"][0])))
+        if per_state[0] != per_state[1]:
+            raise ValueError("the two data states measure different windows")
+        return cls(request["netlist"], tstep, npts, *per_state[0])
+
+    @property
+    def late_window_s(self):
+        return (self.late[1] - self.late[0]) * self.sample_s
+
+    @property
+    def early_window_s(self):
+        return (self.early[1] - self.early[0]) * self.sample_s
+
+    def ns(self, index):
+        return f"{index * self.sample_s * 1e9:g}"
+
+    def qualification(self, frequency_hz):
+        """What the late window resolves at one frequency, or why it cannot grade it."""
+        out = {"late_window_s": self.late_window_s, "sample_s": self.sample_s,
+               "periods_in_window": None, "samples_per_period": None, "resolves": False}
+        if frequency_hz:
+            out["periods_in_window"] = self.late_window_s * frequency_hz
+            out["samples_per_period"] = 1 / (self.sample_s * frequency_hz)
+            out["resolves"] = (out["periods_in_window"] >= PERIODS_PER_WINDOW
+                               and out["samples_per_period"] >= SAMPLES_PER_PERIOD)
+        return out
+
+    def as_dict(self):
+        return {"netlist": self.netlist, "sample_s": self.sample_s, "npts": self.npts,
+                "init": self.init, "early": list(self.early), "late": list(self.late),
+                "peak": list(self.peak), "late_window_s": self.late_window_s,
+                "min_resolvable_hz": PERIODS_PER_WINDOW / self.late_window_s,
+                "max_resolvable_hz": 1 / (SAMPLES_PER_PERIOD * self.sample_s)}
+
+
+def default_step_deck():
+    return StepDeck.from_request(read_json(STEP_REQUEST))
+
+
+# A klt report does not echo the analysis or the expressions it was run with, so
+# a sidecar beside each step report records which timing produced it.
+BINDING_SUFFIX = ".timing.json"
+
+
+def timing_digest(request):
+    """Identity of a step request's timing and observers; its PVT point does not enter."""
+    timing = {"analysis": request["analysis"],
+              "measurements": [[m["name"], m["expr"]] for m in request["measurements"]]}
+    return hashlib.sha256(json.dumps(timing, sort_keys=True).encode()).hexdigest()
+
+
+def file_digest(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def write_binding(report_path, digest):
+    binding = {"report_sha256": file_digest(report_path), "timing_sha256": digest}
+    Path(f"{report_path}{BINDING_SUFFIX}").write_text(json.dumps(binding, indent=2) + "\n")
+
+
+def check_binding(report_path, request):
+    """Refuse to grade a step report against timing other than the one that produced it."""
+    sidecar = Path(f"{report_path}{BINDING_SUFFIX}")
+    if not sidecar.is_file():
+        raise ValueError(f"{report_path}: no {sidecar.name} says which step request produced it "
+                         "(produce step reports with --run-step)")
+    binding = read_json(sidecar)
+    if binding.get("report_sha256") != file_digest(report_path):
+        raise ValueError(f"{report_path}: the report is not the one {sidecar.name} was written for")
+    if binding.get("timing_sha256") != timing_digest(request):
+        raise ValueError(f"{report_path}: produced by different timing or observer windows than "
+                         "the selected request; name its request with --step-deck")
+
+
+def run_step(request_path, report_path):
+    """Run one local step request and bind the report to the timing it ran."""
+    if Path(report_path).exists():
+        raise ValueError(f"{report_path} exists; a binding is only written for a new report")
+    request = read_json(request_path)
+    StepDeck.from_request(request)
+    digest = timing_digest(request)
+    code = subprocess.run(["klt", "sim", str(request_path), "--backend", "local",
+                           "--report-out", str(report_path)], check=False).returncode
+    if Path(report_path).is_file():
+        write_binding(report_path, digest)
+    return code
+
+
+def transient_verdict(status, state, deck, fug_hz=None):
     """Grade repeated oscillation directly, or overshoot against a settled level."""
-    if (status not in ("pass", "fail") or state["npts"] != 24001
+    if (status not in ("pass", "fail") or state["npts"] != deck.npts
             or state["pp_late"] is None or state["ovr"] is None):
         return "ungradable"
     if state["pp_late"] > RIPPLE_LATE_MAX:
         # A monotonic rise crosses the late mean once. The frequency observer
         # counts both crossing directions, so two estimated periods need four crossings.
         ring_mhz = state.get("ring_mhz")
-        if ring_mhz is not None and late_window_resolves(ring_mhz * 1e6):
+        if ring_mhz is not None and deck.qualification(ring_mhz * 1e6)["resolves"]:
             return "rings"
         return "ungradable"
 
@@ -218,12 +402,12 @@ def transient_verdict(status, state, fug_hz=None):
     delta = state.get("delta")
     if delta is None or not SETTLED_SHIFT_V[0] <= delta <= SETTLED_SHIFT_V[1]:
         return "ungradable"
-    if not late_window_resolves(fug_hz):
+    if not deck.qualification(fug_hz)["resolves"]:
         return "ungradable"
     return "rings" if state["ovr"] > OVERSHOOT_MAX else "well_damped"
 
 
-def cross_check(loop, step):
+def cross_check(loop, step, deck):
     by_corner = {r["corner"]: r for r in loop["rows"]}
     checks = []
     for srow in step["rows"]:
@@ -232,11 +416,12 @@ def cross_check(loop, step):
             grade = lrow["state_grades"][state] if lrow else "missing"
             ac = {"pass": "well_damped", "fail": "rings"}.get(grade, "ungradable")
             fug = lrow.get(f"fug_{state}") if lrow and lrow["solve_status"] == "ok" else None
-            tr = transient_verdict(srow["status"], srow[state], fug)
+            tr = transient_verdict(srow["status"], srow[state], deck, fug)
             agree = None if "ungradable" in (ac, tr) else ac == tr
             checks.append({"corner": srow["corner"], "state": state, "ac_grade": grade,
                            "step_status": srow["status"], "pm": lrow[f"pm_{state}"] if lrow else None,
                            "f180": lrow[f"f180_{state}"] if lrow else None, "step": srow[state],
+                           "fug": fug, "window": deck.qualification(fug),
                            "ac": ac, "transient": tr, "agree": agree})
     return checks
 
@@ -277,9 +462,10 @@ def loop_tables(loop):
     return "\n".join(out)
 
 
-def step_table(checks):
-    out = ["| Condition | AC PM (°) | AC verdict | AC f_180 (MHz) | "
-           "late mean shift (mV) | range 30–80 ns (mV) | range 190–240 ns (mV) | "
+def step_table(checks, deck):
+    out = [f"| Condition | AC PM (°) | AC verdict | AC f_180 (MHz) | "
+           f"late mean shift (mV) | range {deck.ns(deck.early[0])}–{deck.ns(deck.early[1])} ns (mV) | "
+           f"range {deck.ns(deck.late[0])}–{deck.ns(deck.late[1])} ns (mV) | "
            "overshoot (%) | late mean-crossing estimate (MHz) | Transient verdict | Agrees? |",
            "|---|---:|---|---:|---:|---:|---:|---:|---:|---|---|"]
     for c in checks:
@@ -470,19 +656,20 @@ def merge(reports):
     return {"status": status, "corners": corners}
 
 
-def build(loop_report, step_reports=(), negctl_reports=()):
+def build(loop_report, step_reports=(), negctl_reports=(), step_deck=None):
     loop = grade_loop(loop_report)
     summary = {"loop": loop}
     tables = {"loop": loop_tables(loop)}
     step_reports, negctl_reports = list(step_reports), list(negctl_reports)
     if step_reports:
+        deck = step_deck or default_step_deck()
         step = grade_step(merge(step_reports))
-        checks = cross_check(loop, step)
-        summary["step"] = {"status": step["status"], "cross_check": checks,
+        checks = cross_check(loop, step, deck)
+        summary["step"] = {"status": step["status"], "deck": deck.as_dict(), "cross_check": checks,
                            "agree": sum(c["agree"] is True for c in checks),
                            "disagree": sum(c["agree"] is False for c in checks),
                            "ungradable": sum(c["agree"] is None for c in checks)}
-        tables["step"] = step_table(checks)
+        tables["step"] = step_table(checks, deck)
     if negctl_reports:
         negctl = merge(negctl_reports)
         summary["negctl"] = {"status": negctl["status"],
@@ -495,6 +682,12 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("loop", nargs="?")
     parser.add_argument("--step", action="append", help="a step report (repeatable)")
+    parser.add_argument("--step-deck", type=Path, metavar="REQUEST",
+                        help="the step request whose timing the step reports are graded against "
+                             "(default: request-step-nominal.json)")
+    parser.add_argument("--run-step", type=Path, metavar="REQUEST",
+                        help="run a step request locally, write --report-out and its timing binding")
+    parser.add_argument("--report-out", type=Path, help="the report --run-step writes")
     parser.add_argument("--negctl", action="append", help="a negative-control report (repeatable)")
     parser.add_argument("--out")
     parser.add_argument("--worst-step-request", type=Path, metavar="PATH",
@@ -505,6 +698,13 @@ def main(argv=None):
     parser.add_argument("--nodes", metavar="CORNER_DIR",
                         help="decimate a kept local node-probe run (request-nodes.json) into its two tables")
     args = parser.parse_args(argv)
+    if args.run_step:
+        if not args.report_out:
+            parser.error("--run-step needs --report-out")
+        try:
+            return run_step(args.run_step, args.report_out)
+        except (ValueError, KeyError) as error:
+            parser.error(str(error))
     if args.nodes:
         print(nodes(args.nodes))
         return 0
@@ -515,9 +715,20 @@ def main(argv=None):
         return 0
     if not args.loop:
         parser.error("loop is required unless --bode is given")
+    deck_path = args.step_deck or STEP_REQUEST
+    try:
+        request = read_json(deck_path)
+        deck = StepDeck.from_request(request)
+    except (ValueError, KeyError) as error:
+        parser.error(f"{deck_path}: {error}")
+    try:
+        for path in args.step or []:
+            check_binding(path, request)
+    except ValueError as error:
+        parser.error(str(error))
     summary, tables = build(read_json(args.loop),
                             [read_json(p) for p in args.step or []],
-                            [read_json(p) for p in args.negctl or []])
+                            [read_json(p) for p in args.negctl or []], step_deck=deck)
     if args.worst_step_request:
         try:
             request = worst_step_request(summary["loop"], args.worst_step_request)

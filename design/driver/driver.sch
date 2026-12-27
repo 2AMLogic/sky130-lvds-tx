@@ -66,7 +66,7 @@ C {lab_pin.sym} 440 300 0 0 {name=l29 lab=VCMFB}
 C {lab_pin.sym} 400 270 2 0 {name=l30 lab=N1}
 C {lab_pin.sym} 440 240 0 0 {name=l31 lab=VDDIO}
 C {lab_pin.sym} 440 270 0 0 {name=l32 lab=VDDIO}
-C {nfet_g5v0d10v5.sym} 640 270 0 0 {name=CC L=10 W=625 nf=32 mult=1 ad=90.625 as=90.625 pd=634.28 ps=634.28 nrd=0.000464 nrs=0.000464 sa=0 sb=0 sd=0 model=nfet_g5v0d10v5 spiceprefix=X}
+C {nfet_g5v0d10v5.sym} 640 270 0 0 {name=CC L=10 W=480 nf=32 mult=1 ad=69.6 as=73.95 pd=489.28 ps=519.86 nrd=0.000604167 nrs=0.000604167 sa=0 sb=0 sd=0 model=nfet_g5v0d10v5 spiceprefix=X}
 C {lab_pin.sym} 660 240 0 0 {name=l33 lab=VSSIO}
 C {lab_pin.sym} 620 270 2 0 {name=l34 lab=VCMFB}
 C {lab_pin.sym} 660 300 0 0 {name=l35 lab=VSSIO}

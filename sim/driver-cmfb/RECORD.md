@@ -46,16 +46,20 @@ selection. The raw report also flags dynamic gmin stepping at 36 conditions.
 The summary records each corner's klt status, AC solve qualification and
 diagnostics.
 
-> **Annotation (2026-12-26, #339).** Everything from here to the first
+> **Annotation (2026-12-26, #339; extended 2026-12-27).** Everything from here to the first
 > `## Addendum` heading is the record of the **uncompensated** driver
 > (`design/driver/driver.spice` sha256 `f478e74d…d6811`) and stays as written.
 > The driver has since been compensated (sha256 `5a308c39…c7a75`); the
 > compensated loop's evidence, and the pole-by-pole account of why this
 > record's loop rang, are in the
 > [addendum of 2026-12-26](#addendum--2026-12-26-the-compensated-loop-339) at
-> the end of this file. On the current netlist the nominal loop has 55.7° of
-> phase margin in both states, and 72 of the 75 G75 conditions pass 45°
-> (the three `fs` / 3.63 V conditions miss it by under 0.7°).
+> the end of this file. On that netlist the nominal loop had 55.7° of phase
+> margin in both states, and 72 of the 75 G75 conditions passed 45° (the three
+> `fs` / 3.63 V conditions missed by under 0.7°). The **final** driver
+> (sha256 `4bb17385…261a`, the same OTA with a smaller `VCMFB` capacitor)
+> passes **75 of 75**, lowest margin 45.45°, and its closed-loop step is
+> gradable in a 1 µs deck: the
+> [addendum of 2026-12-27](#addendum--2026-12-27-the-final-capacitor-and-a-gradable-step-339).
 
 ## Method
 
@@ -214,19 +218,25 @@ then use the same deck and measurement windows.
 
 ```sh
 python3 summarize.py "$out/report.json.gz" --worst-step-request "$out/request-step-worst.json"
-klt sim request-step-nominal.json --backend local --report-out "$out/step-nominal-r2.json"
-klt sim "$out/request-step-worst.json" --backend local --report-out "$out/step-worst.json"
+python3 summarize.py --run-step request-step-nominal.json --report-out "$out/step-nominal-r2.json"
+python3 summarize.py --run-step "$out/request-step-worst.json" --report-out "$out/step-worst.json"
 ./run-ac.sh request-posctl.json --backend local --report-out "$out/matched-positive.json"
 ./run-ac.sh request-negctl.json --backend local --report-out "$out/matched-negative.json"
 ```
 
 Reproduce the tables from the committed reports below. Set `reports="$out"`
-to reduce a fresh grid and its corresponding steps and controls.
+to reduce a fresh grid and its corresponding steps and controls, and then
+drop `--step-deck`: the commands above run today's committed request, while
+the committed reports of this section ran the archived 240 ns one. The reducer
+refuses a step report whose `.timing.json` sidecar names other timing. The
+sidecars of reports committed before 2026-12-27 were written afterwards, from
+the request history recorded here.
 
 ```sh
 reports=results
 python3 summarize.py "$reports/report.json.gz" \
     --step "$reports/step-nominal-r2.json" --step "$reports/step-worst.json" \
+    --step-deck results/issue-339/request-step-nominal.json \
     --negctl "$reports/matched-positive.json" --negctl "$reports/matched-negative.json" \
     --tables
 ```
@@ -466,7 +476,7 @@ over 10000–20000.
 
 The regression reads the ngspice 47 AC and short-step reports directly.
 To replay the grading from this directory, run
-`python3 summarize.py results/rising-control-ac.json.gz --step results/rising-control-step.json.gz --tables`.
+`python3 summarize.py results/rising-control-ac.json.gz --step results/rising-control-step.json.gz --step-deck results/issue-339/request-step-nominal.json --tables`.
 
 ## What this record does not say
 
@@ -803,8 +813,8 @@ export PDK_ROOT="${PDK_ROOT:-$HOME/.ciel}"
 out=$(mktemp -d)
 ./run-ac.sh request.json --backend batch --wait-for-capacity 600 --report-out "$out/report.json.gz"
 python3 summarize.py "$out/report.json.gz" --worst-step-request "$out/request-step-worst.json"
-klt sim request-step-nominal.json --backend local --report-out "$out/step-nominal.json"
-klt sim "$out/request-step-worst.json" --backend local --report-out "$out/step-worst.json"
+python3 summarize.py --run-step request-step-nominal.json --report-out "$out/step-nominal.json"
+python3 summarize.py --run-step "$out/request-step-worst.json" --report-out "$out/step-worst.json"
 ./run-ac.sh request-posctl.json --backend local --report-out "$out/matched-positive.json"
 ./run-ac.sh request-negctl.json --backend local --report-out "$out/matched-negative.json"
 python3 summarize.py "$out/report.json.gz" --step "$out/step-nominal.json" --step "$out/step-worst.json" \\
@@ -837,3 +847,348 @@ annotations give the source the drain's figures (`as` = `ad` = 90.625 µm²,
 one. Drain, source and body are all on `VSSIO`, so these junctions have no
 voltage across them and the results above are not affected. The annotation is
 left as simulated; correct it with the next netlist revision.
+
+## Addendum — 2026-12-27: the final capacitor and a gradable step (#339)
+
+**Simulated, not measured; schematic level; against the PROPOSED spec.** The
+addendum above left two things open on the compensated driver
+(sha256 `5a308c39…c7a75`): three `fs` / 3.63 V conditions under 45° of phase
+margin, and a step deck whose 50 ns window could not grade a 6–20 MHz loop.
+This addendum closes both on the **final** driver (`design/driver/driver.spice`
+sha256 `4bb17385ec8a546aa02d367459fc769c8ea9763e74864322e862bb2eb149261a`,
+netlisted from `driver.sch` with klt 0.9.1; probe sha256
+`dcc4087f7e6b6084b65874f83dfc4da2c02dd5c8de5aa51e7c54026d7bdda313`). The AC
+bench (`cmfb_loop.spice`, `request.json`, the reducer's grading) is unchanged.
+
+### What changed in the driver, and why that and not more
+
+| Device | Before | After | Role |
+|---|---|---|---|
+| `XCC` | L=10 W=625 nf=32 (≈16 pF) | L=10 W=480 nf=32 (≈12.3 pF) | MOS capacitor at `VCMFB` |
+
+One device moved. The OTA, the output stage, the bias, the pins and the
+topology are the compensated design's, so no decision record is needed and
+spec row D2 is not relaxed. The netlist annotations of `XCC` now follow the
+pinned symbol's convention, which the note for layout below asked the next
+revision to do: `as` = 17 × (W/32) × 0.29 and `ps` = 34 × (W/32 + 0.29) for
+the 17 source diffusions, where the 625 µm card carried the drain's figures.
+
+**The choice is a grid, not a guess.** Above the OTA's first pole the return
+ratio is gm_OTA · |plant| / (2π f C), so the capacitor sets where the loop
+crosses unity, and the phase there is the plant's. The capacitor was swept on
+the **previous** netlist by an ideal capacitor at `VCMFB_A` (`cvcm`, negative
+values subtract), G75 × {−4, −3, −2, −1, +1, +2} pF, fleet job
+`klt-sim-a8ecf196259c` (450 units, 2026-12-27, `results/issue-339/final/cap-exploration/`),
+with the committed `results/issue-339/report.json.gz` as its 0 pF column. The
+lowest margins, both states equal:
+
+| Condition | f_ug at 0 pF (MHz) | −4 pF | −3 pF | −2 pF | −1 pF | 0 pF | +1 pF | +2 pF |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `fs/125C/1.62/3.63` | 6.2 | 45.53 | 45.22 | 44.92 | 44.64 | 44.37 | 44.12 | 43.88 |
+| `fs/125C/1.98/3.63` | 8.3 | 45.49 | 45.29 | 45.08 | 44.85 | 44.61 | 44.37 | 44.12 |
+| `fs/27C/1.98/3.63` | 11.4 | 45.55 | 45.47 | 45.34 | 45.17 | 44.97 | 44.75 | 44.52 |
+| `fs/27C/1.62/3.63` | 9.7 | 46.23 | 45.99 | 45.74 | 45.46 | 45.18 | 44.89 | 44.60 |
+| `fs/125C/1.80/3.30` | 7.5 | 46.29 | 46.13 | 45.96 | 45.77 | 45.58 | 45.38 | 45.18 |
+| `fs/-40C/1.98/3.63` | 14.8 | **45.44** | 45.56 | 45.60 | 45.57 | 45.49 | 45.36 | 45.20 |
+| `fs/-40C/1.62/3.63` | 13.5 | 46.09 | 46.08 | 46.01 | 45.89 | 45.73 | 45.54 | 45.33 |
+| `ff/125C/1.62/3.63` | 8.3 | 49.37 | 49.03 | 48.69 | 48.35 | 48.01 | 47.67 | 47.34 |
+| `tt/27C/1.80/3.30` | 11.3 | 55.28 | 55.52 | 55.66 | 55.73 | 55.74 | 55.71 | 55.64 |
+| `ss/-40C/1.98/2.97` | 17.3 | 51.10 | 53.05 | 54.81 | 56.40 | 57.84 | 59.15 | 60.34 |
+| **lowest of the 75** | | **45.44** | **45.22** | 44.92 | 44.64 | 44.37 | 44.12 | 43.88 |
+| conditions under 45° | | **0** | **0** | 1 | 2 | 3 | 4 | 4 |
+
+Two `fs` conditions pull against each other. The loop's phase is flattest
+and worst around 6–7 MHz for `fs`, so `fs/125C/1.62/3.63` (the slowest
+crossover) gains about 0.3° per pF removed as its crossover rises; but
+`fs/-40C/1.98/3.63` already crosses near 15 MHz and loses margin once more
+than about 3 pF is removed. Between them the passing window is narrow, and its
+floor is **45.4° at −4 pF**: a quarter of the capacitance. The 480 µm width
+is that point (16 pF × 480/625 ≈ 12.3 pF, about −3.7 pF against the ideal
+sweep, the difference being the ≈2 pF at the node that does not scale). The
+margin is thin by construction — the two binding conditions are 45.4° apart
+from the limit in opposite directions — and it is a deterministic G75 result;
+the Monte Carlo half of D2 is still not run.
+
+### The G75 grid on the final driver
+
+Fleet job `klt-sim-5681c5fb50bf` (75 units, launched 16:56:51, done 17:00:29
+UTC; its first submission at the 600 s capacity wait was refused, so it was
+resubmitted with a 3000 s wait). **75 of 75 conditions pass 45° in both
+states.** Every condition is in regulation (V_OS 1.2368 – 1.2488 V, the same
+band as before: the capacitor does not move the operating point), every solve
+is qualified, and no engine or measurement error occurred; 31 conditions carry
+the dynamic-gmin-stepping recovery diagnostic the earlier grids also carried.
+Per process, the lowest margin is `fs` 45.4°, `ss` 48.1°, `sf` 49.0°, `ff`
+49.1°, `tt` 50.2°; the unity-gain frequency runs from 6.9 MHz
+(`ss/125C/1.62/2.97`) to 25.2 MHz (`sf/-40C/1.98/3.63`); gain margin 11.5 –
+22.7 dB. The lowest qualified in-regulation margin, and the point the step is
+taken at, is **`fs/-40C/1.98/3.63` at 45.45°**.
+
+The four points the criterion names, before and after (state 0 equals state 1
+at every one of them):
+
+| Condition | PM before, state 1 / 0 (°) | PM final, state 1 / 0 (°) | f_ug before → final (MHz) | GM final (dB) | V_OS final (V) |
+|---|---:|---:|---:|---:|---:|
+| `fs/27C/1.98/3.63` | 44.97 / 44.97 | **45.55 / 45.55** | 11.36 → 13.74 | 17.5 | 1.2415 |
+| `fs/125C/1.98/3.63` | 44.61 / 44.61 | **45.47 / 45.47** | 8.25 → 9.89 | 19.5 | 1.2376 |
+| `fs/125C/1.62/3.63` | 44.37 / 44.37 | **45.51 / 45.51** | 6.16 → 7.29 | 22.7 | 1.2380 |
+| `fs/-40C/1.98/3.63` | 45.49 / 45.49 | **45.45 / 45.45** | 14.78 → 18.01 | 15.9 | 1.2436 |
+| `tt/27C/1.80/3.30` (nominal) | 55.74 / 55.74 | **55.24 / 55.24** | 11.32 → 14.01 | 17.6 | 1.2441 |
+
+The grid lands where the sweep said it would (45.44° predicted at the binding
+condition, 45.45° measured; 45.53° / 45.49° predicted at the two 125 °C
+points, 45.51° / 45.47° measured). The fourth row is the price: the condition
+that was the best of the four becomes the worst of the grid as its crossover
+rises to 18 MHz. The nominal point, re-read locally from the kept rawfiles with
+`--bode` (which reproduces every `tian` scalar to the printed digit), is 55.24°
+at 14.01 MHz, −124.8° there, −180° at 69.1 MHz and 17.6 dB of gain margin.
+
+| Outcome at the condition | Conditions |
+|---|---:|
+| in regulation, phase margin ≥ 45° in both states (**pass**) | 75 |
+| in regulation, phase margin < 45° in at least one state (**fail**) | 0 |
+| DC common mode outside 1.175–1.325 V (**out of regulation**; margin shown, not counted as a pass) | 0 |
+| inconclusive solve | 0 |
+| solver error or missing required measurement | 0 |
+
+| Condition | V_OS 1 / 0 (V) | T at 1 Hz (dB) | f_180 (MHz) | f_ug (MHz) | phase at f_ug (°) | PM state 1 (°) | PM state 0 (°) | GM (dB) | Outcome |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| `tt/-40C/1.62/2.97` | 1.2479 / 1.2479 | 82.11 | 72.0 | 17.6 | -120.2 | 59.8 | 59.8 | 15.5 | pass |
+| `tt/27C/1.62/2.97` | 1.2467 / 1.2467 | 75.91 | 63.7 | 12.6 | -120.6 | 59.4 | 59.4 | 17.6 | pass |
+| `tt/125C/1.62/2.97` | 1.2442 / 1.2442 | 68.81 | 54.6 | 8.3 | -122.7 | 57.3 | 57.3 | 20.5 | pass |
+| `tt/-40C/1.80/3.30` | 1.2458 / 1.2458 | 84.00 | 76.5 | 19.7 | -126.0 | 54.0 | 54.0 | 15.2 | pass |
+| `tt/27C/1.80/3.30` | 1.2441 / 1.2441 | 79.06 | 69.1 | 14.0 | -124.8 | 55.2 | 55.2 | 17.6 | pass |
+| `tt/125C/1.80/3.30` | 1.2410 / 1.2410 | 72.70 | 59.5 | 9.5 | -126.1 | 53.9 | 53.9 | 20.0 | pass |
+| `tt/-40C/1.98/3.63` | 1.2440 / 1.2440 | 85.45 | 77.1 | 20.8 | -129.8 | 50.2 | 50.2 | 15.0 | pass |
+| `tt/27C/1.98/3.63` | 1.2419 / 1.2419 | 80.27 | 70.4 | 14.7 | -128.0 | 52.0 | 52.0 | 17.5 | pass |
+| `tt/125C/1.98/3.63` | 1.2383 / 1.2383 | 73.18 | 61.6 | 10.1 | -128.3 | 51.7 | 51.7 | 20.2 | pass |
+| `tt/-40C/1.62/3.63` | 1.2440 / 1.2440 | 85.62 | 80.3 | 18.8 | -128.0 | 52.0 | 52.0 | 16.2 | pass |
+| `tt/27C/1.62/3.63` | 1.2420 / 1.2420 | 79.22 | 72.1 | 13.6 | -126.8 | 53.2 | 53.2 | 18.4 | pass |
+| `tt/125C/1.62/3.63` | 1.2384 / 1.2384 | 71.59 | 62.4 | 8.9 | -127.5 | 52.5 | 52.5 | 21.3 | pass |
+| `tt/-40C/1.98/2.97` | 1.2478 / 1.2478 | 81.74 | 69.3 | 19.6 | -123.3 | 56.7 | 56.7 | 14.3 | pass |
+| `tt/27C/1.98/2.97` | 1.2466 / 1.2466 | 76.67 | 62.4 | 13.7 | -122.3 | 57.7 | 57.7 | 16.8 | pass |
+| `tt/125C/1.98/2.97` | 1.2441 / 1.2441 | 70.03 | 54.1 | 9.3 | -124.0 | 56.0 | 56.0 | 19.6 | pass |
+| `ff/-40C/1.62/2.97` | 1.2469 / 1.2469 | 80.43 | 81.9 | 17.9 | -122.7 | 57.3 | 57.3 | 16.7 | pass |
+| `ff/27C/1.62/2.97` | 1.2454 / 1.2454 | 75.64 | 73.1 | 13.1 | -123.4 | 56.6 | 56.6 | 18.7 | pass |
+| `ff/125C/1.62/2.97` | 1.2424 / 1.2424 | 69.52 | 62.7 | 9.2 | -125.6 | 54.4 | 54.4 | 20.9 | pass |
+| `ff/-40C/1.80/3.30` | 1.2449 / 1.2449 | 82.64 | 85.1 | 19.2 | -127.6 | 52.4 | 52.4 | 16.7 | pass |
+| `ff/27C/1.80/3.30` | 1.2429 / 1.2429 | 78.15 | 76.2 | 14.2 | -127.4 | 52.6 | 52.6 | 18.6 | pass |
+| `ff/125C/1.80/3.30` | 1.2393 / 1.2393 | 72.15 | 65.9 | 10.1 | -128.8 | 51.2 | 51.2 | 20.7 | pass |
+| `ff/-40C/1.98/3.63` | 1.2432 / 1.2432 | 83.56 | 85.1 | 19.8 | -130.9 | 49.1 | 49.1 | 16.6 | pass |
+| `ff/27C/1.98/3.63` | 1.2409 / 1.2409 | 78.60 | 77.1 | 14.6 | -130.3 | 49.7 | 49.7 | 18.7 | pass |
+| `ff/125C/1.98/3.63` | 1.2368 / 1.2368 | 71.99 | 67.2 | 10.4 | -130.3 | 49.7 | 49.7 | 21.1 | pass |
+| `ff/-40C/1.62/3.63` | 1.2432 / 1.2432 | 83.68 | 87.8 | 19.3 | -130.2 | 49.8 | 49.8 | 17.1 | pass |
+| `ff/27C/1.62/3.63` | 1.2409 / 1.2409 | 78.91 | 79.5 | 14.3 | -129.6 | 50.4 | 50.4 | 19.1 | pass |
+| `ff/125C/1.62/3.63` | 1.2369 / 1.2369 | 72.48 | 68.7 | 10.0 | -130.5 | 49.5 | 49.5 | 21.4 | pass |
+| `ff/-40C/1.98/2.97` | 1.2469 / 1.2469 | 80.29 | 79.4 | 18.5 | -123.8 | 56.2 | 56.2 | 16.3 | pass |
+| `ff/27C/1.98/2.97` | 1.2453 / 1.2453 | 75.47 | 70.9 | 13.5 | -124.5 | 55.5 | 55.5 | 18.4 | pass |
+| `ff/125C/1.98/2.97` | 1.2423 / 1.2423 | 69.16 | 61.1 | 9.6 | -125.8 | 54.2 | 54.2 | 20.7 | pass |
+| `ss/-40C/1.62/2.97` | 1.2488 / 1.2488 | 80.32 | 58.7 | 17.5 | -120.9 | 59.1 | 59.1 | 13.7 | pass |
+| `ss/27C/1.62/2.97` | 1.2480 / 1.2480 | 74.93 | 51.6 | 12.0 | -119.4 | 60.6 | 60.6 | 16.1 | pass |
+| `ss/125C/1.62/2.97` | 1.2462 / 1.2462 | 66.35 | 44.6 | 7.1 | -119.8 | 60.2 | 60.2 | 20.1 | pass |
+| `ss/-40C/1.80/3.30` | 1.2467 / 1.2467 | 89.42 | 66.1 | 20.6 | -126.8 | 53.2 | 53.2 | 13.4 | pass |
+| `ss/27C/1.80/3.30` | 1.2453 / 1.2453 | 79.70 | 59.6 | 14.2 | -123.5 | 56.5 | 56.5 | 15.9 | pass |
+| `ss/125C/1.80/3.30` | 1.2427 / 1.2427 | 72.45 | 51.4 | 9.1 | -123.3 | 56.7 | 56.7 | 19.0 | pass |
+| `ss/-40C/1.98/3.63` | 1.2448 / 1.2448 | 87.25 | 67.2 | 22.6 | -131.9 | 48.1 | 48.1 | 12.9 | pass |
+| `ss/27C/1.98/3.63` | 1.2430 / 1.2430 | 81.68 | 61.9 | 15.5 | -126.8 | 53.2 | 53.2 | 15.6 | pass |
+| `ss/125C/1.98/3.63` | 1.2398 / 1.2398 | 74.12 | 54.4 | 10.0 | -126.1 | 53.9 | 53.9 | 18.8 | pass |
+| `ss/-40C/1.62/3.63` | 1.2449 / 1.2449 | 83.85 | 70.6 | 18.5 | -126.7 | 53.3 | 53.3 | 15.0 | pass |
+| `ss/27C/1.62/3.63` | 1.2431 / 1.2431 | 78.01 | 62.9 | 12.8 | -124.4 | 55.6 | 55.6 | 17.4 | pass |
+| `ss/125C/1.62/3.63` | 1.2401 / 1.2401 | 68.76 | 54.6 | 7.4 | -123.9 | 56.1 | 56.1 | 21.6 | pass |
+| `ss/-40C/1.98/2.97` | 1.2488 / 1.2488 | 83.13 | 56.5 | 21.6 | -128.9 | 51.1 | 51.1 | 11.5 | pass |
+| `ss/27C/1.98/2.97` | 1.2479 / 1.2479 | 77.60 | 51.6 | 14.4 | -123.0 | 57.0 | 57.0 | 14.5 | pass |
+| `ss/125C/1.98/2.97` | 1.2459 / 1.2459 | 70.61 | 45.3 | 9.2 | -122.8 | 57.2 | 57.2 | 17.8 | pass |
+| `sf/-40C/1.62/2.97` | 1.2482 / 1.2482 | 81.53 | 78.5 | 21.3 | -117.7 | 62.3 | 62.3 | 14.9 | pass |
+| `sf/27C/1.62/2.97` | 1.2471 / 1.2471 | 76.73 | 70.9 | 14.9 | -114.9 | 65.1 | 65.1 | 17.1 | pass |
+| `sf/125C/1.62/2.97` | 1.2448 / 1.2448 | 69.88 | 62.5 | 9.5 | -115.2 | 64.8 | 64.8 | 20.1 | pass |
+| `sf/-40C/1.80/3.30` | 1.2461 / 1.2461 | 88.83 | 78.9 | 23.1 | -124.6 | 55.4 | 55.4 | 14.4 | pass |
+| `sf/27C/1.80/3.30` | 1.2445 / 1.2445 | 80.20 | 72.1 | 16.2 | -120.7 | 59.3 | 59.3 | 16.7 | pass |
+| `sf/125C/1.80/3.30` | 1.2415 / 1.2415 | 73.09 | 64.8 | 10.3 | -119.3 | 60.7 | 60.7 | 19.8 | pass |
+| `sf/-40C/1.98/3.63` | 1.2443 / 1.2443 | 86.35 | 75.7 | 25.2 | -131.0 | 49.0 | 49.0 | 13.3 | pass |
+| `sf/27C/1.98/3.63` | 1.2423 / 1.2423 | 80.18 | 71.8 | 16.8 | -124.1 | 55.9 | 55.9 | 16.6 | pass |
+| `sf/125C/1.98/3.63` | 1.2389 / 1.2389 | 72.72 | 65.3 | 10.6 | -122.2 | 57.8 | 57.8 | 20.0 | pass |
+| `sf/-40C/1.62/3.63` | 1.2443 / 1.2443 | 85.12 | 82.8 | 22.1 | -125.5 | 54.5 | 54.5 | 15.2 | pass |
+| `sf/27C/1.62/3.63` | 1.2424 / 1.2424 | 80.26 | 75.8 | 15.8 | -122.4 | 57.6 | 57.6 | 17.4 | pass |
+| `sf/125C/1.62/3.63` | 1.2389 / 1.2389 | 73.27 | 67.5 | 10.2 | -121.2 | 58.8 | 58.8 | 20.4 | pass |
+| `sf/-40C/1.98/2.97` | 1.2482 / 1.2482 | 83.16 | 71.5 | 24.7 | -125.8 | 54.2 | 54.2 | 12.9 | pass |
+| `sf/27C/1.98/2.97` | 1.2470 / 1.2470 | 77.02 | 67.0 | 16.0 | -117.8 | 62.2 | 62.2 | 16.2 | pass |
+| `sf/125C/1.98/2.97` | 1.2447 / 1.2447 | 69.77 | 60.2 | 9.8 | -116.8 | 63.2 | 63.2 | 19.7 | pass |
+| `fs/-40C/1.62/2.97` | 1.2475 / 1.2475 | 78.85 | 55.7 | 15.0 | -130.7 | 49.3 | 49.3 | 15.0 | pass |
+| `fs/27C/1.62/2.97` | 1.2463 / 1.2463 | 73.38 | 48.8 | 10.8 | -131.2 | 48.8 | 48.8 | 17.3 | pass |
+| `fs/125C/1.62/2.97` | 1.2439 / 1.2439 | 65.17 | 41.3 | 6.9 | -132.2 | 47.8 | 47.8 | 20.9 | pass |
+| `fs/-40C/1.80/3.30` | 1.2454 / 1.2454 | 82.17 | 68.6 | 17.0 | -131.8 | 48.2 | 48.2 | 15.6 | pass |
+| `fs/27C/1.80/3.30` | 1.2437 / 1.2437 | 77.64 | 60.1 | 12.8 | -132.2 | 47.8 | 47.8 | 17.3 | pass |
+| `fs/125C/1.80/3.30` | 1.2404 / 1.2404 | 71.06 | 50.0 | 9.0 | -133.7 | 46.3 | 46.3 | 19.6 | pass |
+| `fs/-40C/1.98/3.63` | 1.2436 / 1.2436 | 84.08 | 73.2 | 18.0 | -134.6 | 45.4 | 45.4 | 15.9 | pass |
+| `fs/27C/1.98/3.63` | 1.2415 / 1.2415 | 79.62 | 64.4 | 13.7 | -134.5 | 45.5 | 45.5 | 17.5 | pass |
+| `fs/125C/1.98/3.63` | 1.2376 / 1.2376 | 72.96 | 54.2 | 9.9 | -134.5 | 45.5 | 45.5 | 19.5 | pass |
+| `fs/-40C/1.62/3.63` | 1.2437 / 1.2437 | 82.12 | 72.2 | 16.4 | -133.9 | 46.1 | 46.1 | 16.7 | pass |
+| `fs/27C/1.62/3.63` | 1.2416 / 1.2416 | 76.24 | 63.4 | 11.7 | -133.8 | 46.2 | 46.2 | 19.0 | pass |
+| `fs/125C/1.62/3.63` | 1.2380 / 1.2380 | 67.26 | 53.6 | 7.3 | -134.5 | 45.5 | 45.5 | 22.7 | pass |
+| `fs/-40C/1.98/2.97` | 1.2475 / 1.2475 | 80.22 | 57.4 | 16.4 | -131.4 | 48.6 | 48.6 | 14.3 | pass |
+| `fs/27C/1.98/2.97` | 1.2462 / 1.2462 | 75.80 | 50.6 | 12.5 | -132.0 | 48.0 | 48.0 | 16.1 | pass |
+| `fs/125C/1.98/2.97` | 1.2435 / 1.2435 | 69.68 | 43.2 | 9.1 | -132.7 | 47.3 | 47.3 | 18.3 | pass |
+
+### Closed-loop step: a deck long enough to grade this loop
+
+The 240 ns deck was sized for the uncompensated loop's 156 MHz crossover. The
+compensated loop crosses at 7–25 MHz, and the reducer's late window needs two
+periods of that, so on the previous revision both steps were `ungradable` by
+the bench's own criterion. The circuit, the load, the bias and the stimulus
+are unchanged; the **request** changes. `request-step-nominal.json` now runs
+**1 µs** on the same 10 ps grid — 100,001 samples, and the `npts` observer
+must read exactly that — and reads its late window over **500–1000 ns**, 500 ns
+wide: two periods of anything at 4 MHz or above, ten samples per period up to
+10 GHz. The pre-step sample (19.99 ns), the early window (30–80 ns) and the
+overshoot window (the step to the end of the run) keep their meaning; the
+crossing observer counts the same adjacent-sample pairs of the late window at
+1 MHz per crossing. `cmfb_step.spice` changes in its comment only.
+
+The reducer reads the windows from the request (`StepDeck.from_request`)
+instead of hard-coding 24,001 samples and 50 ns, and refuses a request whose
+observers disagree with its own duration: an overshoot window that stops
+early, a crossing observer off the late window or at the wrong scale, a
+duration that is not a whole number of samples, a step of another size, two
+states measuring different windows. The report's actual sample count must
+equal the request's, so a run cut short at any length stays `ungradable`, as
+does a trace still moving in its late window (3 mV of late range on a
+monotonic rise, or a shift outside 18–22 mV). The 240 ns request that produced
+every earlier step report is kept as
+`results/issue-339/request-step-nominal.json`; the two earlier record sections
+are graded against it (`--step-deck`, and in the tests), and their tables and
+verdicts are byte-identical to before. Their summaries gained, additively, the
+per-state window qualification that says why they were ungradable (0.31–0.57
+of a period in a 50 ns window).
+
+Window qualification at the two stepped conditions, from the final grid's
+unity-gain frequencies (state 1; state 0 equal to four digits):
+
+| Condition | AC PM (°) | f_ug (MHz) | period (ns) | late window | periods in window | samples per period | samples read (npts) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `tt/27C/1.80/3.30` | 55.2 | 14.01 | 71.4 | 500 ns | 7.0 | 7137 | 100001 |
+| `fs/-40C/1.98/3.63` | 45.4 | 18.01 | 55.5 | 500 ns | 9.0 | 5553 | 100001 |
+
+Both steps are gradable, and both agree with the AC verdict: 4 agreements,
+0 disagreements, 0 ungradable. The table rounds the overshoot to a whole
+percent; the readings are **19.01 %** at nominal and **29.86 %** at the
+worst-margin point against the 30 % limit, with late ranges of 1.5 µV and
+0.4 nV and shifts of 19.97 mV. The worst point's crossing estimates (2172
+and 9993 MHz) are the diagnostic observer counting solver-noise crossings of
+the late mean on a trace flat to under a nanovolt; the reducer consults that
+observer only when the late range exceeds 2 mV, so it does not enter the
+verdict. For comparison, the previous netlist's worst point
+(`fs/125C/1.62/3.63`, 44.4°) read 33 % in the 240 ns deck against a baseline
+still 0.66 mV short of settled, and reads 28.83 % here on the final
+netlist (`step-fs125-162-363-local.json`, local, same deck and windows): the
+long window is what makes that reading a measurement rather than a bound.
+
+| Condition | AC PM (°) | AC verdict | AC f_180 (MHz) | late mean shift (mV) | range 30–80 ns (mV) | range 500–1000 ns (mV) | overshoot (%) | late mean-crossing estimate (MHz) | Transient verdict | Agrees? |
+|---|---:|---|---:|---:|---:|---:|---:|---:|---|---|
+| `tt/27C/1.80/3.30`, state 1 | 55.2 | well_damped | 69.1 | 19.97 | 12.04 | 0.00 | 19 | 1.0 | well_damped | yes |
+| `tt/27C/1.80/3.30`, state 0 | 55.2 | well_damped | 69.1 | 19.97 | 12.04 | 0.00 | 19 | 1.0 | well_damped | yes |
+| `fs/-40C/1.98/3.63`, state 1 | 45.4 | well_damped | 73.2 | 19.97 | 10.21 | 0.00 | 30 | 2172.0 | well_damped | yes |
+| `fs/-40C/1.98/3.63`, state 0 | 45.4 | well_damped | 73.2 | 19.97 | 10.21 | 0.00 | 30 | 9993.0 | well_damped | yes |
+
+### Controls on the final driver
+
+Both matched controls, unchanged, re-run locally at nominal on this netlist:
+the stabilising control's 30 nF at `VCMFB` gives **80.18°** in both states
+(`pass`), and the negative control's further 3 nF at `VCMS` lowers it to
+**9.17°** (`fail`). The bench still discriminates.
+
+### Provenance
+
+| Field | Value |
+|---|---|
+| DUT netlist sha256 | `4bb17385ec8a546aa02d367459fc769c8ea9763e74864322e862bb2eb149261a` (`design/driver/driver.spice`, netlisted from `driver.sch` by klt 0.9.1, read by `gen_probe.py` by path; `design/lvds_tx_analog.spice` `43c5adcfdae07ef0315576f6e64c05ba78d3a19d071262e954018c1b5fbf60f1`) |
+| Probe driver sha256 | `dcc4087f7e6b6084b65874f83dfc4da2c02dd5c8de5aa51e7c54026d7bdda313` |
+| Testbench sha256 | `cmfb_loop.spice` unchanged (`c4c6eacb…a9f74a8`); `cmfb_step.spice` `a2d0841cefa19b8de3cbf3393637893ca20fd990582ff9539519090859611a75` (comment only) |
+| Requests | `request.json` unchanged (`fa1647e9…162d`); `request-step-nominal.json` `54f41dcd512fdec80f10dd7eb58b230b34fb0e5a4ebc86e4de53d4e013d57845` (the 1 µs deck); the 240 ns one kept at `results/issue-339/request-step-nominal.json` (`7502193e…3444c`) |
+| Pad cell, PDK, model library | unchanged: `11be4ca2…f18e116`; sky130A `f6eeac7d…`; `sky130.lib.spice` `17c208a6…` |
+| Client | `klt 0.10.14.dev890+g7f510ae0cc2a`, KLayout 0.30.14 |
+| Engine | local runs ngspice 47, binary sha256 `39ca1adb826660324c3626f72bd946ec40704f0f3fc8e243c623f76e24b3eee2`; the grids fleet ngspice 47 binary sha256 `b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e` |
+| Backends | `batch` for the G75 grid (job `klt-sim-5681c5fb50bf`, 75 units) and the capacitor sweep (`klt-sim-a8ecf196259c`, 450 units); `local` for the nominal Bode run, both steps, the controls and the extra step |
+
+Results are in `results/issue-339/final/`: the grid report and its receipt,
+`nominal-local.json` (the kept rawfiles of the Bode cross-check), both step
+reports with the generated `request-step-worst.json`, the extra step at the
+previous worst point, both controls, `summary.json` and the sweep under
+`cap-exploration/`. Reproduce:
+
+```sh
+export PDK_ROOT="${PDK_ROOT:-$HOME/.ciel}"
+out=$(mktemp -d)
+./run-ac.sh request.json --backend batch --wait-for-capacity 600 --report-out "$out/report.json.gz"
+python3 summarize.py "$out/report.json.gz" --worst-step-request "$out/request-step-worst.json"
+python3 summarize.py --run-step request-step-nominal.json --report-out "$out/step-nominal.json"
+python3 summarize.py --run-step "$out/request-step-worst.json" --report-out "$out/step-worst.json"
+./run-ac.sh request-posctl.json --backend local --report-out "$out/matched-positive.json"
+./run-ac.sh request-negctl.json --backend local --report-out "$out/matched-negative.json"
+python3 summarize.py "$out/report.json.gz" --step "$out/step-nominal.json" --step "$out/step-worst.json" \
+    --negctl "$out/matched-positive.json" --negctl "$out/matched-negative.json" --tables
+```
+
+The capacitor sweep ran on the previous (16 pF) netlist, so replaying it
+needs that tree: `cap-exploration/request.json` names `cmfb_loop.spice` beside
+itself and belongs in the bench directory of commit `fd4ed6b` (PR #354). The
+extra step at the previous worst point runs the final driver and is replayed
+in place:
+
+```sh
+base=$(mktemp -d)/base
+git worktree add --detach "$base" fd4ed6b
+cp results/issue-339/final/cap-exploration/request.json "$base/sim/driver-cmfb/request-cap-sweep.json"
+(cd "$base/sim/driver-cmfb" && ./run-ac.sh request-cap-sweep.json --backend batch \
+    --wait-for-capacity 600 --report-out "$out/cap-sweep.json.gz")
+git worktree remove --force "$base"
+python3 summarize.py --run-step results/issue-339/final/request-step-fs125-162-363.json \
+    --report-out "$out/step-fs125-162-363.json"
+```
+
+The fleet refused the grid's first launch for capacity (`batch_no_capacity`,
+`batch_concurrency_cap`: 50 instances, 42 waiting launches) through its 600 s
+wait, and the DC and transient grids likewise; they were resubmitted with a
+3000 s capacity wait and ran. That is a fleet condition, not a bench one.
+
+### What this addendum does not say
+
+- It closes no spec row. D2 remains statistical: the Monte Carlo half, the
+  D3 pre-emphasis settings and the transient evidence at two rates are owed.
+- **The margin is thin by construction.** The lowest G75 phase margin is
+  45.45° and the worst-point overshoot 29.86 % against a 30 % limit; both are
+  deterministic G75 readings inside their limits, with under 0.5° and 0.2
+  points to spare. The capacitor is the only knob this topology has (above
+  the OTA's first pole the return ratio is gm · |plant| / (2π f C), so C only
+  chooses *where on the plant's phase curve* the loop crosses), and the two
+  binding `fs` conditions pull that choice in opposite directions: of the
+  sampled settings, the best has a G75 floor of 45.4°. Capacitances between
+  the sampled values were not simulated, so this does not show that no
+  capacitor does better, nor that a comfortable margin requires a topology
+  change. A zero in the loop (a series resistance with `XCC`, or another
+  compensation) is a candidate for one; it would need a decision record and
+  is not attempted here.
+- It grades the loop with the driver enabled and pre-emphasis off, in both
+  static data states, schematic level. With `EM0`/`EM1` raised three more
+  slices hang on `NG`; that is not simulated here. Nothing is post-layout.
+- The capacitor adds its own parasitics to the node the compensation relies
+  on; the sweep above was an ideal capacitor beside the previous MOS one,
+  and the final grid is the evidence that the real device lands where the
+  sweep said.
+
+### Note for layout (#185): `XCC`
+
+`XCC` is now `L=10 W=480 nf=32`: 32 fingers of 15 µm, 16 drain and 17 source
+diffusions, about 4 800 µm² of gate (it was 6 250 µm², 19.53 µm fingers).
+Its annotations now follow the pinned symbol's convention (`ad` = `pd` on the
+16 drains, `as` = `ps` on the 17 sources: `ad=as` no longer), so the
+discrepancy the 2026-12-26 note described is closed. Drain, source and body
+are all on `VSSIO`.
+
+### Driver benches re-run on the final netlist
+
+The circuit changed, so the DC G75 grid and the transient G75 grids at
+1 Gb/s and 400 Mb/s were re-run on this revision and appended to their
+records: `../driver-dc/RECORD.md` (addendum of 2026-12-27) and
+`../driver-tran/RECORD.md` (r6-final). The capacitor does not move the DC
+operating point, and the DC grid is unchanged card for card; the transient
+readings and their misses are recorded there.

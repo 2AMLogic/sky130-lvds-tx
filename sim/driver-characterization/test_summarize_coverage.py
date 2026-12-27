@@ -713,8 +713,8 @@ class DriverCharacterizationCoverageTests(unittest.TestCase):
         self.assertEqual(sm["E7 (stress p18, partner open)"]["fail"], 450)
         self.assertEqual(sm["E7 (stress nhv, load kept)"]["fail"], 0)
         self.assertEqual(sm["E7 (stress phv, partner open)"]["fail"], 0)
-        self.assertEqual(zc["rout_hi_1"]["value"], 5313.274)
-        self.assertEqual(zc["zout_hi_1"]["value"], 3389.788)
+        self.assertEqual(zc["rout_hi_1"]["value"], 5362.472)
+        self.assertEqual(zc["zout_hi_1"]["value"], 3407.459)
         self.assertEqual(zc["vos_lo_1"]["value"], 1.119232)
         self.assertEqual(zc["vos_hi_1"]["value"], 1.3689)
 

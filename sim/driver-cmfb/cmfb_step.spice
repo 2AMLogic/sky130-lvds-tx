@@ -10,7 +10,12 @@
 * peak-to-peak ripple early and late after the step (a growing or sustained
 * ripple is a loop that rings; a ripple that has died away is one that
 * settled), the overshoot beyond the late mean, and the ringing frequency
-* measured from crossings in the 190-240 ns window.
+* measured from crossings in the late window. The run length, the sample
+* grid and the windows live in the request (request-step-nominal.json), and
+* the reducer reads the windows from that request: the late window must hold
+* two periods of the loop's unity-gain frequency with ten samples per period,
+* so the 1 us run's 500-1000 ns window grades the compensated loop's
+* 6-20 MHz crossover where the earlier 240 ns run's 50 ns window could not.
 *
 * Two `driver` instances, one per static data state, share the rails and the
 * stepped reference; each has the row E5 load (100 ohm differential, 1.0 pF
