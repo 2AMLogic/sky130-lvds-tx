@@ -26,11 +26,13 @@ record**, produced by the regeneration command below. Never hand-edit it.
     The manifest's `content_hash` is the envelope's `provenance.input.content_hash`
     (the input-set digest over the inventoried files; klt 0.9.1 expands an
     `--inventory` into `provenance.input.paths` and pins the set digest, no longer
-    the inventory file's own sha256). Revision 9 (issue #339) re-attests the
-    set after the CMFB OTA of `design/driver/` was compensated (its tail, input
-    pair and mirror load scaled to a quarter, the `VCMFB` MOS capacitor grown
-    to about 16 pF; `sim/driver-cmfb/RECORD.md`, addendum of 2026-12-26); r8
-    stays as history.
+    the inventory file's own sha256). Revision 10 (issue #339) re-attests the
+    set after the `VCMFB` MOS capacitor `CC` was resized from `W=625` to
+    `W=480` (about 16 pF to about 12 pF, the final compensation that brings
+    the three `fs` / 3.63 V loop-margin misses over 45°; `sim/driver-cmfb/RECORD.md`,
+    addendum of 2026-12-27); r9 (issue #339: the CMFB OTA of `design/driver/`
+    compensated — its tail, input pair and mirror load scaled to a quarter, the
+    `VCMFB` MOS capacitor grown to about 16 pF) and r8 stay as history.
   - **Item 1, digital (`evidence."1.digital"`)** cites the design-source
     attestation produced by `klt signoff --attest 1` from
     [`verification/signoff/item-1-digital-inventory.json`](../verification/signoff/item-1-digital-inventory.json)
@@ -189,7 +191,14 @@ record**, produced by the regeneration command below. Never hand-edit it.
     tests. Revision 27 combines both sets of changes (48 inventoried
     testbenches, 51 attestation checks, up from 46 and 49 on each branch).
     Its cold start passed with the three-corner analog smoke on the local
-    backend. The earlier envelopes remain as history.
+    backend. Revision 28 (issue #339) re-attests the set after the CMFB step
+    deck's request grew to 1 µs with a 500 ns late window, the reducer learned
+    to read a step request's timing (`StepDeck`) and its tests grew to cover
+    it, and the loop-probe driver was regenerated for the final `VCMFB`
+    capacitor (`sim/driver-cmfb/RECORD.md`, addendum of 2026-12-27); the
+    inventory is unchanged (51 checks, same input digest). Its cold start
+    passed with the three-corner analog smoke on the local backend. The
+    earlier envelopes remain as history.
     When an inventoried file changes, keep the earlier envelopes and commit
     a new attestation with a message explaining why it changed.
     The #177 envelopes superseded in that branch are archived under

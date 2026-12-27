@@ -3,6 +3,7 @@
 
 from collections import Counter
 import json
+import math
 import re
 from pathlib import Path
 import unittest
@@ -11,6 +12,13 @@ import summarize
 
 HERE = Path(__file__).resolve().parent
 NOMINAL_ID = "tt/VVCCD=1.800_VVDDIO=3.300V/27C"
+# The 240 ns step request that produced every step report committed before the
+# long deck: the two historical record sections are graded against it.
+SHORT_REQUEST = HERE / "results" / "issue-339" / "request-step-nominal.json"
+
+
+def deck(path=None):
+    return summarize.StepDeck.from_request(summarize.read_json(path or summarize.STEP_REQUEST))
 
 
 def corner(vos=1.2454, pm=(60.0, 59.0), status=None, pm_status="pass", vos_status="pass",
@@ -52,12 +60,13 @@ def missing_crossings(corner, names, reason):
     return corner
 
 
-def step_corner(pp_late, ovr, cid=NOMINAL_ID, delta=0.02, ring_mhz=0.0):
+def step_corner(pp_late, ovr, cid=NOMINAL_ID, delta=0.02, ring_mhz=0.0, npts=None):
     measurements = []
+    npts = summarize.default_step_deck().npts if npts is None else npts
     for s in ("1", "0"):
         mean = 1.2454 + delta if delta is not None else None
         peak = mean + summarize.STEP_V * ovr / 100 if mean is not None else None
-        for k, v in (("npts", 24001), ("init", 1.2454), ("mean_late", mean), ("delta", delta),
+        for k, v in (("npts", npts), ("init", 1.2454), ("mean_late", mean), ("delta", delta),
                      ("pp_early", 0.01), ("pp_late", pp_late), ("peak", peak), ("ovr", ovr),
                      ("ring_mhz", ring_mhz)):
             measurements.append({"name": f"vos{s}_{k}", "value": v, "status": "pass"})
@@ -158,33 +167,130 @@ class ClassifyTest(unittest.TestCase):
             summarize.worst_step_request(loop, HERE / "worst.json")
 
 
-class CrossCheckTest(unittest.TestCase):
-    def compare(self, ac, tran):
-        summary, _ = summarize.build(report([ac]), [report([tran])])
-        return summary["step"]
+class StepDeckTest(unittest.TestCase):
+    """The step request's timing is read from the request, and its observers must agree with it."""
 
-    def test_both_ring_observers_count_adjacent_samples_of_the_late_window(self):
-        request = summarize.read_json(HERE / "request-step-nominal.json")
-        exprs = {m["name"]: m["expr"] for m in request["measurements"]}
-        for state in summarize.STATES:
-            expr = exprs[f"vos{state}_ring_mhz"]
-            self.assertEqual(re.findall(r"\[(\d+),(\d+)\]", expr),
-                             [("19001", "24000"), ("19000", "23999")])
+    def test_the_committed_request_is_the_long_deck(self):
+        d = deck()
+        self.assertEqual((d.npts, d.sample_s), (100001, 10e-12))
+        self.assertEqual((d.init, d.early, d.late, d.peak),
+                         (1999, (3000, 8000), (50000, 100000), (2000, 100000)))
+        self.assertEqual(d.late_window_s, 500e-9)
+        self.assertEqual(d.as_dict()["min_resolvable_hz"], 4e6)
+        self.assertEqual((d.ns(d.late[0]), d.ns(d.late[1])), ("500", "1000"))
+
+    def test_the_historical_request_is_the_short_deck(self):
+        d = deck(SHORT_REQUEST)
+        self.assertEqual((d.npts, d.late, d.late_window_s), (24001, (19000, 24000), 50e-9))
+        self.assertEqual(d.as_dict()["min_resolvable_hz"], 40e6)
+        self.assertEqual((d.ns(d.late[0]), d.ns(d.late[1])), ("190", "240"))
+
+    def test_ring_observers_count_the_adjacent_samples_of_the_late_window(self):
+        for path in (summarize.STEP_REQUEST, SHORT_REQUEST):
+            with self.subTest(request=path.name):
+                request = summarize.read_json(path)
+                d = deck(path)
+                exprs = {m["name"]: m["expr"] for m in request["measurements"]}
+                for state in summarize.STATES:
+                    self.assertEqual(re.findall(r"\[(\d+),(\d+)\]", exprs[f"vos{state}_ring_mhz"]),
+                                     [(str(d.late[0] + 1), str(d.late[1])), (str(d.late[0]), str(d.late[1] - 1))])
+                # one crossing of the late mean is worth 1/(2 x window): 1 MHz long, 10 MHz short
+                self.assertAlmostEqual(1 / (2 * d.late_window_s) / 1e6, 500e-9 / d.late_window_s)
+
+    def test_observers_that_disagree_with_the_duration_are_refused(self):
+        def request_with(name, old, new, args="10p 1u 0 10p"):
+            request = summarize.read_json(summarize.STEP_REQUEST)
+            request["analysis"]["args"] = args
+            expr = next(m for m in request["measurements"] if m["name"] == name)
+            self.assertIn(old, expr["expr"])
+            expr["expr"] = expr["expr"].replace(old, new)
+            return request
+
+        for name, old, new, message in (
+            ("vos1_pp_late", "[50000,100000]", "[50000,99999]", "vos1_pp_late measures"),   # late windows disagree
+            ("vos1_peak", "[2000,100000]", "[2000,90000]", "vos1_peak measures"),          # overshoot stops early
+            ("vos0_ring_mhz", "[50000,99999]", "[50001,100000]", "vos0_ring_mhz counts"),  # off the late window
+            ("vos0_ring_mhz", "*50000/(2*500e-9)", "*50000/(2*50e-9)",
+             "does not scale one crossing"),                                               # 10 MHz per crossing
+            ("vos1_ovr", "/0.02", "/0.01", "vos1_ovr is not the overshoot"),               # a different step
+        ):
+            with self.subTest(observer=name, message=message):
+                with self.assertRaisesRegex(ValueError, message):
+                    summarize.StepDeck.from_request(request_with(name, old, new))
+        # the duration too: not a whole sample, or doubled without the observers
+        with self.assertRaisesRegex(ValueError, "whole number of samples"):
+            summarize.StepDeck.from_request(request_with("vos1_ovr", "/0.02", "/0.02", "10p 1.000005u 0 10p"))
+        with self.assertRaisesRegex(ValueError, "vos1_peak measures"):
+            summarize.StepDeck.from_request(request_with("vos1_ovr", "/0.02", "/0.02", "10p 2u 0 10p"))
+
+    def test_window_resolution_needs_two_periods_and_ten_samples_per_period(self):
+        long, short = deck(), deck(SHORT_REQUEST)
+        self.assertTrue(long.qualification(6.16e6)["resolves"])
+        self.assertFalse(short.qualification(6.16e6)["resolves"])
+        self.assertFalse(short.qualification(11.32e6)["resolves"])
+        self.assertEqual(short.qualification(90e6)["periods_in_window"], 4.5)
+        self.assertAlmostEqual(long.qualification(11.32e6)["periods_in_window"], 5.66)
+        for d in (long, short):
+            self.assertTrue(d.qualification(d.as_dict()["min_resolvable_hz"])["resolves"])
+            self.assertTrue(d.qualification(d.as_dict()["max_resolvable_hz"])["resolves"])
+            self.assertFalse(d.qualification(d.as_dict()["min_resolvable_hz"] * 0.999)["resolves"])
+            self.assertFalse(d.qualification(d.as_dict()["max_resolvable_hz"] * 1.001)["resolves"])
+            self.assertFalse(d.qualification(None)["resolves"])
+
+
+class CrossCheckTest(unittest.TestCase):
+    def compare(self, ac, tran, step_deck=None):
+        summary, _ = summarize.build(report([ac]), [report([tran])], step_deck=step_deck)
+        return summary["step"]
 
     def test_transient_verdict_definition(self):
         for ripple, overshoot, verdict in ((0.001, 20.0, "well_damped"), (0.001, 31.0, "rings"),
-                                          (1.7, 20.0, "rings"), (None, 20.0, "ungradable")):
+                                           (1.7, 20.0, "rings"), (None, 20.0, "ungradable")):
             with self.subTest(ripple=ripple, overshoot=overshoot):
-                state = {"npts": 24001, "pp_late": ripple, "ovr": overshoot, "delta": 0.02,
+                state = {"npts": 100001, "pp_late": ripple, "ovr": overshoot, "delta": 0.02,
                          "ring_mhz": 90.0}
-                self.assertEqual(summarize.transient_verdict("pass", state, 100e6), verdict)
+                self.assertEqual(summarize.transient_verdict("pass", state, deck(), 100e6), verdict)
+
+    def test_long_deck_grades_the_compensated_loop_frequencies(self):
+        # f_ug runs 5.7 to 20.4 MHz on the compensated grid: ungradable in the
+        # 50 ns window, gradable in the 500 ns one, and the verdict is the overshoot's.
+        for fug in (5.7e6, 6.16e6, 11.32e6, 20.4e6):
+            with self.subTest(fug=fug):
+                for ovr, verdict in ((20.0, "well_damped"), (33.0, "rings")):
+                    state = {"npts": 100001, "pp_late": 0.0005, "ovr": ovr, "delta": 0.02}
+                    self.assertEqual(summarize.transient_verdict("pass", state, deck(SHORT_REQUEST), fug),
+                                     "ungradable")
+                    self.assertEqual(summarize.transient_verdict("pass", state, deck(), fug), verdict)
+
+    def test_incomplete_long_trace_stays_ungradable(self):
+        # A run cut short, at any count, is not the deck's waveform.
+        for npts in (24001, 50001, 100000, 100002, None):
+            with self.subTest(npts=npts):
+                state = {"npts": npts, "pp_late": 0.0005, "ovr": 20, "delta": 0.02}
+                self.assertEqual(summarize.transient_verdict("pass", state, deck(), 11.32e6), "ungradable")
+
+    def test_unsettled_long_trace_stays_ungradable(self):
+        # Still moving at 500 ns: 3 mV of late range on a monotonic rise, or a shift short of the step.
+        for state in ({"npts": 100001, "pp_late": 0.003, "ovr": 40, "delta": 0.02, "ring_mhz": 1.0},
+                      {"npts": 100001, "pp_late": 0.0005, "ovr": 40, "delta": 0.0179, "ring_mhz": 0.0},
+                      {"npts": 100001, "pp_late": 0.0005, "ovr": 40, "delta": None, "ring_mhz": 0.0}):
+            with self.subTest(state=state):
+                self.assertEqual(summarize.transient_verdict("pass", state, deck(), 11.32e6), "ungradable")
+
+    def test_sustained_ringing_is_graded_from_resolved_crossings_in_the_long_window(self):
+        # 10 crossings of the late mean in 500 ns: a resolved 10 MHz ring, 25 periods in the window.
+        for ring_mhz in (None, 0, 1, 3, 10, 20_000):
+            with self.subTest(ring_mhz=ring_mhz):
+                state = {"npts": 100001, "pp_late": 1.7, "ovr": 4900, "delta": 0.02, "ring_mhz": ring_mhz}
+                verdict = "rings" if ring_mhz == 10 else "ungradable"
+                self.assertEqual(summarize.transient_verdict("pass", state, deck(), 10e6), verdict)
 
     def test_monotonic_rise_is_ungradable_in_the_short_window(self):
         # 2 nF on VCMFB at fs / 125 C / 1.62 V / 3.63 V. Both states rise
         # 3.061 mV across their late mean once. The 20 us repeat settles.
         ac, step = (summarize.read_json(HERE / "results" / name) for name in
                     ("rising-control-ac.json.gz", "rising-control-step.json.gz"))
-        summary, _ = summarize.build(ac, [step])
+        summary, _ = summarize.build(ac, [step], step_deck=deck(SHORT_REQUEST))
         check = summary["step"]
         self.assertEqual((check["agree"], check["disagree"], check["ungradable"]), (0, 0, 2))
         for row in check["cross_check"]:
@@ -192,28 +298,33 @@ class CrossCheckTest(unittest.TestCase):
                              ("well_damped", "ungradable", None))
 
     def test_large_range_needs_repeated_resolved_crossings_in_each_state(self):
-        for ring_mhz in (None, 0, 10, 30, 20_000):
-            with self.subTest(ring_mhz=ring_mhz):
-                step = step_corner(0.003, 40, ring_mhz=40)
-                next(m for m in step["measurements"] if m["name"] == "vos0_ring_mhz")["value"] = ring_mhz
-                check = self.compare(corner(pm=(30, 30)), step)
-                self.assertEqual([r["transient"] for r in check["cross_check"]], ["rings", "ungradable"])
+        unresolved = {SHORT_REQUEST: (None, 0, 10, 30, 20_000), None: (None, 0, 1, 2, 20_000)}
+        for path, values in unresolved.items():
+            for ring_mhz in values:
+                with self.subTest(request=path, ring_mhz=ring_mhz):
+                    step = step_corner(0.003, 40, ring_mhz=40, npts=deck(path).npts)
+                    next(m for m in step["measurements"] if m["name"] == "vos0_ring_mhz")["value"] = ring_mhz
+                    check = self.compare(corner(pm=(30, 30)), step, step_deck=deck(path))
+                    self.assertEqual([r["transient"] for r in check["cross_check"]], ["rings", "ungradable"])
 
     def test_overshoot_needs_a_settled_baseline(self):
         for shift, fug in ((0.010, 100e6), (0.020, 0.774e6)):
             with self.subTest(shift=shift, fug=fug):
-                state = {"npts": 24001, "pp_late": 0.001, "ovr": 40, "delta": shift}
-                self.assertEqual(summarize.transient_verdict("pass", state, fug), "ungradable")
+                state = {"npts": 100001, "pp_late": 0.001, "ovr": 40, "delta": shift}
+                self.assertEqual(summarize.transient_verdict("pass", state, deck(), fug), "ungradable")
 
     def test_slow_negative_control_is_ungradable_in_the_short_window(self):
         # 30 nF on VCMFB and 3 nF on VCMS. The 60–120 us trace swings 254 mV.
         ac = summarize.read_json(HERE / "results" / "matched-negative.json")["corners"][0]
-        step = step_corner(0.000634, 1.62, delta=0.001879)
-        check = self.compare(ac, step)
+        step = step_corner(0.000634, 1.62, delta=0.001879, npts=24001)
+        check = self.compare(ac, step, step_deck=deck(SHORT_REQUEST))
         self.assertEqual((check["agree"], check["disagree"], check["ungradable"]), (0, 0, 2))
         for row in check["cross_check"]:
             self.assertEqual((row["ac"], row["transient"], row["agree"]),
                              ("rings", "ungradable", None))
+        # The same trace is no waveform of the long deck.
+        check = self.compare(ac, step_corner(0.000634, 1.62, delta=0.001879))
+        self.assertEqual((check["agree"], check["ungradable"]), (0, 2))
 
     def test_small_ripple_requires_the_expected_shift_in_each_state(self):
         for delta in (None, 0.0, -0.02, 0.017, 0.023):
@@ -224,18 +335,20 @@ class CrossCheckTest(unittest.TestCase):
                 self.assertEqual([r["agree"] for r in check["cross_check"]], [None, True])
 
     def test_quiet_trace_requires_a_resolved_period_per_state(self):
-        for fug in (None, 25.2e3, 20e9):
+        for fug in (None, 25.2e3, 3.9e6, 20e9):
             with self.subTest(fug=fug):
                 ac = corner()
                 next(m for m in ac["measurements"] if m["name"] == "fug_0")["value"] = fug
                 check = self.compare(ac, step_corner(0.0005, 15))
                 self.assertEqual([r["agree"] for r in check["cross_check"]], [True, None])
+                self.assertFalse(check["cross_check"][1]["window"]["resolves"])
 
     def test_settling_and_window_limits_are_inclusive(self):
-        for delta, fug in ((0.018, 40e6), (0.022, 10e9)):
-            with self.subTest(delta=delta, fug=fug):
-                state = {"npts": 24001, "pp_late": 0.002, "ovr": 30, "delta": delta}
-                self.assertEqual(summarize.transient_verdict("pass", state, fug), "well_damped")
+        for path, low in ((SHORT_REQUEST, 40e6), (None, 4e6)):
+            for delta, fug in ((0.018, low), (0.022, 10e9)):
+                with self.subTest(request=path, delta=delta, fug=fug):
+                    state = {"npts": deck(path).npts, "pp_late": 0.002, "ovr": 30, "delta": delta}
+                    self.assertEqual(summarize.transient_verdict("pass", state, deck(path), fug), "well_damped")
 
     def test_each_state_has_its_own_ac_verdict_and_agreement(self):
         check = self.compare(corner(pm=(60, 30)), step_corner(1.7, 4900, ring_mhz=90))
@@ -340,7 +453,9 @@ class CommittedEvidenceTest(unittest.TestCase):
                  ("step-nominal-r2.json", "step-worst.json")]
         cls.controls = [summarize.read_json(results / name) for name in
                         ("matched-positive.json", "matched-negative.json")]
-        cls.summary, cls.tables = summarize.build(cls.report, steps, cls.controls)
+        # every report here was measured on the 240 ns deck
+        cls.summary, cls.tables = summarize.build(cls.report, steps, cls.controls,
+                                                  step_deck=deck(SHORT_REQUEST))
         cls.record = (HERE / "RECORD.md").read_text()
 
     def test_record_and_summary_reproduce_the_committed_reports(self):
@@ -487,7 +602,9 @@ class CompensatedRecordTest(unittest.TestCase):
                  ("step-nominal.json", "step-worst.json")]
         controls = [summarize.read_json(cls.results / name) for name in
                     ("matched-positive.json", "matched-negative.json")]
-        cls.summary, cls.tables = summarize.build(cls.report, steps, controls)
+        # the 240 ns deck again: these steps predate the long one
+        cls.summary, cls.tables = summarize.build(cls.report, steps, controls,
+                                                  step_deck=deck(SHORT_REQUEST))
         cls.record = (HERE / "RECORD.md").read_text()
 
     def test_record_and_summary_reproduce_the_committed_compensated_reports(self):
@@ -537,8 +654,8 @@ class CompensatedRecordTest(unittest.TestCase):
         for row in step["cross_check"]:
             with self.subTest(corner=row["corner"], state=row["state"]):
                 self.assertEqual(row["transient"], "ungradable")
-                fug = next(r for r in self.summary["loop"]["rows"] if r["corner"] == row["corner"])[f"fug_{row['state']}"]
-                self.assertFalse(summarize.late_window_resolves(fug))
+                self.assertFalse(row["window"]["resolves"])
+                self.assertLess(row["window"]["periods_in_window"], 1.2)
                 self.assertLessEqual(row["step"]["pp_late"], summarize.RIPPLE_LATE_MAX)
                 self.assertLessEqual(row["step"]["ovr"], 35)
             if row["corner"] == summarize.NOMINAL:
@@ -568,6 +685,160 @@ class CompensatedRecordTest(unittest.TestCase):
         self.assertAlmostEqual(cards["vos_1"], 1.2441, delta=0.0001)
         self.assertAlmostEqual(cards["vcmfb_a"], 1.226206, delta=0.002)
         self.assertEqual(report["netlist"]["path"], "sim/driver-cmfb/cmfb_nodes.spice")
+
+
+class FinalRecordTest(unittest.TestCase):
+    """The 2026-12-27 addendum (#339): the final capacitor, the G75 grid and the gradable step."""
+
+    @classmethod
+    def setUpClass(cls):
+        import hashlib
+        cls.results = HERE / "results" / "issue-339" / "final"
+        cls.report = summarize.read_json(cls.results / "report.json.gz")
+        cls.steps = [summarize.read_json(cls.results / name) for name in
+                     ("step-nominal.json", "step-worst.json")]
+        cls.controls = [summarize.read_json(cls.results / name) for name in
+                        ("matched-positive.json", "matched-negative.json")]
+        cls.deck = deck()
+        cls.summary, cls.tables = summarize.build(cls.report, cls.steps, cls.controls, step_deck=cls.deck)
+        cls.record = (HERE / "RECORD.md").read_text()
+        cls.driver = (HERE.parents[1] / "design" / "driver" / "driver.spice").read_text()
+
+    def closure(self, report):
+        return {e["path"]: e["sha256"] for e in report["environment"]["netlist_closure"]}
+
+    def test_record_and_summary_reproduce_the_final_reports(self):
+        self.assertEqual(json.loads(json.dumps(self.summary)),
+                         summarize.read_json(self.results / "summary.json"))
+        for name, table in self.tables.items():
+            self.assertIn(table, self.record, f"missing final {name} table in RECORD.md")
+
+    def test_every_condition_passes_45_degrees_in_regulation_in_both_states(self):
+        loop = self.summary["loop"]
+        self.assertEqual(loop["conditions"], 75)
+        self.assertEqual(loop["counts"], {"pass": 75, "fail": 0, "inconclusive": 0,
+                                          "error": 0, "out_of_regulation": 0})
+        for row in loop["rows"]:
+            with self.subTest(corner=row["corner"]):
+                self.assertEqual((row["status"], row["solve_status"]), ("pass", "ok"))
+                for state in summarize.STATES:
+                    self.assertTrue(math.isfinite(row[f"pm_{state}"]))
+                    self.assertGreaterEqual(row[f"pm_{state}"], summarize.PM_MIN)
+                    self.assertTrue(summarize.VOS_BAND[0] <= row[f"vos_{state}"] <= summarize.VOS_BAND[1])
+                    self.assertGreater(row[f"gm_{state}"], 0)
+
+    def test_the_capacitor_exploration_predicted_the_final_grid(self):
+        # The ideal-capacitor sweep on the previous netlist: -4 pF is the column
+        # that passes, and the final MOS capacitor is that point.
+        report = summarize.read_json(self.results / "cap-exploration" / "report.json.gz")
+        by_corner = {}
+        for c in report["corners"]:
+            m = {x["name"]: x["value"] for x in c["measurements"]}
+            key = summarize.corner_key(c)
+            by_corner.setdefault(c["params"]["cvcm"], {})[key] = min(m["pm_1"], m["pm_0"])
+        self.assertEqual(sorted(by_corner), [-4e-12, -3e-12, -2e-12, -1e-12, 1e-12, 2e-12])
+        self.assertEqual([len(v) for v in by_corner.values()], [75] * 6)
+        under = {cv: sorted(k for k, pm in v.items() if pm < summarize.PM_MIN) for cv, v in by_corner.items()}
+        self.assertEqual(under[-4e-12], [])
+        self.assertEqual(under[-3e-12], [])
+        self.assertEqual(len(under[-2e-12]), 1)
+        self.assertEqual(len(under[2e-12]), 4)
+        # the two conditions that pull against each other
+        self.assertLess(by_corner[-4e-12][("fs", 125, 1.62, 3.63)], by_corner[-4e-12][("fs", 125, 1.8, 3.3)])
+        self.assertLess(by_corner[-4e-12][("fs", -40, 1.98, 3.63)], by_corner[-2e-12][("fs", -40, 1.98, 3.63)])
+        self.assertGreater(by_corner[-4e-12][("fs", 125, 1.62, 3.63)], by_corner[-1e-12][("fs", 125, 1.62, 3.63)])
+        self.assertAlmostEqual(min(by_corner[-4e-12].values()), 45.44, delta=0.01)
+
+    def test_the_three_binding_points_and_nominal_against_the_first_compensation(self):
+        before = {r["corner"]: r for r in self.summary["loop"]["rows"]}
+        first = summarize.read_json(HERE / "results" / "issue-339" / "report.json.gz")
+        for c in first["corners"]:
+            m = {x["name"]: x["value"] for x in c["measurements"]}
+            key = summarize.corner_key(c)
+            if key in (("fs", 27, 1.98, 3.63), ("fs", 125, 1.98, 3.63), ("fs", 125, 1.62, 3.63), summarize.NOMINAL):
+                with self.subTest(corner=key):
+                    self.assertGreaterEqual(before[key]["pm_1"], summarize.PM_MIN)
+                    if key == summarize.NOMINAL:
+                        self.assertLess(before[key]["pm_1"], m["pm_1"])       # 55.74 -> 55.2
+                        self.assertAlmostEqual(before[key]["vos_1"], 1.2441, delta=0.0001)
+                    else:
+                        self.assertLess(m["pm_1"], summarize.PM_MIN)          # the three misses
+                        self.assertGreater(before[key]["pm_1"], m["pm_1"])
+                        self.assertGreater(before[key]["fug_1"], m["fug_1"])   # crossover lifted
+
+    def test_the_worst_margin_is_one_of_the_fs_conditions_at_the_top_io_rail(self):
+        worst = self.summary["loop"]["pm_min_graded"]
+        self.assertEqual(worst["corner"], ("fs", -40, 1.98, 3.63))
+        self.assertAlmostEqual(worst["pm_1"], worst["pm_0"], delta=0.01)
+        self.assertAlmostEqual(worst["pm_1"], 45.447, delta=0.01)
+        nominal = self.summary["loop"]["nominal"]
+        self.assertAlmostEqual(nominal["pm_1"], 55.243, delta=0.01)
+        self.assertEqual(nominal["class"], "pass")
+
+    def test_every_report_is_bound_to_the_committed_netlist(self):
+        import hashlib
+        probe = HERE / "driver_cmfb_probe.spice"
+        sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()  # noqa: E731
+        for report in [self.report, *self.controls]:
+            closure = self.closure(report)
+            self.assertEqual(closure["sim/driver-cmfb/driver_cmfb_probe.spice"], sha(probe))
+            self.assertEqual(closure["sim/driver-cmfb/cmfb_loop.spice"], sha(HERE / "cmfb_loop.spice"))
+        for report in self.steps:
+            closure = self.closure(report)
+            self.assertEqual(closure["design/driver/driver.spice"], sha(HERE.parents[1] / "design/driver/driver.spice"))
+            self.assertEqual(closure["sim/driver-cmfb/cmfb_step.spice"], sha(HERE / "cmfb_step.spice"))
+        # the probe is the committed driver with the one cut, nothing else
+        import gen_probe
+        self.assertEqual(gen_probe.unsplit(probe.read_text()), self.driver)
+
+    def test_both_steps_are_gradable_and_well_damped_in_the_long_window(self):
+        step = self.summary["step"]
+        worst = self.summary["loop"]["pm_min_graded"]["corner"]
+        expected = [(point, state) for point in (summarize.NOMINAL, worst) for state in summarize.STATES]
+        self.assertEqual(Counter((r["corner"], r["state"]) for r in step["cross_check"]), Counter(expected))
+        self.assertEqual((step["agree"], step["disagree"], step["ungradable"]), (4, 0, 0))
+        self.assertEqual(step["deck"], self.deck.as_dict())
+        self.assertEqual(step["deck"]["late_window_s"], 500e-9)
+        for row in step["cross_check"]:
+            with self.subTest(corner=row["corner"], state=row["state"]):
+                t = row["step"]
+                self.assertEqual((row["ac"], row["transient"], row["agree"]), ("well_damped", "well_damped", True))
+                self.assertEqual(row["step_status"], "pass")
+                self.assertEqual(t["npts"], 100001)                           # the actual complete count
+                self.assertEqual(row["window"]["resolves"], True)
+                self.assertGreaterEqual(row["window"]["periods_in_window"], 2)
+                self.assertGreaterEqual(row["window"]["samples_per_period"], 10)
+                self.assertLessEqual(t["pp_late"], summarize.RIPPLE_LATE_MAX)
+                self.assertTrue(summarize.SETTLED_SHIFT_V[0] <= t["delta"] <= summarize.SETTLED_SHIFT_V[1])
+                self.assertLessEqual(t["ovr"], summarize.OVERSHOOT_MAX)
+        worst_rows = [r for r in step["cross_check"] if r["corner"] == worst]
+        self.assertLess(min(r["step"]["ovr"] for r in worst_rows), 30)
+
+    def test_the_short_deck_still_cannot_grade_these_traces(self):
+        # Same reports, the 240 ns request: nothing about them is a waveform of that deck.
+        summary, _ = summarize.build(self.report, self.steps, step_deck=deck(SHORT_REQUEST))
+        self.assertEqual((summary["step"]["agree"], summary["step"]["ungradable"]), (0, 4))
+
+    def test_matched_controls_still_discriminate_on_the_final_driver(self):
+        pos, neg = (summarize.classify(r["corners"][0]) for r in self.controls)
+        self.assertEqual((pos["class"], neg["class"]), ("pass", "fail"))
+        for state in summarize.STATES:
+            self.assertGreaterEqual(pos[f"pm_{state}"], summarize.PM_MIN)
+            self.assertLess(neg[f"pm_{state}"], summarize.PM_MIN)
+        self.assertEqual(_param(pos, "cextra"), 0)
+        self.assertGreater(_param(neg, "cextra"), 0)
+        for field in ("netlist_closure", "models_lib_sha256", "engine_build", "netlist_identity"):
+            self.assertEqual(self.controls[0]["environment"][field], self.controls[1]["environment"][field])
+
+    def test_the_worst_step_request_is_the_nominal_one_at_the_lowest_margin(self):
+        request = summarize.read_json(self.results / "request-step-worst.json")
+        nominal = summarize.read_json(summarize.STEP_REQUEST)
+        worst = self.summary["loop"]["pm_min_graded"]["corner"]
+        self.assertEqual(request["corners"], {"process": [worst[0]], "temperature_c": [worst[1]],
+                                              "supply_v": {"VVCCD": [worst[2]], "VVDDIO": [worst[3]]}})
+        self.assertEqual(request["measurements"], nominal["measurements"])
+        self.assertEqual(request["analysis"], nominal["analysis"])
+        self.assertEqual(summarize.corner_key(self.steps[1]["corners"][0]), worst)
 
 
 def _param(row, name):

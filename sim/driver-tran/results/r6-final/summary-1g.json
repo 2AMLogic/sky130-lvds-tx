@@ -1,0 +1,5772 @@
+{
+ "bench": "sim/driver-tran",
+ "rate": "1g",
+ "simulated": true,
+ "spec_status": "PROPOSED",
+ "closes_no_spec_row": true,
+ "backend": "batch",
+ "ui_s": 1e-09,
+ "window_bits": [
+  127,
+  253
+ ],
+ "sample_phase_s": 3.6e-10,
+ "grid": {
+  "expected_conditions": 75,
+  "distinct_tuples": 75,
+  "missing": [],
+  "rail_pairs": [
+   [
+    1.62,
+    2.97
+   ],
+   [
+    1.8,
+    3.3
+   ],
+   [
+    1.98,
+    3.63
+   ],
+   [
+    1.62,
+    3.63
+   ],
+   [
+    1.98,
+    2.97
+   ]
+  ]
+ },
+ "steps": {
+  "seq": {
+   "rows": {
+    "E5": {
+     "fail": 75
+    },
+    "E9": {
+     "pass": 71,
+     "fail": 4
+    },
+    "E4": {
+     "fail": 75
+    },
+    "W1": {
+     "unverified": 75
+    }
+   },
+   "measurements": {
+    "E5": {
+     "pass": 5616,
+     "fail": 3906,
+     "missing": 78
+    },
+    "E9": {
+     "pass": 146,
+     "fail": 4,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 75,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 5616,
+    "fast": 3611,
+    "slow": 295,
+    "missing": 78
+   },
+   "bit_order": {
+    "ok": 671,
+    "bad": 4
+   }
+  }
+ },
+ "binding_corners": {
+  "seq.E9.height.min": {
+   "value": -0.270681,
+   "limit": 0.15,
+   "margin": -0.42068099999999997,
+   "status": "fail",
+   "condition": "ss/-40C/1.62/3.63",
+   "measurement": "m_eye_h_v",
+   "unit": "V"
+  },
+  "seq.E5.min": {
+   "value": 3.2e-12,
+   "limit": 1e-10,
+   "margin": -9.68e-11,
+   "status": "fail",
+   "condition": "ss/125C/1.62/3.63",
+   "measurement": "m_e5_pf158",
+   "unit": "s"
+  },
+  "seq.E5.max": {
+   "value": 8.771e-10,
+   "limit": 4e-10,
+   "margin": -4.770999999999999e-10,
+   "status": "fail",
+   "condition": "ss/125C/1.80/3.30",
+   "measurement": "m_e5_nf228",
+   "unit": "s"
+  },
+  "seq.E9.width.min": {
+   "value": 8.811344e-10,
+   "limit": 7.500000000000001e-10,
+   "margin": 1.311343999999999e-10,
+   "status": "pass",
+   "condition": "ss/-40C/1.62/2.97",
+   "measurement": "m_eye_w_s",
+   "unit": "s"
+  },
+  "seq.E4.max": {
+   "value": 1.104047,
+   "limit": 0.15,
+   "margin": -0.954047,
+   "status": "fail",
+   "condition": "ss/125C/1.62/3.63",
+   "measurement": "m_vos_pp",
+   "unit": "V"
+  },
+  "seq.W1.subtotal.any.max": {
+   "value": 14.93484,
+   "limit": 30.0,
+   "margin": 15.06516,
+   "status": "pass",
+   "condition": "ff/125C/1.98/3.63",
+   "measurement": "m_pw_analog_mw",
+   "unit": "mW"
+  },
+  "seq.W1.subtotal.nominal.max": {
+   "value": 12.71139,
+   "limit": 20.0,
+   "margin": 7.28861,
+   "status": "pass",
+   "condition": "tt/27C/1.80/3.30",
+   "measurement": "m_pw_analog_mw",
+   "unit": "mW"
+  }
+ },
+ "w1_total": {
+  "status": "unverified",
+  "missing_contribution": "serializer share at matching rate, activity and core corner"
+ },
+ "conditions": [
+  {
+   "condition": "tt/-40C/1.62/2.97",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 85,
+     "fail": 43,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 85,
+    "fast": 41,
+    "slow": 2
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.658234,
+     "limit": 0.15,
+     "margin": 0.508234,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.484944e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 1.9849439999999996e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.4722435,
+     "limit": 0.15,
+     "margin": -0.3222435,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.531076,
+    0.5825816
+   ],
+   "analog_subtotal_mw": 10.86368,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 10.86368,
+     "limit": 30.0,
+     "margin": 19.136319999999998,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "tt/-40C/1.80/3.30",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 73,
+     "fail": 55,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 73,
+    "fast": 55
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.6924909,
+     "limit": 0.15,
+     "margin": 0.5424909,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.665207e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.165206999999998e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.3508031,
+     "limit": 0.15,
+     "margin": -0.20080309999999998,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.4285042,
+    0.4619835
+   ],
+   "analog_subtotal_mw": 12.55116,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 12.55116,
+     "limit": 30.0,
+     "margin": 17.44884,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "tt/-40C/1.98/3.63",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 64,
+     "fail": 64,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 64,
+    "fast": 64
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.7085286,
+     "limit": 0.15,
+     "margin": 0.5585285999999999,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.743211e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.2432109999999984e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.3016298,
+     "limit": 0.15,
+     "margin": -0.1516298,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.3657795,
+    0.3914585
+   ],
+   "analog_subtotal_mw": 14.28691,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 14.28691,
+     "limit": 30.0,
+     "margin": 15.71309,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "tt/-40C/1.62/3.63",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 89,
+     "fail": 39,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 89,
+    "fast": 37,
+    "slow": 2
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.7057266,
+     "limit": 0.15,
+     "margin": 0.5557266,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.486349e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 1.9863489999999987e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.5018207,
+     "limit": 0.15,
+     "margin": -0.3518207,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.5318728,
+    0.5832379
+   ],
+   "analog_subtotal_mw": 13.88995,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 13.88995,
+     "limit": 30.0,
+     "margin": 16.11005,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "tt/-40C/1.98/2.97",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 64,
+     "fail": 64,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 64,
+    "fast": 64
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.6638614,
+     "limit": 0.15,
+     "margin": 0.5138614,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.74287e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.2428699999999993e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.2985106,
+     "limit": 0.15,
+     "margin": -0.14851060000000002,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.365549,
+    0.391262
+   ],
+   "analog_subtotal_mw": 11.25532,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 11.25532,
+     "limit": 30.0,
+     "margin": 18.744680000000002,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "tt/27C/1.62/2.97",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 96,
+     "fail": 32,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 96,
+    "fast": 28,
+    "slow": 4
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.6638658,
+     "limit": 0.15,
+     "margin": 0.5138657999999999,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.594698e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.0946979999999983e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.464933,
+     "limit": 0.15,
+     "margin": -0.314933,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.5373468,
+    0.577877
+   ],
+   "analog_subtotal_mw": 11.01066,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 11.01066,
+     "limit": 30.0,
+     "margin": 18.98934,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "tt/27C/1.80/3.30",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 76,
+     "fail": 52,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 76,
+    "fast": 52
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.7028778,
+     "limit": 0.15,
+     "margin": 0.5528778,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.69424e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.1942399999999988e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.3368429,
+     "limit": 0.15,
+     "margin": -0.1868429,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.4426877,
+    0.4732637
+   ],
+   "analog_subtotal_mw": 12.71139,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 12.71139,
+     "limit": 30.0,
+     "margin": 17.28861,
+     "status": "pass"
+    },
+    "nominal": {
+     "value": 12.71139,
+     "limit": 20.0,
+     "margin": 7.28861,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "tt/27C/1.98/3.63",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 64,
+     "fail": 64,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 64,
+    "fast": 64
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.7167937,
+     "limit": 0.15,
+     "margin": 0.5667937,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.753344e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.2533439999999984e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.2896142,
+     "limit": 0.15,
+     "margin": -0.1396142,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.3835787,
+    0.4082443
+   ],
+   "analog_subtotal_mw": 14.45266,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 14.45266,
+     "limit": 30.0,
+     "margin": 15.54734,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "tt/27C/1.62/3.63",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 95,
+     "fail": 33,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 95,
+    "fast": 32,
+    "slow": 1
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.7065471,
+     "limit": 0.15,
+     "margin": 0.5565471,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.58939e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.08939e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.5007923,
+     "limit": 0.15,
+     "margin": -0.35079229999999995,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.5376364,
+    0.5786974
+   ],
+   "analog_subtotal_mw": 14.03525,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 14.03525,
+     "limit": 30.0,
+     "margin": 15.96475,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "tt/27C/1.98/2.97",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 67,
+     "fail": 61,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 67,
+    "fast": 61
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.6753049,
+     "limit": 0.15,
+     "margin": 0.5253049,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.754361e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.254361e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.2832489,
+     "limit": 0.15,
+     "margin": -0.13324890000000003,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.3833293,
+    0.4078932
+   ],
+   "analog_subtotal_mw": 11.42448,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 11.42448,
+     "limit": 30.0,
+     "margin": 18.575519999999997,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "tt/125C/1.62/2.97",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 107,
+     "fail": 21,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 107,
+    "fast": 17,
+    "slow": 4
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.6579362,
+     "limit": 0.15,
+     "margin": 0.5079362,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.653897e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.1538969999999992e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.5081121,
+     "limit": 0.15,
+     "margin": -0.35811209999999993,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.54162,
+    0.5762303
+   ],
+   "analog_subtotal_mw": 11.23634,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 11.23634,
+     "limit": 30.0,
+     "margin": 18.76366,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "tt/125C/1.80/3.30",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 84,
+     "fail": 44,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 84,
+    "fast": 44
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.71901,
+     "limit": 0.15,
+     "margin": 0.56901,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.73061e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.2306099999999996e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.3471511,
+     "limit": 0.15,
+     "margin": -0.1971511,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.4608395,
+    0.4877785
+   ],
+   "analog_subtotal_mw": 12.95779,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 12.95779,
+     "limit": 30.0,
+     "margin": 17.04221,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "tt/125C/1.98/3.63",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 72,
+     "fail": 56,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 72,
+    "fast": 56
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.7311955,
+     "limit": 0.15,
+     "margin": 0.5811955,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.756152e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.256151999999998e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.2943577,
+     "limit": 0.15,
+     "margin": -0.1443577,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.4073913,
+    0.431776
+   ],
+   "analog_subtotal_mw": 14.72301,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 14.72301,
+     "limit": 30.0,
+     "margin": 15.27699,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "tt/125C/1.62/3.63",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 107,
+     "fail": 21,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 107,
+    "fast": 17,
+    "slow": 4
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.6930675,
+     "limit": 0.15,
+     "margin": 0.5430674999999999,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.648123e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.148122999999999e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.5495105,
+     "limit": 0.15,
+     "margin": -0.3995105,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.5417779,
+    0.5769656
+   ],
+   "analog_subtotal_mw": 14.27287,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 14.27287,
+     "limit": 30.0,
+     "margin": 15.72713,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "tt/125C/1.98/2.97",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 73,
+     "fail": 55,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 73,
+    "fast": 55
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.6927385,
+     "limit": 0.15,
+     "margin": 0.5427385,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.757338e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.2573379999999998e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.2795342,
+     "limit": 0.15,
+     "margin": -0.12953420000000002,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.4070828,
+    0.431349
+   ],
+   "analog_subtotal_mw": 11.67625,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 11.67625,
+     "limit": 30.0,
+     "margin": 18.32375,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "ff/-40C/1.62/2.97",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 64,
+     "fail": 64,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 64,
+    "fast": 64
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.6804474,
+     "limit": 0.15,
+     "margin": 0.5304474,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.76594e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.2659399999999997e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.3065426,
+     "limit": 0.15,
+     "margin": -0.1565426,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.3792255,
+    0.4026315
+   ],
+   "analog_subtotal_mw": 11.03301,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 11.03301,
+     "limit": 30.0,
+     "margin": 18.96699,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "ff/-40C/1.80/3.30",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 61,
+     "fail": 67,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 61,
+    "fast": 67
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.6980715,
+     "limit": 0.15,
+     "margin": 0.5480714999999999,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.812255e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.3122549999999984e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.2464663,
+     "limit": 0.15,
+     "margin": -0.0964663,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.3163964,
+    0.335171
+   ],
+   "analog_subtotal_mw": 12.72768,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 12.72768,
+     "limit": 30.0,
+     "margin": 17.27232,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "ff/-40C/1.98/3.63",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 27,
+     "fail": 101,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "fast": 101,
+    "pass": 27
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.7151703,
+     "limit": 0.15,
+     "margin": 0.5651703,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.821738e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.321737999999998e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.2164627,
+     "limit": 0.15,
+     "margin": -0.06646270000000001,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.2771469,
+    0.2949731
+   ],
+   "analog_subtotal_mw": 14.46691,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 14.46691,
+     "limit": 30.0,
+     "margin": 15.53309,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "ff/-40C/1.62/3.63",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 64,
+     "fail": 64,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 64,
+    "fast": 64
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.7191313,
+     "limit": 0.15,
+     "margin": 0.5691313,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.763207e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.2632069999999991e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.3220964,
+     "limit": 0.15,
+     "margin": -0.1720964,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.3795044,
+    0.4031837
+   ],
+   "analog_subtotal_mw": 14.05756,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 14.05756,
+     "limit": 30.0,
+     "margin": 15.94244,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "ff/-40C/1.98/2.97",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 28,
+     "fail": 100,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "fast": 100,
+    "pass": 28
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.6745581,
+     "limit": 0.15,
+     "margin": 0.5245581,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.822969e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.3229689999999996e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.2132571,
+     "limit": 0.15,
+     "margin": -0.06325710000000001,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.2771676,
+    0.2948707
+   ],
+   "analog_subtotal_mw": 11.4397,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 11.4397,
+     "limit": 30.0,
+     "margin": 18.560299999999998,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "ff/27C/1.62/2.97",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 64,
+     "fail": 64,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 64,
+    "fast": 64
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.6902815,
+     "limit": 0.15,
+     "margin": 0.5402815,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.768635e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.2686349999999985e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.2935622,
+     "limit": 0.15,
+     "margin": -0.1435622,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.3922286,
+    0.4153651
+   ],
+   "analog_subtotal_mw": 11.18393,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 11.18393,
+     "limit": 30.0,
+     "margin": 18.81607,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "ff/27C/1.80/3.30",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 62,
+     "fail": 66,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 62,
+    "fast": 66
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.7067735,
+     "limit": 0.15,
+     "margin": 0.5567735,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.811011e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.311010999999999e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.2378268,
+     "limit": 0.15,
+     "margin": -0.08782680000000001,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.3324686,
+    0.3513676
+   ],
+   "analog_subtotal_mw": 12.88933,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 12.88933,
+     "limit": 30.0,
+     "margin": 17.11067,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "ff/27C/1.98/3.63",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 28,
+     "fail": 100,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "fast": 100,
+    "pass": 28
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.7228926,
+     "limit": 0.15,
+     "margin": 0.5728926,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.820664e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.320663999999999e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.2091748,
+     "limit": 0.15,
+     "margin": -0.0591748,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.2946048,
+    0.3125384
+   ],
+   "analog_subtotal_mw": 14.63966,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 14.63966,
+     "limit": 30.0,
+     "margin": 15.36034,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "ff/27C/1.62/3.63",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 64,
+     "fail": 64,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 64,
+    "fast": 64
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.7276046,
+     "limit": 0.15,
+     "margin": 0.5776046,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.764989e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.2649889999999985e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.317899,
+     "limit": 0.15,
+     "margin": -0.167899,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.3924389,
+    0.41594
+   ],
+   "analog_subtotal_mw": 14.21376,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 14.21376,
+     "limit": 30.0,
+     "margin": 15.78624,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "ff/27C/1.98/2.97",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 28,
+     "fail": 100,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "fast": 100,
+    "pass": 28
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.6842201,
+     "limit": 0.15,
+     "margin": 0.5342201,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.821634e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.321634e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.2021015,
+     "limit": 0.15,
+     "margin": -0.052101499999999995,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.294511,
+    0.3123477
+   ],
+   "analog_subtotal_mw": 11.6083,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 11.6083,
+     "limit": 30.0,
+     "margin": 18.3917,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "ff/125C/1.62/2.97",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 73,
+     "fail": 55,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 73,
+    "fast": 55
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.6981903,
+     "limit": 0.15,
+     "margin": 0.5481903,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.754489e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.2544889999999994e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.2887204,
+     "limit": 0.15,
+     "margin": -0.1387204,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.4161334,
+    0.4406846
+   ],
+   "analog_subtotal_mw": 11.41378,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 11.41378,
+     "limit": 30.0,
+     "margin": 18.58622,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "ff/125C/1.80/3.30",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 64,
+     "fail": 64,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 64,
+    "fast": 64
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.7203307,
+     "limit": 0.15,
+     "margin": 0.5703307,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.809157e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.3091569999999994e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.2351657,
+     "limit": 0.15,
+     "margin": -0.08516570000000001,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.3618983,
+    0.3809826
+   ],
+   "analog_subtotal_mw": 13.15182,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 13.15182,
+     "limit": 30.0,
+     "margin": 16.84818,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "ff/125C/1.98/3.63",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 35,
+     "fail": 93,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "fast": 93,
+    "pass": 35
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.7355125,
+     "limit": 0.15,
+     "margin": 0.5855125,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.825262e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.3252619999999985e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.2087798,
+     "limit": 0.15,
+     "margin": -0.05877979999999999,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.324981,
+    0.3424548
+   ],
+   "analog_subtotal_mw": 14.93484,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 14.93484,
+     "limit": 30.0,
+     "margin": 15.06516,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "ff/125C/1.62/3.63",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 72,
+     "fail": 56,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 72,
+    "fast": 56
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.7380837,
+     "limit": 0.15,
+     "margin": 0.5880837,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.749555e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.2495549999999982e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.3141556,
+     "limit": 0.15,
+     "margin": -0.16415559999999998,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.4161778,
+    0.4412224
+   ],
+   "analog_subtotal_mw": 14.47249,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 14.47249,
+     "limit": 30.0,
+     "margin": 15.52751,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "ff/125C/1.98/2.97",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 29,
+     "fail": 99,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "fast": 99,
+    "pass": 29
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.6979222,
+     "limit": 0.15,
+     "margin": 0.5479222,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.825849e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.3258489999999995e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.1966776,
+     "limit": 0.15,
+     "margin": -0.046677600000000014,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.3247151,
+    0.3421302
+   ],
+   "analog_subtotal_mw": 11.87406,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 11.87406,
+     "limit": 30.0,
+     "margin": 18.12594,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "ss/-40C/1.62/2.97",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "fail",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 80,
+     "fail": 36,
+     "missing": 12
+    },
+    "E9": {
+     "pass": 1,
+     "fail": 1,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 80,
+    "fast": 32,
+    "slow": 4,
+    "missing": 12
+   },
+   "e5_unmeasurable": [
+    "m_e5_nf176",
+    "m_e5_nf182",
+    "m_e5_nr183",
+    "m_e5_nf196",
+    "m_e5_nr197",
+    "m_e5_nf202",
+    "m_e5_nf210",
+    "m_e5_nf220",
+    "m_e5_nf226",
+    "m_e5_nr227",
+    "m_e5_nf228",
+    "m_e5_nf232"
+   ],
+   "metrics": {
+    "E9.height": {
+     "value": -0.247769,
+     "limit": 0.15,
+     "margin": -0.397769,
+     "status": "fail",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 8.811344e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 1.311343999999999e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.8243922,
+     "limit": 0.15,
+     "margin": -0.6743922,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.8084095,
+    0.927275
+   ],
+   "analog_subtotal_mw": 10.54662,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 10.54662,
+     "limit": 30.0,
+     "margin": 19.45338,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "bad": 2,
+    "ok": 7
+   },
+   "missing_measurements": [
+    "m_e5_nf176",
+    "m_e5_nf182",
+    "m_e5_nr183",
+    "m_e5_nf196",
+    "m_e5_nr197",
+    "m_e5_nf202",
+    "m_e5_nf210",
+    "m_e5_nf220",
+    "m_e5_nf226",
+    "m_e5_nr227",
+    "m_e5_nf228",
+    "m_e5_nf232"
+   ]
+  },
+  {
+   "condition": "ss/-40C/1.80/3.30",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 87,
+     "fail": 41,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 87,
+    "fast": 40,
+    "slow": 1
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.6370239,
+     "limit": 0.15,
+     "margin": 0.48702389999999995,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.250388e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 1.7503879999999987e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.4937992,
+     "limit": 0.15,
+     "margin": -0.34379919999999997,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.6287257,
+    0.7036868
+   ],
+   "analog_subtotal_mw": 12.29071,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 12.29071,
+     "limit": 30.0,
+     "margin": 17.70929,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "ss/-40C/1.98/3.63",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 77,
+     "fail": 51,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 77,
+    "fast": 51
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.6978423,
+     "limit": 0.15,
+     "margin": 0.5478423,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.473494e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 1.9734939999999996e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.4329312,
+     "limit": 0.15,
+     "margin": -0.28293120000000005,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.5248419,
+    0.5774924
+   ],
+   "analog_subtotal_mw": 14.02423,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 14.02423,
+     "limit": 30.0,
+     "margin": 15.97577,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "ss/-40C/1.62/3.63",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "fail",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 86,
+     "fail": 30,
+     "missing": 12
+    },
+    "E9": {
+     "pass": 1,
+     "fail": 1,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 86,
+    "fast": 27,
+    "missing": 12,
+    "slow": 3
+   },
+   "e5_unmeasurable": [
+    "m_e5_nf176",
+    "m_e5_nf182",
+    "m_e5_nr183",
+    "m_e5_nf196",
+    "m_e5_nr197",
+    "m_e5_nf202",
+    "m_e5_nf210",
+    "m_e5_nf220",
+    "m_e5_nf226",
+    "m_e5_nr227",
+    "m_e5_nf228",
+    "m_e5_nf232"
+   ],
+   "metrics": {
+    "E9.height": {
+     "value": -0.270681,
+     "limit": 0.15,
+     "margin": -0.42068099999999997,
+     "status": "fail",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 8.825809e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 1.3258089999999995e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.8710927,
+     "limit": 0.15,
+     "margin": -0.7210927,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.8108423,
+    0.9282614
+   ],
+   "analog_subtotal_mw": 13.69534,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 13.69534,
+     "limit": 30.0,
+     "margin": 16.30466,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "bad": 2,
+    "ok": 7
+   },
+   "missing_measurements": [
+    "m_e5_nf176",
+    "m_e5_nf182",
+    "m_e5_nr183",
+    "m_e5_nf196",
+    "m_e5_nr197",
+    "m_e5_nf202",
+    "m_e5_nf210",
+    "m_e5_nf220",
+    "m_e5_nf226",
+    "m_e5_nr227",
+    "m_e5_nf228",
+    "m_e5_nf232"
+   ]
+  },
+  {
+   "condition": "ss/-40C/1.98/2.97",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 80,
+     "fail": 48,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 80,
+    "fast": 48
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.6416432,
+     "limit": 0.15,
+     "margin": 0.49164319999999995,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.467184e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 1.9671839999999982e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.4402784,
+     "limit": 0.15,
+     "margin": -0.29027840000000005,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.5238607,
+    0.5771424
+   ],
+   "analog_subtotal_mw": 10.90027,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 10.90027,
+     "limit": 30.0,
+     "margin": 19.09973,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "ss/27C/1.62/2.97",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "fail",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 79,
+     "fail": 39,
+     "missing": 10
+    },
+    "E9": {
+     "pass": 1,
+     "fail": 1,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 79,
+    "fast": 19,
+    "slow": 20,
+    "missing": 10
+   },
+   "e5_unmeasurable": [
+    "m_e5_nf176",
+    "m_e5_nf182",
+    "m_e5_pf190",
+    "m_e5_nf196",
+    "m_e5_nf202",
+    "m_e5_nf210",
+    "m_e5_nf220",
+    "m_e5_nf226",
+    "m_e5_nf228",
+    "m_e5_nf232"
+   ],
+   "metrics": {
+    "E9.height": {
+     "value": 0.0502088,
+     "limit": 0.15,
+     "margin": -0.0997912,
+     "status": "fail",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.216496e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 1.716495999999999e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.9618326,
+     "limit": 0.15,
+     "margin": -0.8118326,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.7757693,
+    0.8541198
+   ],
+   "analog_subtotal_mw": 10.78052,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 10.78052,
+     "limit": 30.0,
+     "margin": 19.21948,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": [
+    "m_e5_nf176",
+    "m_e5_nf182",
+    "m_e5_pf190",
+    "m_e5_nf196",
+    "m_e5_nf202",
+    "m_e5_nf210",
+    "m_e5_nf220",
+    "m_e5_nf226",
+    "m_e5_nf228",
+    "m_e5_nf232"
+   ]
+  },
+  {
+   "condition": "ss/27C/1.80/3.30",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 95,
+     "fail": 33,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 95,
+    "fast": 24,
+    "slow": 9
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.6197346,
+     "limit": 0.15,
+     "margin": 0.4697346,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.467075e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 1.9670749999999986e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.5472747,
+     "limit": 0.15,
+     "margin": -0.3972747,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.6260444,
+    0.6793368
+   ],
+   "analog_subtotal_mw": 12.46981,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 12.46981,
+     "limit": 30.0,
+     "margin": 17.530189999999997,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "ss/27C/1.98/3.63",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 91,
+     "fail": 37,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 91,
+    "fast": 37
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.7104854,
+     "limit": 0.15,
+     "margin": 0.5604854,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.586446e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.0864459999999983e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.4343283,
+     "limit": 0.15,
+     "margin": -0.2843283,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.5320027,
+    0.5733581
+   ],
+   "analog_subtotal_mw": 14.20027,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 14.20027,
+     "limit": 30.0,
+     "margin": 15.79973,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "ss/27C/1.62/3.63",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "fail",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 79,
+     "fail": 37,
+     "missing": 12
+    },
+    "E9": {
+     "pass": 1,
+     "fail": 1,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 79,
+    "fast": 16,
+    "slow": 21,
+    "missing": 12
+   },
+   "e5_unmeasurable": [
+    "m_e5_pf170",
+    "m_e5_nf176",
+    "m_e5_nf182",
+    "m_e5_pf190",
+    "m_e5_nf196",
+    "m_e5_nf202",
+    "m_e5_nf210",
+    "m_e5_pf214",
+    "m_e5_nf220",
+    "m_e5_nf226",
+    "m_e5_nf228",
+    "m_e5_nf232"
+   ],
+   "metrics": {
+    "E9.height": {
+     "value": 0.04802339,
+     "limit": 0.15,
+     "margin": -0.10197661,
+     "status": "fail",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.220133e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 1.7201329999999992e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 1.013262,
+     "limit": 0.15,
+     "margin": -0.8632620000000001,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.7772204,
+    0.8552071
+   ],
+   "analog_subtotal_mw": 13.83087,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 13.83087,
+     "limit": 30.0,
+     "margin": 16.16913,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": [
+    "m_e5_pf170",
+    "m_e5_nf176",
+    "m_e5_nf182",
+    "m_e5_pf190",
+    "m_e5_nf196",
+    "m_e5_nf202",
+    "m_e5_nf210",
+    "m_e5_pf214",
+    "m_e5_nf220",
+    "m_e5_nf226",
+    "m_e5_nf228",
+    "m_e5_nf232"
+   ]
+  },
+  {
+   "condition": "ss/27C/1.98/2.97",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 91,
+     "fail": 37,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 91,
+    "fast": 37
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.664784,
+     "limit": 0.15,
+     "margin": 0.514784,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.58503e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.0850299999999998e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.4285196,
+     "limit": 0.15,
+     "margin": -0.2785196,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.5313598,
+    0.5728567
+   ],
+   "analog_subtotal_mw": 11.1498,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 11.1498,
+     "limit": 30.0,
+     "margin": 18.8502,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "ss/125C/1.62/2.97",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 77,
+     "fail": 35,
+     "missing": 16
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 77,
+    "missing": 16,
+    "slow": 26,
+    "fast": 9
+   },
+   "e5_unmeasurable": [
+    "m_e5_pf134",
+    "m_e5_pf146",
+    "m_e5_pf158",
+    "m_e5_pf170",
+    "m_e5_nf176",
+    "m_e5_nf182",
+    "m_e5_pf190",
+    "m_e5_nf196",
+    "m_e5_nf202",
+    "m_e5_nf210",
+    "m_e5_pf214",
+    "m_e5_nf220",
+    "m_e5_nf226",
+    "m_e5_nf228",
+    "m_e5_nf232",
+    "m_e5_pf242"
+   ],
+   "metrics": {
+    "E9.height": {
+     "value": 0.1585717,
+     "limit": 0.15,
+     "margin": 0.008571700000000015,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.394339e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 1.8943389999999983e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 1.048541,
+     "limit": 0.15,
+     "margin": -0.8985409999999999,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.740657,
+    0.8012231
+   ],
+   "analog_subtotal_mw": 11.07656,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 11.07656,
+     "limit": 30.0,
+     "margin": 18.92344,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": [
+    "m_e5_pf134",
+    "m_e5_pf146",
+    "m_e5_pf158",
+    "m_e5_pf170",
+    "m_e5_nf176",
+    "m_e5_nf182",
+    "m_e5_pf190",
+    "m_e5_nf196",
+    "m_e5_nf202",
+    "m_e5_nf210",
+    "m_e5_pf214",
+    "m_e5_nf220",
+    "m_e5_nf226",
+    "m_e5_nf228",
+    "m_e5_nf232",
+    "m_e5_pf242"
+   ]
+  },
+  {
+   "condition": "ss/125C/1.80/3.30",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 84,
+     "fail": 43,
+     "missing": 1
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 84,
+    "fast": 17,
+    "slow": 26,
+    "missing": 1
+   },
+   "e5_unmeasurable": [
+    "m_e5_nf220"
+   ],
+   "metrics": {
+    "E9.height": {
+     "value": 0.5775226,
+     "limit": 0.15,
+     "margin": 0.4275226,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.528006e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.0280059999999995e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.6816624,
+     "limit": 0.15,
+     "margin": -0.5316624,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.6196751,
+    0.6668744
+   ],
+   "analog_subtotal_mw": 12.72067,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 12.72067,
+     "limit": 30.0,
+     "margin": 17.27933,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": [
+    "m_e5_nf220"
+   ]
+  },
+  {
+   "condition": "ss/125C/1.98/3.63",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 102,
+     "fail": 26,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 102,
+    "fast": 25,
+    "slow": 1
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.720883,
+     "limit": 0.15,
+     "margin": 0.570883,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.598262e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.0982619999999991e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.4862437,
+     "limit": 0.15,
+     "margin": -0.33624370000000003,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.5400554,
+    0.5802292
+   ],
+   "analog_subtotal_mw": 14.466,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 14.466,
+     "limit": 30.0,
+     "margin": 15.534,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "ss/125C/1.62/3.63",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 76,
+     "fail": 37,
+     "missing": 15
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 76,
+    "missing": 15,
+    "slow": 27,
+    "fast": 10
+   },
+   "e5_unmeasurable": [
+    "m_e5_pf134",
+    "m_e5_pf146",
+    "m_e5_pf170",
+    "m_e5_nf176",
+    "m_e5_nf182",
+    "m_e5_pf190",
+    "m_e5_nf196",
+    "m_e5_nf202",
+    "m_e5_nf210",
+    "m_e5_pf214",
+    "m_e5_nf220",
+    "m_e5_nf226",
+    "m_e5_nf228",
+    "m_e5_nf232",
+    "m_e5_pf242"
+   ],
+   "metrics": {
+    "E9.height": {
+     "value": 0.1612126,
+     "limit": 0.15,
+     "margin": 0.011212600000000017,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.390436e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 1.890435999999999e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 1.104047,
+     "limit": 0.15,
+     "margin": -0.954047,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.7408984,
+    0.8018549
+   ],
+   "analog_subtotal_mw": 14.15385,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 14.15385,
+     "limit": 30.0,
+     "margin": 15.84615,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": [
+    "m_e5_pf134",
+    "m_e5_pf146",
+    "m_e5_pf170",
+    "m_e5_nf176",
+    "m_e5_nf182",
+    "m_e5_pf190",
+    "m_e5_nf196",
+    "m_e5_nf202",
+    "m_e5_nf210",
+    "m_e5_pf214",
+    "m_e5_nf220",
+    "m_e5_nf226",
+    "m_e5_nf228",
+    "m_e5_nf232",
+    "m_e5_pf242"
+   ]
+  },
+  {
+   "condition": "ss/125C/1.98/2.97",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 102,
+     "fail": 26,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 102,
+    "fast": 25,
+    "slow": 1
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.6732245,
+     "limit": 0.15,
+     "margin": 0.5232245,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.60094e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.1009399999999987e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.4614881,
+     "limit": 0.15,
+     "margin": -0.31148810000000005,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.5396196,
+    0.5795256
+   ],
+   "analog_subtotal_mw": 11.41682,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 11.41682,
+     "limit": 30.0,
+     "margin": 18.58318,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "sf/-40C/1.62/2.97",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 67,
+     "fail": 61,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 67,
+    "fast": 50,
+    "slow": 11
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.5260021,
+     "limit": 0.15,
+     "margin": 0.3760021,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 8.814411e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 1.3144109999999995e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.4233715,
+     "limit": 0.15,
+     "margin": -0.2733715,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.643087,
+    0.7616459
+   ],
+   "analog_subtotal_mw": 10.47202,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 10.47202,
+     "limit": 30.0,
+     "margin": 19.52798,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "sf/-40C/1.80/3.30",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 73,
+     "fail": 55,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 73,
+    "fast": 55
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.6793809,
+     "limit": 0.15,
+     "margin": 0.5293808999999999,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.221501e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 1.721500999999999e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.3484329,
+     "limit": 0.15,
+     "margin": -0.1984329,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.505007,
+    0.5828568
+   ],
+   "analog_subtotal_mw": 12.32108,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 12.32108,
+     "limit": 30.0,
+     "margin": 17.678919999999998,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "sf/-40C/1.98/3.63",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 66,
+     "fail": 62,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 66,
+    "fast": 62
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.6969334,
+     "limit": 0.15,
+     "margin": 0.5469334,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.417427e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 1.9174269999999983e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.3231901,
+     "limit": 0.15,
+     "margin": -0.17319009999999999,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.4247106,
+    0.4829679
+   ],
+   "analog_subtotal_mw": 14.07179,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 14.07179,
+     "limit": 30.0,
+     "margin": 15.92821,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "sf/-40C/1.62/3.63",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 52,
+     "fail": 76,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 52,
+    "fast": 50,
+    "slow": 26
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.5615514,
+     "limit": 0.15,
+     "margin": 0.4115514,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 8.81846e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 1.3184599999999988e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.4569273,
+     "limit": 0.15,
+     "margin": -0.3069273,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.6444522,
+    0.7626062
+   ],
+   "analog_subtotal_mw": 13.70072,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 13.70072,
+     "limit": 30.0,
+     "margin": 16.29928,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "sf/-40C/1.98/2.97",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 68,
+     "fail": 60,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 68,
+    "fast": 60
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.6403606,
+     "limit": 0.15,
+     "margin": 0.4903605999999999,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.419905e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 1.9199049999999982e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.3108768,
+     "limit": 0.15,
+     "margin": -0.16087680000000001,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.4242338,
+    0.4822434
+   ],
+   "analog_subtotal_mw": 10.84588,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 10.84588,
+     "limit": 30.0,
+     "margin": 19.15412,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "sf/27C/1.62/2.97",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 89,
+     "fail": 39,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 89,
+    "fast": 38,
+    "slow": 1
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.614256,
+     "limit": 0.15,
+     "margin": 0.464256,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.117237e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 1.6172369999999987e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.427941,
+     "limit": 0.15,
+     "margin": -0.277941,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.6009223,
+    0.6891986
+   ],
+   "analog_subtotal_mw": 10.78494,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 10.78494,
+     "limit": 30.0,
+     "margin": 19.21506,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "sf/27C/1.80/3.30",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 73,
+     "fail": 55,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 73,
+    "fast": 55
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.6911746,
+     "limit": 0.15,
+     "margin": 0.5411746,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.382042e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 1.8820419999999992e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.3414691,
+     "limit": 0.15,
+     "margin": -0.19146910000000003,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.4934212,
+    0.555217
+   ],
+   "analog_subtotal_mw": 12.50729,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 12.50729,
+     "limit": 30.0,
+     "margin": 17.492710000000002,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "sf/27C/1.98/3.63",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 66,
+     "fail": 62,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 66,
+    "fast": 62
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.7067736,
+     "limit": 0.15,
+     "margin": 0.5567736,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.518978e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.018977999999998e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.2995813,
+     "limit": 0.15,
+     "margin": -0.1495813,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.4268859,
+    0.4749882
+   ],
+   "analog_subtotal_mw": 14.26498,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 14.26498,
+     "limit": 30.0,
+     "margin": 15.73502,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "sf/27C/1.62/3.63",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 84,
+     "fail": 44,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 84,
+    "fast": 38,
+    "slow": 6
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.6536819,
+     "limit": 0.15,
+     "margin": 0.5036819,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.114066e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 1.614065999999999e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.4793474,
+     "limit": 0.15,
+     "margin": -0.32934739999999996,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.6016678,
+    0.6902612
+   ],
+   "analog_subtotal_mw": 13.85065,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 13.85065,
+     "limit": 30.0,
+     "margin": 16.14935,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "sf/27C/1.98/2.97",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 68,
+     "fail": 60,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 68,
+    "fast": 60
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.6610276,
+     "limit": 0.15,
+     "margin": 0.5110276,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.522694e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.0226939999999998e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.2900143,
+     "limit": 0.15,
+     "margin": -0.1400143,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.426583,
+    0.4743137
+   ],
+   "analog_subtotal_mw": 11.19152,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 11.19152,
+     "limit": 30.0,
+     "margin": 18.80848,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "sf/125C/1.62/2.97",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 106,
+     "fail": 22,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 106,
+    "fast": 17,
+    "slow": 5
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.62389,
+     "limit": 0.15,
+     "margin": 0.4738899999999999,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.388245e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 1.8882449999999996e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.4629876,
+     "limit": 0.15,
+     "margin": -0.31298760000000003,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.5731981,
+    0.6343736
+   ],
+   "analog_subtotal_mw": 11.05794,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 11.05794,
+     "limit": 30.0,
+     "margin": 18.942059999999998,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "sf/125C/1.80/3.30",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 85,
+     "fail": 43,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 85,
+    "fast": 43
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.7078551,
+     "limit": 0.15,
+     "margin": 0.5578550999999999,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.533968e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.0339679999999995e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.351645,
+     "limit": 0.15,
+     "margin": -0.201645,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.4888997,
+    0.5355029
+   ],
+   "analog_subtotal_mw": 12.78657,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 12.78657,
+     "limit": 30.0,
+     "margin": 17.213430000000002,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "sf/125C/1.98/3.63",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 68,
+     "fail": 60,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 68,
+    "fast": 60
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.721399,
+     "limit": 0.15,
+     "margin": 0.571399,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.61445e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.1144499999999999e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.3017878,
+     "limit": 0.15,
+     "margin": -0.1517878,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.4334355,
+    0.4719904
+   ],
+   "analog_subtotal_mw": 14.55199,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 14.55199,
+     "limit": 30.0,
+     "margin": 15.44801,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "sf/125C/1.62/3.63",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 106,
+     "fail": 22,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 106,
+    "fast": 17,
+    "slow": 5
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.6559335,
+     "limit": 0.15,
+     "margin": 0.5059334999999999,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.383195e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 1.8831949999999987e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.5094571,
+     "limit": 0.15,
+     "margin": -0.3594571,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.573665,
+    0.6353456
+   ],
+   "analog_subtotal_mw": 14.1125,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 14.1125,
+     "limit": 30.0,
+     "margin": 15.8875,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "sf/125C/1.98/2.97",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 70,
+     "fail": 58,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 70,
+    "fast": 58
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.6794699,
+     "limit": 0.15,
+     "margin": 0.5294698999999999,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.617506e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.117506e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.2772438,
+     "limit": 0.15,
+     "margin": -0.1272438,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.4329398,
+    0.4711891
+   ],
+   "analog_subtotal_mw": 11.48415,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 11.48415,
+     "limit": 30.0,
+     "margin": 18.51585,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "fs/-40C/1.62/2.97",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 101,
+     "fail": 27,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 101,
+    "fast": 26,
+    "slow": 1
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.6629043,
+     "limit": 0.15,
+     "margin": 0.5129043,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.793116e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.293116e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.5326644,
+     "limit": 0.15,
+     "margin": -0.3826644,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.489464,
+    0.5101524
+   ],
+   "analog_subtotal_mw": 10.98098,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 10.98098,
+     "limit": 30.0,
+     "margin": 19.019019999999998,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "fs/-40C/1.80/3.30",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 75,
+     "fail": 53,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 75,
+    "fast": 53
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.700742,
+     "limit": 0.15,
+     "margin": 0.550742,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.829695e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.329694999999999e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.3616479,
+     "limit": 0.15,
+     "margin": -0.21164790000000003,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.3982265,
+    0.415257
+   ],
+   "analog_subtotal_mw": 12.67747,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 12.67747,
+     "limit": 30.0,
+     "margin": 17.32253,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "fs/-40C/1.98/3.63",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 64,
+     "fail": 64,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 64,
+    "fast": 64
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.7151122,
+     "limit": 0.15,
+     "margin": 0.5651122,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.84561e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.3456099999999997e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.3008808,
+     "limit": 0.15,
+     "margin": -0.1508808,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.3427494,
+    0.3581884
+   ],
+   "analog_subtotal_mw": 14.41696,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 14.41696,
+     "limit": 30.0,
+     "margin": 15.58304,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "fs/-40C/1.62/3.63",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 101,
+     "fail": 27,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 101,
+    "fast": 26,
+    "slow": 1
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.7215943,
+     "limit": 0.15,
+     "margin": 0.5715943,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.786843e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.286842999999998e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.5558369,
+     "limit": 0.15,
+     "margin": -0.40583689999999994,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.4893426,
+    0.5106584
+   ],
+   "analog_subtotal_mw": 13.99959,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 13.99959,
+     "limit": 30.0,
+     "margin": 16.000410000000002,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "fs/-40C/1.98/2.97",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 60,
+     "fail": 68,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 60,
+    "fast": 68
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.6736912,
+     "limit": 0.15,
+     "margin": 0.5236912,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.84517e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.345169999999998e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.3073303,
+     "limit": 0.15,
+     "margin": -0.1573303,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.3427188,
+    0.3582019
+   ],
+   "analog_subtotal_mw": 11.40882,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 11.40882,
+     "limit": 30.0,
+     "margin": 18.59118,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "fs/27C/1.62/2.97",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 90,
+     "fail": 38,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 90,
+    "fast": 22,
+    "slow": 16
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.6597515,
+     "limit": 0.15,
+     "margin": 0.5097515,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.752552e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.2525519999999982e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.5879031,
+     "limit": 0.15,
+     "margin": -0.4379031,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.5157368,
+    0.5404817
+   ],
+   "analog_subtotal_mw": 11.11792,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 11.11792,
+     "limit": 30.0,
+     "margin": 18.882080000000002,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "fs/27C/1.80/3.30",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 83,
+     "fail": 45,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 83,
+    "fast": 45
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.7097906,
+     "limit": 0.15,
+     "margin": 0.5597906,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.806416e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.3064159999999983e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.3838998,
+     "limit": 0.15,
+     "margin": -0.23389980000000002,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.425768,
+    0.4451264
+   ],
+   "analog_subtotal_mw": 12.82139,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 12.82139,
+     "limit": 30.0,
+     "margin": 17.17861,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "fs/27C/1.98/3.63",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 67,
+     "fail": 61,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 67,
+    "fast": 61
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.7245291,
+     "limit": 0.15,
+     "margin": 0.5745291,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.821299e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.3212989999999987e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.3098477,
+     "limit": 0.15,
+     "margin": -0.1598477,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.3696339,
+    0.387504
+   ],
+   "analog_subtotal_mw": 14.56319,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 14.56319,
+     "limit": 30.0,
+     "margin": 15.43681,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "fs/27C/1.62/3.63",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 86,
+     "fail": 42,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 86,
+    "fast": 24,
+    "slow": 18
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.7031597,
+     "limit": 0.15,
+     "margin": 0.5531597,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.744972e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.2449719999999993e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.609159,
+     "limit": 0.15,
+     "margin": -0.459159,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.5157059,
+    0.5412087
+   ],
+   "analog_subtotal_mw": 14.13937,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 14.13937,
+     "limit": 30.0,
+     "margin": 15.86063,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "fs/27C/1.98/2.97",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 69,
+     "fail": 59,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 69,
+    "fast": 59
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.6863965,
+     "limit": 0.15,
+     "margin": 0.5363964999999999,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.819056e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.3190559999999992e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.3136965,
+     "limit": 0.15,
+     "margin": -0.1636965,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.3695976,
+    0.387692
+   ],
+   "analog_subtotal_mw": 11.5502,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 11.5502,
+     "limit": 30.0,
+     "margin": 18.4498,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "fs/125C/1.62/2.97",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 86,
+     "fail": 42,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 86,
+    "fast": 18,
+    "slow": 24
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.6355709,
+     "limit": 0.15,
+     "margin": 0.4855709,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.730002e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.230001999999998e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.6815475,
+     "limit": 0.15,
+     "margin": -0.5315475,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.5550756,
+    0.5820753
+   ],
+   "analog_subtotal_mw": 11.33017,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 11.33017,
+     "limit": 30.0,
+     "margin": 18.669829999999997,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "fs/125C/1.80/3.30",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 94,
+     "fail": 34,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 94,
+    "fast": 34
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.7193179,
+     "limit": 0.15,
+     "margin": 0.5693178999999999,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.767563e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.267562999999998e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.4352589,
+     "limit": 0.15,
+     "margin": -0.2852589,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.4692431,
+    0.4924868
+   ],
+   "analog_subtotal_mw": 13.06436,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 13.06436,
+     "limit": 30.0,
+     "margin": 16.93564,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "fs/125C/1.98/3.63",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 73,
+     "fail": 55,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 73,
+    "fast": 55
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.7393272,
+     "limit": 0.15,
+     "margin": 0.5893271999999999,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.785896e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.285895999999998e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.3385412,
+     "limit": 0.15,
+     "margin": -0.1885412,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.4131125,
+    0.4345229
+   ],
+   "analog_subtotal_mw": 14.83927,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 14.83927,
+     "limit": 30.0,
+     "margin": 15.16073,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "fs/125C/1.62/3.63",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 87,
+     "fail": 41,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 87,
+    "fast": 16,
+    "slow": 25
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.6649796,
+     "limit": 0.15,
+     "margin": 0.5149796,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.733611e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.2336109999999988e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.7375611,
+     "limit": 0.15,
+     "margin": -0.5875611,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.5550311,
+    0.58167
+   ],
+   "analog_subtotal_mw": 14.35452,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 14.35452,
+     "limit": 30.0,
+     "margin": 15.64548,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  },
+  {
+   "condition": "fs/125C/1.98/2.97",
+   "step": "seq",
+   "rows": {
+    "E5": "fail",
+    "E9": "pass",
+    "E4": "fail",
+    "W1": "unverified"
+   },
+   "measurement_counts": {
+    "E5": {
+     "pass": 74,
+     "fail": 54,
+     "missing": 0
+    },
+    "E9": {
+     "pass": 2,
+     "fail": 0,
+     "missing": 0
+    },
+    "E4": {
+     "pass": 0,
+     "fail": 1,
+     "missing": 0
+    }
+   },
+   "e5_edges": {
+    "pass": 74,
+    "fast": 54
+   },
+   "e5_unmeasurable": [],
+   "metrics": {
+    "E9.height": {
+     "value": 0.6979142,
+     "limit": 0.15,
+     "margin": 0.5479142,
+     "status": "pass",
+     "unit": "V"
+    },
+    "E9.width": {
+     "value": 9.782876e-10,
+     "limit": 7.500000000000001e-10,
+     "margin": 2.282875999999999e-10,
+     "status": "pass",
+     "unit": "s"
+    },
+    "E4": {
+     "value": 0.3272612,
+     "limit": 0.15,
+     "margin": -0.17726119999999998,
+     "status": "fail",
+     "unit": "V"
+    }
+   },
+   "crossing_phase_ui": [
+    0.4129603,
+    0.4346728
+   ],
+   "analog_subtotal_mw": 11.79673,
+   "subtotal_comparisons_mw": {
+    "any": {
+     "value": 11.79673,
+     "limit": 30.0,
+     "margin": 18.20327,
+     "status": "pass"
+    }
+   },
+   "bit_order": {
+    "ok": 9
+   },
+   "missing_measurements": []
+  }
+ ]
+}

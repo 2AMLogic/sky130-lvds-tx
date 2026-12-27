@@ -26,14 +26,17 @@ Pin names are the ones layout and LVS should use.
 The CMFB OTA (`driver/`) is compensated for loop phase margin (spec row D2,
 #339): its tail, input pair and mirror load are scaled to a quarter of their
 earlier width and current together (27.2 µA tail, same gate-source voltages),
-and the MOS capacitor `CC` at `VCMFB` is about 16 pF (`L=10 W=625 nf=32`).
+and the MOS capacitor `CC` at `VCMFB` is about 12 pF (`L=10 W=480 nf=32`).
 Above the OTA's first pole the loop's unity-gain frequency is
 gm_OTA · |plant| / (2π C), independent of the OTA's output resistance, so the
 crossover is set by the OTA's current, this capacitor and the output stage's
 high-frequency gain; the sizing is evidenced in `sim/driver-cmfb/RECORD.md`
-(addendum of 2026-12-26). Nominal phase margin is 55.7°, and 72 of 75 G75
-conditions reach 45°. The three `fs` / 3.63 V conditions fall short at
-44.37°, 44.61°, and 44.97°. The layout update is tracked in #185.
+(addenda of 2026-12-26 and 2026-12-27). The capacitor's size is a swept
+choice: two `fs` conditions pull it in opposite directions, and at 480 µm of
+width all 75 G75 conditions reach 45° (lowest 45.45° at `fs/-40C/1.98/3.63`,
+a thin margin by construction) with nominal phase margin 55.2°. The closed-loop
+step is gradable and well damped at nominal and at that lowest-margin point.
+The layout update is tracked in #185.
 
 Known open points, not decided here: the previous-bit tap assumes the
 serializer holds `D1` through the following `CLK`-high phase (the digital

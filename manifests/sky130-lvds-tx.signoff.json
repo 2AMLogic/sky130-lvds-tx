@@ -34,17 +34,17 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "verification/signoff/evidence/item-1-analog-design-sources-r9.json",
+        "file": "verification/signoff/evidence/item-1-analog-design-sources-r10.json",
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:76a913da6d986ab90d32d679e3afab7e414a4cf671ead78b127068647693de28",
+        "content_hash": "sha256:d471fbce87152716e1f36bcdac1826b4ecfb478809e68dd69defd19cd37c09cd",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
           "t1_item": 1,
           "path": null,
-          "content_hash": "sha256:76a913da6d986ab90d32d679e3afab7e414a4cf671ead78b127068647693de28",
+          "content_hash": "sha256:d471fbce87152716e1f36bcdac1826b4ecfb478809e68dd69defd19cd37c09cd",
           "input_verified": true,
           "members": [
             {
@@ -76,7 +76,7 @@
                 "path": "design/driver/driver.sch",
                 "scope": "repo"
               },
-              "content_hash": "sha256:96190c137d8652a27cee635d6afed57a06e84d77752b7f4c5dbd8b15c69e1fe2",
+              "content_hash": "sha256:e7e57d7022a1e0f187abccf56a8ce070ceb5a1abdbf87afc2ee077076c6c26a5",
               "status": "verified"
             },
             {
@@ -84,7 +84,7 @@
                 "path": "design/driver/driver.spice",
                 "scope": "repo"
               },
-              "content_hash": "sha256:5a308c39b2e7bd2efebd7cae9e85e6a99ef527ed78437e6d45a77fa4aa2c7a75",
+              "content_hash": "sha256:4bb17385ec8a546aa02d367459fc769c8ea9763e74864322e862bb2eb149261a",
               "status": "verified"
             },
             {
@@ -140,7 +140,7 @@
                 "path": "design/lvds_tx_analog.spice",
                 "scope": "repo"
               },
-              "content_hash": "sha256:a7d7acd5f9a948e8da6e0a316ed578d718cf97c982ba3422e7bacdcd1d1e0d69",
+              "content_hash": "sha256:43c5adcfdae07ef0315576f6e64c05ba78d3a19d071262e954018c1b5fbf60f1",
               "status": "verified"
             },
             {
@@ -798,7 +798,7 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "verification/signoff/evidence/item-9-testbenches-r27.json",
+        "file": "verification/signoff/evidence/item-9-testbenches-r28.json",
         "command": null,
         "kind": "generic",
         "check_status": "pass",
@@ -836,7 +836,7 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "verification/signoff/evidence/item-9-testbenches-r27.json",
+        "file": "verification/signoff/evidence/item-9-testbenches-r28.json",
         "command": null,
         "kind": "generic",
         "check_status": "pass",

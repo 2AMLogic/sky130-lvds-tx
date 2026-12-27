@@ -643,3 +643,60 @@ Reproduce from the repository root with `PDK_ROOT` at the pinned install:
 --report-out <dir>/report-1g.json.gz`, accepting runner exit 3 or 4; grade
 with `python3 summarize.py <report> stim_meta_1g.json 1g <summary>` (and the
 400 m pair likewise).
+
+## Final-capacitor run (r6-final, issue #339)
+
+**Simulated** G75 results on the driver with its CMFB loop compensated and
+its `VCMFB` MOS capacitor at the final size (`design/lvds_tx_analog.spice`
+sha256 `43c5adcfdae07ef0315576f6e64c05ba78d3a19d071262e954018c1b5fbf60f1`:
+the quarter-current OTA of r5-compensated with `XCC` resized from about
+16 pF to about 12 pF, the change that took the loop's G75 phase margin from
+72 / 75 to 75 / 75, `../driver-cmfb/RECORD.md`, addendum of 2026-12-27). The
+bench is the committed one, unchanged: `request-1g.json` (the 360 ps sample
+phase) and `request-400m.json`, the same PRBS-7 stimulus, 100 Ω across the
+pads, 1.0 pF per side, IREF 54.3 µA, VCMREF 1.25 V. Issue #339 asks for this
+re-run whenever the circuit changes. The reference column is r5-compensated
+directly above, the same sizing and OTA with the larger capacitor, so this
+delta is the capacitor's alone.
+
+**1 Gb/s, fixed 360 ps phase** (fleet job `klt-sim-6529f81a0598`, 75 units,
+runner exit 4 for the seven errored units below; the first submission's 600 s
+capacity wait was refused for `batch_concurrency_cap`, so it was resubmitted
+with a 3000 s wait).
+
+| Measure (1 Gb/s, fixed 360 ps phase) | r5-compensated (16 pF) | r6-final (12 pF) |
+|---|---:|---:|
+| E5 conditions passing all 128 pad edges | 0 / 75 | 0 / 75 |
+| E5 edges in band (100–400 ps) | 5617 | 5616 |
+| E5 edges below 100 ps | 3610 | 3611 |
+| E5 edges above 400 ps | 293 | 295 |
+| E5 edges unmeasurable | 80 | 78 |
+| E9 height passes (≥ 150 mV) | 71 / 75 | 71 / 75 |
+| E9 height minimum | −269.83 mV at `ss/-40C/1.62/3.63` | −270.68 mV at `ss/-40C/1.62/3.63` |
+| E9 width passes (≥ 750 ps) | 75 / 75 | 75 / 75 |
+| E9 width minimum | 881.3 ps at `ss/-40C/1.62/2.97` | 881.1 ps at `ss/-40C/1.62/2.97` |
+| E4 dynamic V_OS(PP) passes (≤ 150 mV) | 0 / 75 | 0 / 75 |
+| E4 dynamic V_OS(PP), grid range | 196 – 1071 mV | 197 – 1104 mV |
+| E4 dynamic V_OS(PP) at nominal `tt/27C/1.80/3.30` | 336 mV | 337 mV |
+| E9 height at nominal | 704 mV | 703 mV |
+| W1 analog subtotal at nominal (20 mW) | 12.71 mW | 12.71 mW |
+
+The transient behaviour is the compensated loop's, not the capacitor's: the
+same four E9 height misses (`ss/-40C` and `ss/27C` at VCCD 1.62 V, at VDDIO
+2.97 V and 3.63 V), the same seven errored conditions (`ss/-40C/1.62/2.97`,
+`ss/27C/1.62/2.97`, `ss/125C/1.62/2.97`, `ss/-40C/1.62/3.63`,
+`ss/27C/1.62/3.63`, `ss/125C/1.62/3.63` and `ss/125C/1.80/3.30`, missing
+cards on a transient nonconvergence), E4 failing everywhere on the
+common-mode movement a data stream makes against a loop of 7–25 MHz, and E5
+failing everywhere on edges below 100 ps. The crossover moved up by about a
+quarter, which changed E4's grid maximum from 1071 to 1104 mV
+(`ss/125C/1.62/3.63`) and nothing else by more than a few edges. No row is
+closed; full transient row closure is separate design work.
+
+Fleet job `klt-sim-6529f81a0598` (spot `m6i.4xlarge`, 75 units), client klt
+`0.10.14.dev890+g7f510ae0cc2a` / KLayout 0.30.14, fleet ngspice 47 binary
+sha256 `b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e`,
+model library `17c208a6…`. Results:
+[report](results/r6-final/report-1g.json.gz),
+[summary](results/r6-final/summary-1g.json),
+[receipt](results/r6-final/batch-receipt-1g.json).
