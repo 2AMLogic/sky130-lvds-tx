@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Unit tests for gen_startup.py and run_probes.py (issue #340)."""
 
-from contextlib import redirect_stderr
+from contextlib import redirect_stderr, redirect_stdout
+import gzip
 from io import StringIO
 import json
 from pathlib import Path
@@ -13,6 +14,7 @@ from unittest.mock import patch
 
 import gen_startup
 import run_probes
+import summarize_340
 
 HERE = Path(__file__).resolve().parent
 REQUEST = HERE / "request-startup.json"
@@ -285,6 +287,83 @@ class ProbeTest(unittest.TestCase):
         self.assertIn("alter VVDDIO=2.97", template)
         expected = (HERE / run_probes.TEMPLATES["expected-point"]).read_text()
         self.assertNotIn("alter", expected.split(".control", 1)[1])
+
+
+def measurement(name, value, status="pass", margin=0.1):
+    return {"name": name, "value": value, "unit": "V", "status": status, "margin": margin}
+
+
+class SummarizeTest(unittest.TestCase):
+    def test_startup_rows_follow_the_sequence_table_and_keep_a_non_pass_status(self):
+        def corner(index, status, v_od):
+            _, params = gen_startup.sequences()[index]
+            return {"params": params, "status": status, "runtime_s": 30.0, "measurements": [
+                measurement("v_od_1", v_od), measurement("v_od_0", v_od), measurement("v_os_1", 1.2488),
+                measurement("v_os_0", 1.2488), measurement("i_vddio", 6.8e-3, margin=None),
+                measurement("xmpw", 2.97, margin=None), measurement("settled", 2e-8),
+                measurement("v_od_1_max", 0.74, margin=None), measurement("v_os_1_max", 2.95, margin=None),
+                measurement("i_vddio_max", 15e-3, margin=None)]}
+
+        rows = summarize_340.startup_rows([corner(27, "inconclusive", 0.3318), corner(12, "pass", 0.3319)])
+        self.assertEqual([row[0] for row in rows], ["together/1ms/en-tracks-vccd/refs-at-t0",
+                                                    "together/10ms/en-after-both-rails/refs-after-both-rails"])
+        self.assertEqual(rows[0][1], "pass")
+        self.assertEqual(rows[0][2], "331.9 / 331.9")
+        self.assertEqual(rows[0][4], "6.800")
+        self.assertEqual(rows[0][5], "2.9700")
+        self.assertEqual(rows[1][1], "inconclusive")
+        self.assertEqual(rows[1][2], "331.8 / 331.8")
+        self.assertEqual(rows[1][6:11], ("20.00", "740.0", "2.950", "15.00", "30.0"))
+
+    def test_strict_tally_separates_within_limits_from_a_pass_and_skips_observers(self):
+        def corner(status, v_od, v_od_status="pass"):
+            return {"corner_id": f"{status}/{v_od}", "status": status, "diagnostics": [
+                {"code": "nonconvergence"}, {"code": "inconclusive"}, {"code": "dc_homotopy_recovery"}],
+                "measurements": [measurement("v_od_1", v_od, v_od_status), measurement("v_os_1", 1.2488),
+                                 measurement("v_os_reg_1", 1.2488), measurement("xmpw", 2.97, margin=None),
+                                 measurement("ivddio", -6.8e-3, margin=None)]}
+
+        corners = [corner("pass", 0.35), corner("inconclusive", 0.3318), corner("error", 0.9, "fail")]
+        tally = summarize_340.strict_summary(corners)
+        self.assertEqual(tally, {"v_od_1": {"pass": 1, "in limits, not a pass": 1, "fail": 1},
+                                 "v_os_1": {"pass": 1, "in limits, not a pass": 2, "fail": 0},
+                                 "v_os_reg_1": {"pass": 1, "in limits, not a pass": 2, "fail": 0}})
+        units = summarize_340.strict_units(corners)
+        self.assertEqual([unit[0] for unit in units], ["inconclusive/0.3318", "error/0.9"])
+        self.assertEqual(units[0][2], "nonconvergence, inconclusive, dc_homotopy_recovery")
+        self.assertEqual(units[0][3], "331.8000")
+        self.assertEqual(units[0][-1], "6.800")
+
+    def test_load_reads_plain_and_gzipped_reports_and_concatenates(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            paths = []
+            for name, contents in (("a.json", {"corners": [1]}), ("b.json.gz", {"corners": [2, 3]})):
+                path = Path(scratch) / name
+                opener = gzip.open if name.endswith(".gz") else open
+                with opener(path, "wt", encoding="utf-8") as handle:
+                    json.dump(contents, handle)
+                paths.append(path)
+            self.assertEqual(summarize_340.load(paths), [1, 2, 3])
+
+    def test_markdown_has_a_header_and_a_rule_per_column(self):
+        text = summarize_340.markdown(("A", "B", "C"), [(1, 2, 3), ("x", "y", "—")])
+        self.assertEqual(text.splitlines()[:2], ["| A | B | C |", "|---|---|---|"])
+        self.assertEqual(text.splitlines()[3], "| x | y | — |")
+
+    def test_strict_main_prints_the_unit_counts_before_the_table(self):
+        corners = [{"corner_id": "u1", "status": "pass", "diagnostics": [], "measurements": [measurement("v_od_1", 0.35)]},
+                   {"corner_id": "u2", "status": "inconclusive", "diagnostics": [{"code": "nonconvergence"}],
+                    "measurements": [measurement("v_od_1", 0.3318)]}]
+        with tempfile.TemporaryDirectory() as scratch:
+            path = Path(scratch) / "report.json"
+            path.write_text(json.dumps({"corners": corners}))
+            stdout = StringIO()
+            with redirect_stdout(stdout):
+                self.assertEqual(summarize_340.main(["strict", str(path)]), 0)
+        lines = stdout.getvalue().splitlines()
+        self.assertEqual(lines[0], "2 units: pass 1, inconclusive 1")
+        self.assertEqual(lines[1], "- v_od_1: pass 1, in limits, not a pass 1")
+        self.assertEqual(lines[-1], "| u2 | inconclusive | nonconvergence | 331.8000 | — | — | — | — | — | — | — |")
 
 
 if __name__ == "__main__":

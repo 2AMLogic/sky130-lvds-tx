@@ -58,9 +58,14 @@ What the table does not show:
   pad-loaded DC request at **75/75** G75 conditions. That includes E1, the E2
   window and D2 regulation band, E3 and the DC half of E4. The historical #193
   run passed at 51/75 on the earlier `a8972a3e2c18…` driver. The strict DC
-  grid and ramped-start checks remain open under #340. E1–E4 also require
+  grid is graded (2026-12-28): 42 pass, 33 inconclusive on a `nonconvergence`
+  diagnostic recovered by true gmin stepping, 0 fail, every graded value
+  within limits. No ramped start at the cold `ss` unit holds the
+  high-current point (#340). E1–E4 also require
   Monte Carlo evidence. [DC record](../sim/driver-dc/RECORD.md) ·
-  [Final G75 report](../sim/driver-dc/results/issue-339-final/final-g75.json.gz)
+  [Final G75 report](../sim/driver-dc/results/issue-339-final/final-g75.json.gz) ·
+  [Strict G75](../sim/driver-dc/results/issue-340/g75-strict/g75-strict.json.gz) ·
+  [Ramped-start grid](../sim/driver-dc/results/issue-340/startup/startup.json.gz)
 - **Driver transient.** The `r6-final` schematic runs use the same 12 pF design
   at both rates (`design/lvds_tx_analog.spice`, SHA-256 `43c5adcfdae0…`).
   Seven conditions at 1 Gb/s had measurement errors. The pass counts below
@@ -94,12 +99,15 @@ What the table does not show:
    Sweep B units but leaves units ungraded and is not adopted
    (`sim/unpowered-pad/RECORD.md`, addendum 2026-12-25). No open issue owns
    the residual.
-2. **Verify cold startup and the strict DC grid (#340, `loom:important`).**
-   On the #166 resize, `ss` / −40 °C / 1.62 V / 2.97 V was the one condition
-   that missed E1 and the D2 regulation band. On the final #339 driver, the
-   solver recovers an in-band V_OD of 331.8 mV there. Run the ramped-start
-   check to see whether the circuit enters the high-current state, and rerun
-   G75 with nonconvergence graded inconclusive.
+2. **Rule on the strict DC grid's 33 `inconclusive` units (#340, `loom:important`).**
+   On the final #339 driver, no ramped supply, enable or reference sequence
+   at `ss` / −40 °C / 1.62 V / 2.97 V holds the high-current state: all 36
+   settle on the DC operating point (V_OD 331.8 mV, V_OS 1.2488 V). Most
+   transit it for about 100 µs on the enable or reference step (V_OD up to
+   885 mV, 19.5 mA) and recover. The strict grid has 0 misses and 33 units
+   `inconclusive` on a `nonconvergence` diagnostic the solver recovers from;
+   whether that diagnostic is accepted as evidence is a ruling still to make,
+   and the transient bench still errors at this condition.
 3. **Make row P4a closable (#211, #277).** #211 carries an operator ruling
    (2026-12-01) to widen P4a's junction list without moving a limit or a
    verdict (PR #234); #277 enumerates the reachable junctions and probes each

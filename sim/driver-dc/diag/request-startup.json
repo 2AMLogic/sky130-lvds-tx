@@ -389,6 +389,9 @@
    "set wnflag=1",
    "set num_threads=1"
   ],
+  "ngspice_options": {
+   "method": "gear"
+  },
   "node_voltage_bounds": {
    "min": -0.5,
    "max": 4.0
