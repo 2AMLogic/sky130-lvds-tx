@@ -26,8 +26,8 @@ are drafted and reviewed (#2), with operator rulings recorded in `DR-008`.
 correction) are proposed on top (`spec/README.md`). The ratification record in
 the spec header is still "not yet".
 
-**T1 checklist ([`docs/design-evidence-tiers.md`](https://github.com/2AMLogic/klayout-tools/blob/v0.9.1/docs/design-evidence-tiers.md) bundled in pinned `klayout-tools==0.9.1`): 14 of 22 rows met**, per
-the committed `klt signoff` record (klt 0.9.1).
+**T1 checklist ([`docs/design-evidence-tiers.md`](https://github.com/2AMLogic/klayout-tools/blob/v0.10.0/docs/design-evidence-tiers.md) bundled in pinned `klayout-tools==0.10.0`): 14 of 22 rows met**, per
+the committed `klt signoff` record (klt 0.10.0).
 
 | Item | Analog | Digital | Evidence / note |
 |---|---|---|---|
@@ -37,7 +37,7 @@ the committed `klt signoff` record (klt 0.9.1).
 | 4 LVS clean | met | met | driver `match` on the GDS #185 regenerated from the current `driver.spice` (137/137 devices, 58/58 nets, sense-resistor `L` compared, scale-expanded reference); the predriver matches on the same GDS, 90/90 devices with bodies verified (#180). Resistor `R`/`W`/`A`/`P` are not compared and the report says so (`verification/README.md`) |
 | 5 Corner verification vs a ratified spec | unmet (`no_evidence`) | unmet (`partial_coverage`) | the spec is not ratified; digital cites the RTL suite but not STA (#169) |
 | 6 Monte Carlo | unmet | unmet | no evidence |
-| 7 Post-layout verification | unmet | unmet | no evidence cited; the serializer's SDF-annotated runs pass but are not committable at the pin (`flow/serializer/SDF.md`) |
+| 7 Post-layout verification | unmet | unmet | no evidence cited; the serializer's SDF-annotated runs pass and are portable at the 0.10.0 pin, but are not yet committed (#169; `flow/serializer/SDF.md`) |
 | 8 Characterization report | unmet | unmet | `sim/driver-characterization/RECORD.md` (#291) joins the driver evidence and lists the gaps before it can support item 8 |
 | 9 Testbenches shipped | met | met | cocotb serializer bench with negative control, `sim/pdk-smoke` and, since #168, the `sim/driver-tran` bench (`verification/signoff/item-9-inventory.json`) |
 | 10 Repo hygiene | met | met | attested, CI-checked (`.github/workflows/signoff.yml`) |
@@ -118,7 +118,9 @@ The two pull requests for item 3 are held; see "Blocked and waiting".
 ## Next
 
 - **Publish the serializer's SDF-annotated reports for item 7 digital (#169)**
-  once the `klt` pin moves (#181).
+  with klt 0.10.0. The two-checkout portability probe passed, and item 9
+  revision 30 records a successful cold start with the batch runner. See
+  [the SDF record](../flow/serializer/SDF.md).
 - **The benches `sim/driver-characterization/RECORD.md` lists as missing**
   ("Remaining gaps"): the D2 CMFB loop-gain and phase-margin bench now
   exists (#333, `sim/driver-cmfb/`) and found the loop unstable at the
@@ -187,10 +189,6 @@ The two pull requests for item 3 are held; see "Blocked and waiting".
   change text the spec README indexes; only a human merge releases them
   (hold digest #94). The operator ruled on 2026-12-19 to keep #279 parked on
   its open review findings.
-- **The `klt` pin bump (#181).** `klayout-tools==0.10.0` closes both
-  portability gaps, but the item 9 cold start cannot pass at it until the
-  batch runner image is re-baked (`2AMLogic/2am#9238`, per
-  `flow/serializer/SDF.md`). #169 waits on #181.
 
 ## Not planned
 
