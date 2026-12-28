@@ -446,16 +446,29 @@ same generator's freshness and reversal tests alongside the CMFB grading tests.
 
 ## T1 item 11: power delivery (`klt erc` supply spec)
 
-Specs: `verification/signoff/erc/{analog,digital}.supply-spec.json`. Reports: `verification/signoff/evidence/item-11-erc-{analog,digital}*.json` (the analog `r6` report is the issue-#185 run on the GDS regenerated from the resized driver, with the spec re-derived from that stream: same verdict, the same ten `erc.floating_gate`, no `erc.missing_tie` in 17 ties; the analog `r5` report is the issue-#180 run on the GDS with the predriver routed and its four wells declared: same verdict, the same ten `erc.floating_gate`, no `erc.missing_tie` in 17 ties; the analog `r4` report is the issue-#77 run with full-width pad-body bars on the regenerated GDS: same verdict, the same ten `erc.floating_gate`, no `erc.missing_tie`; the analog `r2` report is the issue-#165 re-run on the met5-completed GDS with klt `0.9.1` under `.venv-pnr` — same verdict, same ten `erc.floating_gate` findings, hash-bound to the #165 GDS; the first analog report and the earlier digital one were produced with `klayout-tools==0.8.0`, where `klt erc --check` passes; the digital `r2` report is the re-run on the issue-#98 netlist with klt `0.9.2.dev1029+g76f47afa48f1`; the cited digital `r3` report is the issue-#119 re-run on the re-closure GDS with klt `0.9.1` under `.venv-pnr`, same verdict and the same 7.3 % uncovered tap fraction).
+Both partitions use the committed `verification/signoff/erc/{analog,digital}.supply-spec.json`
+and the `sky130` deck in klt 0.10.0 with KLayout 0.30.13. The deck supplies the
+isolation layers for `erc.supply_short.substrate`. Both item 11 citations record
+`substrate_continuity.checked: true` and `by_assertion: false`. Rerunning the
+same inputs without the deck gives `substrate_isolation_undecidable` for both.
+[Reproduction commands](../manifests/README.md#regenerate)
 
-- **Digital: met.** Serializer `VCCD` and `VSS` each resolve to one island, zero findings, `erc_coverage.skipped` empty.
+Earlier reports remain in `verification/signoff/evidence/`. The first analog
+and digital reports used klt 0.8.0. Analog r2 (#165) covers the met5-completed
+GDS, r4 (#77) the full-width pad-body bars, r5 (#180) the routed predriver
+with its four wells, and r6 (#185) the resized driver. Each of those four runs
+found ten floating gates. Runs r4 through r6 found no missing tie. Digital r2
+covers the #98 netlist (klt `0.9.2.dev1029+g76f47afa48f1`) and r3 the #119
+re-closure GDS (klt 0.9.1).
+
+- **Digital: met.** `item-11-erc-digital-r4.json` reports one island each for
+  `VCCD` and `VSS`, zero ERC findings and an empty `erc_coverage.skipped` list.
   Ties: `nwell_tap` (drawn n-well, dedicated tap layer) and `p_substrate_tap` (native substrate, four asserted
-  `well_boxes` strips, so it is named in `checked_by_well_assertion`; 7.3 % of drawn tap area falls outside the boxes).
+  `well_boxes` strips, so it is named in `checked_by_well_assertion`; 0.43605 µm²
+  of the 5.95 µm² drawn tap area falls outside the boxes, or 7.3 %).
   Negative control: moving that tie's `tap_boxes` away gives `erc.missing_tie` per strip. LVS `power_connectivity` is `match`; P&R `pdn: true`.
-- **Analog: met.** `item-11-erc-analog-r6.json` (klt `0.9.1` under `.venv-pnr`, on the
-  GDS issue #185 regenerated from the resized driver, `sha256:c65e1990…8c24`; the
-  issue-#180 run on the previous stream `sha256:67fd2a4f…0bd7` is `r5`, same
-  readings): the top `sky130_lvds_tx_driver_pad` has one island each for `VCCD`, `VDDIO` and `VSSIO`
+- **Analog: met.** `item-11-erc-analog-r7.json` checks the #185 GDS
+  (`sha256:c65e1990…8c24`). The top `sky130_lvds_tx_driver_pad` has one island each for `VCCD`, `VDDIO` and `VSSIO`
   (no `erc.unconnected_net`, no `erc.supply_short`), `erc_coverage.skipped` is empty, and no tie reports `erc.missing_tie`. The spec
   is derived from the generator (`layout/README.md`, "Floating wells and pad-body ties"), and its 17 ties partition the n-well layer:
   `nwell_vccd` (1.8 V PMOS bodies: predriver, `ddr_mux`, `drv_sel_XMP_sb`; 37 boxes) and `nwell_vddio` (thick-oxide PMOS bodies on
@@ -479,40 +492,30 @@ Specs: `verification/signoff/erc/{analog,digital}.supply-spec.json`. Reports: `v
     seven leaves per well (reproduced before the change). The block is now routed completely and each well is one island of its
     seven bodies and the well-switch terminals; `item-11-erc-analog-r5.json` and the `r6` re-run report none, and the derive script now refuses a
     floating well the generator has not routed instead of leaving it undeclared. The report's `gate_count` fell from 140 to 104
-    because the routing joins the predriver's gate stubs into nets, and stays 104 on the #185 stream. The predriver's supplies and wells are also checked
+    because the routing joins the predriver's gate stubs into nets. On the #185 stream, r6 counted 104 gates.
+    With the sky130 deck, r7 records the `res_high_po` device-body exclusion on poly and counts 106 gates.
+    The predriver's supplies and wells are also checked
     geometrically by `check-pad-well-ties.py` (`layout/README.md`, "Predriver wells").
 - The ten `erc.floating_gate` findings in the analog report are the two ESD clamps' gate fingers (five per pad cell), whose
   grounded-gate connection is not drawn; they are not this item's subject.
 
 ### Item 11 spec coverage: layers in the stream without a declaration
 
-`erc_coverage.layers_in_stream_without_declaration` is non-empty in both reports, so it is stated here (the item 11 text in the
-`klayout-tools==0.9.1` checklist in force when these reports were produced, [`docs/design-evidence-tiers.md`](https://github.com/2AMLogic/klayout-tools/blob/v0.9.1/docs/design-evidence-tiers.md), requires it). Both reports have `provenance.deck: null`: no curated routing-stack deck was
-used. The stackup is the hand-written one in each spec (`poly`, `li1`, `met1`-`met5`, `licon1`..`via4`), not a narrowed deck.
-Layer names are from `sky130A.lyp` in the pinned PDK.
+Both reports record `sky130` in `provenance.deck` (digest `sha256:325e3e39…`).
+With that deck, `erc_coverage.layers_in_stream_without_declaration` lists
+undeclared conducting layers and undeclared layers carrying text. The layers
+below use their names from `sky130A.lyp`.
 
-- **Digital (17):** `64/5` nwell.label, `64/16` nwell.pin, `64/59` pwell.label, `67/16` li1.pin, `68/16` met1.pin, `69/16` met2.pin,
-  `72/16` met5.pin, `122/16` pwell.pin, `83/44` text.drawing, `235/4` prBoundary.boundary, `236/0` boundary, `81/4` areaid.standardc,
-  `78/44` hvtp.drawing, `93/44` nsdm.drawing, `94/20` psdm.drawing, `95/20` npc.drawing, `65/20` diff.drawing.
-- **Analog (9, issue #77; 13 before, when `64/18`, `64/20`, `65/44` and `94/20` were undeclared):** `65/20` diff.drawing,
-  `66/13` poly.res, `70/16` met3.pin, `71/16` met4.pin, `72/16` met5.pin, `75/20` hvi.drawing, `86/20` rpm.drawing,
-  `93/44` nsdm.drawing, `95/20` npc.drawing.
+| Partition | Drawn layers outside the ERC supply spec |
+|---|---|
+| Analog (r7) | `65/20` diff.drawing |
+| Digital (r4) | `64/5` nwell.label, `64/59` pwell.label, `65/20` diff.drawing, `83/44` text.drawing |
 
-Why these are not supply-carrying, in the digital partition (the one graded met):
+The three digital text layers are annotations. The rail labels that ERC reads
+are on the declared `li1`, `met1`, `met2` and `met5` label layers. In both
+partitions the supply paths are checked through the declared conductor stack.
+A connection made only through `diff.drawing` is outside that check. The well
+and tap checks use the layers and selectors in each supply spec.
 
-- `*.pin`, `*.label`, `text.drawing`: annotation shapes drawn over metal that is already in the stackup. They add no conductor.
-  The rail names are read from the declared `label_layer`s (`67/5`, `68/5`, `69/5`, `72/5`).
-- `prBoundary`, `boundary`, `areaid.standardc`: outline and marker layers.
-- `hvtp`, `nsdm`, `psdm`, `npc`: implant and nitride-poly-contact masks. They set device type, not connectivity.
-- `diff.drawing` (`65/20`) is the one real conductor on the list. It is not walked as a connectivity layer. Supply reaches
-  it through `licon` contacts to `li1`, and the check evaluates islands at `li1` and above, where the rails are routed. A
-  rail connection that exists only through diffusion would not be seen. I did not look for one, and the standard-cell rows
-  take VCCD and VSS on `li1`/`met1`. The `tap.drawing` shapes (`65/44`) are declared as `tap_layer` in both digital ties.
-
-No digital layer in the list carries routing, so the digital stackup needs no addition. This is a reading of layer purposes,
-not a measurement: I did not check per layer whether it overlaps rail geometry.
-
-For the analog partition the well and tap layers are declared since issue #77: `64/18` is `pad_ptub_vssio`'s well layer
-and half of `substrate_vssio`'s complement, `64/20` the n-well ties' well layer, `65/44` every tie's `tap_layer`, and `94/20`
-the p+ narrowing of `pad_ptub_vssio`. What remains is pin, resistor-marker, implant and `hvi` layers with the same purposes
-as above. `diff.drawing` is treated the same way as in the digital partition.
+The earlier runs without a deck (analog r6 and digital r3) listed all drawn
+but undeclared layers, nine and seventeen respectively.

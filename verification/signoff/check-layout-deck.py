@@ -20,9 +20,9 @@ def cited_reports(evidence):
         for entry in entries:
             path = entry["file"]
             report = read_json(path)
-            # Item 11 also cites ERC and P&R evidence. Only its LVS comparison
-            # uses the sky130 layout deck.
-            if item == "11" and "reference" not in report:
+            # Item 11's P&R response records the Liberty corner as its deck.
+            # Its ERC and LVS reports both use the sky130 layout deck.
+            if item == "11" and "stage_reached" in report and "power" in report:
                 continue
             yield path, report
             for exception in entry.get("foundry_cell_exceptions", []):
@@ -37,9 +37,10 @@ if __name__ == "__main__":
     ))["content_hash"]
     stale = []
     for path, report in dict(cited_reports(manifest["evidence"])).items():
-        recorded = report["provenance"]["deck"]["content_hash"]
+        deck = report["provenance"].get("deck") or {}
+        recorded = deck.get("content_hash")
         if recorded != installed:
             stale.append(f"{path}: recorded {recorded}, installed {installed}")
     if stale:
         sys.exit("\n".join(stale))
-    print(f"Cited DRC and LVS reports match the installed sky130 deck {installed}")
+    print(f"Cited DRC, LVS and ERC reports match the installed sky130 deck {installed}")

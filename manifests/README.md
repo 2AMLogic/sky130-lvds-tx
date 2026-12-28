@@ -128,6 +128,9 @@ record**, produced by the regeneration command below. Never hand-edit it.
     Details: [`verification/README.md`](../verification/README.md#t1-item-4-lvs-klt-lvs-digital-match-analog-match-scale-expanded-reference)
     and its "Predriver LVS" section.
   - **Item 11 (power delivery, structural)** is cited per partition as an array (`klt erc` supply report + LVS report, digital also the P&R response).
+    Both ERC runs use the klt 0.10.0 `sky130` deck to measure substrate
+    continuity. Both item 11 citations record `checked: true` and
+    `by_assertion: false` for that check.
     `evidence."11.digital"` is **met**. The ERC report finds one island each
     for `VCCD` and `VSS` and checks n-well and asserted p-substrate ties.
     The digital LVS report records `power_connectivity: match`, and
@@ -142,19 +145,19 @@ record**, produced by the regeneration command below. Never hand-edit it.
     envelopes and response (bound to the pre-#115 netlist,
     `sha256:a353a87b…`) stay as history.
     `evidence."11.analog"` is **met**. It pairs the analog ERC report with
-    the scale-expanded driver LVS report from item 4. The #185 ERC run on
-    the regenerated GDS (klt `0.9.1` under `.venv-pnr`, spec re-derived from
-    that stream's well selectors: 17 ties over 156 boxes) finds
-    no `erc.missing_tie` among the 17 derived ties, including the predriver's
-    four DR-010 wells, and one island per rail. No supply-spec gap is declared any more
+    the scale-expanded driver LVS report from item 4. On the #185 GDS, ERC
+    finds one island per rail and no `erc.missing_tie` among the 17 ties
+    derived from 156 well-selector boxes, including the predriver's four
+    DR-010 wells. No supply-spec gap is declared any more
     (until #180 the predriver's isolation wells were labelled but unrouted); see [`verification/README.md`](../verification/README.md#t1-item-11-power-delivery-klt-erc-supply-spec).
   - **Item 10 (repo hygiene, `evidence."10"`)** cites one attestation for both
     partitions, produced by `klt signoff --attest 10` from
     [`verification/signoff/item-10-inventory.json`](../verification/signoff/item-10-inventory.json).
     When an inventoried file changes, keep the earlier envelopes and commit
     a new attestation with a message explaining why it changed.
-    Revision 43 re-attests the workflow and its verdict check after adding deck
-    verification for the cited DRC and LVS reports.
+    Revision 44 covers the ERC deck regression in the signoff workflow and
+    the updated verdict-check script. Revision 43 covered the deck check
+    for the cited DRC and LVS reports.
     Revision 42 (issue #181) re-attested after `.github/workflows/signoff.yml`
     moved the klt pin to 0.10.0 and began installing `pyyaml` beside the
     `--no-deps` klt; it differs from `r41` only in that file's hash and the
@@ -300,8 +303,7 @@ wrong for item 2 analog: it predates the attested driver-pad GDS and its
 `klt gen` renames 114 of the GDS's 237 cells, so it could not regenerate the
 artifact at all (issue #104); at 0.10.0 `klt gen` draws 251 of the current
 GDS's 365 cells differently. Item 2 records the 0.9.1 generator for that
-stream. The current DRC and LVS reports use the 0.10.0 deck. Item 11 pairs
-the updated LVS evidence with the ERC reports on the same layouts.
+stream. The current DRC, LVS and ERC reports use the 0.10.0 sky130 deck.
 
 ## Regenerate
 
@@ -356,9 +358,17 @@ klt lvs --format json verification/signoff/lvs/item-4-analog-scale-expanded.requ
     > verification/signoff/evidence/item-4-lvs-analog-rN-scale-expanded.json
 klt lvs --format json verification/signoff/lvs/item-4-predriver.request.json \
     > verification/signoff/evidence/item-4-lvs-predriver-rN.json
-klt erc --top sky130_lvds_tx_driver_pad --format json \
+# Item 11 uses the deck's isolation layers to check for substrate supply shorts.
+# On the shipped GDS the analog run exits 3 (ten floating ESD clamp gates).
+klt erc --deck sky130 --top sky130_lvds_tx_driver_pad --format json \
     layout/sky130_lvds_tx_driver_pad.gds verification/signoff/erc/analog.supply-spec.json \
     > verification/signoff/evidence/item-11-erc-analog-rN.json
+# Digital ERC is clean. The run exits 4 because antenna limits were not requested.
+klt erc --deck sky130 --top serializer --format json \
+    flow/serializer/serializer_routed.gds verification/signoff/erc/digital.supply-spec.json \
+    > verification/signoff/evidence/item-11-erc-digital-rN.json
+klt erc --check verification/signoff/evidence/item-11-erc-analog-rN.json --rerun
+klt erc --check verification/signoff/evidence/item-11-erc-digital-rN.json --rerun
 deactivate
 # the foundry-cell exception's cell_hash (no klt subcommand prints it yet,
 # klayout-tools#6946): identical from the block GDS, the bare layout or the
@@ -394,11 +404,11 @@ bytes to equal the committed record (render exit 0 or 3 only). The local check i
 therefore as strict as CI; klt's semantic `--check` is no longer used, so even a
 whitespace or checklist-wording change needs a regenerated record.
 
-The same script compares the installed sky130 deck hash with each DRC and LVS
+The same script compares the installed sky130 deck hash with each DRC, LVS and ERC
 report cited in items 3, 4 and 11, including the bare-cell exception report.
 Run `python3 -I verification/signoff/check-layout-deck.py manifests/sky130-lvds-tx.json`
 with the pinned klt on PATH. This digest check runs without the PDK. Full
-DRC and LVS reruns use `.venv-pnr`.
+DRC, LVS and ERC reruns use `.venv-pnr`.
 
 ## Repo-local disclosure notes (items 2 and 11)
 
@@ -451,5 +461,6 @@ history. Item 5 digital is cited but
 pending, above); item 7 digital is uncited pending publication of the
 SDF-annotated reports, which the 0.10.0 pin made portable (#169;
 `flow/serializer/SDF.md`). All others are `unmet` /
-`no_evidence`. The record was last re-rendered at klt 0.10.0 (#181): the
-checklist text and the item 9 and 10 citations moved, no verdict did.
+`no_evidence`. The klt 0.10.0 record (#181) cites the updated attestations
+and deck-based layout checks, including measured substrate continuity for
+both item 11 rows.

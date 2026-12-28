@@ -910,7 +910,7 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "verification/signoff/evidence/item-10-repo-hygiene-r43.json",
+        "file": "verification/signoff/evidence/item-10-repo-hygiene-r44.json",
         "command": null,
         "kind": "generic",
         "check_status": "pass",
@@ -949,7 +949,7 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "verification/signoff/evidence/item-10-repo-hygiene-r43.json",
+        "file": "verification/signoff/evidence/item-10-repo-hygiene-r44.json",
         "command": null,
         "kind": "generic",
         "check_status": "pass",
@@ -991,7 +991,7 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "verification/signoff/evidence/item-11-erc-analog-r6.json",
+        "file": "verification/signoff/evidence/item-11-erc-analog-r7.json",
         "command": null,
         "kind": "erc",
         "check_status": "violations",
@@ -1000,7 +1000,7 @@
         "exit_status": 0,
         "parts": [
           {
-            "file": "verification/signoff/evidence/item-11-erc-analog-r6.json",
+            "file": "verification/signoff/evidence/item-11-erc-analog-r7.json",
             "command": null,
             "kind": "erc",
             "check_status": "violations",
@@ -1048,7 +1048,11 @@
             "erc.missing_tie:[\"pad_dnw_ring_vddio\"]",
             "erc.missing_tie:[\"substrate_vssio\"]"
           ],
-          "supply_unlabelled_islands": {}
+          "supply_unlabelled_islands": {},
+          "substrate_continuity": {
+            "checked": true,
+            "by_assertion": false
+          }
         }
       }
     },
@@ -1067,7 +1071,7 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "verification/signoff/evidence/item-11-erc-digital-r3.json",
+        "file": "verification/signoff/evidence/item-11-erc-digital-r4.json",
         "command": null,
         "kind": "erc",
         "check_status": "not_checked",
@@ -1076,7 +1080,7 @@
         "exit_status": 0,
         "parts": [
           {
-            "file": "verification/signoff/evidence/item-11-erc-digital-r3.json",
+            "file": "verification/signoff/evidence/item-11-erc-digital-r4.json",
             "command": null,
             "kind": "erc",
             "check_status": "not_checked",
@@ -1121,7 +1125,11 @@
           "ties_checked_by_well_assertion": [
             "erc.missing_tie:[\"p_substrate_tap\"]"
           ],
-          "supply_unlabelled_islands": {}
+          "supply_unlabelled_islands": {},
+          "substrate_continuity": {
+            "checked": true,
+            "by_assertion": false
+          }
         }
       }
     },

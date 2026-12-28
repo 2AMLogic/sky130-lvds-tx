@@ -37,7 +37,7 @@ GEN_OUT="$scratch/bare.gds" .venv-gds/bin/python layout/gen_bare_pad_frame.py &&
 At klt 0.10.0, 251 of the 365 cells differ and 145 change size. The top
 cell measures 852.26 × 630.74 µm against the shipped 850.52 × 584.5 µm.
 KLayout 0.30.x also re-encodes two TEXT MAG records in the stock pad frame
-(#104). DRC and LVS use the 0.10.0 deck on the shipped bytes.
+(#104). DRC, LVS and ERC use the 0.10.0 deck on the shipped bytes.
 
 ## What is drawn (issue #22 stages 1-3; driver routed in issue #48)
 
@@ -106,8 +106,7 @@ Provenance of the current stream (issue #185):
 | `design/predriver/predriver.spice`, `design/ddr_mux/ddr_mux.spice` | unchanged from the #180 stream |
 | PDK | sky130A, open_pdks `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7` (the `setup-env.sh` pin) |
 | Generation and byte-compare (`check-driver-pad-gds.sh`, item 2 attestation) | `klt 0.9.1` (`--no-deps`) + `klayout 0.28.17.post1` module, CPython 3.12.3 (the pinned pair at the time; the pin has been 0.10.0 since #181, under which this GDS does not reproduce) |
-| Item 3 DRC and item 4 LVS | klt 0.10.0, KLayout 0.30.13, sky130 deck `325e3e39…` (#181). Item 11 cites the same driver LVS. |
-| Item 11 ERC | klt 0.9.1 and KLayout 0.30.13 (#185) |
+| Item 3 DRC, item 4 LVS and item 11 ERC | klt 0.10.0, KLayout 0.30.13, sky130 deck `325e3e39…` (#181). Item 11 also cites the driver LVS. |
 | ERC spec | re-derived from this stream's `GEN_WELL_SIDECAR`: `sha256:6e8a5afa2bedafedbd1c89dc01d196101edb4cfb080df4baf8c9193e2b569004` |
 
 Driver area: 148.9 x 183.3 um (about 27,280 um^2) against one 75 x 200 um slot
@@ -292,7 +291,7 @@ hand-kept:
 
 The script writes one tie per n-well class, refuses a floating well the
 generator has not routed, and fails unless the classes partition the n-well
-layer of the GDS. `klt erc` on the committed GDS (`item-11-erc-analog-r6.json`,
+layer of the GDS. `klt erc --deck sky130` on the committed GDS (`item-11-erc-analog-r7.json`, spec
 re-derived for the #185 stream: 17 ties over 156 well selectors, the same 17
 classes and box counts as before; every selector box is re-derived, the
 driver's resized or re-placed and the `ddr_mux` and predriver ones translated
@@ -374,7 +373,7 @@ the #185 generator pair. The 0.10.0 DRC reports are
 `item-3-drc-analog-r9.json` and `item-3-drc-analog-r9-bare.json`.
 The driver and predriver LVS reports are `item-4-lvs-analog-r10-scale-expanded.json`
 and `item-4-lvs-predriver-r3.json`. Item 11 pairs the driver LVS with
-`item-11-erc-analog-r6.json` from #185. All four analog items grade `met`
+`item-11-erc-analog-r7.json` from the 0.10.0 deck run. All four analog items grade `met`
 on the same stream (`sha256:c65e1990…8c24`).
 Neither DRC nor LVS is claimed clean: the DRC row is `met` through the
 disclosed foundry-cell exception below, not a `clean` report, and the LVS

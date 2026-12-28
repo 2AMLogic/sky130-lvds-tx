@@ -19,7 +19,7 @@
       "content_hash": "sha256:a36f1f443dac14e1d00a75c90afa8b3f326875b24ced99af269ba56de3103969"
     },
     "10": {
-      "file": "verification/signoff/evidence/item-10-repo-hygiene-r43.json",
+      "file": "verification/signoff/evidence/item-10-repo-hygiene-r44.json",
       "content_hash": "sha256:b17a43aee8c8ebbe52d5ed1e076f1cf31a90bddf37189dcfed8b8b824a3788fd"
     },
     "2.analog": {
@@ -74,7 +74,7 @@
     },
     "11.analog": [
       {
-        "file": "verification/signoff/evidence/item-11-erc-analog-r6.json",
+        "file": "verification/signoff/evidence/item-11-erc-analog-r7.json",
         "content_hash": "sha256:c65e19903d745af1a3c29d27fcfc3fa5bd95c8e46ebc0b601db6f92152278c24"
       },
       {
@@ -84,7 +84,7 @@
     ],
     "11.digital": [
       {
-        "file": "verification/signoff/evidence/item-11-erc-digital-r3.json",
+        "file": "verification/signoff/evidence/item-11-erc-digital-r4.json",
         "content_hash": "sha256:f5de09887d17301b9e8fe89fbdf97f84ec97d78ce362900790783e058d158f25"
       },
       {

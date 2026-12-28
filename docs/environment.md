@@ -65,9 +65,8 @@ Inventory: `verification/signoff/item-9-inventory.json`.
   (`Layout.read_bytes` is 0.30.x-only; upstream
   `2AMLogic/klayout-tools#5768`); at 0.10.0 the std-cell GDS merge no
   longer needs the 0.30 module, but the split stays until
-  `spec/decisions/0005-split-pnr-venv-pin.md` is revisited. The current DRC
-  and LVS reports use klt 0.10.0 with this module (`klayout_version_mismatch:
-  false`). The cited ERC reports were produced under klt 0.9.1.
+  `spec/decisions/0005-split-pnr-venv-pin.md` is revisited. The cited DRC,
+  LVS and ERC reports use this module and the klt 0.10.0 `sky130` deck.
   `klt sta` on P&R outputs also runs under `.venv-pnr` in practice.
 
 ```

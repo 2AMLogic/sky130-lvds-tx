@@ -98,6 +98,9 @@ jobs:
               --inventory verification/signoff/item-9-inventory.json \
               --check "$CITED_9"
 
+      - name: Check that stale ERC evidence fails the layout deck check
+        run: python3 -m unittest discover -s verification/signoff -p test_layout_deck.py
+
       - name: Check the layout deck hashes and compare the committed signoff record
         run: sh verification/signoff/check-verdict-record.sh
 
