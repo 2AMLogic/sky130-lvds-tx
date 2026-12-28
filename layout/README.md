@@ -61,10 +61,13 @@ resistors and the #339 CMFB compensation (`XMPS` W=124, `XMNS` W=30,
 generator unchanged. `check-driver-pad-gds.sh` reports driver **341.1 x 584.5 um
 (199,370 um^2)**, `ddr_mux` 140.2 x 28.7 um (4,021 um^2) and `predriver`
 151.2 x 140.5 um (21,238 um^2), 224,628 um^2 together, in an **850.5 x 584.5 um**
-top cell. The driver is 5.1 x its #77 area and 13.3 x one 75 x 200 um slot; no
-check bounds the driver block, because the pad-slot gate covers the pad cells
-and the pair only. The growth is device area drawn with the same shelf packing
-and channel widths, not a floorplan change: the largest leaves are `drv_XCC`
+top cell. The driver's bounding box grew from 39,232 to 199,370 um^2 (5.1 x)
+and now spans the area of 13.3 pad slots. Summing the bounding boxes of the
+137 device instances placed directly in `sky130_lvds_tx_driver` gives
+8,352 um^2 in the previous GDS and 22,122 um^2 in this one (2.65 x).
+Their share of the block's bounding-box area fell from 21.3% to 11.1%
+with the same shelf packing and channel widths. The pad-slot gate covers
+the pad cells and the pair only. The largest leaves include `drv_XCC`
 (336.5 x 23.5 um), `drv_slice_s11_XMPS` (42.5 x 70.4 um), `drv_slice_s11_XMNS`
 (26.8 x 37.1 um) and the two sense resistors (151.5 x 4.5 um each, poly body
 150.78 x 2.20 um). The pad pair, `ddr_mux`, `predriver` and the stock cells are

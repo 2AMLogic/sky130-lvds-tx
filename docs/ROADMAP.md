@@ -11,7 +11,8 @@ mode and 1.5 Gb/s as stretches that do not drive architecture before LVDS
 closes (`CLAUDE.md`). The README's maturity ladder continues from there to a
 post-layout eye, a shuttle seat and measured silicon.
 
-Status as of 2026-12-28, `main` @ `dc1aa3d`. This file orders the work.
+Status as of 2026-12-28. The circuit baseline is `main` at `dc1aa3d`.
+The layout grades below include the regenerated GDS from PR #360.
 `WORK_PLAN.md` is the generated label-state view and `WORK_LOG.md` the merge
 history; the evidence verdict of record is
 `manifests/sky130-lvds-tx.signoff.json`, and each bench's result of record is
@@ -52,34 +53,30 @@ What the table does not show:
   output-delay constraint (`flow/serializer/STA.md`); the DDR mux's input
   timing is measured and no pair closes until the interface is retimed
   (`sim/ddr-mux-timing/RECORD.md`, #349).
-- **Driver DC: the latest committed measurement passes every row at 51 of 75
-  G75 conditions, on the driver netlist before the one now on `main`.** It is
-  the #193 pad-loaded grid, run on the `XMPW`-bulk revision of
-  `design/driver/driver.spice` (SHA-256 `a8972a3e2c18…`, PR #187 at
-  `272f5ab`). E1 misses 15 conditions and E2 and the D2 regulation band 13
-  each (`sim/driver-dc/RECORD.md`, 2026-11-30 addendum). `main` has since
-  moved to `74661ac9a742…`: #202 rescaled six `drv_slice` diffusion
-  annotations with no W, L or topology change, and the DC grid has not been
-  re-run on it (`sim/driver-characterization/RECORD.md`, "Working-tree design
-  revisions vs recorded artifacts"). No Electrical row closes: E1–E4 are
-  statistical and no Monte Carlo is committed.
-- **Driver transient: every committed run misses, and none covers the netlist
-  now on `main`.** G75 conditions passing each row, counted from the committed
-  summaries (`sim/driver-tran/RECORD.md`):
+- **Driver DC.** The driver with the final 12 pF CMFB capacitor
+  (`design/driver/driver.spice`, SHA-256 `4bb17385ec8a…`) passes the original
+  pad-loaded DC request at **75/75** G75 conditions. That includes E1, the E2
+  window and D2 regulation band, E3 and the DC half of E4. The historical #193
+  run passed at 51/75 on the earlier `a8972a3e2c18…` driver. The strict DC
+  grid and ramped-start checks remain open under #340. E1–E4 also require
+  Monte Carlo evidence. [DC record](../sim/driver-dc/RECORD.md) ·
+  [Final G75 report](../sim/driver-dc/results/issue-339-final/final-g75.json.gz)
+- **Driver transient.** The `r6-final` schematic runs use the same 12 pF design
+  at both rates (`design/lvds_tx_analog.spice`, SHA-256 `43c5adcfdae0…`).
+  Seven conditions at 1 Gb/s had measurement errors. The pass counts below
+  use all 75 conditions at each rate.
 
-  | Run | `design/lvds_tx_analog.spice` measured | E5 edges | E9 eye | E4 dynamic |
-  |---|---|---:|---:|---:|
-  | r2, 1 Gb/s | `b90b61fd221b…` at `e27999f`, before the `DR-010` isolation gates | 0/75 | 73/75 | 0/75 |
-  | r2, 400 Mb/s | the same netlist | 0/75 | 73/75 | 0/75 |
-  | r3, 1 Gb/s, 360 ps sampling phase | `1885eec57623…` at `45ebd2d`, with the isolation gates (#179) | 17/75 | 72/75 | 0/75 |
+  | Rate and run summary | E5 pad edges | E9 eye | E4 dynamic common mode |
+  |---|---:|---:|---:|
+  | [1 Gb/s](../sim/driver-tran/results/r6-final/summary-1g.json) | 0/75 | 71/75 | 0/75 |
+  | [400 Mb/s](../sim/driver-tran/results/r6-final/summary-400m.json) | 0/75 | 75/75 | 0/75 |
 
-  The isolation gates lift E5 from 0/75 to 17/75 and cost eye height: the
-  `ss`, −40 °C, VCCD 1.62 V, VDDIO 2.97 V condition passed before isolation
-  (168.66 mV) and misses the 150 mV floor after it, at 88.96 mV even with the
-  sampling phase re-centred to 409 ps. The 400 Mb/s fallback has only the
-  pre-isolation run. All three runs predate the #166 sizing, and `main` has
-  since moved to `4acd14d64231…`. The W1 analog subtotal is inside its limits
-  in every run.
+  At 1 Gb/s the four E9 misses are eye-height misses. Eye width passes at
+  all 75 conditions. The W1 analog subtotal is within its limits at both
+  rates. For historical comparison, r2 (before isolation) passed E5 at 0/75
+  and E9 at 73/75 at both rates. With the isolation gates, r3 at 1 Gb/s
+  passed E5 at 17/75 and E9 at 72/75. Both revisions predate the #166 resize.
+  [Transient record](../sim/driver-tran/RECORD.md#final-capacitor-run-r6-final-issue-339)
 - **Unpowered pad: P4 still fails; P4a and P4b pass wherever the bench
   converges.** After the `DR-010` isolation and the #178 gate-tracking changes,
   Sweep A's graded miss is 31.09 µA per pad at `fs`/125 °C against 20 µA, and
@@ -97,17 +94,12 @@ What the table does not show:
    Sweep B units but leaves units ungraded and is not adopted
    (`sim/unpowered-pad/RECORD.md`, addendum 2026-12-25). No open issue owns
    the residual.
-2. **Close the cold `ss` operating-point miss (#340, `loom:important`).** #166
-   (PR #186) has merged: E1/E2/D2 passed at 74/75, with `ss` / −40 °C /
-   1.62 V / 2.97 V missing E1 and the D2 regulation band. The probes of
-   December 26 (`sim/driver-dc/RECORD.md`) show that unit's 897 mV is the
-   engine's last-resort pseudo-transient state. With the rails held, the well
-   recharges and V_OD reads 332.3 mV at 5 ms. Whether a ramped start enters
-   the high-current state and how the strict G75 grid grades remain open.
-   The CMFB-compensated design (#339) passes the original DC request at all
-   75 conditions, including the recovered cold `ss` operating point. The
-   strict grid and startup checks are still owed. A passing grid closes no
-   row on its own; the Monte Carlo is still owed.
+2. **Verify cold startup and the strict DC grid (#340, `loom:important`).**
+   On the #166 resize, `ss` / −40 °C / 1.62 V / 2.97 V was the one condition
+   that missed E1 and the D2 regulation band. On the final #339 driver, the
+   solver recovers an in-band V_OD of 331.8 mV there. Run the ramped-start
+   check to see whether the circuit enters the high-current state, and rerun
+   G75 with nonconvergence graded inconclusive.
 3. **Make row P4a closable (#211, #277).** #211 carries an operator ruling
    (2026-12-01) to widen P4a's junction list without moving a limit or a
    verdict (PR #234); #277 enumerates the reachable junctions and probes each
@@ -134,22 +126,21 @@ The two pull requests for item 3 are held; see "Blocked and waiting".
   directions, and no sampled value does better. Intermediate values were not
   simulated, so whether a comfortable D2 margin needs a topology change (a
   zero in the loop, or another compensation, with a decision record) is
-  open. The G75
-  grid, the step readings and the DC and transient re-runs are in the
-  record's addenda of 2026-12-26 and 2026-12-27. The pre-emphasis settings
-  (D3, unexercised in every committed run) and steady-state V_OD / V_OS at
-  the pad have no issue yet. First evidence uses an ideal clock and says so,
-  as `DR-007` requires.
+  open. The G75 grid, the step readings and the DC and transient re-runs
+  are in the record's addenda of 2026-12-26 and 2026-12-27. Issue #334 tracks
+  the four pre-emphasis codes and their D3, E1 and E2 grades. Direct
+  steady-state V_OD / V_OS measurements at the pad in the transient bench
+  remain open. First evidence uses an ideal clock, as `DR-007` requires.
 - **Monte Carlo for the statistical rows** (E1 to E4, D2, D3; `N >= 200`
   proposed) once their deterministic benches pass; feeds items 5 and 6.
 - **Finish the analog layout**: route the `ddr_mux` signal nets, draw the
   `OUTP`/`OUTN` seam to the pad cells, then place `D1` at its derived 8.0 ×
   8.0 µm geometry. The `XMESD` thick-oxide/ESD marker is still a generator
   gap (`layout/README.md`, "Not drawn yet"). Since #185 the regenerated
-  driver is 341.1 × 584.5 µm (5.1 × its pre-#166 area, 13.3 × one pad slot)
-  drawn with the unchanged shelf packer; no check bounds the block and the
-  spec sets no area limit, so whether to compact it is an open floorplan
-  question with no issue yet.
+  driver's bounding box is 341.1 × 584.5 µm (5.1 × its pre-#166 bounding-box
+  area, 13.3 × one pad slot). The shelf packer is unchanged. No check bounds
+  the block and the spec sets no area limit, so whether to compact it is an
+  open floorplan question with no issue yet.
 - **Constrain the serializer output ports in STA** (`dout[0]`, `dout[1]`;
   `word_clk` is a word-rate output and needs no such constraint), after the
   serializer-to-mux interface is retimed (#349). The mux's input timing is
@@ -203,13 +194,11 @@ The two pull requests for item 3 are held; see "Blocked and waiting".
 
 ## Open direction questions
 
-1. The latest committed transient run (r3: the isolation netlist at `45ebd2d`,
-   1 Gb/s) records E5 passing 17/75, the E9 eye 72/75 and the E4 dynamic
-   common mode 0/75. The 400 Mb/s fallback has only the pre-isolation r2 run
-   at `e27999f`: E5 0/75, E9 73/75, E4 0/75. Neither run covers the netlist
-   now on `main`, and no open issue owns closing these rows. Is the next step
-   a driver and predriver design iteration at 1 Gb/s, and should it be filed
-   now? (#166 and #177, which it would have waited on, have merged.)
+1. On `r6-final`, E5 edge times and E4 dynamic common mode miss at every
+   condition at both rates. The 400 Mb/s eye passes across G75, while four
+   1 Gb/s conditions miss eye height. Should a new driver and predriver
+   design issue target those three 1 Gb/s gaps and check the fallback against
+   the same baseline?
 2. Should the spec be ratified as it stands, with the recorded misses kept as
    findings, or only after the driver closes its DC rows? Items 5 to 8 cannot
    grade either way until it is.
