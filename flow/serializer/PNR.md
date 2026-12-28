@@ -109,10 +109,10 @@ netlist, per the pin decision in `spec/decisions/0005-split-pnr-venv-pin.md`:
   passes at every corner inside the spec's supply range, and the S3 verdict
   stays NOT MET only because the sub-1.62 V `ss` libraries still fail (ratification
   question, out of scope).
-- DRC (#24), LVS (#25) and the supply `klt erc` spec (#26) of this GDS are
-  separate items; they were re-run for this re-closure and are claimed by
-  their own envelopes (`item-3-drc-digital-r3.json`,
-  `item-4-lvs-digital-r4.json`, `item-11-erc-digital-r3.json`), not here.
+- The current DRC and LVS reports on this GDS use the klt 0.10.0 deck
+  (`item-3-drc-digital-r4.json` and `item-4-lvs-digital-r5.json`).
+  Item 11 pairs the latter with the #119 supply report
+  (`item-11-erc-digital-r3.json`) and the P&R response.
 - Not integrated with the analog pad slot or any top-level floorplan.
 
 ## Reproducibility

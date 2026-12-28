@@ -65,10 +65,9 @@ Inventory: `verification/signoff/item-9-inventory.json`.
   (`Layout.read_bytes` is 0.30.x-only; upstream
   `2AMLogic/klayout-tools#5768`); at 0.10.0 the std-cell GDS merge no
   longer needs the 0.30 module, but the split stays until
-  `spec/decisions/0005-split-pnr-venv-pin.md` is revisited on its own, and
-  it is the module every committed digital DRC/LVS/ERC envelope was produced
-  under (those envelopes record `klayout_version_mismatch: true` against the
-  attest pin). The attest venv is not able to run P&R itself.
+  `spec/decisions/0005-split-pnr-venv-pin.md` is revisited. The current DRC
+  and LVS reports use klt 0.10.0 with this module (`klayout_version_mismatch:
+  false`). The cited ERC reports were produced under klt 0.9.1.
   `klt sta` on P&R outputs also runs under `.venv-pnr` in practice.
 
 ```
@@ -99,15 +98,12 @@ merge runs under either module; collapsing it is a separate decision.
   leg on the batch fleet from this client (the same request run standalone
   was job `klt-sim-990d179c90eb`, runner klt `0.10.0`,
   `runner_compatibility: match`; #181).
-- **The committed driver-pad GDS reproduces under klt 0.9.1, not 0.10.0.**
-  `klt gen` at 0.10.0 draws the device cells differently: a fresh
-  `layout/gen_driver_pad.py` run differs in 251 of the GDS's 365 cells (145
-  of them at another size; top cell 852.26 x 630.74 um against the committed
-  850.52 x 584.5 um), so `verification/signoff/check-driver-pad-gds.sh` exits
-  1 at this pin (`local_only`, not run in CI). The GDS and the item 3, 4 and
-  11 analog evidence bound to its hash stay as produced under 0.9.1 (#185)
-  until the GDS is regenerated at this pin and those items are re-closed
-  together (`layout/README.md`).
+- Item 2 analog uses the klt 0.9.1 generator recorded for the shipped GDS.
+  The optional `.venv-gds` environment pairs it with KLayout 0.28.17.post1.
+  At klt 0.10.0 the generated top cell grows from 850.52 × 584.5 µm to
+  852.26 × 630.74 µm. To reproduce the shipped bytes and check the pad
+  footprint, device placements and well ties, follow the
+  [driver-pad regeneration recipe](../layout/README.md#reproduce-the-shipped-driver-pad-gds).
 - A batch worker's image carries its own sky130A (`open_pdks c6d73a35…`,
   not this pin). A `klt sim` request that must run on the pinned models sets
   `options.stage_model_inputs: true` so the pinned library ships with the job.

@@ -98,7 +98,7 @@ jobs:
               --inventory verification/signoff/item-9-inventory.json \
               --check "$CITED_9"
 
-      - name: Re-run klt signoff and compare against the committed record
+      - name: Check the layout deck hashes and compare the committed signoff record
         run: sh verification/signoff/check-verdict-record.sh
 
       # The committed item-1 digital envelope is the r3 re-attestation with the

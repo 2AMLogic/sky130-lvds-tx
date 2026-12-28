@@ -118,7 +118,9 @@ The two pull requests for item 3 are held; see "Blocked and waiting".
 ## Next
 
 - **Publish the serializer's SDF-annotated reports for item 7 digital (#169)**
-  once the `klt` pin moves (#181).
+  with klt 0.10.0. The two-checkout portability probe passed, and item 9
+  revision 30 records a successful cold start with the batch runner. See
+  [the SDF record](../flow/serializer/SDF.md).
 - **The benches `sim/driver-characterization/RECORD.md` lists as missing**
   ("Remaining gaps"): the D2 CMFB loop-gain and phase-margin bench now
   exists (#333, `sim/driver-cmfb/`) and found the loop unstable at the
@@ -187,10 +189,6 @@ The two pull requests for item 3 are held; see "Blocked and waiting".
   change text the spec README indexes; only a human merge releases them
   (hold digest #94). The operator ruled on 2026-12-19 to keep #279 parked on
   its open review findings.
-- **The `klt` pin bump (#181).** `klayout-tools==0.10.0` closes both
-  portability gaps, but the item 9 cold start cannot pass at it until the
-  batch runner image is re-baked (`2AMLogic/2am#9238`, per
-  `flow/serializer/SDF.md`). #169 waits on #181.
 
 ## Not planned
 

@@ -10,6 +10,9 @@ record=manifests/sky130-lvds-tx.signoff.json
 # Overridable so a negative control can compare against a scratch copy.
 record=${SIGNOFF_RECORD:-$record}
 
+# A fresh render can still grade a DRC/LVS report made with an older deck.
+python3 -I verification/signoff/check-layout-deck.py "$manifest" || exit 1
+
 fresh=$(mktemp) || exit 1
 trap 'rm -f "$fresh" "$fresh.a" "$fresh.b"' EXIT
 trap 'exit 1' HUP INT TERM

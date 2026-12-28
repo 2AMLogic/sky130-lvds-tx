@@ -390,7 +390,7 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "verification/signoff/evidence/item-3-drc-analog-r8.json",
+        "file": "verification/signoff/evidence/item-3-drc-analog-r9.json",
         "command": null,
         "kind": "drc",
         "check_status": "violations",
@@ -399,7 +399,6 @@
         "exit_status": 0,
         "coverage": {
           "layers_in_stream_without_rules": [
-            "66/13",
             "70/5",
             "70/16",
             "71/5",
@@ -488,7 +487,7 @@
               "met4.space.1": 216,
               "met4.width.1": 40
             },
-            "bare_cell_report": "verification/signoff/evidence/item-3-drc-analog-r8-bare.json"
+            "bare_cell_report": "verification/signoff/evidence/item-3-drc-analog-r9-bare.json"
           }
         ]
       }
@@ -505,7 +504,7 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "verification/signoff/evidence/item-3-drc-digital-r3.json",
+        "file": "verification/signoff/evidence/item-3-drc-digital-r4.json",
         "command": null,
         "kind": "drc",
         "check_status": "clean",
@@ -621,7 +620,7 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "verification/signoff/evidence/item-4-lvs-analog-r9-scale-expanded.json",
+        "file": "verification/signoff/evidence/item-4-lvs-analog-r10-scale-expanded.json",
         "command": null,
         "kind": "lvs",
         "check_status": "match",
@@ -631,14 +630,14 @@
       },
       "citations_graded": [
         {
-          "citation": "verification/signoff/evidence/item-4-lvs-analog-r9-scale-expanded.json",
+          "citation": "verification/signoff/evidence/item-4-lvs-analog-r10-scale-expanded.json",
           "status": "met",
           "reason": null,
           "content_hash": "sha256:c65e19903d745af1a3c29d27fcfc3fa5bd95c8e46ebc0b601db6f92152278c24",
           "input_verified": true
         },
         {
-          "citation": "verification/signoff/evidence/item-4-lvs-predriver-r2.json",
+          "citation": "verification/signoff/evidence/item-4-lvs-predriver-r3.json",
           "status": "met",
           "reason": null,
           "content_hash": "sha256:c65e19903d745af1a3c29d27fcfc3fa5bd95c8e46ebc0b601db6f92152278c24",
@@ -647,7 +646,7 @@
       ],
       "citations": [
         {
-          "file": "verification/signoff/evidence/item-4-lvs-analog-r9-scale-expanded.json",
+          "file": "verification/signoff/evidence/item-4-lvs-analog-r10-scale-expanded.json",
           "command": null,
           "kind": "lvs",
           "check_status": "match",
@@ -656,7 +655,7 @@
           "exit_status": 0
         },
         {
-          "file": "verification/signoff/evidence/item-4-lvs-predriver-r2.json",
+          "file": "verification/signoff/evidence/item-4-lvs-predriver-r3.json",
           "command": null,
           "kind": "lvs",
           "check_status": "match",
@@ -680,7 +679,7 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "verification/signoff/evidence/item-4-lvs-digital-r4.json",
+        "file": "verification/signoff/evidence/item-4-lvs-digital-r5.json",
         "command": null,
         "kind": "lvs",
         "check_status": "match",
@@ -911,7 +910,7 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "verification/signoff/evidence/item-10-repo-hygiene-r42.json",
+        "file": "verification/signoff/evidence/item-10-repo-hygiene-r43.json",
         "command": null,
         "kind": "generic",
         "check_status": "pass",
@@ -950,7 +949,7 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "verification/signoff/evidence/item-10-repo-hygiene-r42.json",
+        "file": "verification/signoff/evidence/item-10-repo-hygiene-r43.json",
         "command": null,
         "kind": "generic",
         "check_status": "pass",
@@ -1010,7 +1009,7 @@
             "exit_status": 0
           },
           {
-            "file": "verification/signoff/evidence/item-4-lvs-analog-r9-scale-expanded.json",
+            "file": "verification/signoff/evidence/item-4-lvs-analog-r10-scale-expanded.json",
             "command": null,
             "kind": "lvs",
             "check_status": "match",
@@ -1086,7 +1085,7 @@
             "exit_status": 0
           },
           {
-            "file": "verification/signoff/evidence/item-4-lvs-digital-r4.json",
+            "file": "verification/signoff/evidence/item-4-lvs-digital-r5.json",
             "command": null,
             "kind": "lvs",
             "check_status": "match",
