@@ -19,20 +19,20 @@
       "content_hash": "sha256:981d9b6c28bcac05c0cd83cb5f98f138694907c56b74b0db8b1ec416ec6c2ad9"
     },
     "10": {
-      "file": "verification/signoff/evidence/item-10-repo-hygiene-r39.json",
+      "file": "verification/signoff/evidence/item-10-repo-hygiene-r41.json",
       "content_hash": "sha256:b17a43aee8c8ebbe52d5ed1e076f1cf31a90bddf37189dcfed8b8b824a3788fd"
     },
     "2.analog": {
-      "file": "verification/signoff/evidence/item-2-layout-analog-r8.json",
-      "content_hash": "sha256:67fd2a4f7be4c51bf197a75e31c71764e4149e5ccd0c225ab03604bf64230bd7"
+      "file": "verification/signoff/evidence/item-2-layout-analog-r9.json",
+      "content_hash": "sha256:c65e19903d745af1a3c29d27fcfc3fa5bd95c8e46ebc0b601db6f92152278c24"
     },
     "2.digital": {
       "file": "verification/signoff/evidence/item-2-layout-digital-r3.json",
       "content_hash": "sha256:f5de09887d17301b9e8fe89fbdf97f84ec97d78ce362900790783e058d158f25"
     },
     "3.analog": {
-      "file": "verification/signoff/evidence/item-3-drc-analog-r7.json",
-      "content_hash": "sha256:67fd2a4f7be4c51bf197a75e31c71764e4149e5ccd0c225ab03604bf64230bd7",
+      "file": "verification/signoff/evidence/item-3-drc-analog-r8.json",
+      "content_hash": "sha256:c65e19903d745af1a3c29d27fcfc3fa5bd95c8e46ebc0b601db6f92152278c24",
       "foundry_cell_exceptions": [
         {
           "cell": "sky130_ef_io__simple_pad_and_busses",
@@ -44,7 +44,7 @@
             "met4.space.1": 216,
             "met4.width.1": 40
           },
-          "bare_cell_report": "verification/signoff/evidence/item-3-drc-analog-r4-bare.json",
+          "bare_cell_report": "verification/signoff/evidence/item-3-drc-analog-r8-bare.json",
           "bare_cell_layout": "layout/bare_pad_frame.gds",
           "layout": "layout/sky130_lvds_tx_driver_pad.gds"
         }
@@ -56,12 +56,12 @@
     },
     "4.analog": [
       {
-        "file": "verification/signoff/evidence/item-4-lvs-analog-r8-scale-expanded.json",
-        "content_hash": "sha256:67fd2a4f7be4c51bf197a75e31c71764e4149e5ccd0c225ab03604bf64230bd7"
+        "file": "verification/signoff/evidence/item-4-lvs-analog-r9-scale-expanded.json",
+        "content_hash": "sha256:c65e19903d745af1a3c29d27fcfc3fa5bd95c8e46ebc0b601db6f92152278c24"
       },
       {
-        "file": "verification/signoff/evidence/item-4-lvs-predriver.json",
-        "content_hash": "sha256:67fd2a4f7be4c51bf197a75e31c71764e4149e5ccd0c225ab03604bf64230bd7"
+        "file": "verification/signoff/evidence/item-4-lvs-predriver-r2.json",
+        "content_hash": "sha256:c65e19903d745af1a3c29d27fcfc3fa5bd95c8e46ebc0b601db6f92152278c24"
       }
     ],
     "4.digital": {
@@ -74,12 +74,12 @@
     },
     "11.analog": [
       {
-        "file": "verification/signoff/evidence/item-11-erc-analog-r5.json",
-        "content_hash": "sha256:67fd2a4f7be4c51bf197a75e31c71764e4149e5ccd0c225ab03604bf64230bd7"
+        "file": "verification/signoff/evidence/item-11-erc-analog-r6.json",
+        "content_hash": "sha256:c65e19903d745af1a3c29d27fcfc3fa5bd95c8e46ebc0b601db6f92152278c24"
       },
       {
-        "file": "verification/signoff/evidence/item-4-lvs-analog-r8-scale-expanded.json",
-        "content_hash": "sha256:67fd2a4f7be4c51bf197a75e31c71764e4149e5ccd0c225ab03604bf64230bd7"
+        "file": "verification/signoff/evidence/item-4-lvs-analog-r9-scale-expanded.json",
+        "content_hash": "sha256:c65e19903d745af1a3c29d27fcfc3fa5bd95c8e46ebc0b601db6f92152278c24"
       }
     ],
     "11.digital": [

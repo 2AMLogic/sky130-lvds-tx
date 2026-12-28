@@ -51,7 +51,46 @@ named.
   like the driver since issue #180, so that its floating wells are tied and the
   block can be compared with its schematic ("Predriver wells").
 - `sky130_lvds_tx_driver_pad`: the pair, then the driver, `ddr_mux` and
-  `predriver` beside it (662.2 x 256.7 um in all), plus the supply straps below.
+  `predriver` beside it (850.5 x 584.5 um in all since issue #185; 662.2 x 256.7 um
+  before it), plus the supply straps below.
+
+**Current figures (issue #185).** The committed GDS is regenerated from
+`design/driver/driver.spice` as it stands after the #166 sizing, the #177 sense
+resistors and the #339 CMFB compensation (`XMPS` W=124, `XMNS` W=30,
+`XRS1`/`XRS2` L=150 um, the `XCC` capacitor L=10 W=480 nf=32), with the
+generator unchanged. `check-driver-pad-gds.sh` reports driver **341.1 x 584.5 um
+(199,370 um^2)**, `ddr_mux` 140.2 x 28.7 um (4,021 um^2) and `predriver`
+151.2 x 140.5 um (21,238 um^2), 224,628 um^2 together, in an **850.5 x 584.5 um**
+top cell. The driver's bounding box grew from 39,232 to 199,370 um^2 (5.1 x)
+and now spans the area of 13.3 pad slots. Summing the bounding boxes of the
+137 device instances placed directly in `sky130_lvds_tx_driver` gives
+8,352 um^2 in the previous GDS and 22,122 um^2 in this one (2.65 x).
+Their share of the block's bounding-box area fell from 21.3% to 11.1%
+with the same shelf packing and channel widths. The pad-slot gate covers
+the pad cells and the pair only. The largest leaves include `drv_XCC`
+(336.5 x 23.5 um), `drv_slice_s11_XMPS` (42.5 x 70.4 um), `drv_slice_s11_XMNS`
+(26.8 x 37.1 um) and the two sense resistors (151.5 x 4.5 um each, poly body
+150.78 x 2.20 um). The pad pair, `ddr_mux`, `predriver` and the stock cells are
+geometrically identical to the previous stream (`cell_geometry_digest`). The
+pad pair stays at x = 0; `ddr_mux` and `predriver` each move +188.36 um with the
+driver's width. The floorplan is not compacted
+here and the spec sets no area limit. The stream is
+`sha256:c65e19903d745af1a3c29d27fcfc3fa5bd95c8e46ebc0b601db6f92152278c24`,
+reproducible byte-for-byte under the pinned pair; the previous stream
+(`sha256:67fd2a4f…0bd7`, driver 152.8 x 256.7 um) is the one the paragraphs
+below up to "Routing" describe.
+
+Provenance of the current stream (issue #185):
+
+| Item | Value |
+|---|---|
+| Source revision | `main` at `dc1aa3d` (the issue's build base; `driver.spice` last changed in `21cabd7`, PR #358) |
+| `design/driver/driver.spice` | `sha256:4bb17385ec8a546aa02d367459fc769c8ea9763e74864322e862bb2eb149261a` |
+| `design/predriver/predriver.spice`, `design/ddr_mux/ddr_mux.spice` | unchanged from the #180 stream |
+| PDK | sky130A, open_pdks `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7` (the `setup-env.sh` pin) |
+| Generation and byte-compare (`check-driver-pad-gds.sh`, item 2 attestation) | `klt 0.9.1` (`--no-deps`) + `klayout 0.28.17.post1` module, CPython 3.12.3 (the pinned pair) |
+| Item 3 DRC, item 4 LVS, item 11 ERC reports | `klt 0.9.1` + `klayout 0.30.13` under `.venv-pnr` (the pinned P&R pair; the reports carry `klayout_version_mismatch: true` against klt's tested 0.30.12, as the #180 reports did) |
+| ERC spec | re-derived from this stream's `GEN_WELL_SIDECAR`: `sha256:6e8a5afa2bedafedbd1c89dc01d196101edb4cfb080df4baf8c9193e2b569004` |
 
 Driver area: 148.9 x 183.3 um (about 27,280 um^2) against one 75 x 200 um slot
 (15,000 um^2) or the two-slot pair (30,000 um^2). That is the routed figure: it
@@ -66,9 +105,10 @@ Areas in this and the next paragraph predate issue #74. Now: driver 152.8 x 183.
 (gateway pads widen it), `ddr_mux` 140.2 x 28.7 um, `predriver` 151.2 x 62.9 um (guard
 rings, gate contacts, correct per-finger `W`), 41,547 um^2 together.
 
-Since issue #77 regenerated the GDS from the netlists as they stand on `main`
-(the DR-008 floating-well revisions of the driver and the DR-010 isolation
-devices of the predriver), `check-driver-pad-gds.sh` reports driver 152.8 x 256.7 um
+History, on the stream before #185: since issue #77 regenerated the GDS from the
+netlists as they stood on `main` (the DR-008 floating-well revisions of the
+driver and the DR-010 isolation devices of the predriver),
+`check-driver-pad-gds.sh` reported driver 152.8 x 256.7 um
 (39,232 um^2), `ddr_mux` 140.2 x 28.7 um (4,021 um^2), `predriver` 151.2 x 140.5 um
 (21,238 um^2), 64,491 um^2 together, in a 662.2 x 256.7 um top cell. Routing the
 predriver (issue #180) did not change any of these: its wires fit the channels
@@ -126,6 +166,21 @@ Checked on the routed layout (`klt lvs` / `klt drc`, `sky130` deck):
   eight being the driver's floating-well rails (`strict_top_level_pin_count` is
   false, as before). Issue #180 re-ran it on the GDS with the routed predriver
   (`item-4-lvs-analog-r6-scale-expanded.json`): the same `match`.
+- **LVS on the current stream (issue #185).** Against the committed
+  `driver.spice` (`sha256:4bb17385…261a`) the previous GDS is `mismatch`
+  (`item-4-lvs-analog-r9-negative-control.json`: 219 findings, 214 of them
+  errors, including both sense-resistor lengths, 15 vs 150 um, and the `XCC`
+  width, 20 vs 480 um). The older `item-4-lvs-analog-r8-scale-expanded.json`
+  is historical: it compared that GDS with the pre-#339 reference. On the
+  regenerated GDS `klt lvs` (klt 0.9.1, klayout 0.30.13) reports `match`
+  (`item-4-lvs-analog-r9-scale-expanded.json`): 137/137 devices, 58/58 nets,
+  26 layout labels against 18 reference pins, `body_verification: verified`,
+  `input_verified: true`. The request compares `res_high_po` `L`
+  (`compare_parameters: {"res_high_po": ["L"]}`), so both 150 um sense
+  resistors are verified in length; `R` (a placeholder on the reference side),
+  `W`, `A` and `P` are not compared, and the report says so in its
+  `device_parameter_coverage` block and three warnings. The remaining
+  warnings are listed in `verification/README.md`.
 - **Device recognition**: `compare_mos_flavour` separates `g5v0d10v5` from `01v8`;
   swapping one thick-oxide reference card to `nfet_01v8` produces a `device.class`
   mismatch, so the deck does tell them apart. The ESD clamp, the `D1` diode and
@@ -218,10 +273,15 @@ hand-kept:
 
 The script writes one tie per n-well class, refuses a floating well the
 generator has not routed, and fails unless the classes partition the n-well
-layer of the GDS. `klt erc` on the committed GDS (`item-11-erc-analog-r5.json`):
+layer of the GDS. `klt erc` on the committed GDS (`item-11-erc-analog-r6.json`,
+re-derived for the #185 stream: 17 ties over 156 well selectors, the same 17
+classes and box counts as before; every selector box is re-derived, the
+driver's resized or re-placed and the `ddr_mux` and predriver ones translated
+with their blocks):
 ten `erc.floating_gate` (the ESD clamps' gates), no `erc.missing_tie` in any of
-the 17 ties, one island per rail. Negative controls, measured on the issue-#77
-GDS: a scratch copy without the pad-body geometry reports four
+the 17 ties, one island per rail. The issue-#180 run on the previous stream
+(`item-11-erc-analog-r5.json`) reads the same. Negative controls, measured on
+the issue-#77 GDS: a scratch copy without the pad-body geometry reports four
 `erc.missing_tie` (one ring and one tub per pad cell); re-pointing a tie at
 another net reports `nwell_xsl_e0_WELL` 16, `nwell_xsl_main_XMPW` 3,
 `pad_dnw_ring_vddio` 2, `pad_ptub_vssio` 2, `substrate_vssio` 1.
@@ -233,10 +293,15 @@ seven bodies that share it (two transmission-gate PMOS, four well-switch PMOS
 and one gate-isolation PMOS) are joined with the well-switch drains and the
 isolation-device source its cards put on the same net. Routing the wells alone
 was tried and is not enough: every device would keep an unrouted terminal, so
-no LVS compare could confirm a single well connection. On GDS
+no LVS compare could confirm a single well connection. The reports below were
+taken on the issue-#180 GDS
 `sha256:67fd2a4f7be4c51bf197a75e31c71764e4149e5ccd0c225ab03604bf64230bd7`
 against `design/predriver/predriver.spice` (schematic `predriver.sch`, both
-last changed in `304428e`):
+last changed in `304428e`); issue #185 re-ran each on the current stream, where
+the predriver cell is geometrically identical, as `item-4-lvs-predriver-r2.json`
+(the same `match`, 90/90 devices, 48/48 nets, 19 labels against 15 pins, bodies
+verified), `item-11-erc-analog-r6.json` (no `erc.missing_tie`) and
+`item-3-drc-analog-r8.json` (the same 458, all in the stock frame):
 
 - `klt lvs` of `sky130_lvds_tx_predriver` (`verification/signoff/lvs/item-4-predriver.request.json`,
   report `item-4-lvs-predriver.json`): `match`, 90/90 devices, 48/48 nets,
@@ -285,15 +350,22 @@ claim.
 T1 item 2 (analog) is claimed as **provenance only**: the committed GDS is
 reproducibly generated (`verification/signoff/check-driver-pad-gds.sh`), and
 the envelope cited as `2.analog` in `manifests/sky130-lvds-tx.json` is
-`item-2-layout-analog-r8.json`, produced by `klt signoff --attest 2` under
+`item-2-layout-analog-r9.json`, produced by `klt signoff --attest 2` under
 the pinned pair (issue #104; earlier revisions are kept as history). Since
 issue #165 the item 3 DRC, item 4 LVS and item 11 ERC reports cited in the
 manifest are all re-run on and hash-bound to the committed GDS
-(`input_verified: true`); issue #180 re-ran them on the GDS with the routed
-predriver as `item-3-drc-analog-r7.json`,
-`item-4-lvs-analog-r6-scale-expanded.json` and `item-11-erc-analog-r5.json`.
+(`input_verified: true`); issue #185 re-ran them on the regenerated stream as
+`item-3-drc-analog-r8.json` (with `item-3-drc-analog-r8-bare.json` for the
+foundry-cell exception), `item-4-lvs-analog-r9-scale-expanded.json`,
+`item-4-lvs-predriver-r2.json` and `item-11-erc-analog-r6.json`, so analog
+items 2, 3, 4 and 11 all cite the same GDS hash
+(`sha256:c65e1990…8c24`) and all grade `met`. The issue-#180 run on the
+previous stream (`item-3-drc-analog-r7.json`,
+`item-4-lvs-analog-r6-scale-expanded.json`, `item-11-erc-analog-r5.json`) and
+the `r8` driver LVS `mismatch` on it stay as history.
 Neither DRC nor LVS is claimed clean: the DRC row is `met` through the
-disclosed foundry-cell exception below, not a `clean` report.
+disclosed foundry-cell exception below, not a `clean` report, and the LVS
+`match` carries the resistor-parameter exclusions in "Routing" above.
 
 ## DRC of the stock pad frame (issue #44)
 
@@ -373,7 +445,7 @@ The exception record in the manifest (each field grader-checked, klayout-tools
 | `cell_hash` | `sha256:a27d049ea2c715755cbef23097dcad2c7cf44c480472917375ef078bf02628ca` (`cell_geometry_digest`, identical inside the block GDS, the bare layout and the stock GDS) |
 | `rules` | `met4.space.1` 216, `met4.enclosing.via3.1` 160, `met4.holes_area.1` 40, `met4.width.1` 40, `met4.area.1` 2 (the block's whole `rule_counts`: 2 x the bare cell's 229) |
 | `bare_cell_layout` | `layout/bare_pad_frame.gds` |
-| `bare_cell_report` | `verification/signoff/evidence/item-3-drc-analog-r4-bare.json` (input hash = the bare layout's sha256) |
+| `bare_cell_report` | `verification/signoff/evidence/item-3-drc-analog-r8-bare.json` (input hash = the bare layout's sha256; the #165 record is `item-3-drc-analog-r4-bare.json`, same counts) |
 
 The grader applies it only because (a) the record's `rules` equal the bare
 report's `rule_counts` exactly, (b) the block's `rule_counts` equal their sum,
@@ -386,3 +458,12 @@ itself is `status: violations` (458), not `clean`, and
 unchanged. The upstream `cell_hash` gap (no `klt` subcommand prints it; only
 the private `klayout_tools._provenance.cell_geometry_digest`) is filed as
 2AMLogic/klayout-tools#6946.
+
+On the #185 stream the exception is re-established, not carried over: the block
+report `item-3-drc-analog-r8.json` (klt 0.9.1, klayout 0.30.13) has the same
+458 `met4` findings with the same per-rule counts and a `coverage` block
+identical to `r7`, every `source_cell` is still the stock cell, the bare
+layout regenerates byte-identically (`sha256:8cd5fc0a…1bca`) and its report
+`item-3-drc-analog-r8-bare.json` shows the same 458, and the cell digest above
+is identical from the block GDS, the bare layout and the stock GDS. The resized
+driver, the 150 um sense resistors and the `XCC` capacitor add no finding.
