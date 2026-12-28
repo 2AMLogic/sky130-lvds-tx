@@ -10,10 +10,12 @@ on the analog side and Yosys/OpenROAD on the digital side.
 **Status: design and verification in progress; the spec is drafted but not
 yet ratified.** The serializer RTL is synthesized, placed and routed with
 post-route STA recorded, and the analog driver and pad-cell layout is committed.
-The digital partition is LVS-clean; the driver layout is regenerated from the
-current netlist (issue #185) and matches it in LVS with the sense-resistor
-length compared, so analog LVS is clean as well. 14 of the 22 T1
-checklist items are met.
+The digital partition is LVS-clean. On the analog side two cells are compared,
+both on the layout regenerated from the current netlist (issue #185): the driver
+matches 137/137 devices (sense-resistor length compared) and the predriver
+90/90, which grades T1 item 4 (LVS) `met`. The driver-to-pad seam is not drawn,
+the DDR mux signals are unrouted, and the pad/ESD circuitry is outside both
+comparisons. 14 of the 22 T1 checklist items are met.
 `manifests/sky130-lvds-tx.signoff.json` is the graded verdict of record;
 `WORK_PLAN.md` tracks what is open.
 

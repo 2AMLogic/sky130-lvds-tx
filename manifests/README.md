@@ -148,7 +148,9 @@ record**, produced by the regeneration command below. Never hand-edit it.
     [`verification/signoff/item-10-inventory.json`](../verification/signoff/item-10-inventory.json).
     When an inventoried file changes, keep the earlier envelopes and commit
     a new attestation with a message explaining why it changed.
-    Revision 40 (issue #185) re-attests after the top-level `README.md`
+    Revision 41 (PR #360 review) re-attests after the top-level `README.md`
+    status paragraph was scoped to the two cells compared; it differs from
+    `r40` only in that file's hash. Revision 40 (issue #185) re-attests after the top-level `README.md`
     status paragraph changed (the analog LVS now matches; 14 of 22 items met);
     it differs from `r39` only in that file's hash.
     The #177 envelopes superseded in that branch are archived under

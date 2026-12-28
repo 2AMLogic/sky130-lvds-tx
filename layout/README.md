@@ -68,8 +68,9 @@ and channel widths, not a floorplan change: the largest leaves are `drv_XCC`
 (336.5 x 23.5 um), `drv_slice_s11_XMPS` (42.5 x 70.4 um), `drv_slice_s11_XMNS`
 (26.8 x 37.1 um) and the two sense resistors (151.5 x 4.5 um each, poly body
 150.78 x 2.20 um). The pad pair, `ddr_mux`, `predriver` and the stock cells are
-geometrically identical to the previous stream (`cell_geometry_digest`); only
-their x-origin moves with the driver's width. The floorplan is not compacted
+geometrically identical to the previous stream (`cell_geometry_digest`). The
+pad pair stays at x = 0; `ddr_mux` and `predriver` each move +188.36 um with the
+driver's width. The floorplan is not compacted
 here and the spec sets no area limit. The stream is
 `sha256:c65e19903d745af1a3c29d27fcfc3fa5bd95c8e46ebc0b601db6f92152278c24`,
 reproducible byte-for-byte under the pinned pair; the previous stream
@@ -164,8 +165,10 @@ Checked on the routed layout (`klt lvs` / `klt drc`, `sky130` deck):
   (`item-4-lvs-analog-r6-scale-expanded.json`): the same `match`.
 - **LVS on the current stream (issue #185).** Against the committed
   `driver.spice` (`sha256:4bb17385…261a`) the previous GDS is `mismatch`
-  (`item-4-lvs-analog-r8-scale-expanded.json`, kept as the negative control:
-  it draws the pre-#166 widths and the 15 um sense resistors). On the
+  (`item-4-lvs-analog-r9-negative-control.json`: 219 findings, 214 of them
+  errors, including both sense-resistor lengths, 15 vs 150 um, and the `XCC`
+  width, 20 vs 480 um). The older `item-4-lvs-analog-r8-scale-expanded.json`
+  is historical: it compared that GDS with the pre-#339 reference. On the
   regenerated GDS `klt lvs` (klt 0.9.1, klayout 0.30.13) reports `match`
   (`item-4-lvs-analog-r9-scale-expanded.json`): 137/137 devices, 58/58 nets,
   26 layout labels against 18 reference pins, `body_verification: verified`,

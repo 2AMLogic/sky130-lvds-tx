@@ -268,12 +268,22 @@ netlist whose supply nets take part in the ordinary compare — "does not
 apply", never "verified". Pad/ESD devices are outside both analog tops and are
 not covered by this LVS. Reports are append-only; earlier ones are kept.
 
-**Negative control.** The same request on the previous GDS
-(`sha256:67fd2a4f…0bd7`, the pre-#166 widths and 15 µm sense resistors) is the
-committed `item-4-lvs-analog-r8-scale-expanded.json`: `mismatch`, 233 findings
-of which 228 errors (`device.unmatched` 176, `net.merged` 25, `net.split` 25,
-`device.property` 2 for `nfet__hvi` and `pfet__hvi` widths). It stayed `met`
-through `r6` only because resistor geometry was not compared then; #177 added
+**Negative control.** The current request, with only the GDS input switched back
+to the previous stream (`sha256:67fd2a4f…0bd7`, the pre-#166 widths and 15 µm
+sense resistors) and the same reference (`sha256:f190f243…`), is
+`item-4-lvs-analog-r9-negative-control.json`: `mismatch`, 219 findings of which
+214 errors (`device.unmatched` 164, `net.merged` 21, `net.split` 21,
+`device.property` 8). The property errors include both sense-resistor lengths
+(15 vs 150 µm) and the `XCC` capacitor (W 20 vs 480 µm, L 2 vs 10 µm). To
+reproduce it, put that stream at the request's layout path
+(`git show dc1aa3d:layout/sky130_lvds_tx_driver_pad.gds`) and run the request;
+restore the file afterwards. The report records the in-repo path, so
+`klt lvs --check` on it fails against the current GDS by design.
+
+`item-4-lvs-analog-r8-scale-expanded.json` is historical, not the current
+control: it compared the same stream with the pre-#339 reference
+(`sha256:b7e05b11…`, from `aa06581`) and recorded 233 findings, 228 errors.
+That stream's reports stayed `match` through `r6` only because resistor geometry was not compared then; #177 added
 `compare_parameters` and `r7` went `mismatch` on the sense-resistor `l_um`,
 #166 on the device widths. The table below describes the reports up to `r6`.
 
@@ -286,7 +296,7 @@ and are not covered by this LVS. Reports are append-only; earlier ones are kept.
 
 | Partition | `status` | `power_connectivity.status` | Why |
 |---|---|---|---|
-| Analog (`sky130_lvds_tx_driver` vs `design/driver/driver.spice`) | `match` scale-expanded (cited `r9`); `mismatch` unmodified netlist and on the pre-#185 GDS (`r8`) | `unchecked` (not applicable to `subckt-call`) | `item-4-lvs-analog.json` (placement-only layout): 309 devices and 500 nets extracted against 11 and 29, 0 matched. Re-run as `item-4-lvs-analog-r2.json` after routing (#48), with `flatten_*`, `combine_devices` and `compare_mos_flavour`: 89/89 devices, 50/50 nets, 81 and 37 matched; the 8 unmatched are the `SCALE=11` slice, whose `m={SCALE}` the converter does not evaluate (klayout-tools#4406). With the scale substituted into a derived netlist (`item-4-lvs-analog-r2-scale-expanded.json`) the same layout is `match` (89/89, 50/50, 18/18 pins). Issue #165 re-ran it on the met5-completed GDS as `item-4-lvs-analog-r3-scale-expanded.json` (klt `0.9.1` under `.venv-pnr`), same `match`, hash-bound to that GDS (`input_verified: true`). Issue #77 re-ran it on the regenerated GDS against the scale-expanded current `driver.spice` as `item-4-lvs-analog-r5-scale-expanded.json`: `match`, 137/137 devices, 58/58 nets, 26 layout pin labels against 18 reference pins (the extra eight name the driver's floating-well rails; `strict_top_level_pin_count` is false), `body_verification: verified`; the manifest cited the `r5` report. Issue #180 re-ran it on the GDS with the routed predriver as `item-4-lvs-analog-r6-scale-expanded.json`: the same `match` and counts, hash-bound to that GDS. The `r7` and `r8` reports on that same GDS, after #177 and #166 changed the netlist, are `mismatch` (`r8` with resistor `L` compared). Issue #185 regenerated the GDS from the current netlist: `item-4-lvs-analog-r9-scale-expanded.json` is `match`, 137/137, 58/58, 26 labels against 18 pins, `body_verification: verified`, `res_high_po` `L` compared. |
+| Analog (`sky130_lvds_tx_driver` vs `design/driver/driver.spice`) | `match` scale-expanded (cited `r9`); `mismatch` unmodified netlist and on the pre-#185 GDS (`r9-negative-control`; historical `r8`) | `unchecked` (not applicable to `subckt-call`) | `item-4-lvs-analog.json` (placement-only layout): 309 devices and 500 nets extracted against 11 and 29, 0 matched. Re-run as `item-4-lvs-analog-r2.json` after routing (#48), with `flatten_*`, `combine_devices` and `compare_mos_flavour`: 89/89 devices, 50/50 nets, 81 and 37 matched; the 8 unmatched are the `SCALE=11` slice, whose `m={SCALE}` the converter does not evaluate (klayout-tools#4406). With the scale substituted into a derived netlist (`item-4-lvs-analog-r2-scale-expanded.json`) the same layout is `match` (89/89, 50/50, 18/18 pins). Issue #165 re-ran it on the met5-completed GDS as `item-4-lvs-analog-r3-scale-expanded.json` (klt `0.9.1` under `.venv-pnr`), same `match`, hash-bound to that GDS (`input_verified: true`). Issue #77 re-ran it on the regenerated GDS against the scale-expanded current `driver.spice` as `item-4-lvs-analog-r5-scale-expanded.json`: `match`, 137/137 devices, 58/58 nets, 26 layout pin labels against 18 reference pins (the extra eight name the driver's floating-well rails; `strict_top_level_pin_count` is false), `body_verification: verified`; the manifest cited the `r5` report. Issue #180 re-ran it on the GDS with the routed predriver as `item-4-lvs-analog-r6-scale-expanded.json`: the same `match` and counts, hash-bound to that GDS. The `r7` and `r8` reports on that same GDS, after #177 and #166 changed the netlist, are `mismatch` (`r8` with resistor `L` compared). Issue #185 regenerated the GDS from the current netlist: `item-4-lvs-analog-r9-scale-expanded.json` is `match`, 137/137, 58/58, 26 labels against 18 pins, `body_verification: verified`, `res_high_po` `L` compared. |
 | Analog, predriver (`sky130_lvds_tx_predriver` vs `design/predriver/predriver.spice`) | `match` (cited `r2`) | `unchecked` (not applicable to `subckt-call`) | `item-4-lvs-predriver.json`, the first LVS of the predriver cell (issue #180, klt `0.9.1` under `.venv-pnr`, schema 3), on the GDS with the block routed completely: 90/90 devices, 48/48 nets, `body_verification: verified`, 19 layout pin labels against 15 reference pins (the extra four name `PWM`, `PWE`, `PWN` and `PWX`). Issue #185 re-ran it on the regenerated GDS, where the predriver cell is geometrically identical, as `item-4-lvs-predriver-r2.json`: the same `match` and counts. Details and negative controls: "Predriver LVS" below. |
 | Digital (`serializer_routed.gds` vs `serializer_routed.v`, `gate-level-verilog`) | `match` | `match` | `item-4-lvs-digital-r4.json` (re-run on the issue-#119 re-closure GDS against the same P&R run's routed verilog, klt `0.9.1` under `.venv-pnr`, schema 3): signal compare matches, `power_connectivity.status: "match"`, no error findings, `reference.form: "gate-level-verilog"`. The `VNB`/`VPB` well-layer LEF pins (274 instances each) are **excluded and disclosed** by the tool, not verified: substrate continuity is not modelled in abstract-cell extraction. The `r3` report (the issue-#98 netlist, 275 instances), the first report `item-4-lvs-digital.json` (`mismatch`, `VNB` finding) and the `r2` report (the #4363-fix re-run, 248 instances) are kept as append-only evidence. |
 
@@ -449,7 +459,7 @@ Specs: `verification/signoff/erc/{analog,digital}.supply-spec.json`. Reports: `v
   deep n-well's edge also carries the ring's n+ taps) and `substrate_vssio` (the complement of `64/20` and `64/18`, the pad pair
   included; it replaces `p_substrate_blocks`). The class and box counts are the same as before #185; the re-derivation changed
   every one of the 156 well-selector boxes (the driver's are resized or re-placed, the `ddr_mux` and predriver ones translated
-  with their blocks' new x-origin, 143.5-188.4 um to the right), and only the two pad-ring boxes are unchanged. The box-selected ties are named in `checked_by_well_assertion`. The class selection
+  exactly +188.36 um with their blocks' new x-origin), and only the two pad-ring boxes are unchanged. The box-selected ties are named in `checked_by_well_assertion`. The class selection
   is boxes, and the n-well ties use the dedicated tap layer un-narrowed: an implant narrowing (`tap_requires`) there is graded
   `degenerate_tap_declaration` by klt 0.9.1 on this layout, because every tap in those wells is already n+.
   The tool gap that the p-tub tie exposes only through a negative control is filed as

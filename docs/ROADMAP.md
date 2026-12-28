@@ -90,15 +90,16 @@ What the table does not show:
 
 ## Now
 
-1. **Bring the unpowered pad currents within the P4 limit (#177,
-   `loom:very-important`).** PR #183 raises the common-mode sense resistors
-   and traces the residual paths. Done when both ten-unit sweeps are graded
-   per pad against ±20 µA with the limiting branch recorded, and powered
-   common-mode behaviour is rechecked on the driver DC bench.
-2. **Close driver V_OD / V_OS at the 24 missing G75 conditions (#166,
-   `loom:important`).** PR #186 resizes the bias branch, tail, sink and
-   N-switches and reports E1/E2/D2 passing at 74/75; `ss` / −40 °C / 1.62 V /
-   2.97 V still misses E1 and the D2 regulation band (#340). The probes of
+1. **Bring the unpowered pad currents within the P4 limit.** #177 (PR #183)
+   and #174 (PR #328) have merged and closed, and the row is still missed. On
+   the #166 resize the peaks are 39.514 µA (Sweep A) and 215.873 µA (Sweep B)
+   against ±20 µA; the V9 candidate reads 14.398 µA at most on its graded
+   Sweep B units but leaves units ungraded and is not adopted
+   (`sim/unpowered-pad/RECORD.md`, addendum 2026-12-25). No open issue owns
+   the residual.
+2. **Close the cold `ss` operating-point miss (#340, `loom:important`).** #166
+   (PR #186) has merged: E1/E2/D2 passed at 74/75, with `ss` / −40 °C /
+   1.62 V / 2.97 V missing E1 and the D2 regulation band. The probes of
    December 26 (`sim/driver-dc/RECORD.md`) show that unit's 897 mV is the
    engine's last-resort pseudo-transient state. With the rails held, the well
    recharges and V_OD reads 332.3 mV at 5 ms. Whether a ramped start enters
@@ -112,7 +113,7 @@ What the table does not show:
    verdict (PR #234); #277 enumerates the reachable junctions and probes each
    one (PR #279).
 
-All four pull requests are held; see "Blocked and waiting".
+The two pull requests for item 3 are held; see "Blocked and waiting".
 
 ## Next
 
@@ -183,17 +184,6 @@ All four pull requests are held; see "Blocked and waiting".
   numbers in E3, E4 and E7 to be checked against the licensed standard's text
   at ratification, and whether S3's "every Liberty corner" covers libraries
   below the supply floor is left to ratification (`flow/serializer/STA.md`).
-- **PR #183** (for #177): `loom:blocked` on fleet access,
-  `2AMLogic/2am#9353` (open). Its final Sweep A and Sweep B reports were run
-  locally and still owe their fleet receipts: both 2026-12-07 submissions
-  were refused before a job was created, because the `batch-runner-submit`
-  profile was unavailable. The operator decision recorded in its description
-  was ruled on 2026-12-06 (scrub the host identifiers before merge) and the
-  scrub was applied on the branch. The branch also conflicts with `main`.
-- **PR #186** (for #166): conflicting with `main` and parked behind #183. It
-  is built on #183's branch and asks for #183 to merge first, so it returns
-  once #183 merges or the operator rules on the order. (#185 no longer waits
-  on it: #186 merged, and #185 regenerated the layout from its netlist.)
 - **PRs #234 and #279** (for #211, #277): ratification holds, because they
   change text the spec README indexes; only a human merge releases them
   (hold digest #94). The operator ruled on 2026-12-19 to keep #279 parked on
@@ -202,12 +192,6 @@ All four pull requests are held; see "Blocked and waiting".
   portability gaps, but the item 9 cold start cannot pass at it until the
   batch runner image is re-baked (`2AMLogic/2am#9238`, per
   `flow/serializer/SDF.md`). #169 waits on #181.
-- **#157 and #174** are held trackers whose scope has largely landed (#77,
-  #167, #176, #178, #179, #180); each needs re-curation or closing. Four of
-  the five blockers #174 cites are closed, among them the powered-eye
-  measurement of the isolation gates (#179, the r3 run above) and the
-  predriver layout (#180). The one still open is #177, the pad-current work
-  under "Now".
 
 ## Not planned
 
@@ -225,17 +209,11 @@ All four pull requests are held; see "Blocked and waiting".
    at `e27999f`: E5 0/75, E9 73/75, E4 0/75. Neither run covers the netlist
    now on `main`, and no open issue owns closing these rows. Is the next step
    a driver and predriver design iteration at 1 Gb/s, and should it be filed
-   now or wait for #166 and #177 to merge?
+   now? (#166 and #177, which it would have waited on, have merged.)
 2. Should the spec be ratified as it stands, with the recorded misses kept as
    findings, or only after the driver closes its DC rows? Items 5 to 8 cannot
    grade either way until it is.
 3. At ratification, does row S3 cover the `ss` Liberty libraries at
    1.28–1.44 V, below the 1.62 V supply floor?
-4. The merge order of #183 and #186 is documented: #186 is built on #183's
-   branch and asks for #183 to merge first. What is outstanding is #183's own
-   work, the fleet receipts for its final Sweep A and Sweep B, which wait on
-   `2AMLogic/2am#9353`. Does #186 keep waiting behind #183 until those land,
-   or does the operator rule on a different order?
-5. Should #157 and #174 be closed as superseded, or re-curated to their
-   residual scope? For #174 the powered-eye measurement (#179) and the
-   predriver layout (#180) are complete, and its one open dependency is #177.
+4. P4 is still missed and #174 is closed. Should a new issue own the residual
+   (starting from the V9 candidate), or does the operator rule on the row?
