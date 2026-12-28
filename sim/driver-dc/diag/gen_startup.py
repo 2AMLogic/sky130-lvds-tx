@@ -18,6 +18,15 @@ run by `klt sim` as one unit at ss / -40 C / VCCD 1.62 V / VDDIO 2.97 V on
 The parameters are times in seconds (`tr`, `t_io`, `t_cd`, `t_en`, `t_ref`),
 zipped by index; `label()` maps a corner's parameters back to the row's name.
 `--check` verifies the committed request is what this script writes.
+
+The request sets `method=gear` through `options.ngspice_options`. With
+ngspice's default trapezoidal rule and the 20 us maximum step, the settled
+circuit carries an alternation that flips at every step, which is the rule's
+own ringing and not the circuit: the gear run of the same sequence is flat and
+lands on the DC operating point. Its size depends on the row and window. On
+together / 1 ms, EN tracking VCCD, references at t = 0, V_OS reads about 6 mV
+peak-to-peak near 3 ms (over the 5 mV `settled` limit) but 0.82 mV over the
+graded 60-100 ms; see the record for the replayed rows.
 """
 
 import argparse
@@ -146,6 +155,7 @@ def request():
         "options": {
             "stage_model_inputs": True,
             "ngspice_init": ["set wnflag=1", "set num_threads=1"],
+            "ngspice_options": {"method": "gear"},
             "node_voltage_bounds": {"min": -0.5, "max": 4.0},
             "timeout_s": 300,
             "fail_on_diagnostic": ["nonconvergence", "singular_matrix"],
