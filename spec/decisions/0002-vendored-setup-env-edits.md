@@ -17,7 +17,7 @@ Upstream pins klt as a git revision (`KLT_REPO`/`KLT_REV`); this copy
 replaces that with PyPI pins of its own and carries module pins upstream
 does not have (edits 6–7, 9):
 
-- `klayout-tools==0.9.1` (`KLT_VERSION`, both venvs; upstream: git revision)
+- `klayout-tools==0.10.0` (`KLT_VERSION`, both venvs; upstream: git revision)
 - `klayout==0.28.17.post1` in the main venv (`KLAYOUT_VERSION`; no upstream
   counterpart)
 - `klayout==0.30.13` in the P&R venv (`PNR_KLAYOUT_VERSION`; edit 9)
@@ -49,10 +49,13 @@ does not have (edits 6–7, 9):
    Help text is re-sliced for the local header, and the usage line uses the
    `--pdk-root=` form.
 6. **klt pinned to the PyPI release.** `KLT_REPO`/`KLT_REV` (a git commit) are
-   replaced by `KLT_VERSION="0.9.1"` and
+   replaced by `KLT_VERSION="0.10.0"` and
    `pip install --no-deps "klayout-tools==${KLT_VERSION}"`: a git build
    reports a dev version that fails an `==` check (klayout-tools#2823). It
-   installs `--no-deps` for the reason edit 7 records.
+   installs `--no-deps` for the reason edit 7 records. The pin was `0.9.1`
+   until #181 moved it to 0.10.0, the first release with a portable
+   `klt functional-verification` report; 0.10.0 added the `pyyaml>=6`
+   dependency edit 7 now installs explicitly.
 7. **klayout module pinned for byte-reproducible GDS.**
    `KLAYOUT_VERSION="0.28.17.post1"` has no upstream counterpart: the
    `klayout` module, not `klt`, serialises the generated layout bytes, and a
@@ -60,10 +63,12 @@ does not have (edits 6–7, 9):
    cell, so the committed GDS would stop regenerating byte-identically
    (issue #104). klt declares `klayout>=0.30`, which this pin violates on
    purpose, so klt is installed `--no-deps` on top of the older module and
-   its one other runtime dependency (`jsonschema>=4.0`) is installed
-   explicitly; an installed-klayout version echo is added. klt's envelope
-   output does not depend on the module version (verified under 0.28.17 and
-   0.30.13, issue #104).
+   its other runtime dependencies (`jsonschema>=4.0`, and `pyyaml>=6` since
+   the 0.10.0 pin) are installed explicitly; an installed-klayout version
+   echo is added. klt's envelope output does not depend on the module version
+   (verified under 0.28.17 and 0.30.13, issue #104). The committed
+   driver-pad GDS itself reproduces under klt 0.9.1 and not under 0.10.0
+   (`layout/README.md`).
 8. **Python interpreter ceiling lowered to 3.12.** The pinned klayout wheel
    ships CPython 3.10–3.12 wheels only (no cp313; on 3.13+ pip would build
    klayout's C++ sdist), so the candidate list drops `python3.13` and the

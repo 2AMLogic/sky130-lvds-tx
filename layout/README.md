@@ -10,17 +10,25 @@ klayout -b -r layout/gen_bare_pad_frame.py   # the bare-cell exception layout
 sh verification/signoff/check-driver-pad-gds.sh   # fresh == committed, slot fit, devices placed, wells tied
 ```
 
-The output is byte-identical across runs **under the pinned pair** declared in
-`scripts/setup-env.sh`: `klayout-tools==0.9.1` (`klt`, which generates the
-cells) and `klayout==0.28.17.post1` (the module whose `ly.write()` serialises
-the file -- a 0.30.x module re-encodes two TEXT `MAG` records in the stock PDK
-frame cell, so its bytes differ; issue #104). No timestamps; `klt gen` is
-deterministic. A missing stock I/O GDS fails loudly. The `klayout -b -r` line
-above is the unpinned convenience form: it regenerates the same geometry, but
-byte-identity is only guaranteed through the venv interpreter, and
-`check-driver-pad-gds.sh` enforces it -- it asserts both tool versions against
-the pins before comparing bytes and refuses off-pin tools with expected/actual
-named.
+The output is byte-identical across runs **for a fixed klt pair**: `klt`
+generates the cells and the `klayout` module's `ly.write()` serialises the
+file (`klayout==0.28.17.post1`, `KLAYOUT_VERSION`; a 0.30.x module re-encodes
+two TEXT `MAG` records in the stock PDK frame cell, so its bytes differ; issue
+#104). **The committed GDS reproduces under klt `0.9.1` and not under the
+current pin.** `KLT_VERSION` moved to 0.10.0 in #181, and `klt gen` there draws
+the device cells differently: a fresh run at 0.10.0 + `klayout 0.28.17.post1`
+differs in 251 of the GDS's 365 cells (145 of them at another size; top cell
+852.26 x 630.74 um against the committed 850.52 x 584.5 um), so
+`check-driver-pad-gds.sh` exits 1 at the pin. Until the GDS is regenerated at
+0.10.0 and the item 3, 4 and 11 analog evidence bound to its hash is re-closed
+with it, the committed stream and those reports are 0.9.1 artifacts, and the
+item 2 analog `regeneration` claim is a 0.9.1 claim. No timestamps; `klt gen`
+is deterministic within a release. A missing stock I/O GDS fails loudly. The
+`klayout -b -r` line above is the unpinned convenience form: it regenerates
+the same geometry, but byte-identity is only guaranteed through the venv
+interpreter, and `check-driver-pad-gds.sh` enforces it -- it asserts both tool
+versions against the pins before comparing bytes and refuses off-pin tools
+with expected/actual named.
 
 ## What is drawn (issue #22 stages 1-3; driver routed in issue #48)
 
@@ -88,7 +96,7 @@ Provenance of the current stream (issue #185):
 | `design/driver/driver.spice` | `sha256:4bb17385ec8a546aa02d367459fc769c8ea9763e74864322e862bb2eb149261a` |
 | `design/predriver/predriver.spice`, `design/ddr_mux/ddr_mux.spice` | unchanged from the #180 stream |
 | PDK | sky130A, open_pdks `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7` (the `setup-env.sh` pin) |
-| Generation and byte-compare (`check-driver-pad-gds.sh`, item 2 attestation) | `klt 0.9.1` (`--no-deps`) + `klayout 0.28.17.post1` module, CPython 3.12.3 (the pinned pair) |
+| Generation and byte-compare (`check-driver-pad-gds.sh`, item 2 attestation) | `klt 0.9.1` (`--no-deps`) + `klayout 0.28.17.post1` module, CPython 3.12.3 (the pinned pair at the time; the pin has been 0.10.0 since #181, under which this GDS does not reproduce) |
 | Item 3 DRC, item 4 LVS, item 11 ERC reports | `klt 0.9.1` + `klayout 0.30.13` under `.venv-pnr` (the pinned P&R pair; the reports carry `klayout_version_mismatch: true` against klt's tested 0.30.12, as the #180 reports did) |
 | ERC spec | re-derived from this stream's `GEN_WELL_SIDECAR`: `sha256:6e8a5afa2bedafedbd1c89dc01d196101edb4cfb080df4baf8c9193e2b569004` |
 

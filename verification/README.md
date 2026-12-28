@@ -77,14 +77,18 @@ pinned `yosys` beside it and the check falls through to the host tools. Run the
 attest through `uvx` with the pinned `.venv` active instead:
 
     source .venv/bin/activate
-    TMPDIR=/tmp uvx --from klayout-tools==0.9.1 klt signoff --attest 1 \
+    TMPDIR=/tmp uvx --from klayout-tools==0.10.0 klt signoff --attest 1 \
         --inventory verification/signoff/item-1-digital-inventory.json \
         -o verification/signoff/evidence/item-1-design-sources-digital-rN.json
 
 Measured 2026-12-02 at `42bac7f` (klt `0.9.1`, `yowasp-yosys`
 `0.68.0.0.post1208`, host `yosys` `0.67+post`): `.venv/bin/klt` → `fail`, 3/4;
 `uvx` klt without `.venv` on `PATH` → `fail`, 3/4; `uvx` klt with `.venv`
-active → `pass`, 4/4, byte-identical across runs.
+active → `pass`, 4/4, byte-identical across runs. The same recipe holds at
+klt `0.10.0` (#181: `pass`, 4/4, same input digest as the cited `r3`). 0.10.0
+still strips the venv `bin`; it only prepends a shim that resolves a bare
+`klt` to the attesting klt, which covers the item 9 and item 1 analog
+commands (`.venv/bin/klt` suffices there) but not `yosys`.
 
 ## Negative-control rule
 
@@ -129,7 +133,7 @@ records `gf180mcuA` (uncited by the manifest, not investigated).
 (`klt drc` exits 3 on violations; the report is still written.) `--check` is `local_only`:
 it needs the PDK and is not run in CI. **Since issue #165 the analog leg has its own
 commands** (free-end met5 completions in the GDS, disclosed foundry-cell exception; the
-full-deck runs must not subset rules, and the pinned `klt 0.9.1` needs a satisfied
+full-deck runs must not subset rules, and the pinned `klt` needs a satisfied
 `klayout>=0.30` floor for `drc` — the repo runs them under `.venv-pnr`):
 
     klt drc --deck sky130 --pdk-root "$PDK_ROOT" --top sky130_lvds_tx_driver_pad --format json \
@@ -407,7 +411,7 @@ The specific form of the second control is the geometric check's own
 Inventory: `verification/signoff/item-9-inventory.json`; envelopes
 `verification/signoff/evidence/item-9-testbenches-r*.json` (append-only; the
 manifest cites the latest), produced by `klt signoff --attest 9` at the pinned
-klt `0.9.1`. Its `cold_start`
+klt (`0.10.0` since #181, envelope `r30`; `0.9.1` before). Its `cold_start`
 (`verification/signoff/cold-start.sh`) is `local_only`, so CI re-hashes the
 inventoried files but does not re-run it.
 
@@ -480,7 +484,7 @@ Specs: `verification/signoff/erc/{analog,digital}.supply-spec.json`. Reports: `v
 ### Item 11 spec coverage: layers in the stream without a declaration
 
 `erc_coverage.layers_in_stream_without_declaration` is non-empty in both reports, so it is stated here (the item 11 text in the
-pinned `klayout-tools==0.9.1` checklist, [`docs/design-evidence-tiers.md`](https://github.com/2AMLogic/klayout-tools/blob/v0.9.1/docs/design-evidence-tiers.md), requires it). Both reports have `provenance.deck: null`: no curated routing-stack deck was
+`klayout-tools==0.9.1` checklist in force when these reports were produced, [`docs/design-evidence-tiers.md`](https://github.com/2AMLogic/klayout-tools/blob/v0.9.1/docs/design-evidence-tiers.md), requires it). Both reports have `provenance.deck: null`: no curated routing-stack deck was
 used. The stackup is the hand-written one in each spec (`poly`, `li1`, `met1`-`met5`, `licon1`..`via4`), not a narrowed deck.
 Layer names are from `sky130A.lyp` in the pinned PDK.
 

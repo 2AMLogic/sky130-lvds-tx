@@ -66,7 +66,7 @@ record**, produced by the regeneration command below. Never hand-edit it.
     `flow/serializer/RECORD.md` carries the netlist-regeneration context.
   - **Item 2, analog (`evidence."2.analog"`)** cites the layout attestation
     produced by `klt signoff --attest 2 --input layout/sky130_lvds_tx_driver_pad.gds`
-    (the item 2 producer, klayout-tools#4188) under the pinned pair
+    (the item 2 producer, klayout-tools#4188) under the then-pinned pair
     (`klt 0.9.1` + `klayout 0.28.17.post1`, issue #104), bound to
     `layout/sky130_lvds_tx_driver_pad.gds` (revision 9, issue #185: the GDS
     regenerated from `design/driver/driver.spice` after the #166 resize, the
@@ -75,7 +75,13 @@ record**, produced by the regeneration command below. Never hand-edit it.
     850.5 x 584.5 um top cell; r8, the #180 GDS `sha256:67fd2a4f…0bd7`, stays
     as history). Its `regeneration` claim is backed by
     `verification/signoff/check-driver-pad-gds.sh` (`local_only`); see
-    [`layout/README.md`](../layout/README.md). The manifest's `content_hash` is the
+    [`layout/README.md`](../layout/README.md). **That claim is a 0.9.1 claim.**
+    Since the pin moved to 0.10.0 (#181) the gate exits 1: `klt gen` at 0.10.0
+    draws 251 of the GDS's 365 cells differently (a fresh top cell is
+    852.26 x 630.74 um), so the committed GDS reproduces under klt 0.9.1 and
+    not under the pin. The GDS and the item 3, 4 and 11 analog evidence bound
+    to its hash stay as #185 produced them until the GDS is regenerated at the
+    pin and those items are re-closed together. The manifest's `content_hash` is the
     sha256 of the GDS. Earlier envelopes retain the GDS hashes and tool pins
     from those runs. The driver (#48) and the predriver (#180) are routed, and
     `ddr_mux` is placement-only.
@@ -133,7 +139,9 @@ record**, produced by the regeneration command below. Never hand-edit it.
     netlist, so the response's `provenance.input.content_hash` names
     `serializer_synth.v`
     (`sha256:c9760e742c2d3979b42795345cce86394152de8d4a1bb0dd17c5328a79025353`)
-    and `klt place-and-route --check` reports `match`. The earlier r2
+    and `klt place-and-route --check` reports `match` (the response was
+    regenerated at klt 0.10.0 for additive schema fields, same input digest,
+    GDS, Verilog and DEF byte-identical; `flow/serializer/PNR.md`). The earlier r2
     envelopes and response (bound to the pre-#115 netlist,
     `sha256:a353a87b…`) stay as history.
     `evidence."11.analog"` is **met**. It pairs the analog ERC report with
@@ -148,7 +156,10 @@ record**, produced by the regeneration command below. Never hand-edit it.
     [`verification/signoff/item-10-inventory.json`](../verification/signoff/item-10-inventory.json).
     When an inventoried file changes, keep the earlier envelopes and commit
     a new attestation with a message explaining why it changed.
-    Revision 41 (PR #360 review) re-attests after the top-level `README.md`
+    Revision 42 (issue #181) re-attests after `.github/workflows/signoff.yml`
+    moved the klt pin to 0.10.0 and began installing `pyyaml` beside the
+    `--no-deps` klt; it differs from `r41` only in that file's hash and the
+    attesting klt version (0.10.0). Revision 41 (PR #360 review) re-attests after the top-level `README.md`
     status paragraph was scoped to the two cells compared; it differs from
     `r40` only in that file's hash. Revision 40 (issue #185) re-attests after the top-level `README.md`
     status paragraph changed (the analog LVS now matches; 14 of 22 items met);
@@ -215,8 +226,18 @@ record**, produced by the regeneration command below. Never hand-edit it.
     Revision 29 (the #339 review fixes) re-attests after the CMFB reducer and
     its tests changed to refuse step windows past the end of the trace and to
     require each step report's timing sidecar; the inventory is unchanged and
-    its cold start passed, run with `KLT_SIM_BACKEND=batch`. The earlier
-    envelopes remain as history.
+    its cold start passed, run with `KLT_SIM_BACKEND=batch`. Revision 30
+    (issue #181) re-attests at the klt 0.10.0 pin through
+    `--attest 9 --update-tool-pin`, which moved `pins.tools.klt` to 0.10.0 and
+    recorded `provenance.tool_pin_bump` in the envelope; the testbench list is
+    unchanged. Its cold start passed in full, with the three-corner analog
+    smoke on the batch fleet from the 0.10.0 client (runner klt 0.10.0,
+    `runner_compatibility: match`; the same request as a standalone run was
+    job `klt-sim-990d179c90eb`), without `--skip-local-only` or a
+    `runner_version_check` relaxation. The 0.10.0 attestation carries 100
+    checks against 0.9.1's 51: one `dependency_binding` check per testbench
+    and a `tool_version` pin check beside the two pin-form checks. The
+    earlier envelopes remain as history.
     When an inventoried file changes, keep the earlier envelopes and commit
     a new attestation with a message explaining why it changed.
     The #177 envelopes superseded in that branch are archived under
@@ -245,14 +266,15 @@ record**, produced by the regeneration command below. Never hand-edit it.
     until spec S3's "every Liberty corner" wording is settled
     (`flow/serializer/STA.md` records setup failing at the five slowest `ss`
     libraries — a ratification question, out of scope of #169). The item-7
-    SDF-annotated half of the same task is staged but not citable at the
-    pinned klt (portability gaps, `flow/serializer/SDF.md`).
+    SDF-annotated half of the same task passes at the 0.10.0 pin and its
+    reports are portable (`flow/serializer/SDF.md`); publishing them is
+    #169's.
   - Every other item is uncited and renders `unmet` / `no_evidence`; the
     evidence lands under #2, #3, #4 and the design issues, tracked in #6.
 - **T1–T4 checklist (bundled in pinned `klayout-tools`)** — `klt signoff` reads
-  the T1–T4 checklist directly from the pinned `klayout-tools==0.9.1` wheel's
+  the T1–T4 checklist directly from the pinned `klayout-tools==0.10.0` wheel's
   own package data (`docs/design-evidence-tiers.md`; upstream reference at tag
-  [`2AMLogic/klayout-tools@v0.9.1`](https://github.com/2AMLogic/klayout-tools/blob/v0.9.1/docs/design-evidence-tiers.md)).
+  [`2AMLogic/klayout-tools@v0.10.0`](https://github.com/2AMLogic/klayout-tools/blob/v0.10.0/docs/design-evidence-tiers.md)).
   The checklist is not vendored in-tree and `--tiers-doc` is not passed; the
   pinned `klt` release alone selects the checklist
   ([`spec/decisions/0006-unvendor-design-evidence-tiers.md`](../spec/decisions/0006-unvendor-design-evidence-tiers.md)).
@@ -262,13 +284,24 @@ record**, produced by the regeneration command below. Never hand-edit it.
 
 `klt signoff --attest` (klayout-tools#2844), the `local_only` check flag and
 the item 2 attest producer (`--input <layout stream>`; klayout-tools#4188) are
-in the PyPI release `klayout-tools==0.9.1`, which is the pin. The pins live in
-`scripts/setup-env.sh` (`KLT_VERSION`, plus `KLAYOUT_VERSION` for the klayout
-module, which serialises the layout bytes) and `.github/workflows/signoff.yml`
-(both). A git build reports a dev version and does not satisfy `==0.9.1`
-(klayout-tools#2823). The previous pin `0.8.0` was wrong for item 2 analog:
-it predates the attested driver-pad GDS and its `klt gen` renames 114 of the
-GDS's 237 cells, so it could not regenerate the artifact at all (issue #104).
+in the PyPI release `klayout-tools==0.10.0`, which is the pin (#181; wheel
+sha256 `7318120b43cbb86075d43ce064bf6aac7be2610bc732004a91fd20a62e0d9393`).
+0.10.0 is the first release whose `klt functional-verification` report is
+portable — the hashed `environment.sdf.file` (klayout-tools#5784) and the
+`pdk` model resolver (klayout-tools#6434) — and the pin was moved only after
+the item 9 cold start passed on the batch fleet from a 0.10.0 client
+(`docs/environment.md`). klt 0.10.0 declares `pyyaml>=6`, which the
+`--no-deps` install skips, so both `scripts/setup-env.sh` and
+`.github/workflows/signoff.yml` install it explicitly; without it klt exits 1
+at start-up. The pins live in `scripts/setup-env.sh` (`KLT_VERSION`, plus
+`KLAYOUT_VERSION` for the klayout module, which serialises the layout bytes)
+and `.github/workflows/signoff.yml` (both). A git build reports a dev version
+and does not satisfy `==0.10.0` (klayout-tools#2823). The pin `0.8.0` was
+wrong for item 2 analog: it predates the attested driver-pad GDS and its
+`klt gen` renames 114 of the GDS's 237 cells, so it could not regenerate the
+artifact at all (issue #104); at 0.10.0 `klt gen` draws 251 of the current
+GDS's 365 cells differently, so the committed analog GDS and the item 3, 4
+and 11 analog evidence bound to it are 0.9.1 artifacts (item 2 analog, above).
 
 ## Regenerate
 
@@ -284,9 +317,12 @@ bare-cell DRC report, change `bare_cell_report`. Do this even when the
 steps and the rendered record still select the earlier envelope.
 
 ```console
-KLT="uvx --from klayout-tools==0.9.1 klt"
+KLT="uvx --from klayout-tools==0.10.0 klt"
 $KLT signoff --attest 9 --inventory verification/signoff/item-9-inventory.json \
              -o verification/signoff/evidence/item-9-testbenches-rN.json   # runs the cold start using KLT_SIM_BACKEND
+# when the klt pin itself moves, add --update-tool-pin to the item 9 attest: it
+# re-attests against the inventory with pins.tools.klt set to the running klt
+# and publishes both only on a pass (r30, #181)
 $KLT signoff --attest 10 --inventory verification/signoff/item-10-inventory.json \
              -o verification/signoff/evidence/item-10-repo-hygiene-rN.json
 # if the inventory changed, copy its sha256 (provenance.input.content_hash) into the manifest
@@ -312,7 +348,7 @@ GEN_WELL_SIDECAR=/tmp/wells.json .venv/bin/python layout/gen_driver_pad.py
 .venv/bin/python verification/signoff/erc/derive-analog-ties.py /tmp/wells.json \
     verification/signoff/erc/analog.supply-spec.json      # --check fails on drift
 # item 3 analog (issue #165): full deck, never a rule subset, and the pinned
-# klt 0.9.1 needs its klayout>=0.30 floor satisfied for `drc`, so run these
+# klt needs its klayout>=0.30 floor satisfied for `drc`, so run these
 # under .venv-pnr; then the bare-cell leg of the foundry-cell exception
 source .venv-pnr/bin/activate
 klt drc --deck sky130 --pdk-root "$PDK_ROOT" --top sky130_lvds_tx_driver_pad --format json \
@@ -410,6 +446,8 @@ items 4 and 11 analog `unmet` on the `r8` `mismatch`) is recorded in the
 previous revision of this section and in the `r7`/`r8` reports, kept as
 history. Item 5 digital is cited but
 `unmet` / `partial_coverage` (the STA half and spec S3 ratification are
-pending, above); item 7 digital is uncited pending the klt pin bump
-(`flow/serializer/SDF.md`). All others are `unmet` /
-`no_evidence`.
+pending, above); item 7 digital is uncited pending publication of the
+SDF-annotated reports, which the 0.10.0 pin made portable (#169;
+`flow/serializer/SDF.md`). All others are `unmet` /
+`no_evidence`. The record was last re-rendered at klt 0.10.0 (#181): the
+checklist text and the item 9 and 10 citations moved, no verdict did.

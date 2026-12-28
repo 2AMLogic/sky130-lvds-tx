@@ -65,10 +65,14 @@ done
 The committed netlists were generated with klt `0.8.0`; `driver.spice` and
 `lvds_tx_analog.spice` were last regenerated with klt `0.9.1` (the `XMPS`
 bulk fix, then the #202 `ad`/`as`/`pd`/`ps`/`nrd`/`nrs` annotation fix on
-`MGTA/B`, `MGNA/B`, `MGT2A/B`), and `--check` matches both. For signoff,
-use the repository's attest environment (`.venv`) with klt `0.9.1` and
-klayout `0.28.17.post1` (`docs/environment.md`). Put `.venv/bin` first on
-`PATH` so the inventory's `klt netlist --check` commands use the same pin.
+`MGTA/B`, `MGNA/B`, `MGT2A/B`), and `--check` matches both -- at 0.9.1 and
+at the current pin: the item 1 analog freshness checks pass under klt
+`0.10.0` (5/5, #181) with the same input digest as the cited envelope. For
+signoff, use the repository's attest environment (`.venv`) with klt `0.10.0`
+and klayout `0.28.17.post1` (`docs/environment.md`). Put `.venv/bin` first on
+`PATH` so the inventory's `klt netlist --check` commands use the same pin
+(since 0.10.0 the attesting klt also shims a bare `klt` to itself for its
+declared commands).
 
 Note that **continuation-line wrapping comes from `xschem`, not `klt`**, so a
 host whose `xschem` differs from the one that last wrote these files reflows

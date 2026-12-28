@@ -22,14 +22,22 @@ env:
   # version and does not satisfy `==`. `klt signoff --attest` (klayout-tools
   # #2844) and the `local_only` check flag are in 0.8.0+; the item 2 attest
   # producer (--input <layout stream>) is new in 0.9.1 (klayout-tools#4188).
-  # 0.9.1 regenerates the committed driver-pad GDS byte-identically, where
-  # the old 0.8.0 pin renames 114 of its 237 cells (issue #104).
-  KLT_VERSION: "0.9.1"
+  # 0.10.0 is the first release whose `klt functional-verification` report is
+  # portable (issue #181: hashed SDF path, `pdk` model resolver). Its `klt gen`
+  # draws the driver-pad cells differently from 0.9.1 (251 of the GDS's 365
+  # cells; a fresh top cell is 852.26 x 630.74 um against the committed
+  # 850.52 x 584.5 um), so the committed driver-pad GDS (regenerated under
+  # 0.9.1, #185) does not reproduce byte-identically at this pin; that
+  # `local_only` gate is not run here, and the item 2 analog regeneration
+  # claim stays a 0.9.1 claim until the GDS is regenerated at this pin.
+  KLT_VERSION: "0.10.0"
   # The klayout module is pinned because it, not klt, serialises layout
   # bytes: a 0.30.x module re-encodes two TEXT MAG records in the stock
   # pad-frame cell (issue #104). klt declares klayout>=0.30, so the module is
   # installed first and klt goes on top with --no-deps (same recipe as
-  # scripts/setup-env.sh). Envelope bytes do not depend on the module version
+  # scripts/setup-env.sh), with klt's other two runtime dependencies
+  # (jsonschema, pyyaml) installed explicitly; without pyyaml klt 0.10.x
+  # exits 1 at start-up. Envelope bytes do not depend on the module version
   # (verified in issue #104), so rendering the verdict record under this
   # pinned pair matches what a local run produces.
   KLAYOUT_VERSION: "0.28.17.post1"
@@ -47,7 +55,7 @@ jobs:
 
       - name: Install pinned klt + klayout
         run: |
-          pip install "klayout==${KLAYOUT_VERSION}" "jsonschema>=4.0"
+          pip install "klayout==${KLAYOUT_VERSION}" "jsonschema>=4.0" "pyyaml>=6"
           pip install --no-deps "klayout-tools==${KLT_VERSION}"
           klt --version
           python -c "import klayout; print('klayout', klayout.__version__)"
