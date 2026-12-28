@@ -1639,16 +1639,16 @@ VDDIO, the `XMPS` well at the rail — and every `settled` row passes. The
 897 mV state remains what the December 26 probes found, the operating-point
 solver's pseudo-transient fallback; no physical start-up comes to rest in it.
 
-**Most starts pass through it, briefly.** In 30 of the 36 sequences the step
-that starts the sink — `EN` arriving, or the references arriving while `EN`
-tracks VCCD — finds the outputs above their regulation point and pulls them
-down through the well-low state before the loop recovers: V_OD peaks at
-387–885 mV and I(VDDIO) at 7.9–19.5 mA, the deepest (`vddio-first`, 10 ms
-ramps, `EN` tracking VCCD, references after both rails) within 1.5 % of the
-solver's 897.0 mV / 19.74 mA. Only the 6 rows with `EN` tracking VCCD, the
-references on from t = 0 and VDDIO not first show no V_OD excursion. On the
-row probed locally the transit is over within about 100 µs, and every row is
-settled by 60 ms. The excursions are ungraded; they are listed below.
+**Most starts make an excursion on the way.** In 30 of the 36 sequences
+V_OD peaks at 387–885 mV and I(VDDIO) at 7.9–19.5 mA before the run ends on
+the point above. These are separate whole-run maxima: they do not show that
+both were reached at the same instant, or that any row reached the solver's
+897.0 mV / 19.74 mA operating point (which also has V_OS 1.368 V). Only the 6
+rows with `EN` tracking VCCD, the references on from t = 0 and VDDIO not first
+show no V_OD excursion. On the one row sampled locally V_OD is back within
+3 mV of its final value about 100 µs after the enable step; recovery time was
+not measured on the other rows. Every row passes the `settled` figure over
+60–100 ms. The excursions are ungraded; they are listed below.
 
 **Strict G75: 42 pass, 33 inconclusive, 0 fail, 0 error.** Every graded value
 is within its limit at all 75 conditions. The 33 inconclusive units are
@@ -1660,20 +1660,33 @@ their graded voltages agree with that report to the last digit.
 The December 26 attempts ran the uncompensated #166 driver, whose CMFB loop
 had −50° of phase margin, and its time step collapsed. On the compensated
 netlist the 100 ms window completes in 21.6–37.5 s per unit at the default
-tolerances with no collapse. What did not go away is numerical: under
-ngspice's default trapezoidal rule the settled circuit carries a sustained
-alternation that flips at every 20 µs step — on the together / 1 ms row V_OS
+tolerances with no collapse. What did not go away depends on the integration
+rule: under ngspice's default trapezoidal rule a short probe of
+together / 1 ms showed V_OS alternating at every 20 µs step,
 1.25185 ↔ 1.24590 V, 6.0 mV peak-to-peak, `TOP` 2.2 mV, `VCMFB` 0.6 mV, not
-decaying over 3 ms — which is the rule's own ringing, not the circuit. With
-`method=gear` the same sequence is flat and lands on the DC operating point
-(V_OD 331.84 mV, V_OS 1.24884 V, the G75 figures for this corner). Left in,
-the artifact would have failed the 5 mV `settled` row on every sequence.
+decaying over 3 ms. With `method=gear` the same sequence is flat and lands on
+the DC operating point (V_OD 331.84 mV, V_OS 1.24884 V, the G75 figures for
+this corner), so the alternation is the rule's ringing, not the circuit.
+
+It does not follow that the trapezoidal rule fails the 5 mV `settled` row.
+Replayed locally (`klt sim --backend local`, ngspice 47) with
+`options.ngspice_options` removed from the request:
+
+| Row (together / 1 ms, references at t = 0) | Run / window | Trapezoidal pp | Gear pp (fleet) |
+|---|---|---:|---:|
+| `EN` tracking VCCD | 3 ms / 2.5–3 ms | 5.91 mV (over the limit) | — |
+| `EN` tracking VCCD | 100 ms / 60–100 ms | 0.820 mV (pass) | 22.27 nV |
+| `EN` after both rails | 100 ms / 60–100 ms | 3.527 mV (pass) | 15.61 nV |
+
+The 6 mV figure is therefore a short-run reading of the `EN`-tracking row, not
+what the request grades. The other 34 sequences were not run under the
+trapezoidal rule.
 `diag/gen_startup.py` therefore sets `method=gear` through
 `options.ngspice_options`, which the report echoes as
 `environment.ngspice_options`; gear's numerical damping bears on a step
 response, not on the end-of-sequence values or the settling figure the
-request grades. The single-sequence local probes behind this paragraph are
-not committed.
+request grades. The local probes and replays behind these figures are not
+committed.
 
 ### The sequencing grid
 
@@ -1683,8 +1696,9 @@ ramp 100 µs / 1 ms / 10 ms × order together / VDDIO first / VCCD first ×
 / after both rails, on `startup.spice` (`4ee82625…`), run by `klt sim` on the
 fleet. Each row is the production deck's two instances, loads, pad cells and gate
 pattern with sequenced sources; the graded rows read the end of the 100 ms run
-against the production limits. Every row is `pass` and the report carries no
-diagnostic. The end-of-sequence values are the same to the digit in all 36
+against the production limits. Every row is `pass` with no corner-level
+diagnostic; the report-level warning is described under Provenance. The
+end-of-sequence values are the same to the digit in all 36
 rows — V_OD 331.84 mV in both states, V_OS 1.24884 V, 6.803 mA from VDDIO,
 `XMPW` 2.9700 V, `TOP` 1.817 V, `VCMFB` = `NG` 1.278 V — which are the strict
 G75's values for this corner (next section); the settling figure is at most
@@ -1738,8 +1752,7 @@ three columns). They fall into three groups:
   is outside its range.
 - **`EN` tracking VCCD, references stepped on after both rails** (9 rows): the
   deepest transit. V_OS reaches 2.94–2.95 V, V_OD 645–885 mV and I(VDDIO)
-  13.1–19.5 mA; the worst row, `vddio-first` at 10 ms, is within 1.5 % of the
-  solver's 897.0 mV / 19.74 mA.
+  13.1–19.5 mA; the largest maxima are on `vddio-first` at 10 ms.
 - **The other 21 rows** (`EN` one ramp after both rails at either reference
   timing, and `vddio-first` with the references at t = 0): V_OS max
   1.61–2.95 V, V_OD max 387–748 mV, I(VDDIO) max 7.9–15.3 mA.
@@ -1756,10 +1769,9 @@ the outputs down through V_OD 735 mV at 15.0 mA (0.7 µs) with `XMPW` at
 2.68 V, 0.29 V under the rail. From 2 µs the loop holds V_OS at 1.249–1.251 V
 while V_OD stays at 583 mV until the well recharges; V_OD is back within 3 mV
 of its final value 103 µs after the step, and the samples at 13 ms intervals
-to 100 ms are identical to the microvolt. That is the forward-body-bias chain
-the December 26 probes established, entered from an enable edge instead of
-from the solver and left within a tenth of a millisecond, because the loop is
-compensated. The disabled-state voltages and the depth of the transit depend
+to 100 ms are identical to the microvolt. The well drops under the rail as in
+the December 26 probes, but by less (0.46 V at most in these samples against
+0.65 V), and on this row it recovers. The disabled-state voltages and the depth of the transit depend
 on where the floating P-switch gate `PG` is left, which no row grades.
 
 `diag/summarize_340.py startup <report>` prints the table from the committed
@@ -1784,7 +1796,8 @@ instance-1 observers, over the unchanged deck `driver_dc.spice`
 The 33 inconclusive units are the same 33 as the production report's
 `nonconvergence` set: every one reads "Dynamic gmin stepping failed" and is
 recovered by true gmin stepping (`dc_homotopy_recovery`), and no other
-diagnostic code appears in the run. They are spread over every process corner
+corner-level code appears besides the `inconclusive` grade itself (the
+report-level warning is described under Provenance). They are spread over every process corner
 and every supply pair — 23 at −40 °C, 9 at 27 °C and 1 at 125 °C — with V_OD
 329.7–361.6 mV and V_OS 1.2416–1.2488 V, `XMPW` at the rail and 6.76–7.40 mA
 from VDDIO. The cold `ss` unit, `ss/-40C/1.62/2.97`, solves at V_OD 331.84 /
@@ -1809,12 +1822,21 @@ and values.
   depends on it. It is outside every row this bench grades and is recorded
   as an observation for the unpowered-behaviour decision record (`DR-008`),
   not as a verdict.
-- **The enable transient** (V_OD up to 885 mV and 19.5 mA, about 100 µs on
-  the probed row) is not graded by any row; E4's dynamic half is measured on
+- **The start-up excursions** (whole-run maxima up to 885 mV and 19.5 mA;
+  about 100 µs on the one sampled row) is not graded by any row; E4's dynamic half is measured on
   data transitions in the transient bench.
 - **E1–E4 stay statistical**; no Monte Carlo ran here.
 
 ### Provenance
+
+Both reports carry one report-level diagnostic,
+`batch_ngspice_init_unverified`: the worker reports do not confirm that
+ngspice applied `options.ngspice_init` (`ngspice_init.sha256` is null). It is
+the caveat recorded above for the #339 fleet runs, and it bears on `wnflag=1`
+("The wnflag trap"). The evidence that the init was honored here is indirect:
+every unit exited without the `Pclm` fatal that a dropped `wnflag` is recorded
+to cause, and the cold-corner values agree between the two runs and with the
+production grid.
 
 | Field | Value |
 |---|---|

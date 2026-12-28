@@ -337,13 +337,16 @@ class SummarizeTest(unittest.TestCase):
     def test_load_reads_plain_and_gzipped_reports_and_concatenates(self):
         with tempfile.TemporaryDirectory() as scratch:
             paths = []
-            for name, contents in (("a.json", {"corners": [1]}), ("b.json.gz", {"corners": [2, 3]})):
+            units = [{"corner_id": f"u{i}"} for i in range(3)]
+            for name, contents in (("a.json", {"corners": units[:1]}), ("b.json.gz", {"corners": units[1:]})):
                 path = Path(scratch) / name
                 opener = gzip.open if name.endswith(".gz") else open
                 with opener(path, "wt", encoding="utf-8") as handle:
                     json.dump(contents, handle)
                 paths.append(path)
-            self.assertEqual(summarize_340.load(paths), [1, 2, 3])
+            self.assertEqual(summarize_340.load(paths), units)
+            with self.assertRaisesRegex(ValueError, "repeated corner_id 'u0'"):
+                summarize_340.load(paths + paths[:1])
 
     def test_markdown_has_a_header_and_a_rule_per_column(self):
         text = summarize_340.markdown(("A", "B", "C"), [(1, 2, 3), ("x", "y", "—")])

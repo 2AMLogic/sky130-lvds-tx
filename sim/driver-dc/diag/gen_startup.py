@@ -21,11 +21,12 @@ zipped by index; `label()` maps a corner's parameters back to the row's name.
 
 The request sets `method=gear` through `options.ngspice_options`. With
 ngspice's default trapezoidal rule and the 20 us maximum step, the settled
-circuit carries a sustained alternation that flips at every step (V_OS 6 mV
-peak-to-peak on the together / 1 ms row), which is the rule's own ringing and
-not the circuit: the gear run of the same sequence is flat and lands on the
-DC operating point. Left in, it would fail the 5 mV `settled` row on every
-sequence.
+circuit carries an alternation that flips at every step, which is the rule's
+own ringing and not the circuit: the gear run of the same sequence is flat and
+lands on the DC operating point. Its size depends on the row and window. On
+together / 1 ms, EN tracking VCCD, references at t = 0, V_OS reads about 6 mV
+peak-to-peak near 3 ms (over the 5 mV `settled` limit) but 0.82 mV over the
+graded 60-100 ms; see the record for the replayed rows.
 """
 
 import argparse

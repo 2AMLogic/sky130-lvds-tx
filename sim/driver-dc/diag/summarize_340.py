@@ -10,7 +10,8 @@ the settling figure and the three excursions. `strict` prints the strict G75
 (`diag/request-g75-strict.json`): per-row pass / fail / inconclusive counts
 under `fail_on_diagnostic`, then every unit that is not a pass with its
 diagnostic codes and its graded values. Reports may be gzipped; several are
-concatenated (a sharded run collected with `--collect-partial`).
+concatenated (a sharded run collected with `--collect-partial`), and a unit
+appearing twice is an error.
 
 An inconclusive or errored unit is never counted as a pass, and its values
 are printed for reading only.
@@ -38,6 +39,11 @@ def load(paths):
     for path in paths:
         with opener[str(path).endswith(".gz")](path, "rt", encoding="utf-8") as handle:
             corners.extend(json.load(handle)["corners"])
+    seen = set()
+    for corner in corners:
+        if corner["corner_id"] in seen:
+            raise ValueError(f"repeated corner_id {corner['corner_id']!r}")
+        seen.add(corner["corner_id"])
     return corners
 
 

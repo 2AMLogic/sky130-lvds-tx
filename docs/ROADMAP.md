@@ -102,9 +102,9 @@ What the table does not show:
 2. **Rule on the strict DC grid's 33 `inconclusive` units (#340, `loom:important`).**
    On the final #339 driver, no ramped supply, enable or reference sequence
    at `ss` / −40 °C / 1.62 V / 2.97 V holds the high-current state: all 36
-   settle on the DC operating point (V_OD 331.8 mV, V_OS 1.2488 V). Most
-   transit it for about 100 µs on the enable or reference step (V_OD up to
-   885 mV, 19.5 mA) and recover. The strict grid has 0 misses and 33 units
+   settle on the DC operating point (V_OD 331.8 mV, V_OS 1.2488 V). 30 make
+   an ungraded excursion first (separate whole-run maxima up to V_OD 885 mV
+   and 19.5 mA); the one sampled row recovers in about 100 µs. The strict grid has 0 misses and 33 units
    `inconclusive` on a `nonconvergence` diagnostic the solver recovers from;
    whether that diagnostic is accepted as evidence is a ruling still to make,
    and the transient bench still errors at this condition.
