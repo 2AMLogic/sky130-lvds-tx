@@ -71,14 +71,15 @@ bottom switches.
    minimum-size, so their speed does not matter.
 4. **The current source needs no measure of its own** (historical
    topology; superseded for the source switch by the 2026-12-06 probe
-   coverage below, where `ja_mpx_t` measures V(TOP) − V(XMPW) in the
-   reviewed netlist). The original claim, that its drain is the switch source
+   coverage below, where `ja_mpx_t` measures V(TOP) − V(XMPW)). The
+   original claim, that its drain is the switch source
    node with no DC path from the pad while both switches are off, and that the
-   device's own n-well is at VDDIO = 0 V, is struck whole. In the reviewed
-   netlist `XMQTA`/`XMQTB` connect the pads to TOP independently of the
+   device's own n-well is at VDDIO = 0 V, is struck whole. In the netlist
+   reviewed on 2026-12-06 (DUT `4acd14d6…`) `XMQTA`/`XMQTB` connect the pads to TOP independently of the
    switches' state, `XMPWA`/`XMPVA` drive the floating well XMPW, `XMPS`'s
    bulk is XMPW and its drain is TOP, so TOP is reachable from the pad and
-   `ja_mpx_t` reads 0.642272 V (at the inconclusive sf/−40 °C corner).
+   `ja_mpx_t` reads 0.642272 V on that DUT (at the inconclusive Sweep B
+   sf/−40 °C corner of the pinned #271 and #262 runs).
 5. **The ESD network** stays as `DR-001` decides: to VSSIO only. Its reverse
    leakage (diode) and off-state leakage (snapback NMOS) are inside the P4
    limit, together with the well-switch and gate-tracking devices'
@@ -124,7 +125,7 @@ and [ADN4661, Table 1](https://www.analog.com/media/en/technical-documentation/d
 | Row | What | Limit | Conditions |
 |---|---|---|---|
 | P4 | Pad current, unpowered | ≤ ±20 µA per pad | VCCD = VDDIO = 0 V; both pads of a pair swept 0–2.4 V together and in the partner's differential pattern (one pad at 0.9–1.6 V, the other at its complement about 1.25 V); 125 °C and −40 °C; all five process corners; **driver and pad cell attached** |
-| P4a | Junction forward bias | For each listed device, report the signed forward bias of every p+/n-well, n-well/p-substrate and n+/p-substrate junction over the P4 sweep, including junctions at zero or reverse bias. Each junction must stay at or below 0.3 V forward. The devices are the top and bottom bridge switches (including `XMSNA` and `XMSNB` in each slice), the well-switch and gate-tracking devices, the BOT bias network (`XMBTA`, `XMBTB`, `XMBN1` and `XMBN2` in each slice), the predriver output stages and isolation transmission gates, the source switch and its floating-well network, the pad diode `XD1`, and the grounded-gate NMOS `XMESD`. | Proposed. Same sweep and corners as P4. A junction without a per-device reading or a corner without a converged run remains open. See [probe coverage](#p4a-probe-coverage-2026-12-04-review) and the [2026-12-06 open-corner disposition](#p4a-open-corner-disposition-2026-12-06). The `XMBN1`/`XMBN2` junctions at NBR have no reading and stay open under [#277](https://github.com/2AMLogic/sky130-lvds-tx/issues/277). |
+| P4a | Junction forward bias | For each listed device, report the signed forward bias of every p+/n-well, n-well/p-substrate and n+/p-substrate junction over the P4 sweep, including junctions at zero or reverse bias. Each junction must stay at or below 0.3 V forward. The devices are the top and bottom bridge switches (including `XMSNA` and `XMSNB` in each slice), the well-switch and gate-tracking devices, the BOT bias network (`XMBTA`, `XMBTB`, `XMBN1` and `XMBN2` in each slice), the pad-to-TOP diode pair (`XMQTA` and `XMQTB` in each slice), the predriver output stages and isolation transmission gates, the source switch and its floating-well network, the pad diode `XD1`, and the grounded-gate NMOS `XMESD`. | Proposed. Same sweep and corners as P4. A junction without a per-device reading or a corner without a converged run remains open. See [probe coverage](#p4a-probe-coverage-2026-12-04-review) and the [2026-12-06 open-corner disposition](#p4a-open-corner-disposition-2026-12-06). The `XMBN1`/`XMBN2` junctions at NBR have no reading and stay open under [#277](https://github.com/2AMLogic/sky130-lvds-tx/issues/277). |
 | P4b | Well and gate tracking | the floating well within 0.3 V of max(VCCD, V_pad) over the sweep; every top-switch gate within 0.3 V of its well when VCCD = 0 V; every thin-oxide terminal pair ≤ 1.98 V in the unpowered state (gate-referenced and channel pairs only: see the amendment of 2026-11-23 below); a 1 ms ramp of VCCD and VDDIO from 0 to nominal and back, with the pad held at 1.25 V, shows no pad-current excursion above ±1 mA | same corners, DC sweep plus one ramp transient |
 
 These rows are measurable by DC and transient simulation of the driver with
@@ -312,8 +313,8 @@ the leakage investigation in [#177](https://github.com/2AMLogic/sky130-lvds-tx/i
 ### Historical P4a verdict
 
 The base run recorded a P4a **FAIL** on the superseded DUT and bench
-(netlist closure `e4e96a1b` and `b1bb6c53`; the reviewed head's design and
-testbench hash to `4acd14d6` and `80edfed1`): at converged corners in its Sweep A,
+(netlist closure `e4e96a1b` and `b1bb6c53`; the later #271 and #262 runs use
+design and testbench inputs that hash to `4acd14d6` and `80edfed1`): at converged corners in its Sweep A,
 `ja_main_mspa_d` reached 0.503630 V and `ja_pre_xpa` 0.972861 V against the
 0.3 V limit. Both n+/p-substrate pad probes, `ja_nsub_padp` and
 `ja_nsub_padn`, passed at 0 V forward. Of that report's 38 P4a probes, 26

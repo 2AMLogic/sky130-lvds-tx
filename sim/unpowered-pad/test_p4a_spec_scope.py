@@ -45,6 +45,8 @@ class P4aSpecScopeTests(unittest.TestCase):
                     "XMBTB",
                     "XMBN1",
                     "XMBN2",
+                    "XMQTA",
+                    "XMQTB",
                     "XD1",
                     "XMESD",
                 ):
