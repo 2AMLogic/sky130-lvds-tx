@@ -10,8 +10,9 @@ P4 corner grid, and renders what DR-012 argues from:
   agree, the saturation current I_S a single exponential would give;
 * per junction (anode, cathode node pair): the sum of its member diffusions'
   currents at 0.3 V, since diffusions on one pair are forward-biased together;
-* the largest single junction, the largest pair and the sum over every pair,
-  against row P4's 20 uA per-pad budget.
+* the largest single junction and the largest pair, against row P4's 20 uA
+  per-pad budget, and the sum over every pair. That sum spans junctions on
+  different paths, so it is compared with no per-pad limit.
 
   python3 sim/unpowered-pad/p4a_isocurrent.py            # Markdown
   python3 sim/unpowered-pad/p4a_isocurrent.py --json     # the same, as JSON
@@ -507,7 +508,7 @@ def render_markdown(result):
             f"Largest single junction at the limit: {si(s['largest_single_junction_a'])}A "
             f"({100 * s['largest_single_junction_a'] / BUDGET:.3g}% of the budget); largest node pair "
             f"{si(s['largest_pair_a'])}A ({100 * s['largest_pair_a'] / BUDGET:.3g}%, `{s['largest_pair_binding_process']}`); "
-            f"sum over every modelled pair {si(s['sum_over_pairs_a'])}A ({s['sum_over_pairs_a'] / BUDGET:.2f} × the budget, "
+            f"sum over every modelled pair {si(s['sum_over_pairs_a'])}A ("
             f"`{s['sum_over_pairs_binding_process']}`; `tt` {si(s['sum_over_pairs_tt_a'])}A); pairs above the budget on their own: "
             f"{s['pairs_over_budget']}."
         ),

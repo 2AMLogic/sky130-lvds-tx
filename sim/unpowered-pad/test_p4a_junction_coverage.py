@@ -155,6 +155,20 @@ XWELLTOP WELL WELL VCCD WELL sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=0.5
             handle.write(text)
         return handle.name
 
+    def test_statements_the_derivation_cannot_classify_are_refused(self):
+        # A native element is a DC path too; skipping it would hide nodes.
+        for statement in (
+            "Rlink padp q 1k",
+            "D1 padp q dmodel",
+            ".include other.spice",
+        ):
+            with self.subTest(statement=statement):
+                netlist = self.NETLIST.replace(".ends", statement + "\n.ends")
+                with self.assertRaisesRegex(dj.UnknownDevice, "unclassified"):
+                    dj.parse_netlist(netlist)
+        with self.assertRaisesRegex(dj.UnknownDevice, "unclassified"):
+            dj.parse_netlist(self.NETLIST + "Rlink padp q 1k\n")
+
     def test_continuations_and_comments_are_joined_and_dropped(self):
         subckts = dj.parse_netlist(self.NETLIST)
         self.assertEqual(sorted(subckts), ["top"])

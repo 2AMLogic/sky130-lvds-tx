@@ -25,6 +25,9 @@ Model of a DC path (DR-011 section 2):
   substrate is derived.
 * resistor (res_high_po): a DC path between its two terminals. Its body pin
   carries only capacitors in the sky130 subcircuit, so it is no junction.
+* Anything else is refused: a primitive element (R, C, D, ...), a directive
+  other than .subckt/.ends/.end, or an instance outside a .subckt could be a
+  DC path the derivation would miss.
 * Rails and the bench's 0 V inputs are anchors: the pad potential cannot
   propagate through an ideal 0 V source, so the search never expands one.
 
@@ -164,7 +167,11 @@ def parse_netlist(text):
             subckts[current.name] = current
         elif head == ".ends":
             current = None
-        elif current is not None and head.startswith("x"):
+        elif head == ".end":
+            continue
+        elif current is None or not head.startswith("x"):
+            raise UnknownDevice(f"unclassified statement: {line}")
+        else:
             # A PDK model token wins over a subcircuit name: nets and subcircuit
             # names are separate namespaces, so a net may be named like one.
             pdk_at = next(

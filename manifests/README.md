@@ -307,7 +307,8 @@ stream. The current DRC, LVS and ERC reports use the 0.10.0 sky130 deck.
 
 ## Regenerate
 
-For item 9, the pinned 0.9.1 tool produces the attestation. Its cold-start
+Historical (December 7 run, not the current recipe): item 9 was then produced
+with klt 0.9.1. The item 9 inventory now pins 0.10.0. The 0.9.1 cold-start
 script runs `klt sim` from the caller’s PATH after the producer removes its
 own tool environment. With `KLT_SIM_BACKEND=batch`, that second `klt` must
 match the fleet. The December 7 run used a 0.10.x client with the 0.10.0

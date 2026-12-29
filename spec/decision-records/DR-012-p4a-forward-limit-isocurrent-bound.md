@@ -23,7 +23,8 @@ including the appendix, is for the export `4acd14d6…`
 (`sim/unpowered-pad/results/issue-277/lvds_tx_analog.spice`). The committed
 `design/lvds_tx_analog.spice` is `43c5adcf…`, which resizes several
 pad-reachable devices. The iso-current bench has not been re-run on it, so
-these figures do not bound the committed circuit's junction currents.
+these figures do not bound the committed circuit's junction currents. The
+five-corner 125 °C current bound for `43c5adcf…` is **open**.
 
 ## Decision
 
@@ -113,7 +114,8 @@ report, and `test_p4a_evidence.py` holds this record to it.
 
 **P4a retains its 0.3 V screening threshold on signed forward bias.**
 For the 106 modelled pairs at 125 °C, the maximum is 2.19 µA per
-diffusion or 2.72 µA per pair. The largest sum over all 106 pairs at
+diffusion or 2.72 µA per pair on `4acd14d6…`; the bound for the committed
+`43c5adcf…` is open. The largest sum over all 106 pairs at
 the imposed bias is 11.82 µA (`ss`). That sum spans junctions on different
 paths and is not a per-pad current.
 
@@ -377,5 +379,5 @@ exp(0.3 V / (n V_T)) at 125 °C by ideality: n+/p-substrate, n = 1.077: 3.35e+03
 
 Per individual diffusion (not per node pair), on the single exponential through its 0.3 V reading, the bias at which it carries the 20 µA budget is 0.382–0.868 V and the bias at which it carries 1 µA is 0.271–0.728 V. Junctions above 1 µA at 0.3 V: j4, j8; above the budget at 0.3 V: none. Per node pair, with its members in parallel, 20 µA lies at 0.375–0.866 V and 1 µA at 0.262–0.726 V.
 
-Largest single junction at the limit: 2.19 µA (11% of the budget); largest node pair 2.72 µA (13.6%, `fs`); sum over every modelled pair 11.8 µA (0.59 × the budget, `ss`; `tt` 11.7 µA); pairs above the budget on their own: 0.
+Largest single junction at the limit: 2.19 µA (11% of the budget); largest node pair 2.72 µA (13.6%, `fs`); sum over every modelled pair 11.8 µA (`ss`; `tt` 11.7 µA); pairs above the budget on their own: 0.
 <!-- p4a_isocurrent.py:end -->
