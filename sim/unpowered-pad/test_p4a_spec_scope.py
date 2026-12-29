@@ -53,6 +53,7 @@ class UnpoweredPadSpecTests(unittest.TestCase):
                     "XMBTB",
                     "XMBN1",
                     "XMBN2",
+                    "XMNS",
                     "XMQTA",
                     "XMQTB",
                     "XD1",

@@ -92,8 +92,8 @@ bottom switches.
    through the driver.
 6. **Budget.** The well-switch drains add to the pad node; they count under
    P1's *LVDS driver drains ≤ 0.5 pF* allocation, not as new budget. The
-   floating well is per switch pair, so each lane's two top switches share
-   one well.
+   floating well is per switch pair: each of the four slices has its own
+   well, shared by that slice's two top switches.
 
 The technique is the standard fail-safe / "floating-well" I/O method
 (Pelgrom and Dijkstra, "A 3/5 V compatible I/O buffer", IEEE J. Solid-State
@@ -133,7 +133,7 @@ and [ADN4661, Table 1](https://www.analog.com/media/en/technical-documentation/d
 | Row | What | Limit | Conditions |
 |---|---|---|---|
 | P4 | Pad current, unpowered | ≤ ±20 µA per pad | VCCD = VDDIO = 0 V; both pads of a pair swept 0–2.4 V together and in the partner's differential pattern (one pad at 0.9–1.6 V, the other at its complement about 1.25 V); 125 °C and −40 °C; all five process corners; **driver and pad cell attached** |
-| P4a | Junction forward bias | For each listed device, report the signed forward bias of every p+/n-well, n-well/p-substrate and n+/p-substrate junction over the P4 sweep, including junctions at zero or reverse bias. Each junction must stay at or below 0.3 V forward. The devices are the top and bottom bridge switches (including `XMSNA` and `XMSNB` in each slice), the well-switch and gate-tracking devices, the BOT bias network (`XMBTA`, `XMBTB`, `XMBN1` and `XMBN2` in each slice), the pad-to-TOP diode pair (`XMQTA` and `XMQTB` in each slice), the predriver output stages, the isolation transmission gates and the four isolation-gate control inverters (outputs `GIM`, `GIE`, `GIN` and `GIX`), the source switch and its floating-well network, the pad diode `XD1`, and the grounded-gate NMOS `XMESD`. | Proposed. Same sweep and corners as P4. A junction without a per-device reading or a corner without a converged run remains open. See [probe coverage](#p4a-probe-coverage-2026-12-04-review) and the [2026-12-06 open-corner disposition](#p4a-open-corner-disposition-2026-12-06). The `XMBN1`/`XMBN2` junctions at NBR have no reading and stay open under [#277](https://github.com/2AMLogic/sky130-lvds-tx/issues/277). |
+| P4a | Junction forward bias | For each listed device, report the signed forward bias of every p+/n-well, n-well/p-substrate and n+/p-substrate junction over the P4 sweep, including junctions at zero or reverse bias. Each junction must stay at or below 0.3 V forward. The devices are the top and bottom bridge switches (including `XMSNA` and `XMSNB` in each slice), the well-switch and gate-tracking devices, the BOT bias network (`XMBTA`, `XMBTB`, `XMBN1` and `XMBN2` in each slice), the current sink (`XMNS` in each slice), the pad-to-TOP diode pair (`XMQTA` and `XMQTB` in each slice), the predriver output stages, the isolation transmission gates and the four isolation-gate control inverters (outputs `GIM`, `GIE`, `GIN` and `GIX`), the source switch and its floating-well network, the pad diode `XD1`, and the grounded-gate NMOS `XMESD`. | Proposed. Same sweep and corners as P4. A junction without a per-device reading or a corner without a converged run remains open. See [probe coverage](#p4a-probe-coverage-2026-12-04-review) and the [2026-12-06 open-corner disposition](#p4a-open-corner-disposition-2026-12-06). The `XMBN1`/`XMBN2` junctions at NBR have no reading and stay open under [#277](https://github.com/2AMLogic/sky130-lvds-tx/issues/277). |
 | P4b | Well and gate tracking | Keep each slice's shared floating n-well within 0.3 V of `max(VCCD, VPADP, VPADN)` over the sweep. With VCCD = 0 V, keep every top-switch gate within 0.3 V of its well. In the unpowered state, each thin-oxide device's gate-to-source, gate-to-drain, gate-to-bulk and drain-to-source voltage magnitudes must be ≤ 1.98 V. A 1 ms ramp of VCCD and VDDIO from 0 V to nominal and back with the pad held at 1.25 V must keep the pad current within the project limit of ±1 mA. | Same corners as P4, DC sweep plus one ramp transient. See the [2026-11-23 ruling](#amendment-2026-11-23-ruling-junction-reading-of-p4b) for the terminal-pair scope and P4a for signed junction forward bias. See [P4b terminal-pair evidence](#p4b-terminal-pair-evidence) for the ungraded pairs. |
 
 These rows are measurable by DC and transient simulation of the driver with
@@ -194,10 +194,12 @@ forward under P4a. The pad probes `ja_nsub_padp` and `ja_nsub_padn`
 measure `V(VSSIO) − V(PAD)` on their respective pads. Each pad connects
 to a bottom-switch drain in every slice (`XMSNA` on PADP, `XMSNB` on
 PADN), the n+ cathode of the pad diode `XD1` (p-side anode at VSSIO),
-and the drain of the grounded-gate clamp `XMESD`. Both bottom-switch sources
-connect to their slice's BOT node and their bodies to VSSIO. The
-`ja_<slice>_mbn` probe therefore measures their source/body forward bias,
-`V(VSSIO) − V(BOT)`.
+and the drain of the grounded-gate clamp `XMESD`. In each slice, four NMOS
+terminals connect to the BOT node, each with its body at VSSIO: the `XMSNA`
+and `XMSNB` sources, the `XMBN1` drain and the `XMNS` drain. That slice's
+`ja_<slice>_mbn` probe therefore reads the signed forward bias of all four
+junctions, `V(VSSIO) − V(BOT)`. The `XMNS` source and body both connect to
+VSSIO, so that junction is at zero bias by topology.
 
 ### P4a probe coverage (2026-12-04 review)
 
@@ -475,6 +477,15 @@ and `eb` chains. `core_max` pools absolute node voltages and supplies no
 grade for these differences. Closing P4b requires graded terminal-pair
 coverage for the thin-oxide devices and converged evidence across both DC
 sweeps on the design proposed for acceptance.
+
+Closing P4b also requires the ±1 mA rail-ramp check at all ten corners. The
+[#271](../../sim/unpowered-pad/results/issue-271/report-ramp.json.gz) and
+[#174](../../sim/unpowered-pad/results/issue-174/report-ramp.json.gz) ramp
+reports each pass eight corners and leave tt/−40 °C and sf/−40 °C
+inconclusive. Both predate the #166 resize, and the
+[bench record](../../sim/unpowered-pad/RECORD.md#addendum-2026-12-25--unpowered-pad-checks-after-integrating-the-166-resize)
+reports no ramp on the resize or on `43c5adcf…`. A converged ten-corner ramp
+on the design proposed for acceptance remains outstanding.
 
 ## Cross-reference: 2026-12-07 (issue #278, `DR-013` proposed)
 
