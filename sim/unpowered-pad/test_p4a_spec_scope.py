@@ -1,4 +1,4 @@
-"""Check that both P4a rows require reporting the pad junctions in #211."""
+"""Check that both specs describe P4a reporting and P4b well tracking."""
 
 import unittest
 from pathlib import Path
@@ -7,20 +7,23 @@ SPEC = Path(__file__).resolve().parents[2] / "spec"
 RECORD = SPEC / "decision-records/DR-008-unpowered-behaviour-fail-safe-well-biasing.md"
 
 
-class P4aSpecScopeTests(unittest.TestCase):
-    def limit_cell(self, path):
+class UnpoweredPadSpecTests(unittest.TestCase):
+    def limit_cell(self, path, row="P4a"):
         rows = [
             line
             for line in path.read_text(encoding="utf-8").splitlines()
-            if line.startswith("| P4a |")
+            if line.startswith(f"| {row} |")
         ]
         self.assertEqual(len(rows), 1, path)
         return rows[0].split("|")[3].strip()
 
     def test_target_and_decision_record_apply_the_same_requirement(self):
-        self.assertEqual(
-            self.limit_cell(SPEC / "target-spec.md"), self.limit_cell(RECORD)
-        )
+        for row in ("P4a", "P4b"):
+            with self.subTest(row=row):
+                self.assertEqual(
+                    self.limit_cell(SPEC / "target-spec.md", row),
+                    self.limit_cell(RECORD, row),
+                )
 
     def test_pad_junctions_require_reporting_even_without_forward_bias(self):
         for path in (SPEC / "target-spec.md", RECORD):
@@ -51,3 +54,11 @@ class P4aSpecScopeTests(unittest.TestCase):
                     "XMESD",
                 ):
                     self.assertIn(f"`{device}`", requirement)
+
+    def test_p4b_well_tracking_uses_both_pads_and_vccd(self):
+        for path in (SPEC / "target-spec.md", RECORD):
+            with self.subTest(path=path.name):
+                self.assertIn(
+                    "within 0.3 V of `max(VCCD, VPADP, VPADN)`",
+                    self.limit_cell(path, "P4b"),
+                )
