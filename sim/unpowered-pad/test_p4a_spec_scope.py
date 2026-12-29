@@ -38,5 +38,14 @@ class P4aSpecScopeTests(unittest.TestCase):
                     "n+/p-substrate",
                 ):
                     self.assertIn(junction_class, requirement)
-                for device in ("XMSNA", "XMSNB", "XD1", "XMESD"):
+                for device in (
+                    "XMSNA",
+                    "XMSNB",
+                    "XMBTA",
+                    "XMBTB",
+                    "XMBN1",
+                    "XMBN2",
+                    "XD1",
+                    "XMESD",
+                ):
                     self.assertIn(f"`{device}`", requirement)

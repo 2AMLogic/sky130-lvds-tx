@@ -37,9 +37,11 @@ calls 2–6 of the same review stay recommendations, recorded in
 ## Decision (the mechanism, at spec level)
 
 The top PMOS switches of each H-bridge have their drains at the pads. The
-bottom NMOS gates are held low, and their pad-connected n+ drains sit in the
-grounded p-substrate. A positive pad voltage reverse-biases those junctions.
-P4a still requires per-device reporting for the bottom switches.
+bottom NMOS pad-connected n+ drains sit in the grounded p-substrate, so a
+positive pad voltage reverse-biases those junctions. Their gates are not held
+low when unpowered: `XMGNA` and `XMGNB` connect them to their slice's BOT node,
+which moves with the pads. P4a still requires per-device reporting for the
+bottom switches.
 
 1. **Floating n-well for the pad-facing PMOS switches.** The n-well of each
    top switch pair is not tied to a rail. It is tied to **max(VCCD, V_pad)**
@@ -122,7 +124,7 @@ and [ADN4661, Table 1](https://www.analog.com/media/en/technical-documentation/d
 | Row | What | Limit | Conditions |
 |---|---|---|---|
 | P4 | Pad current, unpowered | ≤ ±20 µA per pad | VCCD = VDDIO = 0 V; both pads of a pair swept 0–2.4 V together and in the partner's differential pattern (one pad at 0.9–1.6 V, the other at its complement about 1.25 V); 125 °C and −40 °C; all five process corners; **driver and pad cell attached** |
-| P4a | Junction forward bias | For each listed device, report the signed forward bias of every p+/n-well, n-well/p-substrate and n+/p-substrate junction over the P4 sweep, including junctions at zero or reverse bias. Each junction must stay at or below 0.3 V forward. The devices are the top and bottom bridge switches (including `XMSNA` and `XMSNB` in each slice), the well-switch and gate-tracking devices, the predriver output stages and isolation transmission gates, the source switch and its floating-well network, the pad diode `XD1`, and the grounded-gate NMOS `XMESD`. | Proposed. Same sweep and corners as P4. A junction without a per-device reading or a corner without a converged run remains open. See [probe coverage](#p4a-probe-coverage-2026-12-04-review) and the [2026-12-06 open-corner disposition](#p4a-open-corner-disposition-2026-12-06). |
+| P4a | Junction forward bias | For each listed device, report the signed forward bias of every p+/n-well, n-well/p-substrate and n+/p-substrate junction over the P4 sweep, including junctions at zero or reverse bias. Each junction must stay at or below 0.3 V forward. The devices are the top and bottom bridge switches (including `XMSNA` and `XMSNB` in each slice), the well-switch and gate-tracking devices, the BOT bias network (`XMBTA`, `XMBTB`, `XMBN1` and `XMBN2` in each slice), the predriver output stages and isolation transmission gates, the source switch and its floating-well network, the pad diode `XD1`, and the grounded-gate NMOS `XMESD`. | Proposed. Same sweep and corners as P4. A junction without a per-device reading or a corner without a converged run remains open. See [probe coverage](#p4a-probe-coverage-2026-12-04-review) and the [2026-12-06 open-corner disposition](#p4a-open-corner-disposition-2026-12-06). The `XMBN1`/`XMBN2` junctions at NBR have no reading and stay open under [#277](https://github.com/2AMLogic/sky130-lvds-tx/issues/277). |
 | P4b | Well and gate tracking | the floating well within 0.3 V of max(VCCD, V_pad) over the sweep; every top-switch gate within 0.3 V of its well when VCCD = 0 V; every thin-oxide terminal pair ≤ 1.98 V in the unpowered state (gate-referenced and channel pairs only: see the amendment of 2026-11-23 below); a 1 ms ramp of VCCD and VDDIO from 0 to nominal and back, with the pad held at 1.25 V, shows no pad-current excursion above ±1 mA | same corners, DC sweep plus one ramp transient |
 
 These rows are measurable by DC and transient simulation of the driver with
@@ -293,6 +295,10 @@ its per-device bench at 2.4 V. The ungraded diagnostics
 
 ### P4 current evidence
 
+The pinned issue #271 and #262 runs describe DUT netlist `4acd14d6…`. Later
+results on the #166 resize (`0a9d14f8…`) are in the
+[bench record addendum of 2026-12-25](../../sim/unpowered-pad/RECORD.md#addendum-2026-12-25--unpowered-pad-checks-after-integrating-the-166-resize).
+
 The pinned issue #271 and #262 runs miss the ±20 µA P4 target at converged
 125 °C corners. In both runs, the largest absolute pad currents at the
 converged corners are 3.72, 15.66 and 31.09 µA in A (tt, ff, fs at 125 °C;
@@ -314,7 +320,7 @@ testbench hash to `4acd14d6` and `80edfed1`): at converged corners in its Sweep 
 passed at every one of its seven converged corners (for example
 `ja_main_msp_s`, peak 0.0508765 V). [Base run record](../../sim/unpowered-pad/RECORD.md#row-p4a--junction-forward-bias-per-device-fail)
 
-The current P4a evidence is the pinned #271 reports, which
+On DUT netlist `4acd14d6…`, the pinned #271 reports
 give all 69 P4a probes an `inconclusive` aggregate in each sweep, with
 3/10 and 4/10 corners converged (the issue #202 reports likewise give every
 P4a probe an `inconclusive` aggregate, with 4/10 and 5/10 corners converged). P4b
@@ -331,7 +337,7 @@ and [pad diode model](https://github.com/google/skywater-pdk-libs-sky130_fd_pr/b
 
 ### P4a open-corner disposition (2026-12-06)
 
-**Current evidence: the pinned issue #271 and #262 runs (added 2026-12-07).**
+**Evidence on DUT `4acd14d6…`: the pinned issue #271 and #262 runs (added 2026-12-07).**
 The #271 candidate and the #262 baseline both use the checked-in bench
 (SHA-256 `80edfed1…`, read from `environment.netlist_closure` of the
 pinned reports; `provenance.input.content_hash` hashes only the
@@ -348,6 +354,15 @@ readings in A and nine in B exceed 0.3 V (#202: 50 and six). All 69 P4a
 probes in every pinned report remain `inconclusive`. The #202 prose
 that follows is accurate for those reports; read its corner counts as
 historical.
+
+**Later evidence on the #166 resize, DUT `0a9d14f8…` (2026-12-25).** In
+[Sweep A](../../sim/unpowered-pad/results/issue-166-merged/resized-sweep-a.json.gz)
+and [Sweep B](../../sim/unpowered-pad/results/issue-166-merged/resized-sweep-b.json.gz),
+all 69 P4a probes passed at every graded corner (five of 10 in each sweep),
+including B at fs/−40 °C, where the unit failed P4. The other corners were
+inconclusive or timed out, so every full-grid P4a probe aggregate is `error`.
+The netlist on `main` has changed again since that resize (`43c5adcf…`), and
+the [bench record](../../sim/unpowered-pad/RECORD.md#addendum-2026-12-25--unpowered-pad-checks-after-integrating-the-166-resize) reports no run on it.
 
 P4a remains proposed. The pad topology explains the two pad-probe values.
 Closing P4a requires converged evidence across the P4 grid and individual
