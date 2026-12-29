@@ -709,6 +709,23 @@ class DriverCharacterizationCoverageTests(unittest.TestCase):
         self.assertEqual(zout["report_missing_measurements"], 0)
         for metric in zout["metrics"]:
             self.assertEqual(metric["missing"], 0, metric["spec_row"])
+        # Fleet job klt-sim-51de1af27e0d: six readings per figure fail the
+        # settle control, so two conditions stay unqualified (issue #372).
+        for figure, below_target in (("rout", 20), ("zout", 30)):
+            self.assertEqual(
+                zout["qualification"][figure],
+                {
+                    "total": 450,
+                    "qualified": 444,
+                    "below_target": below_target,
+                    "below_fallback": 0,
+                    "unqualified_corners": [
+                        "ss/VVCCD=1.980_VVDDIO=2.970V/-40C",
+                        "sf/VVCCD=1.620_VVDDIO=2.970V/-40C",
+                    ],
+                },
+                figure,
+            )
         self.assertEqual(sm["E7 (current, load kept)"]["fail"], 0)
         self.assertEqual(sm["E7 (current, partner open)"]["fail"], 0)
         self.assertEqual(sm["E7 (current, outputs together)"]["fail"], 0)
@@ -719,10 +736,10 @@ class DriverCharacterizationCoverageTests(unittest.TestCase):
         self.assertEqual(sm["E7 (stress p18, partner open)"]["fail"], 450)
         self.assertEqual(sm["E7 (stress nhv, load kept)"]["fail"], 0)
         self.assertEqual(sm["E7 (stress phv, partner open)"]["fail"], 0)
-        self.assertEqual(zc["rout_hi_1"]["value"], 5362.472)
-        self.assertEqual(zc["zout_hi_1"]["value"], 3407.459)
+        self.assertEqual(zc["rout_hi_1"]["value"], 5362.533)
+        self.assertEqual(zc["zout_hi_1"]["value"], 3407.466)
         self.assertEqual(zc["vos_lo_1"]["value"], 1.119232)
-        self.assertEqual(zc["vos_hi_1"]["value"], 1.3689)
+        self.assertEqual(zc["vos_hi_1"]["value"], 1.368899)
 
         cards = {m["name"]: m for m in nominal(short)["measurements"]}
         for tag in ("pg1", "ng1", "pn1", "po1", "no1", "pg0", "ng0", "pn0", "po0", "no0"):

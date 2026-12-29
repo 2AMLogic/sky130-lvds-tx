@@ -605,3 +605,38 @@ the corner `fail` on the four qualified target misses per figure.
 The corrected G75 fleet run and its 450-reading tallies are pending. E6
 remains open. The preceding G75 report and receipt are archived in
 [issue-335-final](results/issue-335-final/).
+
+### G75 fleet run of the corrected bench (2026-12-29)
+
+This supersedes the "pending" note above. Simulated, not measured. Fleet job
+`klt-sim-51de1af27e0d` (ngspice 47, runner klt 0.10.9), submitted with
+`--wait-for-capacity 600` and no other override of `request.json`.
+[Report](results/report.json.gz) · [receipt](results/batch-receipt.json)
+
+All 75 conditions returned (65 `pass`, 10 `fail`, 0 errored, 0
+inconclusive).
+
+| Figure | Qualified / 450 | Qualified below 2 kΩ | Qualified below 1 kΩ |
+|---|---|---|---|
+| `rout` (resistive part) | 444 | 20 | 0 |
+| `zout` (1 MHz magnitude) | 444 | 30 | 0 |
+
+`gctl`, `dctl` and `ref` pass at every reading. The 6 unqualified readings per
+figure fail `settle` only, in both data states:
+
+| Condition | VCMREF points | V_OD at the AC point | `settle` (limit 5 mV) |
+|---|---|---|---|
+| `ss`/−40 °C/1.98 V/2.97 V | 1.125 V | 1.004 V | 22 mV |
+| `sf`/−40 °C/1.62 V/2.97 V | 1.125 V | 1.040 V | 31 mV |
+| `sf`/−40 °C/1.62 V/2.97 V | 1.375 V | 0.966 V | 638 mV |
+
+The `.nodeset` therefore does not reach a settled point at every condition.
+The saved points move over the 20 µs transient, so their impedances (all
+below 1 kΩ) are not used. Where they settle was not probed at these two
+conditions, so whether the circuit also has a second stable point there is
+**open**.
+
+At `ss`/−40 °C/1.62 V/2.97 V, where the previous grid read V_OS 1.461 V and
+V_OD 0.850 V, this run reads 1.374 V and 0.330 V at VCMREF 1.375 V and
+`settle` passes. **E6 is not closed**: the two conditions above are
+unqualified, and qualified readings below the 2 kΩ target remain.
