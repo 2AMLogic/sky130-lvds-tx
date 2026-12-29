@@ -9,9 +9,9 @@
   "tier": null,
   "t1_item_count": 22,
   "build_t1_item_count": 22,
-  "t1_met_count": 14,
+  "t1_met_count": 15,
   "unmet_reason_counts": {
-    "no_evidence": 7,
+    "no_evidence": 6,
     "partial_coverage": 1
   },
   "source_doc": "docs/design-evidence-tiers.md",
@@ -789,10 +789,54 @@
       "notes": [
         "A `klt pex` citation is only as good as the **device-body bias** of the netlist it ran on (#1983). A device body left on an anonymous, deck-synthesized net has no DC bias path at all, which makes a resimulation of that extracted netlist *physically wrong, not merely imprecise* (`docs/cli/extract.md` \u2192 \"Coverage\") \u2014 the run converges and reports numbers, and those numbers are not comparable to the schematic leg they are being diffed against. A `klt pex` report states the condition in its own `body_bias` block (`docs/cli/pex.md`), and `klt signoff` surfaces it verbatim on this item's citation (`citation.body_bias`). **It does not grade on it**: an item-7 citation whose `body_bias.status` is `\"unbiased\"` still renders `met`, because the condition is a deck-coverage property some PDKs produce on every layout they extract, not a defect this command can adjudicate. So a claim citing item 7 must read that field and state whether its post-layout numbers were measured on a properly-biased netlist \u2014 claimant-enforced, exactly like item 3's DRC-coverage disclosure. The same discipline applies upstream at item 4: `klt lvs`'s `body_verification` block says whether the compare verified the body ties at all, and `\"unchecked\"` (a pre-extracted netlist) is not `\"verified\"`."
       ],
-      "status": "unmet",
-      "reason": "no_evidence",
+      "status": "met",
+      "reason": null,
       "graded_by_build": true,
-      "citation": null
+      "citation": {
+        "file": "verification/serializer/gate-ss_n40C_1v76.report.json",
+        "command": null,
+        "kind": "functional-verification",
+        "check_status": "pass",
+        "content_hash": "sha256:97ac81591a084d9992663b2d8030e707285e7dbcec700190bacf57ab5dd76997",
+        "input_verified": null,
+        "exit_status": 0
+      },
+      "citations_graded": [
+        {
+          "citation": "verification/serializer/gate-ss_n40C_1v76.report.json",
+          "status": "met",
+          "reason": null,
+          "content_hash": "sha256:97ac81591a084d9992663b2d8030e707285e7dbcec700190bacf57ab5dd76997",
+          "input_verified": null
+        },
+        {
+          "citation": "verification/serializer/gate-ff_n40C_1v95.report.json",
+          "status": "met",
+          "reason": null,
+          "content_hash": "sha256:97ac81591a084d9992663b2d8030e707285e7dbcec700190bacf57ab5dd76997",
+          "input_verified": null
+        }
+      ],
+      "citations": [
+        {
+          "file": "verification/serializer/gate-ss_n40C_1v76.report.json",
+          "command": null,
+          "kind": "functional-verification",
+          "check_status": "pass",
+          "content_hash": "sha256:97ac81591a084d9992663b2d8030e707285e7dbcec700190bacf57ab5dd76997",
+          "input_verified": null,
+          "exit_status": 0
+        },
+        {
+          "file": "verification/serializer/gate-ff_n40C_1v95.report.json",
+          "command": null,
+          "kind": "functional-verification",
+          "check_status": "pass",
+          "content_hash": "sha256:97ac81591a084d9992663b2d8030e707285e7dbcec700190bacf57ab5dd76997",
+          "input_verified": null,
+          "exit_status": 0
+        }
+      ]
     },
     {
       "tier": "T1",
@@ -832,11 +876,11 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "verification/signoff/evidence/item-9-testbenches-r30.json",
+        "file": "verification/signoff/evidence/item-9-testbenches-r32.json",
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:a36f1f443dac14e1d00a75c90afa8b3f326875b24ced99af269ba56de3103969",
+        "content_hash": "sha256:51c460be24d8bd07556ec4fd7f07beae90c3deafbbc7bef999fb98aa74b69d53",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -845,16 +889,16 @@
             "path": "verification/signoff/item-9-inventory.json",
             "scope": "repo"
           },
-          "content_hash": "sha256:a36f1f443dac14e1d00a75c90afa8b3f326875b24ced99af269ba56de3103969",
+          "content_hash": "sha256:51c460be24d8bd07556ec4fd7f07beae90c3deafbbc7bef999fb98aa74b69d53",
           "input_verified": true,
-          "summary": "T1 item 9 (Testbenches shipped): 100/100 attestation checks passed (klt signoff --attest)",
+          "summary": "T1 item 9 (Testbenches shipped): 112/112 attestation checks passed (klt signoff --attest)",
           "source": "verification/signoff/item-9-inventory.json",
           "attestation": {
             "producer": "klt signoff --attest",
             "inventory_schema_version": 1,
-            "check_count": 100,
-            "passed_count": 100,
-            "description": "Testbenches shipped for sky130-lvds-tx, both partitions: the committed PDK-smoke benches (analog ngspice via klt sim, digital cocotb/Icarus serializer bench with a negative control, synthesis and P&R requests, the serializer klt functional-verification requests -- RTL good leg plus negative control -- and the post-route SDF corner request, and the powered driver transient bench: PRBS-7 G75 grids at two rates plus an E5 negative-control fixture, analog ngspice via klt sim), the CMFB loop-gain bench (issue #333: a Tian series-injection AC grid over G75, a closed-loop VCMREF-step cross-check and a negative control, with the nominal-first requests, the loop-probe driver that gen_probe.py derives from the committed design/driver/driver.spice by path, and the record reducer; analog ngspice via klt sim), every .py file under sim/driver-tran/ and sim/driver-cmfb/ (bench generators, analysis helpers and their unit tests alike; the directory is inventoried whole, so an unlisted .py there is a bug), the cold-start wrapper script that drives them (listed so its bytes are hashed), one cold-start command, and the pinned PDK and tool versions."
+            "check_count": 112,
+            "passed_count": 112,
+            "description": "Testbenches shipped for sky130-lvds-tx, both partitions: the committed PDK-smoke benches (analog ngspice via klt sim, digital cocotb/Icarus serializer bench with a negative control, synthesis and P&R requests, the serializer klt functional-verification requests -- RTL good leg plus negative control -- the post-route SDF corner request, and the SDF-annotated gate-level serializer requests at the two in-window setup extremes with their routed-netlist negative control, and the powered driver transient bench: PRBS-7 G75 grids at two rates plus an E5 negative-control fixture, analog ngspice via klt sim), the CMFB loop-gain bench (issue #333: a Tian series-injection AC grid over G75, a closed-loop VCMREF-step cross-check and a negative control, with the nominal-first requests, the loop-probe driver that gen_probe.py derives from the committed design/driver/driver.spice by path, and the record reducer; analog ngspice via klt sim), every .py file under sim/driver-tran/ and sim/driver-cmfb/ (bench generators, analysis helpers and their unit tests alike; the directory is inventoried whole, so an unlisted .py there is a bug), the cold-start wrapper script that drives them (listed so its bytes are hashed), one cold-start command, and the pinned PDK and tool versions."
           }
         }
       }
@@ -871,11 +915,11 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "verification/signoff/evidence/item-9-testbenches-r30.json",
+        "file": "verification/signoff/evidence/item-9-testbenches-r32.json",
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:a36f1f443dac14e1d00a75c90afa8b3f326875b24ced99af269ba56de3103969",
+        "content_hash": "sha256:51c460be24d8bd07556ec4fd7f07beae90c3deafbbc7bef999fb98aa74b69d53",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -884,16 +928,16 @@
             "path": "verification/signoff/item-9-inventory.json",
             "scope": "repo"
           },
-          "content_hash": "sha256:a36f1f443dac14e1d00a75c90afa8b3f326875b24ced99af269ba56de3103969",
+          "content_hash": "sha256:51c460be24d8bd07556ec4fd7f07beae90c3deafbbc7bef999fb98aa74b69d53",
           "input_verified": true,
-          "summary": "T1 item 9 (Testbenches shipped): 100/100 attestation checks passed (klt signoff --attest)",
+          "summary": "T1 item 9 (Testbenches shipped): 112/112 attestation checks passed (klt signoff --attest)",
           "source": "verification/signoff/item-9-inventory.json",
           "attestation": {
             "producer": "klt signoff --attest",
             "inventory_schema_version": 1,
-            "check_count": 100,
-            "passed_count": 100,
-            "description": "Testbenches shipped for sky130-lvds-tx, both partitions: the committed PDK-smoke benches (analog ngspice via klt sim, digital cocotb/Icarus serializer bench with a negative control, synthesis and P&R requests, the serializer klt functional-verification requests -- RTL good leg plus negative control -- and the post-route SDF corner request, and the powered driver transient bench: PRBS-7 G75 grids at two rates plus an E5 negative-control fixture, analog ngspice via klt sim), the CMFB loop-gain bench (issue #333: a Tian series-injection AC grid over G75, a closed-loop VCMREF-step cross-check and a negative control, with the nominal-first requests, the loop-probe driver that gen_probe.py derives from the committed design/driver/driver.spice by path, and the record reducer; analog ngspice via klt sim), every .py file under sim/driver-tran/ and sim/driver-cmfb/ (bench generators, analysis helpers and their unit tests alike; the directory is inventoried whole, so an unlisted .py there is a bug), the cold-start wrapper script that drives them (listed so its bytes are hashed), one cold-start command, and the pinned PDK and tool versions."
+            "check_count": 112,
+            "passed_count": 112,
+            "description": "Testbenches shipped for sky130-lvds-tx, both partitions: the committed PDK-smoke benches (analog ngspice via klt sim, digital cocotb/Icarus serializer bench with a negative control, synthesis and P&R requests, the serializer klt functional-verification requests -- RTL good leg plus negative control -- the post-route SDF corner request, and the SDF-annotated gate-level serializer requests at the two in-window setup extremes with their routed-netlist negative control, and the powered driver transient bench: PRBS-7 G75 grids at two rates plus an E5 negative-control fixture, analog ngspice via klt sim), the CMFB loop-gain bench (issue #333: a Tian series-injection AC grid over G75, a closed-loop VCMREF-step cross-check and a negative control, with the nominal-first requests, the loop-probe driver that gen_probe.py derives from the committed design/driver/driver.spice by path, and the record reducer; analog ngspice via klt sim), every .py file under sim/driver-tran/ and sim/driver-cmfb/ (bench generators, analysis helpers and their unit tests alike; the directory is inventoried whole, so an unlisted .py there is a bug), the cold-start wrapper script that drives them (listed so its bytes are hashed), one cold-start command, and the pinned PDK and tool versions."
           }
         }
       }
@@ -910,7 +954,7 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "verification/signoff/evidence/item-10-repo-hygiene-r44.json",
+        "file": "verification/signoff/evidence/item-10-repo-hygiene-r46.json",
         "command": null,
         "kind": "generic",
         "check_status": "pass",
@@ -949,7 +993,7 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "verification/signoff/evidence/item-10-repo-hygiene-r44.json",
+        "file": "verification/signoff/evidence/item-10-repo-hygiene-r46.json",
         "command": null,
         "kind": "generic",
         "check_status": "pass",

@@ -239,7 +239,10 @@ record**, produced by the regeneration command below. Never hand-edit it.
     `runner_version_check` relaxation. The 0.10.0 attestation carries 100
     checks against 0.9.1's 51: one `dependency_binding` check per testbench
     and a `tool_version` pin check beside the two pin-form checks. The
-    earlier envelopes remain as history.
+    earlier envelopes remain as history. Revision 31 (issue #169) adds the four
+    SDF-annotated serializer requests (two routed legs and two controls)
+    and the fault-injected routed netlist to the inventory. Revision
+    32 adds the digest-checking cocotb loader and refreshes the four requests.
     When an inventoried file changes, keep the earlier envelopes and commit
     a new attestation with a message explaining why it changed.
     The #177 envelopes superseded in that branch are archived under
@@ -267,10 +270,34 @@ record**, produced by the regeneration command below. Never hand-edit it.
     a `klt sta` report **plus** this one, and the STA half is not citable
     until spec S3's "every Liberty corner" wording is settled
     (`flow/serializer/STA.md` records setup failing at the five slowest `ss`
-    libraries — a ratification question, out of scope of #169). The item-7
-    SDF-annotated half of the same task passes at the 0.10.0 pin and its
-    reports are portable (`flow/serializer/SDF.md`); publishing them is
-    #169's.
+    libraries — a ratification question, out of scope of #169). Item 7 digital is
+    cited separately, below.
+  - **Item 7, digital (`evidence."7.digital"`)** cites two SDF-annotated
+    `klt functional-verification` reports of the same suite against the routed
+    netlist (#169):
+    [`gate-ss_n40C_1v76`](../verification/serializer/gate-ss_n40C_1v76.report.json)
+    (`max` triplet) and
+    [`gate-ff_n40C_1v95`](../verification/serializer/gate-ff_n40C_1v95.report.json)
+    (`min`), each 4/4 pass with `environment.sdf.annotated: true`. The row is
+    `met`. The annotation is `partial`: Icarus applies no SDF `TIMINGCHECK`, so
+    this is functional behaviour under back-annotated delays, not a setup/hold
+    check, and it does not settle the STA failures recorded for item 5. The
+    `content_hash` of each entry is the report's
+    `provenance.input.content_hash`, which is what klt 0.10.0 compares; it
+    binds neither the report bytes nor the inputs on disk. CI uses
+    [`check-sdf-reports.py`](../verification/signoff/check-sdf-reports.py)
+    to verify those bytes, the SDF against its generation record, and the
+    cocotb loader and suite digests recorded in each report. The report byte
+    pins are in
+    [`gate-reports.sha256`](../verification/serializer/gate-reports.sha256),
+    and the checker runs from `check-verdict-record.sh`. The annotated
+    negative control and its limits are in
+    [`flow/serializer/SDF.md`](../flow/serializer/SDF.md). With
+    the PDK installed, `klt functional-verification <request> --pdk-root <root>
+    --check <report>` also re-hashes the installed cell models; the checker
+    only compares each report's recorded model digests with pinned values. It
+    also requires the expected netlist as the report's repository source and
+    cell-plus-interconnect annotation with only the documented dropped classes.
   - Every other item is uncited and renders `unmet` / `no_evidence`; the
     evidence lands under #2, #3, #4 and the design issues, tracked in #6.
 - **T1–T4 checklist (bundled in pinned `klayout-tools`)** — `klt signoff` reads
@@ -445,10 +472,10 @@ Moved here when `manifests/design-evidence-tiers.md` was unvendored
 
 ## Current verdict
 
-Not T1: 14 of 22 T1 items met (item 10 once per partition; item 9, both partitions;
+Not T1: 15 of 22 T1 items met (item 10 once per partition; item 9, both partitions;
 item 1, both partitions; item 2, both partitions; item 3, both partitions —
 analog through the disclosed foundry-cell exception of issue #165; item 4,
-both partitions; item 11, both partitions). Since issue #185 the four analog
+both partitions; item 11, both partitions; item 7, digital only). Since issue #185 the four analog
 layout rows (2, 3, 4 and 11) cite envelopes produced on one GDS hash
 (`sha256:c65e1990…8c24`): the driver LVS (`item-4-lvs-analog-r10-scale-expanded.json`)
 is `match` against the scale-expanded reference of the current
@@ -458,9 +485,8 @@ items 4 and 11 analog `unmet` on the `r8` `mismatch`) is recorded in the
 previous revision of this section and in the `r7`/`r8` reports, kept as
 history. Item 5 digital is cited but
 `unmet` / `partial_coverage` (the STA half and spec S3 ratification are
-pending, above); item 7 digital is uncited pending publication of the
-SDF-annotated reports, which the 0.10.0 pin made portable (#169;
-`flow/serializer/SDF.md`). All others are `unmet` /
+pending, above); item 7 digital is `met` on the two SDF-annotated reports
+(#169; `flow/serializer/SDF.md`). All others are `unmet` /
 `no_evidence`. The klt 0.10.0 record (#181) cites the updated attestations
 and deck-based layout checks, including measured substrate continuity for
 both item 11 rows.

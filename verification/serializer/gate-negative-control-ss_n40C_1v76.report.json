@@ -1,0 +1,135 @@
+{
+  "schema_version": 4,
+  "engine": "icarus",
+  "hdl_toplevel": "serializer",
+  "testbench": "sdf_serializer_bench",
+  "status": "fail",
+  "test_count": 4,
+  "passed_count": 2,
+  "failed_count": 2,
+  "skipped_count": 0,
+  "tests": [
+    {
+      "name": "test_word_clock_is_div4_50pct",
+      "status": "passed",
+      "sim_time_ns": 69.0,
+      "real_time_s": 0.009534120559692383
+    },
+    {
+      "name": "test_bit_order_walking_ones",
+      "status": "failed",
+      "sim_time_ns": 125.0,
+      "real_time_s": 0.008006572723388672,
+      "error_type": "AssertionError",
+      "error_message": "expected ['0x1', '0x2', '0x4', '0x8', '0x10', '0x20', '0x40', '0x80', '0xff', '0x0', '0xa5', '0x5a'], got ['0x2', '0x1', '0x8', '0x4', '0x20', '0x10', '0x80', '0x40', '0xff', '0x0', '0x5a', '0xa5']"
+    },
+    {
+      "name": "test_no_dropped_or_repeated_bit_back_to_back",
+      "status": "failed",
+      "sim_time_ns": 1629.0,
+      "real_time_s": 0.16103196144104004,
+      "error_type": "AssertionError",
+      "error_message": "word stream differs from input (dropped/repeated bit or misaligned boundary)"
+    },
+    {
+      "name": "test_reset_clears_outputs_and_restarts_count",
+      "status": "passed",
+      "sim_time_ns": 51.0,
+      "real_time_s": 0.0034737586975097656
+    }
+  ],
+  "coverage": null,
+  "trace": null,
+  "environment": {
+    "engine": "icarus",
+    "engine_version": "13.0",
+    "tools": [],
+    "cocotb_version": "2.0.1",
+    "results_xml": {
+      "path": "verification/serializer/.klt/gate-negative-control-ss_n40C_1v76/results_icarus.xml",
+      "scope": "repo",
+      "sha256": "sha256:f7e9e44d9bf696f426ae869989f3b27b8403a2cee11e62ded0364ae75b0e55de"
+    },
+    "test_log": {
+      "path": "verification/serializer/.klt/gate-negative-control-ss_n40C_1v76/test_icarus.log",
+      "scope": "repo",
+      "sha256": "sha256:00bcd7195146e0721b348286d670387f40370fd9facc9c2ad4c6c266d4ff34e2"
+    },
+    "build_log": {
+      "path": "verification/serializer/.klt/gate-negative-control-ss_n40C_1v76/build_icarus.log",
+      "scope": "repo",
+      "sha256": "sha256:9098ea2d1ee2f1745dcaa755bdf4fbbcf12ca3ae28430cf1dcf52d4943f141d8"
+    },
+    "random_seed": 21,
+    "source_defines": [],
+    "env": {
+      "SERIALIZER_LOADER_SHA256": "70ba94e01d12eac22309820760457208f74b45b329a1ef63244b15ce24bd08d4",
+      "SERIALIZER_SUITE_SHA256": "55357619058a48b86b15b858f2c2a8f59e6c2bb6b2300aa4410c426c4eb936a1"
+    },
+    "parameters": {},
+    "plusargs": [],
+    "initial_state": null,
+    "sdf": {
+      "file": {
+        "path": "flow/serializer/serializer_routed.ss_n40C_1v76.sdf",
+        "scope": "repo",
+        "sha256": "sha256:de1cdf647eb798dee1eda4d79dc8849535f917e447eff4f10e4f1155aa8eeb1d"
+      },
+      "corner": "max",
+      "entries": "all",
+      "annotated": true,
+      "partial": true,
+      "dropped": {
+        "timingcheck": {
+          "count": 19,
+          "reason": "Icarus Verilog implements SDF delay annotation (IOPATH/INTERCONNECT) but not SDF TIMINGCHECK -- every TIMINGCHECK section in the SDF is dropped, so $setup/$hold/$width checks run against the cell library's own placeholder timing, not the characterised limits in the SDF"
+        },
+        "zero_delay_alias_port_interconnect": {
+          "count": 2,
+          "reason": "Icarus Verilog cannot insert an intermodpath onto a top-level port bit the gate-level netlist drives through a Verilog 'assign' alias (the shape a P&R backend produces for a constant/tie-cell-driven output: 'assign uio_oe[0] = net0;'), so every INTERCONNECT entry with such a destination fails with 'Could not find intermodpath!'. Entries whose every min:typ:max delay value is zero model no delay at any corner, so they are removed before annotation and counted here instead of failing the run -- a non-zero-delay entry on the same destination is left in place and still fails loudly"
+        },
+        "zero_delay_bus_port_source_interconnect": {
+          "count": 8,
+          "reason": "Icarus Verilog can fail to insert an intermodpath for an INTERCONNECT entry whose source is a bit-selected top-level input port -- such an entry fails with 'Could not find intermodpath!'. Entries whose every min:typ:max delay value is zero model no delay at any corner, so they are removed before annotation and counted here instead of failing the run -- a non-zero-delay entry on the same source is left in place and still fails loudly"
+        },
+        "zero_delay_internal_bus_net_interconnect": {
+          "count": 24,
+          "reason": "Icarus Verilog fails to insert an intermodpath for EVERY INTERCONNECT entry that runs across a bit-select of an internal wire -- both endpoints are ordinary instance pins, and the entry's text is byte-identical to an entry on a scalar net that annotates cleanly, so the decision is made from the netlist the run already compiles (measured live on Icarus 13.0, issue #6075: 0-of-N entries applied at any fanout, unlike a top-level port bit's last-declared-survivor rule). Entries whose every min:typ:max delay value is zero model no delay at any corner, so they are removed before annotation and counted here instead of failing the run -- a non-zero-delay entry on the same net is left in place and still fails loudly"
+        }
+      },
+      "timescale": "1ns",
+      "time_unit": "1ns"
+    },
+    "sources": [
+      {
+        "path": null,
+        "scope": "external",
+        "sha256": "7d4b1441d06b0f2b9662befa675a0484d77149e04eb42a5f1fa2d4cfded7b2ce"
+      },
+      {
+        "path": null,
+        "scope": "external",
+        "sha256": "4a183a476baef9abb68d82808d24d8f2907ed7b6cdebff8d03002f45b12e7833"
+      },
+      {
+        "path": "verification/serializer/negative_control/serializer_routed_broken.v",
+        "scope": "repo",
+        "sha256": "d45149605558f86368b515b84c732c57fec4cc51f5b09d696c700d17652a2e9e"
+      }
+    ]
+  },
+  "provenance": {
+    "klt_version": "0.10.0",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
+    "klayout_version": "0.28.17-1",
+    "pdk": null,
+    "deck": null,
+    "input": {
+      "role": "source",
+      "content_hash": "sha256:73d7f6b4b2705bf02f1951d516fdf55bfe70762cae7a0ea4c34719639fa46c8c"
+    },
+    "request_sha256": "a62921a3c2f7c7d04a206aecb12ba28187c4a64e4f094436d8c14c64a828b945",
+    "sdf_sha256": "de1cdf647eb798dee1eda4d79dc8849535f917e447eff4f10e4f1155aa8eeb1d"
+  }
+}
