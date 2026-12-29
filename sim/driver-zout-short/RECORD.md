@@ -676,3 +676,46 @@ the corrected G75 run.
 Testbench: [replay_historical_op.py](replay_historical_op.py)
 (`replay_historical_op.py <new empty directory>`; klt `--backend local`,
 ngspice 47, historical deck and request from commit `7ee329f`).
+
+## Addendum — 2026-12-29, E7 operating-point qualification (#375)
+
+The first two simulations used the final 12 pF driver (`4bb17385ec8a`),
+the original shorts and the original solver settings. Every original card in
+both replays equals its value in the [previous fleet report](results/report-short.json.gz)
+at the precision ngspice printed. Each of the ten instances at each corner
+passed its voltage and current hold checks. The table shows `pn1`.
+
+| Process at −40 °C, VCCD / VDDIO | OUTP (V) | VCMFB (V) | Main TOP (V) | Maximum node movement (mV) | Maximum short-current change (µA) |
+|---|---:|---:|---:|---:|---:|
+| [sf, 1.62 / 2.97 V](results/issue-375/sf.json.gz) | 1.248224 | 1.159468 | 1.749614 | 2.524 | 0.0213 |
+| [ss, 1.98 / 2.97 V](results/issue-375/ss.json.gz) | 1.248788 | 1.271300 | 1.822219 | 0.272 | 0.00183 |
+
+The 2.624 V observation belongs to the [#335 report](results/issue-335/report-short.json.gz)
+on `f478e74d71d6`. Its classification remains open. A replay on the
+12 pF driver cannot establish whether the old operating point would hold.
+
+### Hold and tolerance
+
+After recording the `short` operating point, the request holds all sources,
+shorts and loads constant for 60 ms with a maximum step of 20 µs. Every
+sample, including the transient's initial solution, is compared to the
+saved **graded** OP plot. Each `settle_<instance>` is the largest absolute
+voltage change at any distinct non-rail MOS terminal, including bulk nodes
+and disabled slices. Each `settle_i_<instance>` compares signed current
+through the short ammeter. A different transient start flags the point even
+if the transient then stays stationary. The 60 ms observation extends past
+the 40 ms relaxation seen in the historical E6 replay. This is a finite
+equilibrium check at the stated resolution.
+
+The 5 mV per-node budget comes from the earlier E6 control and is one tenth
+of the 50 mV E3/E4 change allowance. It bounds the change in a terminal
+difference by 10 mV (about 0.5% of the 1.98 V thin-oxide limit). Using the
+same budget across the nominal 100 Ω termination gives a 50 µA current
+budget, about 0.42% of the tighter 12 mA E7 limit. These budgets apply to
+all corners and faults, including partner-open shorts. They grade movement,
+separately from the original electrical limits.
+
+To reproduce the two single-condition probes, run
+`python3 sim/driver-zout-short/probe_equilibrium.py <directory>`, then
+`klt sim <directory>/{sf,ss}/probe.json` once per process with
+`--backend local`. The full G75 request is `request-short.json`.

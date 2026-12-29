@@ -29,6 +29,7 @@ def copy_inputs(dst_root: Path) -> None:
         "sim/driver-dc/RECORD.md",
         "sim/driver-dc/driver_dc.spice",
         "sim/driver-dc/request.json",
+        "sim/driver-dc/request-op.json",
         "sim/driver-dc/results/report.json.gz",
         "sim/driver-dc/results/issue-178-regression/report.json",
         "sim/driver-dc/results/issue-193-regression/report.json",
@@ -63,6 +64,7 @@ def copy_inputs(dst_root: Path) -> None:
         "sim/driver-zout-short/results/batch-receipt.json",
         "sim/driver-zout-short/driver_short.spice",
         "sim/driver-zout-short/request-short.json",
+        "sim/driver-zout-short/results/issue-339-final/request-short.json.gz",
         "sim/driver-zout-short/results/report-short.json.gz",
         "sim/driver-zout-short/results/batch-receipt-short.json",
     ]
@@ -816,13 +818,14 @@ class DriverCharacterizationCoverageTests(unittest.TestCase):
         self.assertEqual(bench.RATINGS_V["phv"][1], {"gs": 5.5, "gd": 5.5, "ds": 11.0})
         self.assertEqual(bench.RATINGS_V["esd"][1], {"gs": 5.0, "gd": 5.0, "ds": 11.0})
         request = json.loads((REPO_ROOT / "sim/driver-zout-short/request-short.json").read_text(encoding="utf-8"))
-        graded = [m for m in request["measurements"] if m.get("limits")]
+        graded = [m for m in request["measurements"] if m.get("spec_row") == "E7"]
+        self.assertTrue(all(m.get("limits") for m in graded))
         self.assertEqual(len(graded), 10 + 10 * 4 * 3 + 20 * 3)
         for card in graded:
             self.assertNotIn("max(max(", card["expr"])
         step_names = [m["name"] for step in request["analysis_steps"] for m in step["measurements"]]
         for card in request["measurements"]:
-            self.assertIn(card["expr"].removeprefix("short."), step_names)
+            self.assertIn(card["expr"].split(".", 1)[1], step_names)
         # The hierarchy resolver maps a subcircuit port to its instance node
         # and keeps internal nodes under the instance.
         ports = library["driver"]["ports"]

@@ -465,6 +465,71 @@ def device_counts(library: dict[str, dict[str, Any]]) -> dict[str, int]:
     return {key: len(group) for key, group in by_class(devices, "mosfet").items()}
 
 
+# Reuse the 5 mV voltage budget from the E6 settle control. With all wired
+# transistor terminals within this budget, any Vgs, Vgd or Vds moves by at
+# most 10 mV. The 100 ohm load converts the same budget to 50 uA at a short.
+SETTLE_V = 0.005
+HOLD_S = 0.060
+MAX_STEP_S = 20e-6
+
+
+def add_hold(request: dict[str, Any], deck_path: Path) -> None:
+    """Compare every transient sample with the very .op used for grading.
+
+    The only OP plot is op1. A transient with constant sources computes its
+    own initial conditions. A different initial branch therefore fails even
+    if it subsequently stays still. Compare all resolved MOS terminals,
+    including bodies and the disabled slices, and the signed short current.
+    """
+    library = load_library()
+    step = []
+    cards = request["measurements"]
+    for name, subckt, mapping in deck_instances(deck_path, library):
+        if subckt != "driver":
+            continue
+        tag = name.removeprefix("xdrv").lstrip("_")
+        devices = expand(library, name, subckt, mapping, deck_path.name)
+        nodes = sorted({node for dev in devices for node in dev["nodes"]}
+                       - {"0", "vccd", "vddio", "vcmref"})
+        previous = None
+        for index, node in enumerate(nodes):
+            drift = f"vecmax(abs(v({node}) - v(op1.{node})))"
+            expr = f"max({previous}, {drift})" if previous else drift
+            previous = f"drift_{tag}_{index}"
+            step.append({"name": previous, "expr": expr, "unit": "V", "intermediate": True})
+        if name.startswith("xdrv_"):
+            branch = f"vsh_{tag}"
+            request["analysis_steps"][0]["measurements"].append({
+                "name": f"signed_{tag}", "expr": f"i({branch})", "unit": "A", "intermediate": True})
+            step.append({"name": f"di_{tag}", "expr":
+                         f"vecmax(abs(i({branch}) - short.signed_{tag}))",
+                         "unit": "A", "intermediate": True})
+            cards.append({"name": f"settle_i_{tag}", "expr": f"hold.di_{tag}", "unit": "A",
+                          "limits": {"min": 0, "max": SETTLE_V / 100}})
+        cards.append({"name": f"settle_{tag}", "expr": f"hold.{previous}", "unit": "V",
+                      "limits": {"min": 0, "max": SETTLE_V}})
+    step.append({"name": "end_time", "expr": "vecmax(time)", "unit": "s", "intermediate": True})
+    cards.append({"name": "hold_complete", "expr": "hold.end_time", "unit": "s",
+                  "limits": {"min": HOLD_S}})
+    request["analysis_steps"].append({"name": "hold", "analysis": {
+        "kind": "tran", "args": f"{MAX_STEP_S:g} {HOLD_S:g} 0 {MAX_STEP_S:g}"},
+        "measurements": step})
+
+
+def build_dc_request() -> dict[str, Any]:
+    dc = HERE.parent / "driver-dc"
+    request = json.loads((dc / "request-op.json").read_text())
+    op = []
+    for card in request["measurements"]:
+        name = card["name"]
+        op.append({"name": name, "expr": card["expr"], "unit": card["unit"], "intermediate": True})
+        card["expr"] = f"dc.{name}"
+    request["analysis_steps"] = [{"name": "dc", "analysis": request.pop("analysis"),
+                                  "measurements": op}]
+    add_hold(request, dc / request["netlist"])
+    return request
+
+
 def build_request(deck_path: Path) -> dict[str, Any]:
     library = load_library()
     measurements: list[dict[str, Any]] = []
@@ -491,7 +556,7 @@ def build_request(deck_path: Path) -> dict[str, Any]:
     dangling = [m["name"] for m in measurements if m["expr"].removeprefix("short.") not in defined]
     if dangling:
         raise BenchError(f"top-level cards read no step result: {dangling[:3]}")
-    return {
+    request = {
         "netlist": DECK,
         "models": {
             "pdk": "sky130A",
@@ -507,12 +572,15 @@ def build_request(deck_path: Path) -> dict[str, Any]:
         ],
         "measurements": measurements,
         "options": {
+            "timeout_s": 360,
             "stage_model_inputs": True,
             "ngspice_init": ["set wnflag=1", "set num_threads=1"],
             "node_voltage_bounds": {"min": -0.5, "max": 4.0},
         },
         "batch": {"capacity_wait_s": 600},
     }
+    add_hold(request, deck_path)
+    return request
 
 
 def render(request: dict[str, Any]) -> str:
@@ -524,17 +592,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--check", action="store_true", help="fail if the committed request differs")
     args = parser.parse_args(argv)
     try:
-        rendered = render(build_request(HERE / DECK))
+        outputs = {HERE / REQUEST: render(build_request(HERE / DECK)),
+                   HERE.parent / "driver-dc/request.json": render(build_dc_request())}
     except (OSError, BenchError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
-    out = HERE / REQUEST
-    if args.check:
-        if not out.is_file() or out.read_text(encoding="utf-8") != rendered:
-            print(f"error: {REQUEST} is out of date; regenerate with: python3 {Path(__file__).name}", file=sys.stderr)
-            return 1
-        return 0
-    out.write_text(rendered, encoding="utf-8")
+    for path, rendered in outputs.items():
+        if args.check:
+            if not path.is_file() or path.read_text(encoding="utf-8") != rendered:
+                print(f"error: {path.name} is out of date; regenerate with {Path(__file__).name}", file=sys.stderr)
+                return 1
+        else:
+            path.write_text(rendered, encoding="utf-8")
     return 0
 
 

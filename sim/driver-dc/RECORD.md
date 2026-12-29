@@ -1855,3 +1855,28 @@ klt sim sim/driver-dc/diag/request-g75-strict.json --backend batch --wait-for-ca
 klt sim sim/driver-dc/diag/request-startup.json --backend batch --wait-for-capacity 600 \
     -o <dir> --report-out <dir>/report.json.gz
 ```
+
+## Addendum — 2026-12-29, DC operating-point qualification (#375)
+
+Both data states have independent 60 ms hold checks on the current 12 pF
+driver. `request.json` records the original OP before comparing every
+transient sample against the corresponding terminal voltages in that OP.
+The maximum permitted voltage movement is 5 mV at any wired MOS terminal
+relative to the saved solve, including the CMFB capacitor node and the
+floating wells. The check uses the [E7 hold duration and tolerance](../driver-zout-short/RECORD.md#hold-and-tolerance).
+E1, E2 and the D2 regulation band require a qualified state. Each E3/E4
+difference requires both states. A still frame at the end cannot hide an
+earlier excursion.
+
+The nominal [clamp-release negative control](results/issue-375/negctl-clamp.json.gz)
+clamped state 1 VCMFB at 0.500029 V for the graded OP and the first 100 ns
+of the transient. Opening the testbench switch let VCMFB reach 1.226241 V
+at 60 ms. The largest terminal movement was **2.702178 V** in state 1 and
+**0.000000560489 V** in the untouched state 0. State 1 and the two-state
+differences are unqualified. To regenerate this control, run
+`python3 sim/driver-zout-short/probe_equilibrium.py <directory>` then
+`klt sim <directory>/clamp/probe.json --backend local`.
+
+The [previous G75 report](results/issue-339-final/final-g75.json.gz) and
+its [original OP request](request-op.json) preserve the raw grades. The
+strict diagnostic policy and findings in the #340 addendum remain separate.

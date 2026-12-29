@@ -771,7 +771,7 @@ def parse_pad_loaded_dc_report(
             )
     else:
         job_id = check_receipt(report, report_path.with_name("batch-receipt.json"))
-    request = load_json(repo_root / "sim/driver-dc/request.json")
+    request = load_json(repo_root / "sim/driver-dc/request-op.json")
     validate_corner_grid(report, request, group_id)
     expected = requested_cards(request)
     if expected != {m["name"] for m in report["measurements"]}:
@@ -1528,11 +1528,11 @@ E7_CLASSES = (("n18", "nfet_01v8"), ("p18", "pfet_01v8"), ("nhv", "nfet_g5v0d10v
 
 
 def parse_short_group(repo_root: Path) -> dict[str, Any]:
-    report, report_rel, _, coverage = load_bench_report(
+    report, report_rel, request, coverage = load_bench_report(
         repo_root,
         report_rels=SHORT_REPORTS,
         deck_rel=f"{ZOUT_DIR}/driver_short.spice",
-        request_rel=f"{ZOUT_DIR}/request-short.json",
+        request_rel=f"{ZOUT_DIR}/results/issue-339-final/request-short.json.gz",
         deck_checks=[
             (
                 {},
@@ -1614,7 +1614,7 @@ def parse_short_group(repo_root: Path) -> dict[str, Any]:
         "errored_corners": report["errored"],
         "inconclusive_corners": report["inconclusive"],
         "report_status": report["status"],
-        "report_missing_measurements": missing_card_counts(report, requested_cards(load_json(repo_root / (ZOUT_DIR + '/request-short.json')))).total(),
+        "report_missing_measurements": missing_card_counts(report, requested_cards(request)).total(),
         "e1_e2_d2_applicability": "Not applicable (E7 bench: short-circuit operating points; E1/E2/D2 are graded by sim/driver-dc)",
         "metrics": metrics,
         "coverage": coverage,

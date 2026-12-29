@@ -25347,6 +25347,2721 @@
           "expr": "v(pcn_no0)",
           "unit": "V",
           "intermediate": true
+        },
+        {
+          "name": "signed_pg1",
+          "expr": "i(vsh_pg1)",
+          "unit": "A",
+          "intermediate": true
+        },
+        {
+          "name": "signed_ng1",
+          "expr": "i(vsh_ng1)",
+          "unit": "A",
+          "intermediate": true
+        },
+        {
+          "name": "signed_pn1",
+          "expr": "i(vsh_pn1)",
+          "unit": "A",
+          "intermediate": true
+        },
+        {
+          "name": "signed_po1",
+          "expr": "i(vsh_po1)",
+          "unit": "A",
+          "intermediate": true
+        },
+        {
+          "name": "signed_no1",
+          "expr": "i(vsh_no1)",
+          "unit": "A",
+          "intermediate": true
+        },
+        {
+          "name": "signed_pg0",
+          "expr": "i(vsh_pg0)",
+          "unit": "A",
+          "intermediate": true
+        },
+        {
+          "name": "signed_ng0",
+          "expr": "i(vsh_ng0)",
+          "unit": "A",
+          "intermediate": true
+        },
+        {
+          "name": "signed_pn0",
+          "expr": "i(vsh_pn0)",
+          "unit": "A",
+          "intermediate": true
+        },
+        {
+          "name": "signed_po0",
+          "expr": "i(vsh_po0)",
+          "unit": "A",
+          "intermediate": true
+        },
+        {
+          "name": "signed_no0",
+          "expr": "i(vsh_no0)",
+          "unit": "A",
+          "intermediate": true
+        }
+      ]
+    },
+    {
+      "name": "hold",
+      "analysis": {
+        "kind": "tran",
+        "args": "2e-05 0.06 0 2e-05"
+      },
+      "measurements": [
+        {
+          "name": "drift_pg1_0",
+          "expr": "vecmax(abs(v(iref_pg1) - v(op1.iref_pg1)))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg1_1",
+          "expr": "max(drift_pg1_0, vecmax(abs(v(outn_pg1) - v(op1.outn_pg1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg1_2",
+          "expr": "max(drift_pg1_1, vecmax(abs(v(outp_pg1) - v(op1.outp_pg1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg1_3",
+          "expr": "max(drift_pg1_2, vecmax(abs(v(xdrv_pg1.biasp) - v(op1.xdrv_pg1.biasp))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg1_4",
+          "expr": "max(drift_pg1_3, vecmax(abs(v(xdrv_pg1.n1) - v(op1.xdrv_pg1.n1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg1_5",
+          "expr": "max(drift_pg1_4, vecmax(abs(v(xdrv_pg1.nge0) - v(op1.xdrv_pg1.nge0))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg1_6",
+          "expr": "max(drift_pg1_5, vecmax(abs(v(xdrv_pg1.nge1) - v(op1.xdrv_pg1.nge1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg1_7",
+          "expr": "max(drift_pg1_6, vecmax(abs(v(xdrv_pg1.ngm) - v(op1.xdrv_pg1.ngm))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg1_8",
+          "expr": "max(drift_pg1_7, vecmax(abs(v(xdrv_pg1.pge0) - v(op1.xdrv_pg1.pge0))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg1_9",
+          "expr": "max(drift_pg1_8, vecmax(abs(v(xdrv_pg1.pge1) - v(op1.xdrv_pg1.pge1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg1_10",
+          "expr": "max(drift_pg1_9, vecmax(abs(v(xdrv_pg1.pgm) - v(op1.xdrv_pg1.pgm))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg1_11",
+          "expr": "max(drift_pg1_10, vecmax(abs(v(xdrv_pg1.tail) - v(op1.xdrv_pg1.tail))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg1_12",
+          "expr": "max(drift_pg1_11, vecmax(abs(v(xdrv_pg1.vcmfb) - v(op1.xdrv_pg1.vcmfb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg1_13",
+          "expr": "max(drift_pg1_12, vecmax(abs(v(xdrv_pg1.vcms) - v(op1.xdrv_pg1.vcms))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg1_14",
+          "expr": "max(drift_pg1_13, vecmax(abs(v(xdrv_pg1.xsel_e0.enh) - v(op1.xdrv_pg1.xsel_e0.enh))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg1_15",
+          "expr": "max(drift_pg1_14, vecmax(abs(v(xdrv_pg1.xsel_e0.enhb) - v(op1.xdrv_pg1.xsel_e0.enhb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg1_16",
+          "expr": "max(drift_pg1_15, vecmax(abs(v(xdrv_pg1.xsel_e0.selb) - v(op1.xdrv_pg1.xsel_e0.selb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg1_17",
+          "expr": "max(drift_pg1_16, vecmax(abs(v(xdrv_pg1.xsel_e1.enh) - v(op1.xdrv_pg1.xsel_e1.enh))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg1_18",
+          "expr": "max(drift_pg1_17, vecmax(abs(v(xdrv_pg1.xsel_e1.enhb) - v(op1.xdrv_pg1.xsel_e1.enhb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg1_19",
+          "expr": "max(drift_pg1_18, vecmax(abs(v(xdrv_pg1.xsel_e1.selb) - v(op1.xdrv_pg1.xsel_e1.selb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg1_20",
+          "expr": "max(drift_pg1_19, vecmax(abs(v(xdrv_pg1.xsel_en.enh) - v(op1.xdrv_pg1.xsel_en.enh))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg1_21",
+          "expr": "max(drift_pg1_20, vecmax(abs(v(xdrv_pg1.xsel_en.enhb) - v(op1.xdrv_pg1.xsel_en.enhb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg1_22",
+          "expr": "max(drift_pg1_21, vecmax(abs(v(xdrv_pg1.xsel_en.selb) - v(op1.xdrv_pg1.xsel_en.selb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg1_23",
+          "expr": "max(drift_pg1_22, vecmax(abs(v(xdrv_pg1.xsl_e0.bot) - v(op1.xdrv_pg1.xsl_e0.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg1_24",
+          "expr": "max(drift_pg1_23, vecmax(abs(v(xdrv_pg1.xsl_e0.nbr) - v(op1.xdrv_pg1.xsl_e0.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg1_25",
+          "expr": "max(drift_pg1_24, vecmax(abs(v(xdrv_pg1.xsl_e0.top) - v(op1.xdrv_pg1.xsl_e0.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg1_26",
+          "expr": "max(drift_pg1_25, vecmax(abs(v(xdrv_pg1.xsl_e0.well) - v(op1.xdrv_pg1.xsl_e0.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg1_27",
+          "expr": "max(drift_pg1_26, vecmax(abs(v(xdrv_pg1.xsl_e0.xmpw) - v(op1.xdrv_pg1.xsl_e0.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg1_28",
+          "expr": "max(drift_pg1_27, vecmax(abs(v(xdrv_pg1.xsl_e1a.bot) - v(op1.xdrv_pg1.xsl_e1a.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg1_29",
+          "expr": "max(drift_pg1_28, vecmax(abs(v(xdrv_pg1.xsl_e1a.nbr) - v(op1.xdrv_pg1.xsl_e1a.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg1_30",
+          "expr": "max(drift_pg1_29, vecmax(abs(v(xdrv_pg1.xsl_e1a.top) - v(op1.xdrv_pg1.xsl_e1a.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg1_31",
+          "expr": "max(drift_pg1_30, vecmax(abs(v(xdrv_pg1.xsl_e1a.well) - v(op1.xdrv_pg1.xsl_e1a.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg1_32",
+          "expr": "max(drift_pg1_31, vecmax(abs(v(xdrv_pg1.xsl_e1a.xmpw) - v(op1.xdrv_pg1.xsl_e1a.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg1_33",
+          "expr": "max(drift_pg1_32, vecmax(abs(v(xdrv_pg1.xsl_e1b.bot) - v(op1.xdrv_pg1.xsl_e1b.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg1_34",
+          "expr": "max(drift_pg1_33, vecmax(abs(v(xdrv_pg1.xsl_e1b.nbr) - v(op1.xdrv_pg1.xsl_e1b.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg1_35",
+          "expr": "max(drift_pg1_34, vecmax(abs(v(xdrv_pg1.xsl_e1b.top) - v(op1.xdrv_pg1.xsl_e1b.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg1_36",
+          "expr": "max(drift_pg1_35, vecmax(abs(v(xdrv_pg1.xsl_e1b.well) - v(op1.xdrv_pg1.xsl_e1b.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg1_37",
+          "expr": "max(drift_pg1_36, vecmax(abs(v(xdrv_pg1.xsl_e1b.xmpw) - v(op1.xdrv_pg1.xsl_e1b.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg1_38",
+          "expr": "max(drift_pg1_37, vecmax(abs(v(xdrv_pg1.xsl_main.bot) - v(op1.xdrv_pg1.xsl_main.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg1_39",
+          "expr": "max(drift_pg1_38, vecmax(abs(v(xdrv_pg1.xsl_main.nbr) - v(op1.xdrv_pg1.xsl_main.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg1_40",
+          "expr": "max(drift_pg1_39, vecmax(abs(v(xdrv_pg1.xsl_main.top) - v(op1.xdrv_pg1.xsl_main.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg1_41",
+          "expr": "max(drift_pg1_40, vecmax(abs(v(xdrv_pg1.xsl_main.well) - v(op1.xdrv_pg1.xsl_main.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg1_42",
+          "expr": "max(drift_pg1_41, vecmax(abs(v(xdrv_pg1.xsl_main.xmpw) - v(op1.xdrv_pg1.xsl_main.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "di_pg1",
+          "expr": "vecmax(abs(i(vsh_pg1) - short.signed_pg1))",
+          "unit": "A",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng1_0",
+          "expr": "vecmax(abs(v(iref_ng1) - v(op1.iref_ng1)))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng1_1",
+          "expr": "max(drift_ng1_0, vecmax(abs(v(outn_ng1) - v(op1.outn_ng1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng1_2",
+          "expr": "max(drift_ng1_1, vecmax(abs(v(outp_ng1) - v(op1.outp_ng1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng1_3",
+          "expr": "max(drift_ng1_2, vecmax(abs(v(xdrv_ng1.biasp) - v(op1.xdrv_ng1.biasp))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng1_4",
+          "expr": "max(drift_ng1_3, vecmax(abs(v(xdrv_ng1.n1) - v(op1.xdrv_ng1.n1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng1_5",
+          "expr": "max(drift_ng1_4, vecmax(abs(v(xdrv_ng1.nge0) - v(op1.xdrv_ng1.nge0))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng1_6",
+          "expr": "max(drift_ng1_5, vecmax(abs(v(xdrv_ng1.nge1) - v(op1.xdrv_ng1.nge1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng1_7",
+          "expr": "max(drift_ng1_6, vecmax(abs(v(xdrv_ng1.ngm) - v(op1.xdrv_ng1.ngm))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng1_8",
+          "expr": "max(drift_ng1_7, vecmax(abs(v(xdrv_ng1.pge0) - v(op1.xdrv_ng1.pge0))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng1_9",
+          "expr": "max(drift_ng1_8, vecmax(abs(v(xdrv_ng1.pge1) - v(op1.xdrv_ng1.pge1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng1_10",
+          "expr": "max(drift_ng1_9, vecmax(abs(v(xdrv_ng1.pgm) - v(op1.xdrv_ng1.pgm))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng1_11",
+          "expr": "max(drift_ng1_10, vecmax(abs(v(xdrv_ng1.tail) - v(op1.xdrv_ng1.tail))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng1_12",
+          "expr": "max(drift_ng1_11, vecmax(abs(v(xdrv_ng1.vcmfb) - v(op1.xdrv_ng1.vcmfb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng1_13",
+          "expr": "max(drift_ng1_12, vecmax(abs(v(xdrv_ng1.vcms) - v(op1.xdrv_ng1.vcms))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng1_14",
+          "expr": "max(drift_ng1_13, vecmax(abs(v(xdrv_ng1.xsel_e0.enh) - v(op1.xdrv_ng1.xsel_e0.enh))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng1_15",
+          "expr": "max(drift_ng1_14, vecmax(abs(v(xdrv_ng1.xsel_e0.enhb) - v(op1.xdrv_ng1.xsel_e0.enhb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng1_16",
+          "expr": "max(drift_ng1_15, vecmax(abs(v(xdrv_ng1.xsel_e0.selb) - v(op1.xdrv_ng1.xsel_e0.selb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng1_17",
+          "expr": "max(drift_ng1_16, vecmax(abs(v(xdrv_ng1.xsel_e1.enh) - v(op1.xdrv_ng1.xsel_e1.enh))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng1_18",
+          "expr": "max(drift_ng1_17, vecmax(abs(v(xdrv_ng1.xsel_e1.enhb) - v(op1.xdrv_ng1.xsel_e1.enhb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng1_19",
+          "expr": "max(drift_ng1_18, vecmax(abs(v(xdrv_ng1.xsel_e1.selb) - v(op1.xdrv_ng1.xsel_e1.selb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng1_20",
+          "expr": "max(drift_ng1_19, vecmax(abs(v(xdrv_ng1.xsel_en.enh) - v(op1.xdrv_ng1.xsel_en.enh))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng1_21",
+          "expr": "max(drift_ng1_20, vecmax(abs(v(xdrv_ng1.xsel_en.enhb) - v(op1.xdrv_ng1.xsel_en.enhb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng1_22",
+          "expr": "max(drift_ng1_21, vecmax(abs(v(xdrv_ng1.xsel_en.selb) - v(op1.xdrv_ng1.xsel_en.selb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng1_23",
+          "expr": "max(drift_ng1_22, vecmax(abs(v(xdrv_ng1.xsl_e0.bot) - v(op1.xdrv_ng1.xsl_e0.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng1_24",
+          "expr": "max(drift_ng1_23, vecmax(abs(v(xdrv_ng1.xsl_e0.nbr) - v(op1.xdrv_ng1.xsl_e0.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng1_25",
+          "expr": "max(drift_ng1_24, vecmax(abs(v(xdrv_ng1.xsl_e0.top) - v(op1.xdrv_ng1.xsl_e0.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng1_26",
+          "expr": "max(drift_ng1_25, vecmax(abs(v(xdrv_ng1.xsl_e0.well) - v(op1.xdrv_ng1.xsl_e0.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng1_27",
+          "expr": "max(drift_ng1_26, vecmax(abs(v(xdrv_ng1.xsl_e0.xmpw) - v(op1.xdrv_ng1.xsl_e0.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng1_28",
+          "expr": "max(drift_ng1_27, vecmax(abs(v(xdrv_ng1.xsl_e1a.bot) - v(op1.xdrv_ng1.xsl_e1a.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng1_29",
+          "expr": "max(drift_ng1_28, vecmax(abs(v(xdrv_ng1.xsl_e1a.nbr) - v(op1.xdrv_ng1.xsl_e1a.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng1_30",
+          "expr": "max(drift_ng1_29, vecmax(abs(v(xdrv_ng1.xsl_e1a.top) - v(op1.xdrv_ng1.xsl_e1a.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng1_31",
+          "expr": "max(drift_ng1_30, vecmax(abs(v(xdrv_ng1.xsl_e1a.well) - v(op1.xdrv_ng1.xsl_e1a.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng1_32",
+          "expr": "max(drift_ng1_31, vecmax(abs(v(xdrv_ng1.xsl_e1a.xmpw) - v(op1.xdrv_ng1.xsl_e1a.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng1_33",
+          "expr": "max(drift_ng1_32, vecmax(abs(v(xdrv_ng1.xsl_e1b.bot) - v(op1.xdrv_ng1.xsl_e1b.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng1_34",
+          "expr": "max(drift_ng1_33, vecmax(abs(v(xdrv_ng1.xsl_e1b.nbr) - v(op1.xdrv_ng1.xsl_e1b.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng1_35",
+          "expr": "max(drift_ng1_34, vecmax(abs(v(xdrv_ng1.xsl_e1b.top) - v(op1.xdrv_ng1.xsl_e1b.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng1_36",
+          "expr": "max(drift_ng1_35, vecmax(abs(v(xdrv_ng1.xsl_e1b.well) - v(op1.xdrv_ng1.xsl_e1b.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng1_37",
+          "expr": "max(drift_ng1_36, vecmax(abs(v(xdrv_ng1.xsl_e1b.xmpw) - v(op1.xdrv_ng1.xsl_e1b.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng1_38",
+          "expr": "max(drift_ng1_37, vecmax(abs(v(xdrv_ng1.xsl_main.bot) - v(op1.xdrv_ng1.xsl_main.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng1_39",
+          "expr": "max(drift_ng1_38, vecmax(abs(v(xdrv_ng1.xsl_main.nbr) - v(op1.xdrv_ng1.xsl_main.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng1_40",
+          "expr": "max(drift_ng1_39, vecmax(abs(v(xdrv_ng1.xsl_main.top) - v(op1.xdrv_ng1.xsl_main.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng1_41",
+          "expr": "max(drift_ng1_40, vecmax(abs(v(xdrv_ng1.xsl_main.well) - v(op1.xdrv_ng1.xsl_main.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng1_42",
+          "expr": "max(drift_ng1_41, vecmax(abs(v(xdrv_ng1.xsl_main.xmpw) - v(op1.xdrv_ng1.xsl_main.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "di_ng1",
+          "expr": "vecmax(abs(i(vsh_ng1) - short.signed_ng1))",
+          "unit": "A",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn1_0",
+          "expr": "vecmax(abs(v(iref_pn1) - v(op1.iref_pn1)))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn1_1",
+          "expr": "max(drift_pn1_0, vecmax(abs(v(outn_pn1) - v(op1.outn_pn1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn1_2",
+          "expr": "max(drift_pn1_1, vecmax(abs(v(outp_pn1) - v(op1.outp_pn1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn1_3",
+          "expr": "max(drift_pn1_2, vecmax(abs(v(xdrv_pn1.biasp) - v(op1.xdrv_pn1.biasp))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn1_4",
+          "expr": "max(drift_pn1_3, vecmax(abs(v(xdrv_pn1.n1) - v(op1.xdrv_pn1.n1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn1_5",
+          "expr": "max(drift_pn1_4, vecmax(abs(v(xdrv_pn1.nge0) - v(op1.xdrv_pn1.nge0))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn1_6",
+          "expr": "max(drift_pn1_5, vecmax(abs(v(xdrv_pn1.nge1) - v(op1.xdrv_pn1.nge1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn1_7",
+          "expr": "max(drift_pn1_6, vecmax(abs(v(xdrv_pn1.ngm) - v(op1.xdrv_pn1.ngm))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn1_8",
+          "expr": "max(drift_pn1_7, vecmax(abs(v(xdrv_pn1.pge0) - v(op1.xdrv_pn1.pge0))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn1_9",
+          "expr": "max(drift_pn1_8, vecmax(abs(v(xdrv_pn1.pge1) - v(op1.xdrv_pn1.pge1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn1_10",
+          "expr": "max(drift_pn1_9, vecmax(abs(v(xdrv_pn1.pgm) - v(op1.xdrv_pn1.pgm))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn1_11",
+          "expr": "max(drift_pn1_10, vecmax(abs(v(xdrv_pn1.tail) - v(op1.xdrv_pn1.tail))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn1_12",
+          "expr": "max(drift_pn1_11, vecmax(abs(v(xdrv_pn1.vcmfb) - v(op1.xdrv_pn1.vcmfb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn1_13",
+          "expr": "max(drift_pn1_12, vecmax(abs(v(xdrv_pn1.vcms) - v(op1.xdrv_pn1.vcms))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn1_14",
+          "expr": "max(drift_pn1_13, vecmax(abs(v(xdrv_pn1.xsel_e0.enh) - v(op1.xdrv_pn1.xsel_e0.enh))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn1_15",
+          "expr": "max(drift_pn1_14, vecmax(abs(v(xdrv_pn1.xsel_e0.enhb) - v(op1.xdrv_pn1.xsel_e0.enhb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn1_16",
+          "expr": "max(drift_pn1_15, vecmax(abs(v(xdrv_pn1.xsel_e0.selb) - v(op1.xdrv_pn1.xsel_e0.selb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn1_17",
+          "expr": "max(drift_pn1_16, vecmax(abs(v(xdrv_pn1.xsel_e1.enh) - v(op1.xdrv_pn1.xsel_e1.enh))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn1_18",
+          "expr": "max(drift_pn1_17, vecmax(abs(v(xdrv_pn1.xsel_e1.enhb) - v(op1.xdrv_pn1.xsel_e1.enhb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn1_19",
+          "expr": "max(drift_pn1_18, vecmax(abs(v(xdrv_pn1.xsel_e1.selb) - v(op1.xdrv_pn1.xsel_e1.selb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn1_20",
+          "expr": "max(drift_pn1_19, vecmax(abs(v(xdrv_pn1.xsel_en.enh) - v(op1.xdrv_pn1.xsel_en.enh))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn1_21",
+          "expr": "max(drift_pn1_20, vecmax(abs(v(xdrv_pn1.xsel_en.enhb) - v(op1.xdrv_pn1.xsel_en.enhb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn1_22",
+          "expr": "max(drift_pn1_21, vecmax(abs(v(xdrv_pn1.xsel_en.selb) - v(op1.xdrv_pn1.xsel_en.selb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn1_23",
+          "expr": "max(drift_pn1_22, vecmax(abs(v(xdrv_pn1.xsl_e0.bot) - v(op1.xdrv_pn1.xsl_e0.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn1_24",
+          "expr": "max(drift_pn1_23, vecmax(abs(v(xdrv_pn1.xsl_e0.nbr) - v(op1.xdrv_pn1.xsl_e0.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn1_25",
+          "expr": "max(drift_pn1_24, vecmax(abs(v(xdrv_pn1.xsl_e0.top) - v(op1.xdrv_pn1.xsl_e0.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn1_26",
+          "expr": "max(drift_pn1_25, vecmax(abs(v(xdrv_pn1.xsl_e0.well) - v(op1.xdrv_pn1.xsl_e0.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn1_27",
+          "expr": "max(drift_pn1_26, vecmax(abs(v(xdrv_pn1.xsl_e0.xmpw) - v(op1.xdrv_pn1.xsl_e0.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn1_28",
+          "expr": "max(drift_pn1_27, vecmax(abs(v(xdrv_pn1.xsl_e1a.bot) - v(op1.xdrv_pn1.xsl_e1a.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn1_29",
+          "expr": "max(drift_pn1_28, vecmax(abs(v(xdrv_pn1.xsl_e1a.nbr) - v(op1.xdrv_pn1.xsl_e1a.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn1_30",
+          "expr": "max(drift_pn1_29, vecmax(abs(v(xdrv_pn1.xsl_e1a.top) - v(op1.xdrv_pn1.xsl_e1a.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn1_31",
+          "expr": "max(drift_pn1_30, vecmax(abs(v(xdrv_pn1.xsl_e1a.well) - v(op1.xdrv_pn1.xsl_e1a.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn1_32",
+          "expr": "max(drift_pn1_31, vecmax(abs(v(xdrv_pn1.xsl_e1a.xmpw) - v(op1.xdrv_pn1.xsl_e1a.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn1_33",
+          "expr": "max(drift_pn1_32, vecmax(abs(v(xdrv_pn1.xsl_e1b.bot) - v(op1.xdrv_pn1.xsl_e1b.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn1_34",
+          "expr": "max(drift_pn1_33, vecmax(abs(v(xdrv_pn1.xsl_e1b.nbr) - v(op1.xdrv_pn1.xsl_e1b.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn1_35",
+          "expr": "max(drift_pn1_34, vecmax(abs(v(xdrv_pn1.xsl_e1b.top) - v(op1.xdrv_pn1.xsl_e1b.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn1_36",
+          "expr": "max(drift_pn1_35, vecmax(abs(v(xdrv_pn1.xsl_e1b.well) - v(op1.xdrv_pn1.xsl_e1b.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn1_37",
+          "expr": "max(drift_pn1_36, vecmax(abs(v(xdrv_pn1.xsl_e1b.xmpw) - v(op1.xdrv_pn1.xsl_e1b.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn1_38",
+          "expr": "max(drift_pn1_37, vecmax(abs(v(xdrv_pn1.xsl_main.bot) - v(op1.xdrv_pn1.xsl_main.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn1_39",
+          "expr": "max(drift_pn1_38, vecmax(abs(v(xdrv_pn1.xsl_main.nbr) - v(op1.xdrv_pn1.xsl_main.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn1_40",
+          "expr": "max(drift_pn1_39, vecmax(abs(v(xdrv_pn1.xsl_main.top) - v(op1.xdrv_pn1.xsl_main.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn1_41",
+          "expr": "max(drift_pn1_40, vecmax(abs(v(xdrv_pn1.xsl_main.well) - v(op1.xdrv_pn1.xsl_main.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn1_42",
+          "expr": "max(drift_pn1_41, vecmax(abs(v(xdrv_pn1.xsl_main.xmpw) - v(op1.xdrv_pn1.xsl_main.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "di_pn1",
+          "expr": "vecmax(abs(i(vsh_pn1) - short.signed_pn1))",
+          "unit": "A",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po1_0",
+          "expr": "vecmax(abs(v(iref_po1) - v(op1.iref_po1)))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po1_1",
+          "expr": "max(drift_po1_0, vecmax(abs(v(outn_po1) - v(op1.outn_po1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po1_2",
+          "expr": "max(drift_po1_1, vecmax(abs(v(outp_po1) - v(op1.outp_po1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po1_3",
+          "expr": "max(drift_po1_2, vecmax(abs(v(xdrv_po1.biasp) - v(op1.xdrv_po1.biasp))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po1_4",
+          "expr": "max(drift_po1_3, vecmax(abs(v(xdrv_po1.n1) - v(op1.xdrv_po1.n1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po1_5",
+          "expr": "max(drift_po1_4, vecmax(abs(v(xdrv_po1.nge0) - v(op1.xdrv_po1.nge0))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po1_6",
+          "expr": "max(drift_po1_5, vecmax(abs(v(xdrv_po1.nge1) - v(op1.xdrv_po1.nge1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po1_7",
+          "expr": "max(drift_po1_6, vecmax(abs(v(xdrv_po1.ngm) - v(op1.xdrv_po1.ngm))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po1_8",
+          "expr": "max(drift_po1_7, vecmax(abs(v(xdrv_po1.pge0) - v(op1.xdrv_po1.pge0))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po1_9",
+          "expr": "max(drift_po1_8, vecmax(abs(v(xdrv_po1.pge1) - v(op1.xdrv_po1.pge1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po1_10",
+          "expr": "max(drift_po1_9, vecmax(abs(v(xdrv_po1.pgm) - v(op1.xdrv_po1.pgm))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po1_11",
+          "expr": "max(drift_po1_10, vecmax(abs(v(xdrv_po1.tail) - v(op1.xdrv_po1.tail))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po1_12",
+          "expr": "max(drift_po1_11, vecmax(abs(v(xdrv_po1.vcmfb) - v(op1.xdrv_po1.vcmfb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po1_13",
+          "expr": "max(drift_po1_12, vecmax(abs(v(xdrv_po1.vcms) - v(op1.xdrv_po1.vcms))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po1_14",
+          "expr": "max(drift_po1_13, vecmax(abs(v(xdrv_po1.xsel_e0.enh) - v(op1.xdrv_po1.xsel_e0.enh))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po1_15",
+          "expr": "max(drift_po1_14, vecmax(abs(v(xdrv_po1.xsel_e0.enhb) - v(op1.xdrv_po1.xsel_e0.enhb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po1_16",
+          "expr": "max(drift_po1_15, vecmax(abs(v(xdrv_po1.xsel_e0.selb) - v(op1.xdrv_po1.xsel_e0.selb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po1_17",
+          "expr": "max(drift_po1_16, vecmax(abs(v(xdrv_po1.xsel_e1.enh) - v(op1.xdrv_po1.xsel_e1.enh))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po1_18",
+          "expr": "max(drift_po1_17, vecmax(abs(v(xdrv_po1.xsel_e1.enhb) - v(op1.xdrv_po1.xsel_e1.enhb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po1_19",
+          "expr": "max(drift_po1_18, vecmax(abs(v(xdrv_po1.xsel_e1.selb) - v(op1.xdrv_po1.xsel_e1.selb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po1_20",
+          "expr": "max(drift_po1_19, vecmax(abs(v(xdrv_po1.xsel_en.enh) - v(op1.xdrv_po1.xsel_en.enh))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po1_21",
+          "expr": "max(drift_po1_20, vecmax(abs(v(xdrv_po1.xsel_en.enhb) - v(op1.xdrv_po1.xsel_en.enhb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po1_22",
+          "expr": "max(drift_po1_21, vecmax(abs(v(xdrv_po1.xsel_en.selb) - v(op1.xdrv_po1.xsel_en.selb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po1_23",
+          "expr": "max(drift_po1_22, vecmax(abs(v(xdrv_po1.xsl_e0.bot) - v(op1.xdrv_po1.xsl_e0.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po1_24",
+          "expr": "max(drift_po1_23, vecmax(abs(v(xdrv_po1.xsl_e0.nbr) - v(op1.xdrv_po1.xsl_e0.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po1_25",
+          "expr": "max(drift_po1_24, vecmax(abs(v(xdrv_po1.xsl_e0.top) - v(op1.xdrv_po1.xsl_e0.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po1_26",
+          "expr": "max(drift_po1_25, vecmax(abs(v(xdrv_po1.xsl_e0.well) - v(op1.xdrv_po1.xsl_e0.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po1_27",
+          "expr": "max(drift_po1_26, vecmax(abs(v(xdrv_po1.xsl_e0.xmpw) - v(op1.xdrv_po1.xsl_e0.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po1_28",
+          "expr": "max(drift_po1_27, vecmax(abs(v(xdrv_po1.xsl_e1a.bot) - v(op1.xdrv_po1.xsl_e1a.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po1_29",
+          "expr": "max(drift_po1_28, vecmax(abs(v(xdrv_po1.xsl_e1a.nbr) - v(op1.xdrv_po1.xsl_e1a.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po1_30",
+          "expr": "max(drift_po1_29, vecmax(abs(v(xdrv_po1.xsl_e1a.top) - v(op1.xdrv_po1.xsl_e1a.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po1_31",
+          "expr": "max(drift_po1_30, vecmax(abs(v(xdrv_po1.xsl_e1a.well) - v(op1.xdrv_po1.xsl_e1a.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po1_32",
+          "expr": "max(drift_po1_31, vecmax(abs(v(xdrv_po1.xsl_e1a.xmpw) - v(op1.xdrv_po1.xsl_e1a.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po1_33",
+          "expr": "max(drift_po1_32, vecmax(abs(v(xdrv_po1.xsl_e1b.bot) - v(op1.xdrv_po1.xsl_e1b.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po1_34",
+          "expr": "max(drift_po1_33, vecmax(abs(v(xdrv_po1.xsl_e1b.nbr) - v(op1.xdrv_po1.xsl_e1b.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po1_35",
+          "expr": "max(drift_po1_34, vecmax(abs(v(xdrv_po1.xsl_e1b.top) - v(op1.xdrv_po1.xsl_e1b.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po1_36",
+          "expr": "max(drift_po1_35, vecmax(abs(v(xdrv_po1.xsl_e1b.well) - v(op1.xdrv_po1.xsl_e1b.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po1_37",
+          "expr": "max(drift_po1_36, vecmax(abs(v(xdrv_po1.xsl_e1b.xmpw) - v(op1.xdrv_po1.xsl_e1b.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po1_38",
+          "expr": "max(drift_po1_37, vecmax(abs(v(xdrv_po1.xsl_main.bot) - v(op1.xdrv_po1.xsl_main.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po1_39",
+          "expr": "max(drift_po1_38, vecmax(abs(v(xdrv_po1.xsl_main.nbr) - v(op1.xdrv_po1.xsl_main.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po1_40",
+          "expr": "max(drift_po1_39, vecmax(abs(v(xdrv_po1.xsl_main.top) - v(op1.xdrv_po1.xsl_main.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po1_41",
+          "expr": "max(drift_po1_40, vecmax(abs(v(xdrv_po1.xsl_main.well) - v(op1.xdrv_po1.xsl_main.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po1_42",
+          "expr": "max(drift_po1_41, vecmax(abs(v(xdrv_po1.xsl_main.xmpw) - v(op1.xdrv_po1.xsl_main.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "di_po1",
+          "expr": "vecmax(abs(i(vsh_po1) - short.signed_po1))",
+          "unit": "A",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no1_0",
+          "expr": "vecmax(abs(v(iref_no1) - v(op1.iref_no1)))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no1_1",
+          "expr": "max(drift_no1_0, vecmax(abs(v(outn_no1) - v(op1.outn_no1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no1_2",
+          "expr": "max(drift_no1_1, vecmax(abs(v(outp_no1) - v(op1.outp_no1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no1_3",
+          "expr": "max(drift_no1_2, vecmax(abs(v(xdrv_no1.biasp) - v(op1.xdrv_no1.biasp))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no1_4",
+          "expr": "max(drift_no1_3, vecmax(abs(v(xdrv_no1.n1) - v(op1.xdrv_no1.n1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no1_5",
+          "expr": "max(drift_no1_4, vecmax(abs(v(xdrv_no1.nge0) - v(op1.xdrv_no1.nge0))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no1_6",
+          "expr": "max(drift_no1_5, vecmax(abs(v(xdrv_no1.nge1) - v(op1.xdrv_no1.nge1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no1_7",
+          "expr": "max(drift_no1_6, vecmax(abs(v(xdrv_no1.ngm) - v(op1.xdrv_no1.ngm))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no1_8",
+          "expr": "max(drift_no1_7, vecmax(abs(v(xdrv_no1.pge0) - v(op1.xdrv_no1.pge0))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no1_9",
+          "expr": "max(drift_no1_8, vecmax(abs(v(xdrv_no1.pge1) - v(op1.xdrv_no1.pge1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no1_10",
+          "expr": "max(drift_no1_9, vecmax(abs(v(xdrv_no1.pgm) - v(op1.xdrv_no1.pgm))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no1_11",
+          "expr": "max(drift_no1_10, vecmax(abs(v(xdrv_no1.tail) - v(op1.xdrv_no1.tail))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no1_12",
+          "expr": "max(drift_no1_11, vecmax(abs(v(xdrv_no1.vcmfb) - v(op1.xdrv_no1.vcmfb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no1_13",
+          "expr": "max(drift_no1_12, vecmax(abs(v(xdrv_no1.vcms) - v(op1.xdrv_no1.vcms))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no1_14",
+          "expr": "max(drift_no1_13, vecmax(abs(v(xdrv_no1.xsel_e0.enh) - v(op1.xdrv_no1.xsel_e0.enh))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no1_15",
+          "expr": "max(drift_no1_14, vecmax(abs(v(xdrv_no1.xsel_e0.enhb) - v(op1.xdrv_no1.xsel_e0.enhb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no1_16",
+          "expr": "max(drift_no1_15, vecmax(abs(v(xdrv_no1.xsel_e0.selb) - v(op1.xdrv_no1.xsel_e0.selb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no1_17",
+          "expr": "max(drift_no1_16, vecmax(abs(v(xdrv_no1.xsel_e1.enh) - v(op1.xdrv_no1.xsel_e1.enh))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no1_18",
+          "expr": "max(drift_no1_17, vecmax(abs(v(xdrv_no1.xsel_e1.enhb) - v(op1.xdrv_no1.xsel_e1.enhb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no1_19",
+          "expr": "max(drift_no1_18, vecmax(abs(v(xdrv_no1.xsel_e1.selb) - v(op1.xdrv_no1.xsel_e1.selb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no1_20",
+          "expr": "max(drift_no1_19, vecmax(abs(v(xdrv_no1.xsel_en.enh) - v(op1.xdrv_no1.xsel_en.enh))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no1_21",
+          "expr": "max(drift_no1_20, vecmax(abs(v(xdrv_no1.xsel_en.enhb) - v(op1.xdrv_no1.xsel_en.enhb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no1_22",
+          "expr": "max(drift_no1_21, vecmax(abs(v(xdrv_no1.xsel_en.selb) - v(op1.xdrv_no1.xsel_en.selb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no1_23",
+          "expr": "max(drift_no1_22, vecmax(abs(v(xdrv_no1.xsl_e0.bot) - v(op1.xdrv_no1.xsl_e0.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no1_24",
+          "expr": "max(drift_no1_23, vecmax(abs(v(xdrv_no1.xsl_e0.nbr) - v(op1.xdrv_no1.xsl_e0.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no1_25",
+          "expr": "max(drift_no1_24, vecmax(abs(v(xdrv_no1.xsl_e0.top) - v(op1.xdrv_no1.xsl_e0.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no1_26",
+          "expr": "max(drift_no1_25, vecmax(abs(v(xdrv_no1.xsl_e0.well) - v(op1.xdrv_no1.xsl_e0.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no1_27",
+          "expr": "max(drift_no1_26, vecmax(abs(v(xdrv_no1.xsl_e0.xmpw) - v(op1.xdrv_no1.xsl_e0.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no1_28",
+          "expr": "max(drift_no1_27, vecmax(abs(v(xdrv_no1.xsl_e1a.bot) - v(op1.xdrv_no1.xsl_e1a.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no1_29",
+          "expr": "max(drift_no1_28, vecmax(abs(v(xdrv_no1.xsl_e1a.nbr) - v(op1.xdrv_no1.xsl_e1a.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no1_30",
+          "expr": "max(drift_no1_29, vecmax(abs(v(xdrv_no1.xsl_e1a.top) - v(op1.xdrv_no1.xsl_e1a.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no1_31",
+          "expr": "max(drift_no1_30, vecmax(abs(v(xdrv_no1.xsl_e1a.well) - v(op1.xdrv_no1.xsl_e1a.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no1_32",
+          "expr": "max(drift_no1_31, vecmax(abs(v(xdrv_no1.xsl_e1a.xmpw) - v(op1.xdrv_no1.xsl_e1a.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no1_33",
+          "expr": "max(drift_no1_32, vecmax(abs(v(xdrv_no1.xsl_e1b.bot) - v(op1.xdrv_no1.xsl_e1b.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no1_34",
+          "expr": "max(drift_no1_33, vecmax(abs(v(xdrv_no1.xsl_e1b.nbr) - v(op1.xdrv_no1.xsl_e1b.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no1_35",
+          "expr": "max(drift_no1_34, vecmax(abs(v(xdrv_no1.xsl_e1b.top) - v(op1.xdrv_no1.xsl_e1b.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no1_36",
+          "expr": "max(drift_no1_35, vecmax(abs(v(xdrv_no1.xsl_e1b.well) - v(op1.xdrv_no1.xsl_e1b.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no1_37",
+          "expr": "max(drift_no1_36, vecmax(abs(v(xdrv_no1.xsl_e1b.xmpw) - v(op1.xdrv_no1.xsl_e1b.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no1_38",
+          "expr": "max(drift_no1_37, vecmax(abs(v(xdrv_no1.xsl_main.bot) - v(op1.xdrv_no1.xsl_main.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no1_39",
+          "expr": "max(drift_no1_38, vecmax(abs(v(xdrv_no1.xsl_main.nbr) - v(op1.xdrv_no1.xsl_main.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no1_40",
+          "expr": "max(drift_no1_39, vecmax(abs(v(xdrv_no1.xsl_main.top) - v(op1.xdrv_no1.xsl_main.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no1_41",
+          "expr": "max(drift_no1_40, vecmax(abs(v(xdrv_no1.xsl_main.well) - v(op1.xdrv_no1.xsl_main.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no1_42",
+          "expr": "max(drift_no1_41, vecmax(abs(v(xdrv_no1.xsl_main.xmpw) - v(op1.xdrv_no1.xsl_main.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "di_no1",
+          "expr": "vecmax(abs(i(vsh_no1) - short.signed_no1))",
+          "unit": "A",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg0_0",
+          "expr": "vecmax(abs(v(iref_pg0) - v(op1.iref_pg0)))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg0_1",
+          "expr": "max(drift_pg0_0, vecmax(abs(v(outn_pg0) - v(op1.outn_pg0))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg0_2",
+          "expr": "max(drift_pg0_1, vecmax(abs(v(outp_pg0) - v(op1.outp_pg0))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg0_3",
+          "expr": "max(drift_pg0_2, vecmax(abs(v(xdrv_pg0.biasp) - v(op1.xdrv_pg0.biasp))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg0_4",
+          "expr": "max(drift_pg0_3, vecmax(abs(v(xdrv_pg0.n1) - v(op1.xdrv_pg0.n1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg0_5",
+          "expr": "max(drift_pg0_4, vecmax(abs(v(xdrv_pg0.nge0) - v(op1.xdrv_pg0.nge0))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg0_6",
+          "expr": "max(drift_pg0_5, vecmax(abs(v(xdrv_pg0.nge1) - v(op1.xdrv_pg0.nge1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg0_7",
+          "expr": "max(drift_pg0_6, vecmax(abs(v(xdrv_pg0.ngm) - v(op1.xdrv_pg0.ngm))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg0_8",
+          "expr": "max(drift_pg0_7, vecmax(abs(v(xdrv_pg0.pge0) - v(op1.xdrv_pg0.pge0))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg0_9",
+          "expr": "max(drift_pg0_8, vecmax(abs(v(xdrv_pg0.pge1) - v(op1.xdrv_pg0.pge1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg0_10",
+          "expr": "max(drift_pg0_9, vecmax(abs(v(xdrv_pg0.pgm) - v(op1.xdrv_pg0.pgm))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg0_11",
+          "expr": "max(drift_pg0_10, vecmax(abs(v(xdrv_pg0.tail) - v(op1.xdrv_pg0.tail))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg0_12",
+          "expr": "max(drift_pg0_11, vecmax(abs(v(xdrv_pg0.vcmfb) - v(op1.xdrv_pg0.vcmfb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg0_13",
+          "expr": "max(drift_pg0_12, vecmax(abs(v(xdrv_pg0.vcms) - v(op1.xdrv_pg0.vcms))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg0_14",
+          "expr": "max(drift_pg0_13, vecmax(abs(v(xdrv_pg0.xsel_e0.enh) - v(op1.xdrv_pg0.xsel_e0.enh))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg0_15",
+          "expr": "max(drift_pg0_14, vecmax(abs(v(xdrv_pg0.xsel_e0.enhb) - v(op1.xdrv_pg0.xsel_e0.enhb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg0_16",
+          "expr": "max(drift_pg0_15, vecmax(abs(v(xdrv_pg0.xsel_e0.selb) - v(op1.xdrv_pg0.xsel_e0.selb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg0_17",
+          "expr": "max(drift_pg0_16, vecmax(abs(v(xdrv_pg0.xsel_e1.enh) - v(op1.xdrv_pg0.xsel_e1.enh))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg0_18",
+          "expr": "max(drift_pg0_17, vecmax(abs(v(xdrv_pg0.xsel_e1.enhb) - v(op1.xdrv_pg0.xsel_e1.enhb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg0_19",
+          "expr": "max(drift_pg0_18, vecmax(abs(v(xdrv_pg0.xsel_e1.selb) - v(op1.xdrv_pg0.xsel_e1.selb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg0_20",
+          "expr": "max(drift_pg0_19, vecmax(abs(v(xdrv_pg0.xsel_en.enh) - v(op1.xdrv_pg0.xsel_en.enh))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg0_21",
+          "expr": "max(drift_pg0_20, vecmax(abs(v(xdrv_pg0.xsel_en.enhb) - v(op1.xdrv_pg0.xsel_en.enhb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg0_22",
+          "expr": "max(drift_pg0_21, vecmax(abs(v(xdrv_pg0.xsel_en.selb) - v(op1.xdrv_pg0.xsel_en.selb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg0_23",
+          "expr": "max(drift_pg0_22, vecmax(abs(v(xdrv_pg0.xsl_e0.bot) - v(op1.xdrv_pg0.xsl_e0.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg0_24",
+          "expr": "max(drift_pg0_23, vecmax(abs(v(xdrv_pg0.xsl_e0.nbr) - v(op1.xdrv_pg0.xsl_e0.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg0_25",
+          "expr": "max(drift_pg0_24, vecmax(abs(v(xdrv_pg0.xsl_e0.top) - v(op1.xdrv_pg0.xsl_e0.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg0_26",
+          "expr": "max(drift_pg0_25, vecmax(abs(v(xdrv_pg0.xsl_e0.well) - v(op1.xdrv_pg0.xsl_e0.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg0_27",
+          "expr": "max(drift_pg0_26, vecmax(abs(v(xdrv_pg0.xsl_e0.xmpw) - v(op1.xdrv_pg0.xsl_e0.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg0_28",
+          "expr": "max(drift_pg0_27, vecmax(abs(v(xdrv_pg0.xsl_e1a.bot) - v(op1.xdrv_pg0.xsl_e1a.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg0_29",
+          "expr": "max(drift_pg0_28, vecmax(abs(v(xdrv_pg0.xsl_e1a.nbr) - v(op1.xdrv_pg0.xsl_e1a.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg0_30",
+          "expr": "max(drift_pg0_29, vecmax(abs(v(xdrv_pg0.xsl_e1a.top) - v(op1.xdrv_pg0.xsl_e1a.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg0_31",
+          "expr": "max(drift_pg0_30, vecmax(abs(v(xdrv_pg0.xsl_e1a.well) - v(op1.xdrv_pg0.xsl_e1a.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg0_32",
+          "expr": "max(drift_pg0_31, vecmax(abs(v(xdrv_pg0.xsl_e1a.xmpw) - v(op1.xdrv_pg0.xsl_e1a.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg0_33",
+          "expr": "max(drift_pg0_32, vecmax(abs(v(xdrv_pg0.xsl_e1b.bot) - v(op1.xdrv_pg0.xsl_e1b.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg0_34",
+          "expr": "max(drift_pg0_33, vecmax(abs(v(xdrv_pg0.xsl_e1b.nbr) - v(op1.xdrv_pg0.xsl_e1b.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg0_35",
+          "expr": "max(drift_pg0_34, vecmax(abs(v(xdrv_pg0.xsl_e1b.top) - v(op1.xdrv_pg0.xsl_e1b.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg0_36",
+          "expr": "max(drift_pg0_35, vecmax(abs(v(xdrv_pg0.xsl_e1b.well) - v(op1.xdrv_pg0.xsl_e1b.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg0_37",
+          "expr": "max(drift_pg0_36, vecmax(abs(v(xdrv_pg0.xsl_e1b.xmpw) - v(op1.xdrv_pg0.xsl_e1b.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg0_38",
+          "expr": "max(drift_pg0_37, vecmax(abs(v(xdrv_pg0.xsl_main.bot) - v(op1.xdrv_pg0.xsl_main.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg0_39",
+          "expr": "max(drift_pg0_38, vecmax(abs(v(xdrv_pg0.xsl_main.nbr) - v(op1.xdrv_pg0.xsl_main.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg0_40",
+          "expr": "max(drift_pg0_39, vecmax(abs(v(xdrv_pg0.xsl_main.top) - v(op1.xdrv_pg0.xsl_main.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg0_41",
+          "expr": "max(drift_pg0_40, vecmax(abs(v(xdrv_pg0.xsl_main.well) - v(op1.xdrv_pg0.xsl_main.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pg0_42",
+          "expr": "max(drift_pg0_41, vecmax(abs(v(xdrv_pg0.xsl_main.xmpw) - v(op1.xdrv_pg0.xsl_main.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "di_pg0",
+          "expr": "vecmax(abs(i(vsh_pg0) - short.signed_pg0))",
+          "unit": "A",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng0_0",
+          "expr": "vecmax(abs(v(iref_ng0) - v(op1.iref_ng0)))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng0_1",
+          "expr": "max(drift_ng0_0, vecmax(abs(v(outn_ng0) - v(op1.outn_ng0))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng0_2",
+          "expr": "max(drift_ng0_1, vecmax(abs(v(outp_ng0) - v(op1.outp_ng0))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng0_3",
+          "expr": "max(drift_ng0_2, vecmax(abs(v(xdrv_ng0.biasp) - v(op1.xdrv_ng0.biasp))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng0_4",
+          "expr": "max(drift_ng0_3, vecmax(abs(v(xdrv_ng0.n1) - v(op1.xdrv_ng0.n1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng0_5",
+          "expr": "max(drift_ng0_4, vecmax(abs(v(xdrv_ng0.nge0) - v(op1.xdrv_ng0.nge0))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng0_6",
+          "expr": "max(drift_ng0_5, vecmax(abs(v(xdrv_ng0.nge1) - v(op1.xdrv_ng0.nge1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng0_7",
+          "expr": "max(drift_ng0_6, vecmax(abs(v(xdrv_ng0.ngm) - v(op1.xdrv_ng0.ngm))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng0_8",
+          "expr": "max(drift_ng0_7, vecmax(abs(v(xdrv_ng0.pge0) - v(op1.xdrv_ng0.pge0))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng0_9",
+          "expr": "max(drift_ng0_8, vecmax(abs(v(xdrv_ng0.pge1) - v(op1.xdrv_ng0.pge1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng0_10",
+          "expr": "max(drift_ng0_9, vecmax(abs(v(xdrv_ng0.pgm) - v(op1.xdrv_ng0.pgm))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng0_11",
+          "expr": "max(drift_ng0_10, vecmax(abs(v(xdrv_ng0.tail) - v(op1.xdrv_ng0.tail))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng0_12",
+          "expr": "max(drift_ng0_11, vecmax(abs(v(xdrv_ng0.vcmfb) - v(op1.xdrv_ng0.vcmfb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng0_13",
+          "expr": "max(drift_ng0_12, vecmax(abs(v(xdrv_ng0.vcms) - v(op1.xdrv_ng0.vcms))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng0_14",
+          "expr": "max(drift_ng0_13, vecmax(abs(v(xdrv_ng0.xsel_e0.enh) - v(op1.xdrv_ng0.xsel_e0.enh))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng0_15",
+          "expr": "max(drift_ng0_14, vecmax(abs(v(xdrv_ng0.xsel_e0.enhb) - v(op1.xdrv_ng0.xsel_e0.enhb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng0_16",
+          "expr": "max(drift_ng0_15, vecmax(abs(v(xdrv_ng0.xsel_e0.selb) - v(op1.xdrv_ng0.xsel_e0.selb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng0_17",
+          "expr": "max(drift_ng0_16, vecmax(abs(v(xdrv_ng0.xsel_e1.enh) - v(op1.xdrv_ng0.xsel_e1.enh))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng0_18",
+          "expr": "max(drift_ng0_17, vecmax(abs(v(xdrv_ng0.xsel_e1.enhb) - v(op1.xdrv_ng0.xsel_e1.enhb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng0_19",
+          "expr": "max(drift_ng0_18, vecmax(abs(v(xdrv_ng0.xsel_e1.selb) - v(op1.xdrv_ng0.xsel_e1.selb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng0_20",
+          "expr": "max(drift_ng0_19, vecmax(abs(v(xdrv_ng0.xsel_en.enh) - v(op1.xdrv_ng0.xsel_en.enh))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng0_21",
+          "expr": "max(drift_ng0_20, vecmax(abs(v(xdrv_ng0.xsel_en.enhb) - v(op1.xdrv_ng0.xsel_en.enhb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng0_22",
+          "expr": "max(drift_ng0_21, vecmax(abs(v(xdrv_ng0.xsel_en.selb) - v(op1.xdrv_ng0.xsel_en.selb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng0_23",
+          "expr": "max(drift_ng0_22, vecmax(abs(v(xdrv_ng0.xsl_e0.bot) - v(op1.xdrv_ng0.xsl_e0.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng0_24",
+          "expr": "max(drift_ng0_23, vecmax(abs(v(xdrv_ng0.xsl_e0.nbr) - v(op1.xdrv_ng0.xsl_e0.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng0_25",
+          "expr": "max(drift_ng0_24, vecmax(abs(v(xdrv_ng0.xsl_e0.top) - v(op1.xdrv_ng0.xsl_e0.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng0_26",
+          "expr": "max(drift_ng0_25, vecmax(abs(v(xdrv_ng0.xsl_e0.well) - v(op1.xdrv_ng0.xsl_e0.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng0_27",
+          "expr": "max(drift_ng0_26, vecmax(abs(v(xdrv_ng0.xsl_e0.xmpw) - v(op1.xdrv_ng0.xsl_e0.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng0_28",
+          "expr": "max(drift_ng0_27, vecmax(abs(v(xdrv_ng0.xsl_e1a.bot) - v(op1.xdrv_ng0.xsl_e1a.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng0_29",
+          "expr": "max(drift_ng0_28, vecmax(abs(v(xdrv_ng0.xsl_e1a.nbr) - v(op1.xdrv_ng0.xsl_e1a.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng0_30",
+          "expr": "max(drift_ng0_29, vecmax(abs(v(xdrv_ng0.xsl_e1a.top) - v(op1.xdrv_ng0.xsl_e1a.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng0_31",
+          "expr": "max(drift_ng0_30, vecmax(abs(v(xdrv_ng0.xsl_e1a.well) - v(op1.xdrv_ng0.xsl_e1a.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng0_32",
+          "expr": "max(drift_ng0_31, vecmax(abs(v(xdrv_ng0.xsl_e1a.xmpw) - v(op1.xdrv_ng0.xsl_e1a.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng0_33",
+          "expr": "max(drift_ng0_32, vecmax(abs(v(xdrv_ng0.xsl_e1b.bot) - v(op1.xdrv_ng0.xsl_e1b.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng0_34",
+          "expr": "max(drift_ng0_33, vecmax(abs(v(xdrv_ng0.xsl_e1b.nbr) - v(op1.xdrv_ng0.xsl_e1b.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng0_35",
+          "expr": "max(drift_ng0_34, vecmax(abs(v(xdrv_ng0.xsl_e1b.top) - v(op1.xdrv_ng0.xsl_e1b.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng0_36",
+          "expr": "max(drift_ng0_35, vecmax(abs(v(xdrv_ng0.xsl_e1b.well) - v(op1.xdrv_ng0.xsl_e1b.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng0_37",
+          "expr": "max(drift_ng0_36, vecmax(abs(v(xdrv_ng0.xsl_e1b.xmpw) - v(op1.xdrv_ng0.xsl_e1b.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng0_38",
+          "expr": "max(drift_ng0_37, vecmax(abs(v(xdrv_ng0.xsl_main.bot) - v(op1.xdrv_ng0.xsl_main.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng0_39",
+          "expr": "max(drift_ng0_38, vecmax(abs(v(xdrv_ng0.xsl_main.nbr) - v(op1.xdrv_ng0.xsl_main.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng0_40",
+          "expr": "max(drift_ng0_39, vecmax(abs(v(xdrv_ng0.xsl_main.top) - v(op1.xdrv_ng0.xsl_main.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng0_41",
+          "expr": "max(drift_ng0_40, vecmax(abs(v(xdrv_ng0.xsl_main.well) - v(op1.xdrv_ng0.xsl_main.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_ng0_42",
+          "expr": "max(drift_ng0_41, vecmax(abs(v(xdrv_ng0.xsl_main.xmpw) - v(op1.xdrv_ng0.xsl_main.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "di_ng0",
+          "expr": "vecmax(abs(i(vsh_ng0) - short.signed_ng0))",
+          "unit": "A",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn0_0",
+          "expr": "vecmax(abs(v(iref_pn0) - v(op1.iref_pn0)))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn0_1",
+          "expr": "max(drift_pn0_0, vecmax(abs(v(outn_pn0) - v(op1.outn_pn0))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn0_2",
+          "expr": "max(drift_pn0_1, vecmax(abs(v(outp_pn0) - v(op1.outp_pn0))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn0_3",
+          "expr": "max(drift_pn0_2, vecmax(abs(v(xdrv_pn0.biasp) - v(op1.xdrv_pn0.biasp))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn0_4",
+          "expr": "max(drift_pn0_3, vecmax(abs(v(xdrv_pn0.n1) - v(op1.xdrv_pn0.n1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn0_5",
+          "expr": "max(drift_pn0_4, vecmax(abs(v(xdrv_pn0.nge0) - v(op1.xdrv_pn0.nge0))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn0_6",
+          "expr": "max(drift_pn0_5, vecmax(abs(v(xdrv_pn0.nge1) - v(op1.xdrv_pn0.nge1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn0_7",
+          "expr": "max(drift_pn0_6, vecmax(abs(v(xdrv_pn0.ngm) - v(op1.xdrv_pn0.ngm))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn0_8",
+          "expr": "max(drift_pn0_7, vecmax(abs(v(xdrv_pn0.pge0) - v(op1.xdrv_pn0.pge0))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn0_9",
+          "expr": "max(drift_pn0_8, vecmax(abs(v(xdrv_pn0.pge1) - v(op1.xdrv_pn0.pge1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn0_10",
+          "expr": "max(drift_pn0_9, vecmax(abs(v(xdrv_pn0.pgm) - v(op1.xdrv_pn0.pgm))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn0_11",
+          "expr": "max(drift_pn0_10, vecmax(abs(v(xdrv_pn0.tail) - v(op1.xdrv_pn0.tail))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn0_12",
+          "expr": "max(drift_pn0_11, vecmax(abs(v(xdrv_pn0.vcmfb) - v(op1.xdrv_pn0.vcmfb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn0_13",
+          "expr": "max(drift_pn0_12, vecmax(abs(v(xdrv_pn0.vcms) - v(op1.xdrv_pn0.vcms))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn0_14",
+          "expr": "max(drift_pn0_13, vecmax(abs(v(xdrv_pn0.xsel_e0.enh) - v(op1.xdrv_pn0.xsel_e0.enh))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn0_15",
+          "expr": "max(drift_pn0_14, vecmax(abs(v(xdrv_pn0.xsel_e0.enhb) - v(op1.xdrv_pn0.xsel_e0.enhb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn0_16",
+          "expr": "max(drift_pn0_15, vecmax(abs(v(xdrv_pn0.xsel_e0.selb) - v(op1.xdrv_pn0.xsel_e0.selb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn0_17",
+          "expr": "max(drift_pn0_16, vecmax(abs(v(xdrv_pn0.xsel_e1.enh) - v(op1.xdrv_pn0.xsel_e1.enh))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn0_18",
+          "expr": "max(drift_pn0_17, vecmax(abs(v(xdrv_pn0.xsel_e1.enhb) - v(op1.xdrv_pn0.xsel_e1.enhb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn0_19",
+          "expr": "max(drift_pn0_18, vecmax(abs(v(xdrv_pn0.xsel_e1.selb) - v(op1.xdrv_pn0.xsel_e1.selb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn0_20",
+          "expr": "max(drift_pn0_19, vecmax(abs(v(xdrv_pn0.xsel_en.enh) - v(op1.xdrv_pn0.xsel_en.enh))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn0_21",
+          "expr": "max(drift_pn0_20, vecmax(abs(v(xdrv_pn0.xsel_en.enhb) - v(op1.xdrv_pn0.xsel_en.enhb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn0_22",
+          "expr": "max(drift_pn0_21, vecmax(abs(v(xdrv_pn0.xsel_en.selb) - v(op1.xdrv_pn0.xsel_en.selb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn0_23",
+          "expr": "max(drift_pn0_22, vecmax(abs(v(xdrv_pn0.xsl_e0.bot) - v(op1.xdrv_pn0.xsl_e0.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn0_24",
+          "expr": "max(drift_pn0_23, vecmax(abs(v(xdrv_pn0.xsl_e0.nbr) - v(op1.xdrv_pn0.xsl_e0.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn0_25",
+          "expr": "max(drift_pn0_24, vecmax(abs(v(xdrv_pn0.xsl_e0.top) - v(op1.xdrv_pn0.xsl_e0.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn0_26",
+          "expr": "max(drift_pn0_25, vecmax(abs(v(xdrv_pn0.xsl_e0.well) - v(op1.xdrv_pn0.xsl_e0.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn0_27",
+          "expr": "max(drift_pn0_26, vecmax(abs(v(xdrv_pn0.xsl_e0.xmpw) - v(op1.xdrv_pn0.xsl_e0.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn0_28",
+          "expr": "max(drift_pn0_27, vecmax(abs(v(xdrv_pn0.xsl_e1a.bot) - v(op1.xdrv_pn0.xsl_e1a.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn0_29",
+          "expr": "max(drift_pn0_28, vecmax(abs(v(xdrv_pn0.xsl_e1a.nbr) - v(op1.xdrv_pn0.xsl_e1a.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn0_30",
+          "expr": "max(drift_pn0_29, vecmax(abs(v(xdrv_pn0.xsl_e1a.top) - v(op1.xdrv_pn0.xsl_e1a.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn0_31",
+          "expr": "max(drift_pn0_30, vecmax(abs(v(xdrv_pn0.xsl_e1a.well) - v(op1.xdrv_pn0.xsl_e1a.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn0_32",
+          "expr": "max(drift_pn0_31, vecmax(abs(v(xdrv_pn0.xsl_e1a.xmpw) - v(op1.xdrv_pn0.xsl_e1a.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn0_33",
+          "expr": "max(drift_pn0_32, vecmax(abs(v(xdrv_pn0.xsl_e1b.bot) - v(op1.xdrv_pn0.xsl_e1b.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn0_34",
+          "expr": "max(drift_pn0_33, vecmax(abs(v(xdrv_pn0.xsl_e1b.nbr) - v(op1.xdrv_pn0.xsl_e1b.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn0_35",
+          "expr": "max(drift_pn0_34, vecmax(abs(v(xdrv_pn0.xsl_e1b.top) - v(op1.xdrv_pn0.xsl_e1b.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn0_36",
+          "expr": "max(drift_pn0_35, vecmax(abs(v(xdrv_pn0.xsl_e1b.well) - v(op1.xdrv_pn0.xsl_e1b.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn0_37",
+          "expr": "max(drift_pn0_36, vecmax(abs(v(xdrv_pn0.xsl_e1b.xmpw) - v(op1.xdrv_pn0.xsl_e1b.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn0_38",
+          "expr": "max(drift_pn0_37, vecmax(abs(v(xdrv_pn0.xsl_main.bot) - v(op1.xdrv_pn0.xsl_main.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn0_39",
+          "expr": "max(drift_pn0_38, vecmax(abs(v(xdrv_pn0.xsl_main.nbr) - v(op1.xdrv_pn0.xsl_main.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn0_40",
+          "expr": "max(drift_pn0_39, vecmax(abs(v(xdrv_pn0.xsl_main.top) - v(op1.xdrv_pn0.xsl_main.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn0_41",
+          "expr": "max(drift_pn0_40, vecmax(abs(v(xdrv_pn0.xsl_main.well) - v(op1.xdrv_pn0.xsl_main.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_pn0_42",
+          "expr": "max(drift_pn0_41, vecmax(abs(v(xdrv_pn0.xsl_main.xmpw) - v(op1.xdrv_pn0.xsl_main.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "di_pn0",
+          "expr": "vecmax(abs(i(vsh_pn0) - short.signed_pn0))",
+          "unit": "A",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po0_0",
+          "expr": "vecmax(abs(v(iref_po0) - v(op1.iref_po0)))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po0_1",
+          "expr": "max(drift_po0_0, vecmax(abs(v(outn_po0) - v(op1.outn_po0))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po0_2",
+          "expr": "max(drift_po0_1, vecmax(abs(v(outp_po0) - v(op1.outp_po0))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po0_3",
+          "expr": "max(drift_po0_2, vecmax(abs(v(xdrv_po0.biasp) - v(op1.xdrv_po0.biasp))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po0_4",
+          "expr": "max(drift_po0_3, vecmax(abs(v(xdrv_po0.n1) - v(op1.xdrv_po0.n1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po0_5",
+          "expr": "max(drift_po0_4, vecmax(abs(v(xdrv_po0.nge0) - v(op1.xdrv_po0.nge0))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po0_6",
+          "expr": "max(drift_po0_5, vecmax(abs(v(xdrv_po0.nge1) - v(op1.xdrv_po0.nge1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po0_7",
+          "expr": "max(drift_po0_6, vecmax(abs(v(xdrv_po0.ngm) - v(op1.xdrv_po0.ngm))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po0_8",
+          "expr": "max(drift_po0_7, vecmax(abs(v(xdrv_po0.pge0) - v(op1.xdrv_po0.pge0))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po0_9",
+          "expr": "max(drift_po0_8, vecmax(abs(v(xdrv_po0.pge1) - v(op1.xdrv_po0.pge1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po0_10",
+          "expr": "max(drift_po0_9, vecmax(abs(v(xdrv_po0.pgm) - v(op1.xdrv_po0.pgm))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po0_11",
+          "expr": "max(drift_po0_10, vecmax(abs(v(xdrv_po0.tail) - v(op1.xdrv_po0.tail))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po0_12",
+          "expr": "max(drift_po0_11, vecmax(abs(v(xdrv_po0.vcmfb) - v(op1.xdrv_po0.vcmfb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po0_13",
+          "expr": "max(drift_po0_12, vecmax(abs(v(xdrv_po0.vcms) - v(op1.xdrv_po0.vcms))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po0_14",
+          "expr": "max(drift_po0_13, vecmax(abs(v(xdrv_po0.xsel_e0.enh) - v(op1.xdrv_po0.xsel_e0.enh))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po0_15",
+          "expr": "max(drift_po0_14, vecmax(abs(v(xdrv_po0.xsel_e0.enhb) - v(op1.xdrv_po0.xsel_e0.enhb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po0_16",
+          "expr": "max(drift_po0_15, vecmax(abs(v(xdrv_po0.xsel_e0.selb) - v(op1.xdrv_po0.xsel_e0.selb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po0_17",
+          "expr": "max(drift_po0_16, vecmax(abs(v(xdrv_po0.xsel_e1.enh) - v(op1.xdrv_po0.xsel_e1.enh))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po0_18",
+          "expr": "max(drift_po0_17, vecmax(abs(v(xdrv_po0.xsel_e1.enhb) - v(op1.xdrv_po0.xsel_e1.enhb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po0_19",
+          "expr": "max(drift_po0_18, vecmax(abs(v(xdrv_po0.xsel_e1.selb) - v(op1.xdrv_po0.xsel_e1.selb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po0_20",
+          "expr": "max(drift_po0_19, vecmax(abs(v(xdrv_po0.xsel_en.enh) - v(op1.xdrv_po0.xsel_en.enh))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po0_21",
+          "expr": "max(drift_po0_20, vecmax(abs(v(xdrv_po0.xsel_en.enhb) - v(op1.xdrv_po0.xsel_en.enhb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po0_22",
+          "expr": "max(drift_po0_21, vecmax(abs(v(xdrv_po0.xsel_en.selb) - v(op1.xdrv_po0.xsel_en.selb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po0_23",
+          "expr": "max(drift_po0_22, vecmax(abs(v(xdrv_po0.xsl_e0.bot) - v(op1.xdrv_po0.xsl_e0.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po0_24",
+          "expr": "max(drift_po0_23, vecmax(abs(v(xdrv_po0.xsl_e0.nbr) - v(op1.xdrv_po0.xsl_e0.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po0_25",
+          "expr": "max(drift_po0_24, vecmax(abs(v(xdrv_po0.xsl_e0.top) - v(op1.xdrv_po0.xsl_e0.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po0_26",
+          "expr": "max(drift_po0_25, vecmax(abs(v(xdrv_po0.xsl_e0.well) - v(op1.xdrv_po0.xsl_e0.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po0_27",
+          "expr": "max(drift_po0_26, vecmax(abs(v(xdrv_po0.xsl_e0.xmpw) - v(op1.xdrv_po0.xsl_e0.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po0_28",
+          "expr": "max(drift_po0_27, vecmax(abs(v(xdrv_po0.xsl_e1a.bot) - v(op1.xdrv_po0.xsl_e1a.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po0_29",
+          "expr": "max(drift_po0_28, vecmax(abs(v(xdrv_po0.xsl_e1a.nbr) - v(op1.xdrv_po0.xsl_e1a.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po0_30",
+          "expr": "max(drift_po0_29, vecmax(abs(v(xdrv_po0.xsl_e1a.top) - v(op1.xdrv_po0.xsl_e1a.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po0_31",
+          "expr": "max(drift_po0_30, vecmax(abs(v(xdrv_po0.xsl_e1a.well) - v(op1.xdrv_po0.xsl_e1a.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po0_32",
+          "expr": "max(drift_po0_31, vecmax(abs(v(xdrv_po0.xsl_e1a.xmpw) - v(op1.xdrv_po0.xsl_e1a.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po0_33",
+          "expr": "max(drift_po0_32, vecmax(abs(v(xdrv_po0.xsl_e1b.bot) - v(op1.xdrv_po0.xsl_e1b.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po0_34",
+          "expr": "max(drift_po0_33, vecmax(abs(v(xdrv_po0.xsl_e1b.nbr) - v(op1.xdrv_po0.xsl_e1b.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po0_35",
+          "expr": "max(drift_po0_34, vecmax(abs(v(xdrv_po0.xsl_e1b.top) - v(op1.xdrv_po0.xsl_e1b.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po0_36",
+          "expr": "max(drift_po0_35, vecmax(abs(v(xdrv_po0.xsl_e1b.well) - v(op1.xdrv_po0.xsl_e1b.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po0_37",
+          "expr": "max(drift_po0_36, vecmax(abs(v(xdrv_po0.xsl_e1b.xmpw) - v(op1.xdrv_po0.xsl_e1b.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po0_38",
+          "expr": "max(drift_po0_37, vecmax(abs(v(xdrv_po0.xsl_main.bot) - v(op1.xdrv_po0.xsl_main.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po0_39",
+          "expr": "max(drift_po0_38, vecmax(abs(v(xdrv_po0.xsl_main.nbr) - v(op1.xdrv_po0.xsl_main.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po0_40",
+          "expr": "max(drift_po0_39, vecmax(abs(v(xdrv_po0.xsl_main.top) - v(op1.xdrv_po0.xsl_main.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po0_41",
+          "expr": "max(drift_po0_40, vecmax(abs(v(xdrv_po0.xsl_main.well) - v(op1.xdrv_po0.xsl_main.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_po0_42",
+          "expr": "max(drift_po0_41, vecmax(abs(v(xdrv_po0.xsl_main.xmpw) - v(op1.xdrv_po0.xsl_main.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "di_po0",
+          "expr": "vecmax(abs(i(vsh_po0) - short.signed_po0))",
+          "unit": "A",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no0_0",
+          "expr": "vecmax(abs(v(iref_no0) - v(op1.iref_no0)))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no0_1",
+          "expr": "max(drift_no0_0, vecmax(abs(v(outn_no0) - v(op1.outn_no0))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no0_2",
+          "expr": "max(drift_no0_1, vecmax(abs(v(outp_no0) - v(op1.outp_no0))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no0_3",
+          "expr": "max(drift_no0_2, vecmax(abs(v(xdrv_no0.biasp) - v(op1.xdrv_no0.biasp))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no0_4",
+          "expr": "max(drift_no0_3, vecmax(abs(v(xdrv_no0.n1) - v(op1.xdrv_no0.n1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no0_5",
+          "expr": "max(drift_no0_4, vecmax(abs(v(xdrv_no0.nge0) - v(op1.xdrv_no0.nge0))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no0_6",
+          "expr": "max(drift_no0_5, vecmax(abs(v(xdrv_no0.nge1) - v(op1.xdrv_no0.nge1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no0_7",
+          "expr": "max(drift_no0_6, vecmax(abs(v(xdrv_no0.ngm) - v(op1.xdrv_no0.ngm))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no0_8",
+          "expr": "max(drift_no0_7, vecmax(abs(v(xdrv_no0.pge0) - v(op1.xdrv_no0.pge0))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no0_9",
+          "expr": "max(drift_no0_8, vecmax(abs(v(xdrv_no0.pge1) - v(op1.xdrv_no0.pge1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no0_10",
+          "expr": "max(drift_no0_9, vecmax(abs(v(xdrv_no0.pgm) - v(op1.xdrv_no0.pgm))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no0_11",
+          "expr": "max(drift_no0_10, vecmax(abs(v(xdrv_no0.tail) - v(op1.xdrv_no0.tail))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no0_12",
+          "expr": "max(drift_no0_11, vecmax(abs(v(xdrv_no0.vcmfb) - v(op1.xdrv_no0.vcmfb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no0_13",
+          "expr": "max(drift_no0_12, vecmax(abs(v(xdrv_no0.vcms) - v(op1.xdrv_no0.vcms))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no0_14",
+          "expr": "max(drift_no0_13, vecmax(abs(v(xdrv_no0.xsel_e0.enh) - v(op1.xdrv_no0.xsel_e0.enh))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no0_15",
+          "expr": "max(drift_no0_14, vecmax(abs(v(xdrv_no0.xsel_e0.enhb) - v(op1.xdrv_no0.xsel_e0.enhb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no0_16",
+          "expr": "max(drift_no0_15, vecmax(abs(v(xdrv_no0.xsel_e0.selb) - v(op1.xdrv_no0.xsel_e0.selb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no0_17",
+          "expr": "max(drift_no0_16, vecmax(abs(v(xdrv_no0.xsel_e1.enh) - v(op1.xdrv_no0.xsel_e1.enh))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no0_18",
+          "expr": "max(drift_no0_17, vecmax(abs(v(xdrv_no0.xsel_e1.enhb) - v(op1.xdrv_no0.xsel_e1.enhb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no0_19",
+          "expr": "max(drift_no0_18, vecmax(abs(v(xdrv_no0.xsel_e1.selb) - v(op1.xdrv_no0.xsel_e1.selb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no0_20",
+          "expr": "max(drift_no0_19, vecmax(abs(v(xdrv_no0.xsel_en.enh) - v(op1.xdrv_no0.xsel_en.enh))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no0_21",
+          "expr": "max(drift_no0_20, vecmax(abs(v(xdrv_no0.xsel_en.enhb) - v(op1.xdrv_no0.xsel_en.enhb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no0_22",
+          "expr": "max(drift_no0_21, vecmax(abs(v(xdrv_no0.xsel_en.selb) - v(op1.xdrv_no0.xsel_en.selb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no0_23",
+          "expr": "max(drift_no0_22, vecmax(abs(v(xdrv_no0.xsl_e0.bot) - v(op1.xdrv_no0.xsl_e0.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no0_24",
+          "expr": "max(drift_no0_23, vecmax(abs(v(xdrv_no0.xsl_e0.nbr) - v(op1.xdrv_no0.xsl_e0.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no0_25",
+          "expr": "max(drift_no0_24, vecmax(abs(v(xdrv_no0.xsl_e0.top) - v(op1.xdrv_no0.xsl_e0.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no0_26",
+          "expr": "max(drift_no0_25, vecmax(abs(v(xdrv_no0.xsl_e0.well) - v(op1.xdrv_no0.xsl_e0.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no0_27",
+          "expr": "max(drift_no0_26, vecmax(abs(v(xdrv_no0.xsl_e0.xmpw) - v(op1.xdrv_no0.xsl_e0.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no0_28",
+          "expr": "max(drift_no0_27, vecmax(abs(v(xdrv_no0.xsl_e1a.bot) - v(op1.xdrv_no0.xsl_e1a.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no0_29",
+          "expr": "max(drift_no0_28, vecmax(abs(v(xdrv_no0.xsl_e1a.nbr) - v(op1.xdrv_no0.xsl_e1a.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no0_30",
+          "expr": "max(drift_no0_29, vecmax(abs(v(xdrv_no0.xsl_e1a.top) - v(op1.xdrv_no0.xsl_e1a.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no0_31",
+          "expr": "max(drift_no0_30, vecmax(abs(v(xdrv_no0.xsl_e1a.well) - v(op1.xdrv_no0.xsl_e1a.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no0_32",
+          "expr": "max(drift_no0_31, vecmax(abs(v(xdrv_no0.xsl_e1a.xmpw) - v(op1.xdrv_no0.xsl_e1a.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no0_33",
+          "expr": "max(drift_no0_32, vecmax(abs(v(xdrv_no0.xsl_e1b.bot) - v(op1.xdrv_no0.xsl_e1b.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no0_34",
+          "expr": "max(drift_no0_33, vecmax(abs(v(xdrv_no0.xsl_e1b.nbr) - v(op1.xdrv_no0.xsl_e1b.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no0_35",
+          "expr": "max(drift_no0_34, vecmax(abs(v(xdrv_no0.xsl_e1b.top) - v(op1.xdrv_no0.xsl_e1b.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no0_36",
+          "expr": "max(drift_no0_35, vecmax(abs(v(xdrv_no0.xsl_e1b.well) - v(op1.xdrv_no0.xsl_e1b.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no0_37",
+          "expr": "max(drift_no0_36, vecmax(abs(v(xdrv_no0.xsl_e1b.xmpw) - v(op1.xdrv_no0.xsl_e1b.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no0_38",
+          "expr": "max(drift_no0_37, vecmax(abs(v(xdrv_no0.xsl_main.bot) - v(op1.xdrv_no0.xsl_main.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no0_39",
+          "expr": "max(drift_no0_38, vecmax(abs(v(xdrv_no0.xsl_main.nbr) - v(op1.xdrv_no0.xsl_main.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no0_40",
+          "expr": "max(drift_no0_39, vecmax(abs(v(xdrv_no0.xsl_main.top) - v(op1.xdrv_no0.xsl_main.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no0_41",
+          "expr": "max(drift_no0_40, vecmax(abs(v(xdrv_no0.xsl_main.well) - v(op1.xdrv_no0.xsl_main.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_no0_42",
+          "expr": "max(drift_no0_41, vecmax(abs(v(xdrv_no0.xsl_main.xmpw) - v(op1.xdrv_no0.xsl_main.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "di_no0",
+          "expr": "vecmax(abs(i(vsh_no0) - short.signed_no0))",
+          "unit": "A",
+          "intermediate": true
+        },
+        {
+          "name": "end_time",
+          "expr": "vecmax(time)",
+          "unit": "s",
+          "intermediate": true
         }
       ]
     }
@@ -27851,9 +30566,198 @@
       "expr": "short.dvr_n_no0",
       "unit": "V",
       "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): this pad cell's diode_pw2nd_11v0 cathode-minus-anode voltage; negative means forward-biased"
+    },
+    {
+      "name": "settle_i_pg1",
+      "expr": "hold.di_pg1",
+      "unit": "A",
+      "limits": {
+        "min": 0,
+        "max": 5e-05
+      }
+    },
+    {
+      "name": "settle_pg1",
+      "expr": "hold.drift_pg1_42",
+      "unit": "V",
+      "limits": {
+        "min": 0,
+        "max": 0.005
+      }
+    },
+    {
+      "name": "settle_i_ng1",
+      "expr": "hold.di_ng1",
+      "unit": "A",
+      "limits": {
+        "min": 0,
+        "max": 5e-05
+      }
+    },
+    {
+      "name": "settle_ng1",
+      "expr": "hold.drift_ng1_42",
+      "unit": "V",
+      "limits": {
+        "min": 0,
+        "max": 0.005
+      }
+    },
+    {
+      "name": "settle_i_pn1",
+      "expr": "hold.di_pn1",
+      "unit": "A",
+      "limits": {
+        "min": 0,
+        "max": 5e-05
+      }
+    },
+    {
+      "name": "settle_pn1",
+      "expr": "hold.drift_pn1_42",
+      "unit": "V",
+      "limits": {
+        "min": 0,
+        "max": 0.005
+      }
+    },
+    {
+      "name": "settle_i_po1",
+      "expr": "hold.di_po1",
+      "unit": "A",
+      "limits": {
+        "min": 0,
+        "max": 5e-05
+      }
+    },
+    {
+      "name": "settle_po1",
+      "expr": "hold.drift_po1_42",
+      "unit": "V",
+      "limits": {
+        "min": 0,
+        "max": 0.005
+      }
+    },
+    {
+      "name": "settle_i_no1",
+      "expr": "hold.di_no1",
+      "unit": "A",
+      "limits": {
+        "min": 0,
+        "max": 5e-05
+      }
+    },
+    {
+      "name": "settle_no1",
+      "expr": "hold.drift_no1_42",
+      "unit": "V",
+      "limits": {
+        "min": 0,
+        "max": 0.005
+      }
+    },
+    {
+      "name": "settle_i_pg0",
+      "expr": "hold.di_pg0",
+      "unit": "A",
+      "limits": {
+        "min": 0,
+        "max": 5e-05
+      }
+    },
+    {
+      "name": "settle_pg0",
+      "expr": "hold.drift_pg0_42",
+      "unit": "V",
+      "limits": {
+        "min": 0,
+        "max": 0.005
+      }
+    },
+    {
+      "name": "settle_i_ng0",
+      "expr": "hold.di_ng0",
+      "unit": "A",
+      "limits": {
+        "min": 0,
+        "max": 5e-05
+      }
+    },
+    {
+      "name": "settle_ng0",
+      "expr": "hold.drift_ng0_42",
+      "unit": "V",
+      "limits": {
+        "min": 0,
+        "max": 0.005
+      }
+    },
+    {
+      "name": "settle_i_pn0",
+      "expr": "hold.di_pn0",
+      "unit": "A",
+      "limits": {
+        "min": 0,
+        "max": 5e-05
+      }
+    },
+    {
+      "name": "settle_pn0",
+      "expr": "hold.drift_pn0_42",
+      "unit": "V",
+      "limits": {
+        "min": 0,
+        "max": 0.005
+      }
+    },
+    {
+      "name": "settle_i_po0",
+      "expr": "hold.di_po0",
+      "unit": "A",
+      "limits": {
+        "min": 0,
+        "max": 5e-05
+      }
+    },
+    {
+      "name": "settle_po0",
+      "expr": "hold.drift_po0_42",
+      "unit": "V",
+      "limits": {
+        "min": 0,
+        "max": 0.005
+      }
+    },
+    {
+      "name": "settle_i_no0",
+      "expr": "hold.di_no0",
+      "unit": "A",
+      "limits": {
+        "min": 0,
+        "max": 5e-05
+      }
+    },
+    {
+      "name": "settle_no0",
+      "expr": "hold.drift_no0_42",
+      "unit": "V",
+      "limits": {
+        "min": 0,
+        "max": 0.005
+      }
+    },
+    {
+      "name": "hold_complete",
+      "expr": "hold.end_time",
+      "unit": "s",
+      "limits": {
+        "min": 0.06
+      }
     }
   ],
   "options": {
+    "timeout_s": 360,
     "stage_model_inputs": true,
     "ngspice_init": [
       "set wnflag=1",
