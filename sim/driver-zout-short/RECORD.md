@@ -510,3 +510,61 @@ Grades against the provisional limits (450 readings each):
 | recovered impedance `dctl`, ± 5 % | 12 / 450 | 3 of 75 (`ss`/−40/1.62/2.97, `sf`/−40/1.98/2.97, `fs`/125/1.62/3.63) |
 
 The impedance counts include readings whose control misses. No row is closed.
+
+## Addendum — 2026-12-29: why the E6 controls missed, and the qualified bench (#372)
+
+**Nothing above this section has been rewritten.** Simulated, not measured.
+The bench changed (deck, request, controls); no device size, bias, schematic
+or spec row did, and `GCTL_TOL` (1 %) and `DCTL_TOL` (5 %) are unchanged.
+The previous grid (`klt-sim-a50e8d103d92`) is kept under
+`results/issue-335-final/`.
+
+### Two causes
+
+Probes: local, ngspice 47, single conditions.
+
+**1. Bench construction (the marginal `gctl` misses).** `RCTL` was in the DC
+circuit, so the reading and the control were taken at different device bias,
+and the driver's own change in admittance was counted as error in the added
+2 kΩ. With the 2 kΩ in the AC analysis only (`ac=2000`, on a second instance
+with the same DC circuit), `gctl` reads 1.000 to within 0.1 % and `dctl`
+under 0.03 % at `sf`/−40 °C/1.98 V/2.97 V, including points where the old
+bench missed.
+
+**2. Solver behaviour (the large misses, V_OD 0.85–0.95 V, V_OS 1.461 V).**
+The `.op` of some conditions ends away from any equilibrium of the circuit,
+through true gmin stepping or ngspice's transient-op fallback, and `klt sim`
+reports the step `ok` (klayout-tools#11993). Evidence:
+
+| Start of a 20 ms transient | `sf`/−40/1.98/2.97, VCMREF 1.375 V: OUTP / OUTN | `ss`/−40/1.62/2.97, VCMREF 1.25 V: OUTP / OUTN |
+|---|---|---|
+| supplies ramped from 0 | 1.5377 / 1.2085 V | 1.4148 / 1.0829 V |
+| the large-V_OD state (OUTP 1.87, OUTN 0.877, TOP 2.62 V) as `.ic` | 1.5377 / 1.2085 V | 1.4148 / 1.0829 V |
+
+Both starts end on one point, V_OD 0.329 V and 0.332 V. The 0.85–1.0 V V_OD
+and 1.46 V V_OS readings are therefore **solver artefacts**, not a second
+operating point, at these two conditions.
+
+### The bench now
+
+- `.nodeset` seeds the DC solve near the settled point, the same guess at
+  every condition. Tighter tolerances (`reltol=1e-4`, `itl1=1000`) were tried
+  first and still left `ss`/−40/1.62/2.97 off equilibrium, so solver options
+  stay at their defaults.
+- Controls per reading: `gctl`, `dctl` (bands unchanged), `ref` (the reduction
+  applied to a known 2 kΩ, ±0.1 %) and `settle` (|ΔV_OD| + |ΔV_OS| over a
+  20 µs transient from the operating point, ≤ 5 mV). A reading is *qualified*
+  when all four pass.
+- `ref` exists because `gctl` and `dctl` are differences in which the load
+  cancels: they cannot see a load left in the reduction. `settle` exists
+  because two instances on the same wrong point agree with each other.
+
+Negative controls (`gen_zout_request.py --negctl DIR`, then
+`klt sim DIR/<name>.json --backend local --timeout-s 600`), all at
+`sf`/−40/1.98/2.97; reports under `results/issue-372/`:
+
+| Deliberate fault | Rejected by | Reading | Others |
+|---|---|---|---|
+| inserted resistance 2.2 kΩ, 2 kΩ removed (`wrong-rctl`) | `gctl`, `dctl` | `gctl` 0.909 | `ref`, `settle` pass |
+| 100 Ω load left in the reduction (`load-kept`) | `ref` | −95 % | `gctl`, `dctl`, `settle` pass |
+| no `.nodeset` (`no-nodeset`) | `settle` | 28–33 mV | `gctl`, `dctl`, `ref` pass |

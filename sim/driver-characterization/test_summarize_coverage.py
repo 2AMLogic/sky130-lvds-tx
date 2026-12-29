@@ -746,6 +746,43 @@ class DriverCharacterizationCoverageTests(unittest.TestCase):
         self.assertIn("**E7**", self.rendered)
         self.assertIn("E6 and E7 coverage", self.rendered)
 
+    def test_e6_reading_is_qualified_only_when_all_four_controls_pass(self):
+        def corner(corner_id, failing=None):
+            cards = []
+            for pt in ("lo", "mid", "hi"):
+                cards.append({"name": f"ref_{pt}", "status": "pass", "value": 0.0})
+                for st in (1, 0):
+                    cards.append({"name": f"rout_{pt}_{st}", "status": "fail", "value": 1500.0})
+                    for stem in ("gctl", "dctl", "settle"):
+                        cards.append({"name": f"{stem}_{pt}_{st}", "status": "pass", "value": 0.0})
+            for card in cards:
+                if card["name"] == failing:
+                    card["status"] = "fail"
+            return {"corner_id": corner_id, "measurements": cards}
+
+        clean = sc.qualify_e6([corner("a")], "rout")
+        self.assertEqual((clean["qualified"], clean["below_target"], clean["below_fallback"]), (6, 6, 0))
+        self.assertEqual(clean["unqualified_corners"], [])
+        for failing, lost in (("gctl_lo_1", 1), ("dctl_mid_0", 1), ("settle_hi_1", 1), ("ref_lo", 2)):
+            q = sc.qualify_e6([corner("a"), corner("b", failing)], "rout")
+            self.assertEqual(q["qualified"], 12 - lost, failing)
+            self.assertEqual(q["unqualified_corners"], ["b"], failing)
+
+    def test_e6_negative_controls_are_each_rejected_by_their_control(self):
+        base = REPO_ROOT / "sim/driver-zout-short/results/issue-372"
+
+        def failing_stems(name):
+            report = sc.load_json(base / f"negctl-{name}.json.gz")
+            return {
+                m["name"].split("_")[0]
+                for m in report["corners"][0]["measurements"]
+                if m["status"] != "pass" and m["name"].startswith(("gctl_", "dctl_", "ref_", "settle_"))
+            }
+
+        self.assertEqual(failing_stems("wrong-rctl"), {"gctl", "dctl"})
+        self.assertEqual(failing_stems("load-kept"), {"ref"})
+        self.assertEqual(failing_stems("no-nodeset"), {"settle"})
+
     def test_bench_requests_match_their_netlists(self):
         # The per-device stress cards are derived from design/driver/driver.spice
         # and the pad cell; a regenerated request must equal the committed one.
