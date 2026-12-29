@@ -4,8 +4,12 @@
   "sources": ["negative_control/serializer_routed_broken.v"],
   "hdl_toplevel": "serializer",
   "testbench": {
-    "module": "test_serializer",
+    "module": "sdf_serializer_bench",
     "search_path": "."
+  },
+  "env": {
+    "SERIALIZER_LOADER_SHA256": "70ba94e01d12eac22309820760457208f74b45b329a1ef63244b15ce24bd08d4",
+    "SERIALIZER_SUITE_SHA256": "55357619058a48b86b15b858f2c2a8f59e6c2bb6b2300aa4410c426c4eb936a1"
   },
   "pdk": {
     "variant": "sky130A",

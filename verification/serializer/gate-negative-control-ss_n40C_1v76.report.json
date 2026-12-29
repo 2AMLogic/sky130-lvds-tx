@@ -2,7 +2,7 @@
   "schema_version": 4,
   "engine": "icarus",
   "hdl_toplevel": "serializer",
-  "testbench": "test_serializer",
+  "testbench": "sdf_serializer_bench",
   "status": "fail",
   "test_count": 4,
   "passed_count": 2,
@@ -13,13 +13,13 @@
       "name": "test_word_clock_is_div4_50pct",
       "status": "passed",
       "sim_time_ns": 69.0,
-      "real_time_s": 0.008025646209716797
+      "real_time_s": 0.009534120559692383
     },
     {
       "name": "test_bit_order_walking_ones",
       "status": "failed",
       "sim_time_ns": 125.0,
-      "real_time_s": 0.007993459701538086,
+      "real_time_s": 0.008006572723388672,
       "error_type": "AssertionError",
       "error_message": "expected ['0x1', '0x2', '0x4', '0x8', '0x10', '0x20', '0x40', '0x80', '0xff', '0x0', '0xa5', '0x5a'], got ['0x2', '0x1', '0x8', '0x4', '0x20', '0x10', '0x80', '0x40', '0xff', '0x0', '0x5a', '0xa5']"
     },
@@ -27,7 +27,7 @@
       "name": "test_no_dropped_or_repeated_bit_back_to_back",
       "status": "failed",
       "sim_time_ns": 1629.0,
-      "real_time_s": 0.09636735916137695,
+      "real_time_s": 0.16103196144104004,
       "error_type": "AssertionError",
       "error_message": "word stream differs from input (dropped/repeated bit or misaligned boundary)"
     },
@@ -35,7 +35,7 @@
       "name": "test_reset_clears_outputs_and_restarts_count",
       "status": "passed",
       "sim_time_ns": 51.0,
-      "real_time_s": 0.003033161163330078
+      "real_time_s": 0.0034737586975097656
     }
   ],
   "coverage": null,
@@ -48,21 +48,24 @@
     "results_xml": {
       "path": "verification/serializer/.klt/gate-negative-control-ss_n40C_1v76/results_icarus.xml",
       "scope": "repo",
-      "sha256": "sha256:2781b7573c1c6b5cad221e594d312f7b060fe21bd630979b4021a3bc4ebf610b"
+      "sha256": "sha256:f7e9e44d9bf696f426ae869989f3b27b8403a2cee11e62ded0364ae75b0e55de"
     },
     "test_log": {
       "path": "verification/serializer/.klt/gate-negative-control-ss_n40C_1v76/test_icarus.log",
       "scope": "repo",
-      "sha256": "sha256:62d679f303fb59f546486d3cb632e9fd5c28910112edaa304b93aabd4d88415a"
+      "sha256": "sha256:00bcd7195146e0721b348286d670387f40370fd9facc9c2ad4c6c266d4ff34e2"
     },
     "build_log": {
       "path": "verification/serializer/.klt/gate-negative-control-ss_n40C_1v76/build_icarus.log",
       "scope": "repo",
-      "sha256": "sha256:32d6de3225d3f08f0c91005c16e7243ed9d30ca69a886896b912472a4d51e5fb"
+      "sha256": "sha256:9098ea2d1ee2f1745dcaa755bdf4fbbcf12ca3ae28430cf1dcf52d4943f141d8"
     },
     "random_seed": 21,
     "source_defines": [],
-    "env": {},
+    "env": {
+      "SERIALIZER_LOADER_SHA256": "70ba94e01d12eac22309820760457208f74b45b329a1ef63244b15ce24bd08d4",
+      "SERIALIZER_SUITE_SHA256": "55357619058a48b86b15b858f2c2a8f59e6c2bb6b2300aa4410c426c4eb936a1"
+    },
     "parameters": {},
     "plusargs": [],
     "initial_state": null,
@@ -126,7 +129,7 @@
       "role": "source",
       "content_hash": "sha256:73d7f6b4b2705bf02f1951d516fdf55bfe70762cae7a0ea4c34719639fa46c8c"
     },
-    "request_sha256": "fb8ab935b26d713de59ad3c3b709e871d5581b246a762ef78237c5d2df67f52b",
+    "request_sha256": "a62921a3c2f7c7d04a206aecb12ba28187c4a64e4f094436d8c14c64a828b945",
     "sdf_sha256": "de1cdf647eb798dee1eda4d79dc8849535f917e447eff4f10e4f1155aa8eeb1d"
   }
 }

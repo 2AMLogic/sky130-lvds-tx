@@ -194,13 +194,27 @@ without it (`docs/environment.md`). The committed reports are described below (#
 Run from the repository root at the pin (klt `0.10.0`, cocotb `2.0.1`, Icarus
 `13.0`, PDK sky130A at open_pdks
 `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`), once per request in
-`verification/serializer/`. Reports are as emitted:
+`verification/serializer/`. The requests pass SHA-256 digests of
+`sdf_serializer_bench.py` and `test_serializer.py` into cocotb through
+`env`. The loader verifies both digests in the simulator and executes the
+same suite bytes it hashed. klt records the values in each raw report's
+`environment.env`.
+
+When either Python file changes, use `sha256sum` to update
+`SERIALIZER_LOADER_SHA256` and `SERIALIZER_SUITE_SHA256` in the four
+requests, then rerun each leg. Keep the reports as emitted.
 
 ```console
 klt functional-verification verification/serializer/<name>.request.json \
     --pdk-root <root> --format json \
     -o verification/serializer/.klt/<name> \
     > verification/serializer/<name>.report.json
+```
+
+Refresh the report byte pins after all four legs return their expected results.
+
+```console
+(cd verification/serializer && sha256sum gate-*.report.json > gate-reports.sha256)
 ```
 
 | Report (`<name>`) | Netlist | SDF triplet | Exit | Result | `annotated` |
@@ -210,15 +224,16 @@ klt functional-verification verification/serializer/<name>.request.json \
 | `gate-negative-control-ss_n40C_1v76` | routed, fault injected | `max` | 3 | 2 pass, 2 fail | `true` (`partial`) |
 | `gate-negative-control-ff_n40C_1v95` | routed, fault injected | `min` | 3 | 2 pass, 2 fail | `true` (`partial`) |
 
-Each passing report drops the four classes listed for the probe above
-(`timingcheck` 20, `zero_delay_alias_port_interconnect` 2,
+Each report drops the four classes listed for the probe above
+(`timingcheck` 19, `zero_delay_alias_port_interconnect` 2,
 `zero_delay_bus_port_source_interconnect` 8,
-`zero_delay_internal_bus_net_interconnect` 24). The SHA-256 digests of the
-reports and of the suite (`test_serializer.py`, which a report names only by
-module) are in `verification/serializer/gate-reports.sha256`, and
+`zero_delay_internal_bus_net_interconnect` 24).
 `verification/signoff/check-sdf-reports.py` (run by the CI `signoff` job)
-re-hashes each report, the suite, its request, its netlist and its SDF. It
-also requires each report's SDF digest to equal its corner's
+re-hashes each report, its request, its netlist and its SDF. For each report
+it also compares the recorded loader and suite digests with the current
+Python files and the request. This detects a stale corner even if another
+corner has been regenerated and the report byte pins have been refreshed.
+Each report's SDF digest must equal its corner's
 `sdf.content_hash` in `sdf.response.json`, at the triplet in the table above.
 At both corners the checker requires all four named tests to pass on the
 routed netlist. On the control it requires assertion failures in walking-ones
@@ -228,9 +243,8 @@ Each report must name the netlist it ran (the routed netlist, or the faulted
 copy for a control) as its one repository source, beside the two cell models at
 their pinned digests. It must record `annotated: true` with `entries: all` and
 exactly the four dropped classes above; the three zero-delay counts are exact
-and `timingcheck` may be 19 or 20.
-Update the suite digest only when the reports are regenerated. The two passing
-reports are cited under `7.digital`.
+and `timingcheck` may be 19 or 20. The two passing reports are cited under
+`7.digital`.
 
 ## Negative control
 
@@ -254,11 +268,9 @@ What this control does not show:
   it is given. It does not inject a **timing** fault, so it says nothing about
   whether a delay violation would be caught, and it does not exercise the
   word-clock or reset tests.
-- Its reports count `timingcheck` 19, not 20. The SDF handed to the simulator
-  is the same, and the `ss` transcript holds all 20 warnings; one is split by
-  an interleaved cocotb log line and klt 0.10.0 does not count it
-  (2AMLogic/klayout-tools#10257, 2AMLogic/klayout-tools#11810). The reports are
-  left as emitted. The same splitting is why the count in any re-run may vary.
+- An interleaved cocotb log line can split one of the 20 timing-check
+  warnings. klt 0.10.0 then reports 19 dropped entries
+  (2AMLogic/klayout-tools#10257, 2AMLogic/klayout-tools#11810).
 - A first attempt changed `_072_` from `nor2_1` to `nand2_1` (a counter
   fault). klt refused both runs (exit 1): the SDF's `CELLTYPE` no longer
   matched the instance, so annotation did not fully apply and no test verdict

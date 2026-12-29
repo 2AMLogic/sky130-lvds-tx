@@ -12,10 +12,11 @@ Each report must name the routed netlist (or, for a control, its faulted copy)
 as its one repository source, and must have annotated cell and interconnect
 delays with only the documented classes dropped.
 
-The reports name the cocotb suite only by module, so its digest is pinned
-beside theirs; update it only when the reports are regenerated. Each report's
-SDF must also be the one generated for its corner, read at that corner's
-triplet.
+The cocotb loader checks its own digest and the suite's before executing the
+suite. klt echoes the request's digest variables in each raw report, so the
+report can be checked against both the request and the current Python files.
+Each report's SDF must be the one generated for its corner, read at that
+corner's triplet.
 
 Run from the repository root.
 """
@@ -29,6 +30,7 @@ BENCH = Path("verification/serializer")
 # Each corner and the SDF triplet it is simulated with (flow/serializer/SDF.md).
 CORNERS = {"ss_n40C_1v76": "max", "ff_n40C_1v95": "min"}
 SUITE = BENCH / "test_serializer.py"
+LOADER = BENCH / "sdf_serializer_bench.py"
 FLOW = Path("flow/serializer")
 SDF_RECORD = FLOW / "sdf.response.json"
 DEF = FLOW / "serializer_routed.def"
@@ -66,10 +68,9 @@ def sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def request_sha256(path):
+def request_sha256(request):
     """The digest klt records as `provenance.request_sha256`."""
-    doc = json.loads(Path(path).read_text())
-    canonical = json.dumps(doc, sort_keys=True, separators=(",", ":"))
+    canonical = json.dumps(request, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(canonical.encode()).hexdigest()
 
 
@@ -103,7 +104,7 @@ def expected_outcomes(report, control):
         elif test["status"] != "passed":
             return False
     return (
-        report["testbench"] == SUITE.stem
+        report["testbench"] == LOADER.stem
         and report["status"] == ("fail" if control else "pass")
         and report["test_count"] == len(TESTS)
         and report["passed_count"] == len(TESTS) - len(failures)
@@ -132,8 +133,10 @@ def full_annotation(sdf):
 
 def problems():
     pins = read_pins(BENCH / "gate-reports.sha256")
-    if pins.get(SUITE.name) != sha256(SUITE):
-        yield f"{SUITE}: bytes differ from gate-reports.sha256"
+    testbench_digests = {
+        "SERIALIZER_LOADER_SHA256": (LOADER, sha256(LOADER)),
+        "SERIALIZER_SUITE_SHA256": (SUITE, sha256(SUITE)),
+    }
     record = json.loads(SDF_RECORD.read_text())
     # klt 0.9.1 hashes the DEF only. Pin the SPEF with this response,
     # independently of the artifact list refreshed on every P&R run.
@@ -169,9 +172,17 @@ def problems():
             provenance = report["provenance"]
             if str(path) in cited and cited[str(path)] != provenance["input"]["content_hash"]:
                 yield f"{path}: manifest pin differs from the report's input hash"
-            if provenance["request_sha256"] != request_sha256(BENCH / f"{stem}.request.json"):
+            request = json.loads((BENCH / f"{stem}.request.json").read_text())
+            if provenance["request_sha256"] != request_sha256(request):
                 yield f"{path}: request changed since the run"
             environment = report["environment"]
+            if request["testbench"] != {"module": LOADER.stem, "search_path": "."}:
+                yield f"{path}: request must use {LOADER} beside the request"
+            for name, (source, digest) in testbench_digests.items():
+                if environment.get("env", {}).get(name) != digest:
+                    yield f"{path}: the recorded digest for {source.name} is missing or stale"
+                elif request.get("env", {}).get(name) != digest:
+                    yield f"{path}: the request's digest for {source.name} differs from the report"
             sdf = environment["sdf"]
             if sdf["file"]["sha256"] != generated[corner]:
                 yield f"{path}: SDF is not the {corner} file in {SDF_RECORD}"

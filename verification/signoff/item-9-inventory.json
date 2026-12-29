@@ -7,6 +7,7 @@
     "sim/pdk-smoke/inverters.spice",
     "sim/pdk-smoke/request.json",
     "verification/serializer/test_serializer.py",
+    "verification/serializer/sdf_serializer_bench.py",
     "verification/serializer/runner.py",
     "verification/serializer/negative_control/serializer_broken.v",
     "verification/serializer/rtl.request.json",

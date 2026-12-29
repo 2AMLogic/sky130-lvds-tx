@@ -240,8 +240,9 @@ record**, produced by the regeneration command below. Never hand-edit it.
     checks against 0.9.1's 51: one `dependency_binding` check per testbench
     and a `tool_version` pin check beside the two pin-form checks. The
     earlier envelopes remain as history. Revision 31 (issue #169) adds the four
-    SDF-annotated serializer requests (two passing corners, two negative
-    control) and the fault-injected routed netlist to the inventory.
+    SDF-annotated serializer requests (two routed legs and two controls)
+    and the fault-injected routed netlist to the inventory. Revision
+    32 adds the digest-checking cocotb loader and refreshes the four requests.
     When an inventoried file changes, keep the earlier envelopes and commit
     a new attestation with a message explaining why it changed.
     The #177 envelopes superseded in that branch are archived under
@@ -283,13 +284,15 @@ record**, produced by the regeneration command below. Never hand-edit it.
     check, and it does not settle the STA failures recorded for item 5. The
     `content_hash` of each entry is the report's
     `provenance.input.content_hash`, which is what klt 0.10.0 compares; it
-    binds neither the report bytes nor the inputs on disk. Those, the cocotb
-    suite and the per-corner SDF from `sdf.response.json` are bound by
+    binds neither the report bytes nor the inputs on disk. CI uses
     [`check-sdf-reports.py`](../verification/signoff/check-sdf-reports.py)
-    against
+    to verify those bytes, the SDF against its generation record, and the
+    cocotb loader and suite digests recorded in each report. The report byte
+    pins are in
     [`gate-reports.sha256`](../verification/serializer/gate-reports.sha256),
-    run from `check-verdict-record.sh`. The annotated negative control and its
-    limits are in [`flow/serializer/SDF.md`](../flow/serializer/SDF.md). With
+    and the checker runs from `check-verdict-record.sh`. The annotated
+    negative control and its limits are in
+    [`flow/serializer/SDF.md`](../flow/serializer/SDF.md). With
     the PDK installed, `klt functional-verification <request> --pdk-root <root>
     --check <report>` also re-hashes the installed cell models; the checker
     only compares each report's recorded model digests with pinned values. It

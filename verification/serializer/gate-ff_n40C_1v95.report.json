@@ -2,7 +2,7 @@
   "schema_version": 4,
   "engine": "icarus",
   "hdl_toplevel": "serializer",
-  "testbench": "test_serializer",
+  "testbench": "sdf_serializer_bench",
   "status": "pass",
   "test_count": 4,
   "passed_count": 4,
@@ -13,25 +13,25 @@
       "name": "test_word_clock_is_div4_50pct",
       "status": "passed",
       "sim_time_ns": 69.0,
-      "real_time_s": 0.005353689193725586
+      "real_time_s": 0.00679469108581543
     },
     {
       "name": "test_bit_order_walking_ones",
       "status": "passed",
       "sim_time_ns": 125.0,
-      "real_time_s": 0.007294416427612305
+      "real_time_s": 0.00743865966796875
     },
     {
       "name": "test_no_dropped_or_repeated_bit_back_to_back",
       "status": "passed",
       "sim_time_ns": 1629.0,
-      "real_time_s": 0.07132077217102051
+      "real_time_s": 0.11223316192626953
     },
     {
       "name": "test_reset_clears_outputs_and_restarts_count",
       "status": "passed",
       "sim_time_ns": 51.0,
-      "real_time_s": 0.0019068717956542969
+      "real_time_s": 0.0029726028442382812
     }
   ],
   "coverage": null,
@@ -44,21 +44,24 @@
     "results_xml": {
       "path": "verification/serializer/.klt/gate-ff_n40C_1v95/results_icarus.xml",
       "scope": "repo",
-      "sha256": "sha256:1fc4253ee1da8452af4f8b8b21cb6dcffd890ed9d358f2091e3ca1cdc15a9480"
+      "sha256": "sha256:df397b3b6ccf477bb13fe153908c2e7405cb6daca63e9c4ccbac7dd593c1d82e"
     },
     "test_log": {
       "path": "verification/serializer/.klt/gate-ff_n40C_1v95/test_icarus.log",
       "scope": "repo",
-      "sha256": "sha256:41f8713c06118a980c8a741ce90df2a4418c0e56903f92a7020697669c751430"
+      "sha256": "sha256:e50e685d40218ba06cdcf3d445e553298c69816d71f53c6fa06377b6465e6c7e"
     },
     "build_log": {
       "path": "verification/serializer/.klt/gate-ff_n40C_1v95/build_icarus.log",
       "scope": "repo",
-      "sha256": "sha256:32d6de3225d3f08f0c91005c16e7243ed9d30ca69a886896b912472a4d51e5fb"
+      "sha256": "sha256:9098ea2d1ee2f1745dcaa755bdf4fbbcf12ca3ae28430cf1dcf52d4943f141d8"
     },
     "random_seed": 21,
     "source_defines": [],
-    "env": {},
+    "env": {
+      "SERIALIZER_LOADER_SHA256": "70ba94e01d12eac22309820760457208f74b45b329a1ef63244b15ce24bd08d4",
+      "SERIALIZER_SUITE_SHA256": "55357619058a48b86b15b858f2c2a8f59e6c2bb6b2300aa4410c426c4eb936a1"
+    },
     "parameters": {},
     "plusargs": [],
     "initial_state": null,
@@ -74,7 +77,7 @@
       "partial": true,
       "dropped": {
         "timingcheck": {
-          "count": 20,
+          "count": 19,
           "reason": "Icarus Verilog implements SDF delay annotation (IOPATH/INTERCONNECT) but not SDF TIMINGCHECK -- every TIMINGCHECK section in the SDF is dropped, so $setup/$hold/$width checks run against the cell library's own placeholder timing, not the characterised limits in the SDF"
         },
         "zero_delay_alias_port_interconnect": {
@@ -122,7 +125,7 @@
       "role": "source",
       "content_hash": "sha256:97ac81591a084d9992663b2d8030e707285e7dbcec700190bacf57ab5dd76997"
     },
-    "request_sha256": "4e94eea286aa45f5f647bdd836ced53d59ba0a60f64c734e8365cbadb6caa213",
+    "request_sha256": "dd854fb9d665da0b456240d29685c571781f5ffdf27fc91fd8a18292571cdf03",
     "sdf_sha256": "793efb7f3b23d8f61f94ee294aff52e517b045464fcde10d99f96236b42446d2"
   }
 }

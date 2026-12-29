@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -12,19 +13,24 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 CHECK = ROOT / "verification/signoff/check-sdf-reports.py"
 BENCH = "verification/serializer"
+FAST_LEGS = ("gate-ff_n40C_1v95", "gate-negative-control-ff_n40C_1v95")
+
+
+def replace_report_and_pin(path, report):
+    pins = path.with_name("gate-reports.sha256")
+    before = hashlib.sha256(path.read_bytes()).hexdigest()
+    path.write_text(json.dumps(report, indent=2) + "\n")
+    after = hashlib.sha256(path.read_bytes()).hexdigest()
+    pins.write_text(pins.read_text().replace(before, after))
 
 
 def regenerate_fast_corner(scratch, edit):
     """Apply `edit` to both fast-corner reports and repin them."""
-    pins = scratch / BENCH / "gate-reports.sha256"
-    for stem in ("gate-ff_n40C_1v95", "gate-negative-control-ff_n40C_1v95"):
+    for stem in FAST_LEGS:
         path = scratch / BENCH / f"{stem}.report.json"
-        before = hashlib.sha256(path.read_bytes()).hexdigest()
         report = json.loads(path.read_text())
         edit(report)
-        path.write_text(json.dumps(report, indent=2) + "\n")
-        after = hashlib.sha256(path.read_bytes()).hexdigest()
-        pins.write_text(pins.read_text().replace(before, after))
+        replace_report_and_pin(path, report)
 
 
 class StaleEvidence(unittest.TestCase):
@@ -55,11 +61,70 @@ class StaleEvidence(unittest.TestCase):
             "flow/serializer/serializer_routed.v",
             "flow/serializer/serializer_routed.def",
             "verification/serializer/test_serializer.py",
+            "verification/serializer/sdf_serializer_bench.py",
             "flow/serializer/serializer_routed.ss_n40C_1v76.sdf",
             "verification/serializer/negative_control/serializer_routed_broken.v",
         ):
             with self.subTest(edited=edited):
                 self.assertEqual(self.run_check(edited).returncode, 1)
+
+    def test_only_refreshing_fast_corner_leaves_slow_suite_digests_stale(self):
+        def refresh_fast(scratch):
+            bench = scratch / BENCH
+            suite = bench / "test_serializer.py"
+            suite.write_text(suite.read_text().replace('clk, 2, unit=', 'clk, 1, unit='))
+            digest = hashlib.sha256(suite.read_bytes()).hexdigest()
+            for stem in FAST_LEGS:
+                request_path = bench / f"{stem}.request.json"
+                request = json.loads(request_path.read_text())
+                request["env"]["SERIALIZER_SUITE_SHA256"] = digest
+                request_path.write_text(json.dumps(request, indent=2) + "\n")
+
+                report_path = bench / f"{stem}.report.json"
+                report = json.loads(report_path.read_text())
+                report["environment"]["env"]["SERIALIZER_SUITE_SHA256"] = digest
+                canonical = json.dumps(request, sort_keys=True, separators=(",", ":"))
+                report["provenance"]["request_sha256"] = hashlib.sha256(
+                    canonical.encode()).hexdigest()
+                replace_report_and_pin(report_path, report)
+
+        result = self.run_check(mutate=refresh_fast)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        for stem in ("gate-ss_n40C_1v76", "gate-negative-control-ss_n40C_1v76"):
+            self.assertIn(f"{stem}.report.json: the recorded digest for test_serializer.py",
+                          result.stdout)
+        for stem in FAST_LEGS:
+            self.assertNotIn(f"{stem}.report.json:", result.stdout)
+        self.assertNotIn("bytes differ", result.stdout)
+
+    def test_re_pinned_report_without_suite_digest_fails(self):
+        def remove_suite_digest(report):
+            del report["environment"]["env"]["SERIALIZER_SUITE_SHA256"]
+
+        self.assert_fast_reports_rejected(
+            remove_suite_digest, "the recorded digest for test_serializer.py")
+
+    def test_loader_refuses_changed_suite_before_executing_it(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            loader = Path(scratch) / "sdf_serializer_bench.py"
+            shutil.copyfile(ROOT / BENCH / loader.name, loader)
+            suite = loader.with_name("test_serializer.py")
+            source = b'print("executed suite")\n'
+            suite.write_bytes(source)
+            env = os.environ | {
+                "SERIALIZER_LOADER_SHA256": hashlib.sha256(loader.read_bytes()).hexdigest(),
+                "SERIALIZER_SUITE_SHA256": hashlib.sha256(source).hexdigest(),
+            }
+            command = [sys.executable, "-I", str(loader)]
+            result = subprocess.run(command, env=env, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("executed suite", result.stdout)
+
+            suite.write_bytes(source + b"\n")
+            result = subprocess.run(command, env=env, capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("test_serializer.py does not match", result.stderr)
+            self.assertNotIn("executed suite", result.stdout)
 
     def test_filtered_suite_fails_after_repinning(self):
         def reset_only(report):
@@ -72,7 +137,7 @@ class StaleEvidence(unittest.TestCase):
 
         result = self.run_check(mutate=lambda scratch: regenerate_fast_corner(scratch, reset_only))
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-        for stem in ("gate-ff_n40C_1v95", "gate-negative-control-ff_n40C_1v95"):
+        for stem in FAST_LEGS:
             self.assertIn(f"{stem}.report.json: unexpected test outcomes", result.stdout)
         self.assertNotIn("bytes differ", result.stdout)
 
@@ -130,7 +195,7 @@ class StaleEvidence(unittest.TestCase):
     def assert_fast_reports_rejected(self, edit, message):
         result = self.run_check(mutate=lambda scratch: regenerate_fast_corner(scratch, edit))
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-        for stem in ("gate-ff_n40C_1v95", "gate-negative-control-ff_n40C_1v95"):
+        for stem in FAST_LEGS:
             self.assertIn(f"{stem}.report.json: {message}", result.stdout)
         self.assertNotIn("bytes differ", result.stdout)
 
