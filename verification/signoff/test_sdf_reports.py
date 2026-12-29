@@ -127,6 +127,44 @@ class StaleEvidence(unittest.TestCase):
         self.assertIn("SDF is not the ff_n40C_1v95 file", result.stdout)
         self.assertNotIn("bytes differ", result.stdout)
 
+    def assert_fast_reports_rejected(self, edit, message):
+        result = self.run_check(mutate=lambda scratch: regenerate_fast_corner(scratch, edit))
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        for stem in ("gate-ff_n40C_1v95", "gate-negative-control-ff_n40C_1v95"):
+            self.assertIn(f"{stem}.report.json: {message}", result.stdout)
+        self.assertNotIn("bytes differ", result.stdout)
+
+    def test_external_dut_fails_after_repinning(self):
+        def external_dut(report):
+            dut = report["environment"]["sources"][-1]
+            self.assertEqual(dut.pop("scope"), "repo")
+            dut.pop("path")
+            dut.update(scope="external", sha256="sha256:" + "0" * 64)
+
+        self.assert_fast_reports_rejected(external_dut, "sources are not")
+
+    def test_wrong_repo_netlist_fails_after_repinning(self):
+        def synth_netlist(report):
+            path = "flow/serializer/serializer_synth.v"
+            digest = hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
+            report["environment"]["sources"][-1].update(path=path, sha256="sha256:" + digest)
+
+        self.assert_fast_reports_rejected(synth_netlist, "sources are not")
+
+    def test_interconnect_only_fails_after_repinning(self):
+        def interconnect_only(report):
+            sdf = report["environment"]["sdf"]
+            sdf["entries"] = "interconnect"
+            sdf["dropped"]["iopath_interconnect_only"] = {"count": 148}
+
+        self.assert_fast_reports_rejected(interconnect_only, "SDF annotation mode")
+
+    def test_extra_dropped_delays_fail_after_repinning(self):
+        def drop_more(report):
+            report["environment"]["sdf"]["dropped"]["iopath_empty_delay"] = {"count": 1}
+
+        self.assert_fast_reports_rejected(drop_more, "SDF annotation mode")
+
     def test_wrong_triplet_fails_after_regeneration(self):
         result = self.run_check(mutate=lambda scratch: regenerate_fast_corner(
             scratch, lambda report: report["environment"]["sdf"].update(corner="max")))

@@ -291,7 +291,10 @@ record**, produced by the regeneration command below. Never hand-edit it.
     run from `check-verdict-record.sh`. The annotated negative control and its
     limits are in [`flow/serializer/SDF.md`](../flow/serializer/SDF.md). With
     the PDK installed, `klt functional-verification <request> --pdk-root <root>
-    --check <report>` also re-hashes the cell models.
+    --check <report>` also re-hashes the installed cell models; the checker
+    only compares each report's recorded model digests with pinned values. It
+    also requires the expected netlist as the report's repository source and
+    cell-plus-interconnect annotation with only the documented dropped classes.
   - Every other item is uncited and renders `unmet` / `no_evidence`; the
     evidence lands under #2, #3, #4 and the design issues, tracked in #6.
 - **T1–T4 checklist (bundled in pinned `klayout-tools`)** — `klt signoff` reads

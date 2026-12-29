@@ -224,6 +224,11 @@ At both corners the checker requires all four named tests to pass on the
 routed netlist. On the control it requires assertion failures in walking-ones
 and back-to-back, with word-clock and reset passing. It checks the individual
 results and summary counts, including zero skips.
+Each report must name the netlist it ran (the routed netlist, or the faulted
+copy for a control) as its one repository source, beside the two cell models at
+their pinned digests. It must record `annotated: true` with `entries: all` and
+exactly the four dropped classes above; the three zero-delay counts are exact
+and `timingcheck` may be 19 or 20.
 Update the suite digest only when the reports are regenerated. The two passing
 reports are cited under `7.digital`.
 

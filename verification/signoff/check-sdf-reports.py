@@ -3,9 +3,14 @@
 `klt signoff` at the pinned release compares only a report's recorded input
 hash with the manifest pin: it re-hashes neither the report nor the files the
 report was produced from. This check does both, without the PDK. The two
-standard-cell model files are outside the repository and are not re-hashed
-here; `klt functional-verification --check` covers them locally
-(manifests/README.md).
+standard-cell model files are outside the repository: each report's recorded
+digests for them are compared with the pinned values, but the installed files
+are not re-hashed here; `klt functional-verification --check` covers that
+locally (manifests/README.md).
+
+Each report must name the routed netlist (or, for a control, its faulted copy)
+as its one repository source, and must have annotated cell and interconnect
+delays with only the documented classes dropped.
 
 The reports name the cocotb suite only by module, so its digest is pinned
 beside theirs; update it only when the reports are regenerated. Each report's
@@ -40,6 +45,21 @@ CONTROL_FAILURES = {
 }
 NETLIST = Path("flow/serializer/serializer_routed.v")
 CONTROL_NETLIST = BENCH / "negative_control/serializer_routed_broken.v"
+
+
+# sky130_fd_sc_hd `primitives.v` and `sky130_fd_sc_hd.v` (flow/serializer/SDF.md).
+CELL_MODELS = [
+    "7d4b1441d06b0f2b9662befa675a0484d77149e04eb42a5f1fa2d4cfded7b2ce",
+    "4a183a476baef9abb68d82808d24d8f2907ed7b6cdebff8d03002f45b12e7833",
+]
+# Classes the runs drop, with their counts. `timingcheck` is counted from the
+# simulator log, where one warning can be split by interleaving (19, not 20).
+DROPPED = {
+    "timingcheck": {19, 20},
+    "zero_delay_alias_port_interconnect": {2},
+    "zero_delay_bus_port_source_interconnect": {8},
+    "zero_delay_internal_bus_net_interconnect": {24},
+}
 
 
 def sha256(path):
@@ -92,6 +112,24 @@ def expected_outcomes(report, control):
     )
 
 
+def expected_sources(sources, netlist):
+    """The two cell models, plus `netlist` as the one repository source."""
+    repo = [s["path"] for s in sources if s["scope"] == "repo"]
+    models = [s["sha256"].removeprefix("sha256:")
+              for s in sources if s["scope"] != "repo"]
+    return repo == [str(netlist)] and sorted(models) == sorted(CELL_MODELS)
+
+
+def full_annotation(sdf):
+    dropped = {name: entry["count"] for name, entry in sdf["dropped"].items()}
+    return (
+        sdf["annotated"] is True
+        and sdf["entries"] == "all"
+        and set(dropped) == set(DROPPED)
+        and all(count in DROPPED[name] for name, count in dropped.items())
+    )
+
+
 def problems():
     pins = read_pins(BENCH / "gate-reports.sha256")
     if pins.get(SUITE.name) != sha256(SUITE):
@@ -139,6 +177,11 @@ def problems():
                 yield f"{path}: SDF is not the {corner} file in {SDF_RECORD}"
             if sdf["corner"] != triplet:
                 yield f"{path}: SDF triplet is not `{triplet}`"
+            if not full_annotation(sdf):
+                yield f"{path}: SDF annotation mode or dropped classes differ"
+            netlist = CONTROL_NETLIST if control else NETLIST
+            if not expected_sources(environment["sources"], netlist):
+                yield f"{path}: sources are not the cell models and {netlist}"
             inputs = [s for s in environment["sources"] if s["scope"] == "repo"]
             inputs.append(sdf["file"])
             for entry in inputs:
