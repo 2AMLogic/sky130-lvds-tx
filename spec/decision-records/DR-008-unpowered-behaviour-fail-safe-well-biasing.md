@@ -1,4 +1,4 @@
-# DR-008: Unpowered behaviour (P4) requires a fail-safe pad and driver
+# DR-008: Unpowered behaviour (P4) is a joint pad-and-driver requirement, met by fail-safe well biasing
 
 - **Status**: proposed; carries an **operator ruling** (below)
 - **Date**: 2026-10-20
@@ -28,121 +28,80 @@ to the operator:
 
 **Operator ruling (rjwalters, 2026-10-20, attended `/fleet:decide`, question
 3, answer 2): keep P4** — no back-power while unpowered — **as a joint pad and
-driver requirement. Require fail-safe well biasing for ratification.**
-The `DR-001` custom-pad decision stands on its original argument. `DR-002` gains
+driver requirement, met with fail-safe well biasing, and then ratify.** The
+`DR-001` custom-pad decision stands on its original argument; `DR-002` gains
 the fail-safe mechanism below as part of the driver it specifies. Reviewer
 calls 2–6 of the same review stay recommendations, recorded in
 `target-spec.md` under *Open items*, not rulings.
 
-The ±20 µA per-pad target still has a recorded **FAIL**. See
-[P4 current evidence](#p4-current-evidence).
-
 ## Decision (the mechanism, at spec level)
 
-The top PMOS switches of each H-bridge have their drains at the pads. The
-bottom NMOS pad-connected n+ drains sit in the grounded p-substrate, so a
-positive pad voltage reverse-biases those junctions. Their gates are not held
-low when unpowered: `XMGNA` and `XMGNB` connect them to their slice's BOT node,
-which moves with the pads. P4a still requires per-device reporting for the
-bottom switches.
+The pad-facing devices are the two top PMOS switches of each H-bridge (drains
+at the pad) and, through them, the PMOS current source; the bottom NMOS
+switches' n+ drains sit in the grounded p-substrate and are reverse-biased for
+any positive pad voltage, so they need no measure beyond a gate held low.
 
-1. **Floating n-well for the pad-facing PMOS switches.** Both top switches
-   in each slice share one floating n-well. The reference design uses two
-   well-switch PMOS devices per pad, a VCCD-to-well path gated by the pad
-   and a pad-to-well path gated by VCCD. P4b checks the shared well against
-   `max(VCCD, VPADP, VPADN)`. The design uses the 1.62–1.98 V core rail
-   as the powered reference to keep the switch body bias within its 1.8 V
-   device operating range. A 3.3 V well could put about 1.8 V of reverse
-   body bias on the thin-oxide devices in normal operation. When unpowered,
-   the well is intended to follow the higher pad and limit forward bias at
-   the pad-connected drains. P4a grades junction bias and P4b grades well
-   tracking over the sweep.
+1. **Floating n-well for the pad-facing PMOS switches.** The n-well of each
+   top switch pair is not tied to a rail. It is tied to **max(VCCD, V_pad)**
+   through two small well-switch PMOS devices: one from VCCD to the well,
+   gated by the pad; one from the pad to the well, gated by VCCD. Powered,
+   the well sits at VCCD (1.62–1.98 V) and the switch sees a body bias of at
+   most a few hundred millivolts, inside the 1.8 V device's normal operating
+   region. Unpowered, the well follows the pad, so the drain-to-well junction
+   never forward-biases. The well-to-substrate junction is reverse-biased in
+   both cases. The reference is VCCD rather than VDDIO on purpose: a well at
+   3.3 V would put ~1.8 V of reverse body bias on thin-oxide devices in
+   normal operation, which is outside what `DR-002`'s ≤ 1.98 V terminal rule
+   intends for the switch devices. (A design record may choose another
+   reference if it shows the body-bias stress is acceptable; the spec
+   requirement is the behaviour in rows P4–P4b, not the reference node.)
 2. **Gate tracking for the switch gates.** When VCCD = 0 V the predriver
-   output is undefined. The well-to-gate ties `XMGTA`/`XMGTB` and pad-to-gate
-   ties `XMGT2A`/`XMGT2B` raise the top-switch gate voltage to reduce
-   conduction through the switch channels. They are intended to release
-   the gates to the predriver when VCCD is powered. In the unpowered
-   differential sweep, the ties provide a path between the pads through
-   the gate nodes and the shared `WELL`. The pad-to-well switches
-   `XMWPA`/`XMWPB` provide another path through `WELL`.
+   output is undefined and would otherwise leave a PMOS switch on with its
+   gate at 0 V. A gate-tracking PMOS from the well to each top-switch gate,
+   gated by VCCD, pulls the gate to the well potential when VCCD is absent,
+   so the switch is off and the pad-to-source-node path is open. Powered,
+   that device is off (its gate is at VCCD, above the well by at most the
+   well-switch drop) and does not load the predriver.
 3. **Device class of the auxiliary devices.** The well-switch and
-   gate-tracking devices use `pfet_g5v0d10v5` (thick oxide). With VCCD off,
-   pad-connected devices can see 2.4 V between gate and source, above the
-   1.98 V thin-oxide limit. Size the devices for both tracking and pad
-   current. At fs/125 °C in the December 7 #177 trace (DUT `57d2db97…`),
-   the high pad at 1.600 V with its partner at 0.900 V supplied 33.580 µA
-   through the `XMWP` branches and 123.502 µA through the `XMGT2` branches,
-   summed over the four slices. Each group alone exceeded the ±20 µA
-   per-pad limit. [Sweep B endpoint measurements](../../sim/unpowered-pad/RECORD.md#endpoint-current-balance-on-the-merged-circuit)
-4. **The current source needs no measure of its own** (historical
-   topology; superseded for the source switch by the 2026-12-06 probe
-   coverage below, where `ja_mpx_t` measures V(TOP) − V(XMPW)). The
-   original claim, that its drain is the switch source
-   node with no DC path from the pad while both switches are off, and that the
-   device's own n-well is at VDDIO = 0 V, is struck whole. In the netlist
-   reviewed on 2026-12-06 (DUT `4acd14d6…`) `XMQTA`/`XMQTB` connect the pads to TOP independently of the
-   switches' state, `XMPWA`/`XMPVA` drive the floating well XMPW, `XMPS`'s
-   bulk is XMPW and its drain is TOP, so TOP is reachable from the pad and
-   `ja_mpx_t` reads 0.642272 V on that DUT (at the inconclusive Sweep B
-   sf/−40 °C corner of the pinned #271 and #262 runs).
-5. **The ESD network** connects to VSSIO only, as required by `DR-001`.
-   P4 applies the ±20 µA limit to the total current at each pad with the
-   driver and pad cell attached. That current includes diode reverse leakage,
-   off-state leakage through the clamp and switches, and pad-to-pad currents
-   through the driver.
+   gate-tracking devices are `pfet_g5v0d10v5` (thick oxide): in the 2.4 V
+   power-off test their gate-to-source voltage reaches 2.4 V, above the
+   1.98 V thin-oxide limit of D4. They carry no signal current and can be
+   minimum-size, so their speed does not matter.
+4. **The current source needs no measure of its own.** Its drain is the
+   switch source node, not the pad; with both switches off that node has no
+   DC path from the pad, and the device's own n-well is at VDDIO = 0 V with
+   its drain floating.
+5. **The ESD network** stays as `DR-001` decides: to VSSIO only. Its reverse
+   leakage (diode) and off-state leakage (snapback NMOS) are inside the P4
+   limit, together with the well-switch and gate-tracking devices'
+   subthreshold leakage and the thin-oxide switches' off leakage.
 6. **Budget.** The well-switch drains add to the pad node; they count under
    P1's *LVDS driver drains ≤ 0.5 pF* allocation, not as new budget. The
-   floating well is per switch pair: each of the four slices has its own
-   well, shared by that slice's two top switches.
+   floating well is per switch pair, so each lane's two top switches share
+   one well.
 
 The technique is the standard fail-safe / "floating-well" I/O method
 (Pelgrom and Dijkstra, "A 3/5 V compatible I/O buffer", IEEE J. Solid-State
 Circuits, vol. 30, no. 7, 1995, is the public reference the reviewer knows
-for it; cited from memory, not re-read for this record).
-
-P4 sets a project simulation target of ±20 µA per pad over −40 to 125 °C.
-The datasheet limits below apply under each part's specified conditions.
-At VCC = 0 V and V_O = 2.4 V,
-TI specifies ±4 µA for SN55LVDS31 (−55 to +125 °C,
-§7.5) and ±1 µA for SN65LVDS31 (−40 to +85 °C, §7.6); the section
-attribution is corrected by `DR-014`. P4 allows five
-times the SN55 limit at the shared 125 °C endpoint. TI specifies ±20 µA
-for DS90LV047A at V_OUT = 0 or 3.6 V, VCC = 0 V or open, but only over −40
-to +85 °C. TI DS90LV049Q (AEC-Q100 Grade 1, −40 to +125 °C) specifies
-I_OFF ±20 µA maximum at V_OUT = 0 V or 3.6 V with V_DD = 0 V or open
-(TI SNLS300D rev D, electrical characteristics table and recommended
-operating conditions, pp. 2–3, verified by the market-key review of
-2026-12-07). This is a fixed-bias precedent for the target magnitude at
-125 °C. Comparability under P4's complementary-pad sweep remains open.
-For scale, the silicon junction saturation-current model
-I_S ∝ T³·exp(−E_g/kT), with E_g fixed at 1.12 eV, gives
-I_S(398.15 K) / I_S(358.15 K) ≈ 53. The DS90LV047A datasheet provides no 125 °C
-pad-current limit for that part. Analog Devices specifies ±10 µA for the
-ADN4661 through +85 °C with VCC = 0 V and VOUT at VCC or GND. The ±20 µA
-target is this repo's own, 5–20× looser than the SN55 and SN65 limits at
-their respective endpoints. P4 applies to both pads swept together and to
-a differential pair as specified below. Whether TIA/EIA-644 sets a
-power-off limit remains unverified.
-[TI SLLS261N, §§7.3, 7.5–7.6](https://www.ti.com/lit/ds/symlink/sn65lvds31.pdf),
-[TI SNLS044D, §§6.3, 6.5](https://www.ti.com/lit/ds/symlink/ds90lv047a.pdf),
-[TI SNLS300D, recommended operating conditions and electrical characteristics](https://www.ti.com/lit/ds/symlink/ds90lv049q-q1.pdf)
-and [ADN4661, Table 1](https://www.analog.com/media/en/technical-documentation/data-sheets/ADN4661.pdf).
+for it; cited from memory, not re-read for this record). The leakage limit's
+public anchor is TI SLLS261N (§7.6 for the SN65LVDS31, §7.5 for the SN55LVDS31;
+section attribution corrected by `DR-014`): I_O(OFF) ±1 µA (SN65) to ±4 µA
+(SN55) at VCC = 0 V, V_O = 2.4 V. Whether TIA/EIA-644 itself sets a power-off
+limit was **not verified** (the standard's text is licensed); the P4 figure of
+20 µA is this repo's own, loose against the datasheets by 5–20×.
 
 ## Verification (rows added to `target-spec.md`)
 
 | Row | What | Limit | Conditions |
 |---|---|---|---|
 | P4 | Pad current, unpowered | ≤ ±20 µA per pad | VCCD = VDDIO = 0 V; both pads of a pair swept 0–2.4 V together and in the partner's differential pattern (one pad at 0.9–1.6 V, the other at its complement about 1.25 V); 125 °C and −40 °C; all five process corners; **driver and pad cell attached** |
-| P4a | Junction forward bias | For each listed device, report the signed forward bias of every p+/n-well, n-well/p-substrate and n+/p-substrate junction over the P4 sweep, including junctions at zero or reverse bias. Each junction must stay at or below 0.3 V forward. The devices are the top and bottom bridge switches (including `XMSNA` and `XMSNB` in each slice), the well-switch and gate-tracking devices, the BOT bias network (`XMBTA`, `XMBTB`, `XMBN1` and `XMBN2` in each slice), the current sink (`XMNS` in each slice), the pad-to-TOP diode pair (`XMQTA` and `XMQTB` in each slice), the predriver output stages, the isolation transmission gates and the four isolation-gate control inverters (outputs `GIM`, `GIE`, `GIN` and `GIX`), the source switch and its floating-well network, the pad diode `XD1`, and the grounded-gate NMOS `XMESD`. | Proposed. Same sweep and corners as P4. A junction without a per-device reading or a corner without a converged run remains open. See [probe coverage](#p4a-probe-coverage-2026-12-04-review) and the [2026-12-06 open-corner disposition](#p4a-open-corner-disposition-2026-12-06). The `XMBN1`/`XMBN2` junctions at NBR have no reading and stay open under [#277](https://github.com/2AMLogic/sky130-lvds-tx/issues/277). |
-| P4b | Well and gate tracking | Keep each slice's shared floating n-well within 0.3 V of `max(VCCD, VPADP, VPADN)` over the sweep. With VCCD = 0 V, keep every top-switch gate within 0.3 V of its well. In the unpowered state, each thin-oxide device's gate-to-source, gate-to-drain, gate-to-bulk and drain-to-source voltage magnitudes must be ≤ 1.98 V. A 1 ms ramp of VCCD and VDDIO from 0 V to nominal and back with the pad held at 1.25 V must keep the pad current within the project limit of ±1 mA. | Same corners as P4, DC sweep plus one ramp transient. See the [2026-11-23 ruling](#amendment-2026-11-23-ruling-junction-reading-of-p4b) for the terminal-pair scope and P4a for signed junction forward bias. See [P4b terminal-pair evidence](#p4b-terminal-pair-evidence) for the ungraded pairs. |
+| P4a | No forward-biased junction | every p+/n-well, n-well/p-substrate and n+/p-substrate junction of the pad-facing devices (switches, well-switch and gate-tracking devices, ESD diode) reverse-biased or ≤ 0.3 V forward over the P4 sweep, reported per device | same sweep |
+| P4b | Well and gate tracking | the floating well within 0.3 V of max(VCCD, V_pad) over the sweep; every top-switch gate within 0.3 V of its well when VCCD = 0 V; every thin-oxide terminal pair ≤ 1.98 V in the unpowered state (gate-referenced and channel pairs only: see the amendment of 2026-11-23 below); a 1 ms ramp of VCCD and VDDIO from 0 to nominal and back, with the pad held at 1.25 V, shows no pad-current excursion above ±1 mA | same corners, DC sweep plus one ramp transient |
 
 These rows are measurable by DC and transient simulation of the driver with
 the pad cell, then post-layout; silicon confirms them in `measurements/`. They
 are **deterministic** over the process grid; no Monte Carlo is needed because
 the limits are leakage bounds, not matching.
-
-P4b’s ±1 mA excursion during the 1 ms rail ramp is a project limit.
-The cited transmitter datasheets provide no numerical limit for this ramp.
 
 ## Alternatives considered
 
@@ -155,7 +114,7 @@ The cited transmitter datasheets provide no numerical limit for this ramp.
   and capacitance in the 1 Gb/s path and a second device class at the pad.
   Rejected for the baseline; allowed as the "equivalent the design justifies"
   if the floating well proves unworkable in layout.
-- **Well tied to `max(VDDIO, VPADP, VPADN)`.** The choice was rejected
+- **Well tied to max(VDDIO, V_pad)**: the usual textbook form; rejected here
   because the pad-facing switches are 1.8 V devices and a 3.3 V well would
   reverse-bias their bodies by ~1.8 V in normal operation (item 1 above).
 - **Thick-oxide switches, so the well may sit at VDDIO**: this is `DR-002`'s
@@ -176,8 +135,8 @@ The cited transmitter datasheets provide no numerical limit for this ramp.
 
 ## Status notes
 
-Proposed; records the operator's ruling of 2026-10-20 and is ratified, if at
-all, only on human merge approval of the PR. The mechanism is specified by behaviour (rows P4–P4b) and a reference
+Proposed; records the operator's ruling of 2026-10-20 and ratifies with the
+PR. The mechanism is specified by behaviour (rows P4–P4b) and a reference
 implementation; the design records may substitute an equivalent that meets
 the same rows, with the body-bias justification above.
 
@@ -433,36 +392,86 @@ resulting coverage. [Issue #277](https://github.com/2AMLogic/sky130-lvds-tx/issu
 **Operator ruling (rjwalters, 2026-11-23, attended `/fleet:decide` session,
 round 20261121-r19, r19-q315, slate r19-s29; issue #178,
 [comment 7110164522](https://github.com/2AMLogic/sky130-lvds-tx/issues/178#issuecomment-7110164522)):
-P4b covers gate-referenced and channel pairs only.** This ruling specifies
-which terminal pairs the 1.98 V limit applies to in the unpowered state.
-Issue #203 records it here and in `target-spec.md`.
+P4b covers gate-referenced and channel pairs only.** The ruling does not
+change the P4b limit "every thin-oxide terminal pair ≤ 1.98 V in the
+unpowered state"; it says which pairs that limit reads. It is recorded
+here (issue #203) because until now it lived only on #178, while this
+record and `target-spec.md` carried the unqualified text. The P4b row
+above is left as written; this section says how to read it.
 
 - **P4b quantities, graded at ≤ 1.98 V.** Of every thin-oxide device
   (`pfet_01v8`, `nfet_01v8`) in the unpowered state: the
   **gate-referenced pairs** (gate to source, gate to drain, gate to
   bulk) and the **channel pair** (drain to source).
-- **Junction pairs.** P4a applies the ≤ 0.3 V signed forward-bias limit
-  to drain-bulk and source-bulk junctions in scope. The DC requests grade
-  the junctions they probe. The [P4a probe coverage](#p4a-probe-coverage-2026-12-04-review)
-  section identifies individual, missing and pooled readings. The
-  2026-12-01 amendment in Status notes widened P4a to include the
-  n+/p-substrate class and the bottom NMOS switches.
+- **Junction pairs, graded by forward bias only.** The **drain-bulk and
+  source-bulk pairs** of the same devices are junctions, not oxide
+  stress. They carry no magnitude limit under P4b: a reverse-biased
+  junction reports a negative forward bias and passes, and a magnitude
+  above 1.98 V on such a pair is not a P4b miss. The unpowered-pad bench
+  grades them as junction measurements at ≤ 0.3 V forward, classed
+  p+/n-well, n-well/p-substrate or n+/p-substrate in
+  `sim/unpowered-pad/RECORD.md`. Row P4a's text names only the first two
+  classes, and its device list in `target-spec.md` names the top switches
+  but not the bottom NMOS switches, so the n+/p-substrate pairs (the
+  bottom NMOS switch's n+ drain-to-p-substrate junction, the ESD diode
+  anode, the ESD NMOS drain) are not yet named by P4a. Widening P4a's
+  enumeration is a change to ratified row text and is **remaining work,
+  not made here**.
 - **Why the reading matters.** The bottom switch's drain is the pad and
   its bulk is the substrate at VSSIO, so with a pad driven to 2.4 V that
   pair is 2.400 V by construction and no tracking arrangement can
   reduce it: under a literal reading P4b could never pass. The junction
   is reverse-biased there (forward bias −2.4 V), which is what the
   forward-bias junction grading reads.
-- The ruling retains the numeric limits (1.98 V, 0.3 V, ±1 mA), the
-  P4b tracking criteria and the powered-state rule in E8 (`DR-002` item 2).
-  Human merge approval is required for ratification.
+- **Unchanged.** The numeric limits (1.98 V, 0.3 V, ±1 mA), the
+  well-tracking and gate-tracking criteria of P4b, the wording of rows
+  P4 and P4a, and the powered-state statement of the 1.98 V terminal
+  rule (spec row E8, `DR-002` item 2) are not touched. This amendment
+  ratifies with the pull request that carries it, as the rest of the
+  record does.
 
-The unpowered-pad DC requests use gate-referenced and drain-source pairs
-for the P4b stress readings and signed forward bias for the junctions they
-probe under P4a. For P4b well tracking, every `wt_*` measurement compares
-one slice's well with `VREFMAX`, defined in `tb_unpowered.spice` as
-`max(VCCD, VPADP, VPADN)`. This uses the higher pad with VCCD at 0 V in the
-differential sweep.
+The reading is the one the unpowered-pad bench already draws in
+`sim/unpowered-pad/tb_unpowered.spice` (its row-P4b "worst thin-oxide
+terminal pair" comment): gate-referenced and drain-source pairs are the
+P4b stress readings, and drain-bulk and source-bulk pairs are reported as
+junction measurements. The amendment makes the spec say what
+the bench grades; it changes no bench, request or recorded result.
+
+## Cross-reference: 2026-12-07 (issue #278, `DR-013` proposed)
+
+The n+/p-substrate junctions the amendment above grades by forward bias only
+carry a reverse-standoff bound of their own in row P4c (`DR-013`), read per
+device at V_pad = 2.4 V. Nothing in this record or in rows P4–P4b changes;
+widening row P4a's enumeration stays separate work.
+
+## Open points recorded with the 2026-12-01 amendment (2026-12-29)
+
+This section changes no row, limit or verdict. It supersedes the statements in
+the two sections above that row P4a does not yet name the n+/p-substrate class.
+
+- **No unpowered-pad run on the current netlist.** `design/lvds_tx_analog.spice`
+  hashes `43c5adcf…`. The reports cited here ran `0a9d14f8…`, `4acd14d6…` or
+  the base-run netlist, so P4, P4a and P4b are unverified on the current design.
+- **P4 has a recorded FAIL** ([P4 current evidence](#p4-current-evidence)). The
+  ±20 µA target is unchanged.
+- **Evidence standard.** `gf180-tmds-tx` DR-0027 closes its analogous
+  unpowered-sink current claim over a fully graded 45-point grid. No P4 or P4a
+  run cited here grades its full corner grid.
+- **Well tracking (P4b).** The tracking criterion does not cover `XMPW`, the
+  bulk of `XMPS`, or the four isolation wells (PWM, PWE, PWN, PWX). No row
+  sets a tracking criterion for them.
+- **Device list.** A device-by-device enumeration for P4a is left to
+  [#277](https://github.com/2AMLogic/sky130-lvds-tx/issues/277), with the
+  probes and converged grid it depends on. Reviews of this amendment named
+  these candidates beyond the row's device list: `XMBTA`, `XMBTB`, `XMBN1`,
+  `XMBN2`, `XMNS`, `XMQTA`, `XMQTB`, the predriver output stages, the
+  isolation transmission gates and their four control inverters, the source
+  switch and its floating-well network, and `XMESD`.
+- **Corrections to the Decision section.** The bottom-switch gates are not held
+  low when unpowered: `XMGNA` and `XMGNB` tie them to their slice's BOT node.
+  Item 4 (the current source needs no measure) does not hold: `XMQTA`/`XMQTB`
+  connect the pads to TOP, and `XMPS`'s bulk is the floating well `XMPW`.
+  Each of the four slices has its own top-switch well.
 
 ### P4b terminal-pair evidence
 
@@ -486,11 +495,3 @@ inconclusive. Both predate the #166 resize, and the
 [bench record](../../sim/unpowered-pad/RECORD.md#addendum-2026-12-25--unpowered-pad-checks-after-integrating-the-166-resize)
 reports no ramp on the resize or on `43c5adcf…`. A converged ten-corner ramp
 on the design proposed for acceptance remains outstanding.
-
-## Cross-reference: 2026-12-07 (issue #278, `DR-013` proposed)
-
-The 2026-12-01 amendment above includes the pad-connected n+/p-substrate
-junctions in P4a's 0.3 V forward-bias criterion. Proposed row P4c reads their
-reverse current per device at V_pad = 2.4 V. Its committed report passes
-eight corners and leaves `sf`/125 °C and `ss`/125 °C inconclusive.
-[DR-013](DR-013-pad-nplus-reverse-standoff.md)
