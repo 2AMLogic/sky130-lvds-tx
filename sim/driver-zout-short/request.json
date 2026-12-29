@@ -36,10 +36,10 @@
   },
   "analysis_steps": [
     {
-      "name": "op_lo",
+      "name": "z_lo",
       "analysis": {
-        "kind": "op",
-        "args": ""
+        "kind": "ac",
+        "args": "lin 1 1meg 1meg"
       },
       "alter": {
         "VVCMREF": 1.125
@@ -47,42 +47,28 @@
       "measurements": [
         {
           "name": "vos1",
-          "expr": "(v(outp1)+v(outn1))/2",
-          "unit": "V",
-          "intermediate": true
-        },
-        {
-          "name": "vos0",
-          "expr": "(v(outp0)+v(outn0))/2",
+          "expr": "(v(op.outp1)+v(op.outn1))/2",
           "unit": "V",
           "intermediate": true
         },
         {
           "name": "vod1",
-          "expr": "v(outp1)-v(outn1)",
+          "expr": "v(op.outp1)-v(op.outn1)",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "vos0",
+          "expr": "(v(op.outp0)+v(op.outn0))/2",
           "unit": "V",
           "intermediate": true
         },
         {
           "name": "vod0",
-          "expr": "v(outp0)-v(outn0)",
+          "expr": "v(op.outp0)-v(op.outn0)",
           "unit": "V",
           "intermediate": true
-        }
-      ]
-    },
-    {
-      "name": "z_lo",
-      "analysis": {
-        "kind": "ac",
-        "args": "lin 1 1meg 1meg"
-      },
-      "alter": {
-        "VVCMREF": 1.125,
-        "RCTL1": 1000000000000.0,
-        "RCTL0": 1000000000000.0
-      },
-      "measurements": [
+        },
         {
           "name": "zre1",
           "expr": "real(v(outp1)-v(outn1))/1e-06",
@@ -97,7 +83,7 @@
         },
         {
           "name": "yre1",
-          "expr": "zre1/(zre1*zre1 + zim1*zim1) - 0.01 - 1e-12",
+          "expr": "zre1/(zre1*zre1 + zim1*zim1) - 0.01 - 0",
           "unit": "S",
           "intermediate": true
         },
@@ -133,7 +119,7 @@
         },
         {
           "name": "yre0",
-          "expr": "zre0/(zre0*zre0 + zim0*zim0) - 0.01 - 1e-12",
+          "expr": "zre0/(zre0*zre0 + zim0*zim0) - 0.01 - 0",
           "unit": "S",
           "intermediate": true
         },
@@ -154,126 +140,136 @@
           "expr": "1/yre0",
           "unit": "ohm",
           "intermediate": true
+        },
+        {
+          "name": "zre1c",
+          "expr": "real(v(outp1c)-v(outn1c))/1e-06",
+          "unit": "ohm",
+          "intermediate": true
+        },
+        {
+          "name": "zim1c",
+          "expr": "imag(v(outp1c)-v(outn1c))/1e-06",
+          "unit": "ohm",
+          "intermediate": true
+        },
+        {
+          "name": "yre1c",
+          "expr": "zre1c/(zre1c*zre1c + zim1c*zim1c) - 0.01 - 0.0005",
+          "unit": "S",
+          "intermediate": true
+        },
+        {
+          "name": "yim1c",
+          "expr": "-zim1c/(zre1c*zre1c + zim1c*zim1c)",
+          "unit": "S",
+          "intermediate": true
+        },
+        {
+          "name": "z1c",
+          "expr": "1/sqrt(yre1c*yre1c + yim1c*yim1c)",
+          "unit": "ohm",
+          "intermediate": true
+        },
+        {
+          "name": "r1c",
+          "expr": "1/yre1c",
+          "unit": "ohm",
+          "intermediate": true
+        },
+        {
+          "name": "zre0c",
+          "expr": "real(v(outp0c)-v(outn0c))/1e-06",
+          "unit": "ohm",
+          "intermediate": true
+        },
+        {
+          "name": "zim0c",
+          "expr": "imag(v(outp0c)-v(outn0c))/1e-06",
+          "unit": "ohm",
+          "intermediate": true
+        },
+        {
+          "name": "yre0c",
+          "expr": "zre0c/(zre0c*zre0c + zim0c*zim0c) - 0.01 - 0.0005",
+          "unit": "S",
+          "intermediate": true
+        },
+        {
+          "name": "yim0c",
+          "expr": "-zim0c/(zre0c*zre0c + zim0c*zim0c)",
+          "unit": "S",
+          "intermediate": true
+        },
+        {
+          "name": "z0c",
+          "expr": "1/sqrt(yre0c*yre0c + yim0c*yim0c)",
+          "unit": "ohm",
+          "intermediate": true
+        },
+        {
+          "name": "r0c",
+          "expr": "1/yre0c",
+          "unit": "ohm",
+          "intermediate": true
+        },
+        {
+          "name": "zreref",
+          "expr": "real(v(outpref)-v(outnref))/1e-06",
+          "unit": "ohm",
+          "intermediate": true
+        },
+        {
+          "name": "zimref",
+          "expr": "imag(v(outpref)-v(outnref))/1e-06",
+          "unit": "ohm",
+          "intermediate": true
+        },
+        {
+          "name": "yreref",
+          "expr": "zreref/(zreref*zreref + zimref*zimref) - 0.01 - 0",
+          "unit": "S",
+          "intermediate": true
+        },
+        {
+          "name": "yimref",
+          "expr": "-zimref/(zreref*zreref + zimref*zimref)",
+          "unit": "S",
+          "intermediate": true
+        },
+        {
+          "name": "zref",
+          "expr": "1/sqrt(yreref*yreref + yimref*yimref)",
+          "unit": "ohm",
+          "intermediate": true
+        },
+        {
+          "name": "rref",
+          "expr": "1/yreref",
+          "unit": "ohm",
+          "intermediate": true
         }
       ]
     },
     {
-      "name": "zc_lo",
+      "name": "t_lo",
       "analysis": {
-        "kind": "ac",
-        "args": "lin 1 1meg 1meg"
+        "kind": "tran",
+        "args": "1e-07 2e-05"
       },
       "alter": {
-        "VVCMREF": 1.125,
-        "RCTL1": 2000.0,
-        "RCTL0": 2000.0
+        "VVCMREF": 1.125
       },
       "measurements": [
         {
-          "name": "zre1",
-          "expr": "real(v(outp1)-v(outn1))/1e-06",
-          "unit": "ohm",
-          "intermediate": true
-        },
-        {
-          "name": "zim1",
-          "expr": "imag(v(outp1)-v(outn1))/1e-06",
-          "unit": "ohm",
-          "intermediate": true
-        },
-        {
-          "name": "yre1",
-          "expr": "zre1/(zre1*zre1 + zim1*zim1) - 0.01 - 0.0005",
-          "unit": "S",
-          "intermediate": true
-        },
-        {
-          "name": "yim1",
-          "expr": "-zim1/(zre1*zre1 + zim1*zim1)",
-          "unit": "S",
-          "intermediate": true
-        },
-        {
-          "name": "z1",
-          "expr": "1/sqrt(yre1*yre1 + yim1*yim1)",
-          "unit": "ohm",
-          "intermediate": true
-        },
-        {
-          "name": "r1",
-          "expr": "1/yre1",
-          "unit": "ohm",
-          "intermediate": true
-        },
-        {
-          "name": "zre0",
-          "expr": "real(v(outp0)-v(outn0))/1e-06",
-          "unit": "ohm",
-          "intermediate": true
-        },
-        {
-          "name": "zim0",
-          "expr": "imag(v(outp0)-v(outn0))/1e-06",
-          "unit": "ohm",
-          "intermediate": true
-        },
-        {
-          "name": "yre0",
-          "expr": "zre0/(zre0*zre0 + zim0*zim0) - 0.01 - 0.0005",
-          "unit": "S",
-          "intermediate": true
-        },
-        {
-          "name": "yim0",
-          "expr": "-zim0/(zre0*zre0 + zim0*zim0)",
-          "unit": "S",
-          "intermediate": true
-        },
-        {
-          "name": "z0",
-          "expr": "1/sqrt(yre0*yre0 + yim0*yim0)",
-          "unit": "ohm",
-          "intermediate": true
-        },
-        {
-          "name": "r0",
-          "expr": "1/yre0",
-          "unit": "ohm",
-          "intermediate": true
-        }
-      ]
-    },
-    {
-      "name": "op_mid",
-      "analysis": {
-        "kind": "op",
-        "args": ""
-      },
-      "alter": {
-        "VVCMREF": 1.25
-      },
-      "measurements": [
-        {
-          "name": "vos1",
-          "expr": "(v(outp1)+v(outn1))/2",
+          "name": "drift1",
+          "expr": "vecmax(abs(v(outp1)-v(outn1) - z_lo.vod1) + abs((v(outp1)+v(outn1))/2 - z_lo.vos1))",
           "unit": "V",
           "intermediate": true
         },
         {
-          "name": "vos0",
-          "expr": "(v(outp0)+v(outn0))/2",
-          "unit": "V",
-          "intermediate": true
-        },
-        {
-          "name": "vod1",
-          "expr": "v(outp1)-v(outn1)",
-          "unit": "V",
-          "intermediate": true
-        },
-        {
-          "name": "vod0",
-          "expr": "v(outp0)-v(outn0)",
+          "name": "drift0",
+          "expr": "vecmax(abs(v(outp0)-v(outn0) - z_lo.vod0) + abs((v(outp0)+v(outn0))/2 - z_lo.vos0))",
           "unit": "V",
           "intermediate": true
         }
@@ -286,202 +282,234 @@
         "args": "lin 1 1meg 1meg"
       },
       "alter": {
-        "VVCMREF": 1.25,
-        "RCTL1": 1000000000000.0,
-        "RCTL0": 1000000000000.0
-      },
-      "measurements": [
-        {
-          "name": "zre1",
-          "expr": "real(v(outp1)-v(outn1))/1e-06",
-          "unit": "ohm",
-          "intermediate": true
-        },
-        {
-          "name": "zim1",
-          "expr": "imag(v(outp1)-v(outn1))/1e-06",
-          "unit": "ohm",
-          "intermediate": true
-        },
-        {
-          "name": "yre1",
-          "expr": "zre1/(zre1*zre1 + zim1*zim1) - 0.01 - 1e-12",
-          "unit": "S",
-          "intermediate": true
-        },
-        {
-          "name": "yim1",
-          "expr": "-zim1/(zre1*zre1 + zim1*zim1)",
-          "unit": "S",
-          "intermediate": true
-        },
-        {
-          "name": "z1",
-          "expr": "1/sqrt(yre1*yre1 + yim1*yim1)",
-          "unit": "ohm",
-          "intermediate": true
-        },
-        {
-          "name": "r1",
-          "expr": "1/yre1",
-          "unit": "ohm",
-          "intermediate": true
-        },
-        {
-          "name": "zre0",
-          "expr": "real(v(outp0)-v(outn0))/1e-06",
-          "unit": "ohm",
-          "intermediate": true
-        },
-        {
-          "name": "zim0",
-          "expr": "imag(v(outp0)-v(outn0))/1e-06",
-          "unit": "ohm",
-          "intermediate": true
-        },
-        {
-          "name": "yre0",
-          "expr": "zre0/(zre0*zre0 + zim0*zim0) - 0.01 - 1e-12",
-          "unit": "S",
-          "intermediate": true
-        },
-        {
-          "name": "yim0",
-          "expr": "-zim0/(zre0*zre0 + zim0*zim0)",
-          "unit": "S",
-          "intermediate": true
-        },
-        {
-          "name": "z0",
-          "expr": "1/sqrt(yre0*yre0 + yim0*yim0)",
-          "unit": "ohm",
-          "intermediate": true
-        },
-        {
-          "name": "r0",
-          "expr": "1/yre0",
-          "unit": "ohm",
-          "intermediate": true
-        }
-      ]
-    },
-    {
-      "name": "zc_mid",
-      "analysis": {
-        "kind": "ac",
-        "args": "lin 1 1meg 1meg"
-      },
-      "alter": {
-        "VVCMREF": 1.25,
-        "RCTL1": 2000.0,
-        "RCTL0": 2000.0
-      },
-      "measurements": [
-        {
-          "name": "zre1",
-          "expr": "real(v(outp1)-v(outn1))/1e-06",
-          "unit": "ohm",
-          "intermediate": true
-        },
-        {
-          "name": "zim1",
-          "expr": "imag(v(outp1)-v(outn1))/1e-06",
-          "unit": "ohm",
-          "intermediate": true
-        },
-        {
-          "name": "yre1",
-          "expr": "zre1/(zre1*zre1 + zim1*zim1) - 0.01 - 0.0005",
-          "unit": "S",
-          "intermediate": true
-        },
-        {
-          "name": "yim1",
-          "expr": "-zim1/(zre1*zre1 + zim1*zim1)",
-          "unit": "S",
-          "intermediate": true
-        },
-        {
-          "name": "z1",
-          "expr": "1/sqrt(yre1*yre1 + yim1*yim1)",
-          "unit": "ohm",
-          "intermediate": true
-        },
-        {
-          "name": "r1",
-          "expr": "1/yre1",
-          "unit": "ohm",
-          "intermediate": true
-        },
-        {
-          "name": "zre0",
-          "expr": "real(v(outp0)-v(outn0))/1e-06",
-          "unit": "ohm",
-          "intermediate": true
-        },
-        {
-          "name": "zim0",
-          "expr": "imag(v(outp0)-v(outn0))/1e-06",
-          "unit": "ohm",
-          "intermediate": true
-        },
-        {
-          "name": "yre0",
-          "expr": "zre0/(zre0*zre0 + zim0*zim0) - 0.01 - 0.0005",
-          "unit": "S",
-          "intermediate": true
-        },
-        {
-          "name": "yim0",
-          "expr": "-zim0/(zre0*zre0 + zim0*zim0)",
-          "unit": "S",
-          "intermediate": true
-        },
-        {
-          "name": "z0",
-          "expr": "1/sqrt(yre0*yre0 + yim0*yim0)",
-          "unit": "ohm",
-          "intermediate": true
-        },
-        {
-          "name": "r0",
-          "expr": "1/yre0",
-          "unit": "ohm",
-          "intermediate": true
-        }
-      ]
-    },
-    {
-      "name": "op_hi",
-      "analysis": {
-        "kind": "op",
-        "args": ""
-      },
-      "alter": {
-        "VVCMREF": 1.375
+        "VVCMREF": 1.25
       },
       "measurements": [
         {
           "name": "vos1",
-          "expr": "(v(outp1)+v(outn1))/2",
-          "unit": "V",
-          "intermediate": true
-        },
-        {
-          "name": "vos0",
-          "expr": "(v(outp0)+v(outn0))/2",
+          "expr": "(v(op.outp1)+v(op.outn1))/2",
           "unit": "V",
           "intermediate": true
         },
         {
           "name": "vod1",
-          "expr": "v(outp1)-v(outn1)",
+          "expr": "v(op.outp1)-v(op.outn1)",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "vos0",
+          "expr": "(v(op.outp0)+v(op.outn0))/2",
           "unit": "V",
           "intermediate": true
         },
         {
           "name": "vod0",
-          "expr": "v(outp0)-v(outn0)",
+          "expr": "v(op.outp0)-v(op.outn0)",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "zre1",
+          "expr": "real(v(outp1)-v(outn1))/1e-06",
+          "unit": "ohm",
+          "intermediate": true
+        },
+        {
+          "name": "zim1",
+          "expr": "imag(v(outp1)-v(outn1))/1e-06",
+          "unit": "ohm",
+          "intermediate": true
+        },
+        {
+          "name": "yre1",
+          "expr": "zre1/(zre1*zre1 + zim1*zim1) - 0.01 - 0",
+          "unit": "S",
+          "intermediate": true
+        },
+        {
+          "name": "yim1",
+          "expr": "-zim1/(zre1*zre1 + zim1*zim1)",
+          "unit": "S",
+          "intermediate": true
+        },
+        {
+          "name": "z1",
+          "expr": "1/sqrt(yre1*yre1 + yim1*yim1)",
+          "unit": "ohm",
+          "intermediate": true
+        },
+        {
+          "name": "r1",
+          "expr": "1/yre1",
+          "unit": "ohm",
+          "intermediate": true
+        },
+        {
+          "name": "zre0",
+          "expr": "real(v(outp0)-v(outn0))/1e-06",
+          "unit": "ohm",
+          "intermediate": true
+        },
+        {
+          "name": "zim0",
+          "expr": "imag(v(outp0)-v(outn0))/1e-06",
+          "unit": "ohm",
+          "intermediate": true
+        },
+        {
+          "name": "yre0",
+          "expr": "zre0/(zre0*zre0 + zim0*zim0) - 0.01 - 0",
+          "unit": "S",
+          "intermediate": true
+        },
+        {
+          "name": "yim0",
+          "expr": "-zim0/(zre0*zre0 + zim0*zim0)",
+          "unit": "S",
+          "intermediate": true
+        },
+        {
+          "name": "z0",
+          "expr": "1/sqrt(yre0*yre0 + yim0*yim0)",
+          "unit": "ohm",
+          "intermediate": true
+        },
+        {
+          "name": "r0",
+          "expr": "1/yre0",
+          "unit": "ohm",
+          "intermediate": true
+        },
+        {
+          "name": "zre1c",
+          "expr": "real(v(outp1c)-v(outn1c))/1e-06",
+          "unit": "ohm",
+          "intermediate": true
+        },
+        {
+          "name": "zim1c",
+          "expr": "imag(v(outp1c)-v(outn1c))/1e-06",
+          "unit": "ohm",
+          "intermediate": true
+        },
+        {
+          "name": "yre1c",
+          "expr": "zre1c/(zre1c*zre1c + zim1c*zim1c) - 0.01 - 0.0005",
+          "unit": "S",
+          "intermediate": true
+        },
+        {
+          "name": "yim1c",
+          "expr": "-zim1c/(zre1c*zre1c + zim1c*zim1c)",
+          "unit": "S",
+          "intermediate": true
+        },
+        {
+          "name": "z1c",
+          "expr": "1/sqrt(yre1c*yre1c + yim1c*yim1c)",
+          "unit": "ohm",
+          "intermediate": true
+        },
+        {
+          "name": "r1c",
+          "expr": "1/yre1c",
+          "unit": "ohm",
+          "intermediate": true
+        },
+        {
+          "name": "zre0c",
+          "expr": "real(v(outp0c)-v(outn0c))/1e-06",
+          "unit": "ohm",
+          "intermediate": true
+        },
+        {
+          "name": "zim0c",
+          "expr": "imag(v(outp0c)-v(outn0c))/1e-06",
+          "unit": "ohm",
+          "intermediate": true
+        },
+        {
+          "name": "yre0c",
+          "expr": "zre0c/(zre0c*zre0c + zim0c*zim0c) - 0.01 - 0.0005",
+          "unit": "S",
+          "intermediate": true
+        },
+        {
+          "name": "yim0c",
+          "expr": "-zim0c/(zre0c*zre0c + zim0c*zim0c)",
+          "unit": "S",
+          "intermediate": true
+        },
+        {
+          "name": "z0c",
+          "expr": "1/sqrt(yre0c*yre0c + yim0c*yim0c)",
+          "unit": "ohm",
+          "intermediate": true
+        },
+        {
+          "name": "r0c",
+          "expr": "1/yre0c",
+          "unit": "ohm",
+          "intermediate": true
+        },
+        {
+          "name": "zreref",
+          "expr": "real(v(outpref)-v(outnref))/1e-06",
+          "unit": "ohm",
+          "intermediate": true
+        },
+        {
+          "name": "zimref",
+          "expr": "imag(v(outpref)-v(outnref))/1e-06",
+          "unit": "ohm",
+          "intermediate": true
+        },
+        {
+          "name": "yreref",
+          "expr": "zreref/(zreref*zreref + zimref*zimref) - 0.01 - 0",
+          "unit": "S",
+          "intermediate": true
+        },
+        {
+          "name": "yimref",
+          "expr": "-zimref/(zreref*zreref + zimref*zimref)",
+          "unit": "S",
+          "intermediate": true
+        },
+        {
+          "name": "zref",
+          "expr": "1/sqrt(yreref*yreref + yimref*yimref)",
+          "unit": "ohm",
+          "intermediate": true
+        },
+        {
+          "name": "rref",
+          "expr": "1/yreref",
+          "unit": "ohm",
+          "intermediate": true
+        }
+      ]
+    },
+    {
+      "name": "t_mid",
+      "analysis": {
+        "kind": "tran",
+        "args": "1e-07 2e-05"
+      },
+      "alter": {
+        "VVCMREF": 1.25
+      },
+      "measurements": [
+        {
+          "name": "drift1",
+          "expr": "vecmax(abs(v(outp1)-v(outn1) - z_mid.vod1) + abs((v(outp1)+v(outn1))/2 - z_mid.vos1))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift0",
+          "expr": "vecmax(abs(v(outp0)-v(outn0) - z_mid.vod0) + abs((v(outp0)+v(outn0))/2 - z_mid.vos0))",
           "unit": "V",
           "intermediate": true
         }
@@ -494,11 +522,33 @@
         "args": "lin 1 1meg 1meg"
       },
       "alter": {
-        "VVCMREF": 1.375,
-        "RCTL1": 1000000000000.0,
-        "RCTL0": 1000000000000.0
+        "VVCMREF": 1.375
       },
       "measurements": [
+        {
+          "name": "vos1",
+          "expr": "(v(op.outp1)+v(op.outn1))/2",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "vod1",
+          "expr": "v(op.outp1)-v(op.outn1)",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "vos0",
+          "expr": "(v(op.outp0)+v(op.outn0))/2",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "vod0",
+          "expr": "v(op.outp0)-v(op.outn0)",
+          "unit": "V",
+          "intermediate": true
+        },
         {
           "name": "zre1",
           "expr": "real(v(outp1)-v(outn1))/1e-06",
@@ -513,7 +563,7 @@
         },
         {
           "name": "yre1",
-          "expr": "zre1/(zre1*zre1 + zim1*zim1) - 0.01 - 1e-12",
+          "expr": "zre1/(zre1*zre1 + zim1*zim1) - 0.01 - 0",
           "unit": "S",
           "intermediate": true
         },
@@ -549,7 +599,7 @@
         },
         {
           "name": "yre0",
-          "expr": "zre0/(zre0*zre0 + zim0*zim0) - 0.01 - 1e-12",
+          "expr": "zre0/(zre0*zre0 + zim0*zim0) - 0.01 - 0",
           "unit": "S",
           "intermediate": true
         },
@@ -568,93 +618,139 @@
         {
           "name": "r0",
           "expr": "1/yre0",
+          "unit": "ohm",
+          "intermediate": true
+        },
+        {
+          "name": "zre1c",
+          "expr": "real(v(outp1c)-v(outn1c))/1e-06",
+          "unit": "ohm",
+          "intermediate": true
+        },
+        {
+          "name": "zim1c",
+          "expr": "imag(v(outp1c)-v(outn1c))/1e-06",
+          "unit": "ohm",
+          "intermediate": true
+        },
+        {
+          "name": "yre1c",
+          "expr": "zre1c/(zre1c*zre1c + zim1c*zim1c) - 0.01 - 0.0005",
+          "unit": "S",
+          "intermediate": true
+        },
+        {
+          "name": "yim1c",
+          "expr": "-zim1c/(zre1c*zre1c + zim1c*zim1c)",
+          "unit": "S",
+          "intermediate": true
+        },
+        {
+          "name": "z1c",
+          "expr": "1/sqrt(yre1c*yre1c + yim1c*yim1c)",
+          "unit": "ohm",
+          "intermediate": true
+        },
+        {
+          "name": "r1c",
+          "expr": "1/yre1c",
+          "unit": "ohm",
+          "intermediate": true
+        },
+        {
+          "name": "zre0c",
+          "expr": "real(v(outp0c)-v(outn0c))/1e-06",
+          "unit": "ohm",
+          "intermediate": true
+        },
+        {
+          "name": "zim0c",
+          "expr": "imag(v(outp0c)-v(outn0c))/1e-06",
+          "unit": "ohm",
+          "intermediate": true
+        },
+        {
+          "name": "yre0c",
+          "expr": "zre0c/(zre0c*zre0c + zim0c*zim0c) - 0.01 - 0.0005",
+          "unit": "S",
+          "intermediate": true
+        },
+        {
+          "name": "yim0c",
+          "expr": "-zim0c/(zre0c*zre0c + zim0c*zim0c)",
+          "unit": "S",
+          "intermediate": true
+        },
+        {
+          "name": "z0c",
+          "expr": "1/sqrt(yre0c*yre0c + yim0c*yim0c)",
+          "unit": "ohm",
+          "intermediate": true
+        },
+        {
+          "name": "r0c",
+          "expr": "1/yre0c",
+          "unit": "ohm",
+          "intermediate": true
+        },
+        {
+          "name": "zreref",
+          "expr": "real(v(outpref)-v(outnref))/1e-06",
+          "unit": "ohm",
+          "intermediate": true
+        },
+        {
+          "name": "zimref",
+          "expr": "imag(v(outpref)-v(outnref))/1e-06",
+          "unit": "ohm",
+          "intermediate": true
+        },
+        {
+          "name": "yreref",
+          "expr": "zreref/(zreref*zreref + zimref*zimref) - 0.01 - 0",
+          "unit": "S",
+          "intermediate": true
+        },
+        {
+          "name": "yimref",
+          "expr": "-zimref/(zreref*zreref + zimref*zimref)",
+          "unit": "S",
+          "intermediate": true
+        },
+        {
+          "name": "zref",
+          "expr": "1/sqrt(yreref*yreref + yimref*yimref)",
+          "unit": "ohm",
+          "intermediate": true
+        },
+        {
+          "name": "rref",
+          "expr": "1/yreref",
           "unit": "ohm",
           "intermediate": true
         }
       ]
     },
     {
-      "name": "zc_hi",
+      "name": "t_hi",
       "analysis": {
-        "kind": "ac",
-        "args": "lin 1 1meg 1meg"
+        "kind": "tran",
+        "args": "1e-07 2e-05"
       },
       "alter": {
-        "VVCMREF": 1.375,
-        "RCTL1": 2000.0,
-        "RCTL0": 2000.0
+        "VVCMREF": 1.375
       },
       "measurements": [
         {
-          "name": "zre1",
-          "expr": "real(v(outp1)-v(outn1))/1e-06",
-          "unit": "ohm",
+          "name": "drift1",
+          "expr": "vecmax(abs(v(outp1)-v(outn1) - z_hi.vod1) + abs((v(outp1)+v(outn1))/2 - z_hi.vos1))",
+          "unit": "V",
           "intermediate": true
         },
         {
-          "name": "zim1",
-          "expr": "imag(v(outp1)-v(outn1))/1e-06",
-          "unit": "ohm",
-          "intermediate": true
-        },
-        {
-          "name": "yre1",
-          "expr": "zre1/(zre1*zre1 + zim1*zim1) - 0.01 - 0.0005",
-          "unit": "S",
-          "intermediate": true
-        },
-        {
-          "name": "yim1",
-          "expr": "-zim1/(zre1*zre1 + zim1*zim1)",
-          "unit": "S",
-          "intermediate": true
-        },
-        {
-          "name": "z1",
-          "expr": "1/sqrt(yre1*yre1 + yim1*yim1)",
-          "unit": "ohm",
-          "intermediate": true
-        },
-        {
-          "name": "r1",
-          "expr": "1/yre1",
-          "unit": "ohm",
-          "intermediate": true
-        },
-        {
-          "name": "zre0",
-          "expr": "real(v(outp0)-v(outn0))/1e-06",
-          "unit": "ohm",
-          "intermediate": true
-        },
-        {
-          "name": "zim0",
-          "expr": "imag(v(outp0)-v(outn0))/1e-06",
-          "unit": "ohm",
-          "intermediate": true
-        },
-        {
-          "name": "yre0",
-          "expr": "zre0/(zre0*zre0 + zim0*zim0) - 0.01 - 0.0005",
-          "unit": "S",
-          "intermediate": true
-        },
-        {
-          "name": "yim0",
-          "expr": "-zim0/(zre0*zre0 + zim0*zim0)",
-          "unit": "S",
-          "intermediate": true
-        },
-        {
-          "name": "z0",
-          "expr": "1/sqrt(yre0*yre0 + yim0*yim0)",
-          "unit": "ohm",
-          "intermediate": true
-        },
-        {
-          "name": "r0",
-          "expr": "1/yre0",
-          "unit": "ohm",
+          "name": "drift0",
+          "expr": "vecmax(abs(v(outp0)-v(outn0) - z_hi.vod0) + abs((v(outp0)+v(outn0))/2 - z_hi.vos0))",
+          "unit": "V",
           "intermediate": true
         }
       ]
@@ -663,41 +759,41 @@
   "measurements": [
     {
       "name": "vos_lo_1",
-      "expr": "op_lo.vos1",
+      "expr": "z_lo.vos1",
       "unit": "V",
-      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): V_OS the loop settles at with VCMREF = 1.125 V, state 1"
+      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): V_OS at the AC operating point with VCMREF = 1.125 V, state 1"
     },
     {
       "name": "vod_lo_1",
-      "expr": "op_lo.vod1",
+      "expr": "z_lo.vod1",
       "unit": "V",
       "plausible_range": {
         "min": -4.5,
         "max": 4.5
       },
-      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): V_OD with VCMREF = 1.125 V, state 1"
+      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): V_OD at the AC operating point with VCMREF = 1.125 V, state 1"
     },
     {
       "name": "vos_lo_0",
-      "expr": "op_lo.vos0",
+      "expr": "z_lo.vos0",
       "unit": "V",
-      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): V_OS the loop settles at with VCMREF = 1.125 V, state 0"
+      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): V_OS at the AC operating point with VCMREF = 1.125 V, state 0"
     },
     {
       "name": "vod_lo_0",
-      "expr": "op_lo.vod0",
+      "expr": "z_lo.vod0",
       "unit": "V",
       "plausible_range": {
         "min": -4.5,
         "max": 4.5
       },
-      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): V_OD with VCMREF = 1.125 V, state 0"
+      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): V_OD at the AC operating point with VCMREF = 1.125 V, state 0"
     },
     {
       "name": "zmeas_z_lo_1",
       "expr": "sqrt(z_lo.zre1*z_lo.zre1 + z_lo.zim1*z_lo.zim1)",
       "unit": "ohm",
-      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): |Z| the AC current source sees with the 100 \u03a9 load (and this step's control resistor) still across the outputs"
+      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): |Z| the AC current source sees with the 100 \u03a9 load (and a control instance's resistor) still across the outputs"
     },
     {
       "name": "zim_z_lo_1",
@@ -709,13 +805,48 @@
       "name": "zmeas_z_lo_0",
       "expr": "sqrt(z_lo.zre0*z_lo.zre0 + z_lo.zim0*z_lo.zim0)",
       "unit": "ohm",
-      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): |Z| the AC current source sees with the 100 \u03a9 load (and this step's control resistor) still across the outputs"
+      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): |Z| the AC current source sees with the 100 \u03a9 load (and a control instance's resistor) still across the outputs"
     },
     {
       "name": "zim_z_lo_0",
       "expr": "z_lo.zim0",
       "unit": "ohm",
       "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): imaginary part of the loaded reading; its size against zmeas_z_lo_0 is the reactive share"
+    },
+    {
+      "name": "zmeas_z_lo_1c",
+      "expr": "sqrt(z_lo.zre1c*z_lo.zre1c + z_lo.zim1c*z_lo.zim1c)",
+      "unit": "ohm",
+      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): |Z| the AC current source sees with the 100 \u03a9 load (and a control instance's resistor) still across the outputs"
+    },
+    {
+      "name": "zim_z_lo_1c",
+      "expr": "z_lo.zim1c",
+      "unit": "ohm",
+      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): imaginary part of the loaded reading; its size against zmeas_z_lo_1c is the reactive share"
+    },
+    {
+      "name": "zmeas_z_lo_0c",
+      "expr": "sqrt(z_lo.zre0c*z_lo.zre0c + z_lo.zim0c*z_lo.zim0c)",
+      "unit": "ohm",
+      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): |Z| the AC current source sees with the 100 \u03a9 load (and a control instance's resistor) still across the outputs"
+    },
+    {
+      "name": "zim_z_lo_0c",
+      "expr": "z_lo.zim0c",
+      "unit": "ohm",
+      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): imaginary part of the loaded reading; its size against zmeas_z_lo_0c is the reactive share"
+    },
+    {
+      "name": "ref_lo",
+      "expr": "z_lo.zref/2000 - 1",
+      "unit": "1",
+      "limits": {
+        "min": -0.001,
+        "max": 0.001
+      },
+      "spec_row": "E6 control",
+      "comment": "E6 control: the reduction applied to a known 2 k\u03a9 behind the same 100 \u03a9 load must return 2 k\u03a9"
     },
     {
       "name": "rout_lo_1",
@@ -738,6 +869,45 @@
       "comment": "magnitude 1/|Y_drv| of the driver's own differential output impedance at 1 MHz with VCMREF = 1.125 V, state 1, 100 \u03a9 load removed on an admittance basis"
     },
     {
+      "name": "zctl_lo_1",
+      "expr": "z_lo.z1c",
+      "unit": "ohm",
+      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): driver impedance recovered on the control instance, 2 k\u03a9 across the outputs; graded by dctl against the E6 reading"
+    },
+    {
+      "name": "gctl_lo_1",
+      "expr": "sqrt((z_lo.yre1c + 0.0005 - z_lo.yre1)*(z_lo.yre1c + 0.0005 - z_lo.yre1) + (z_lo.yim1c - z_lo.yim1)*(z_lo.yim1c - z_lo.yim1))*2000",
+      "unit": "1",
+      "limits": {
+        "min": 0.99,
+        "max": 1.01
+      },
+      "spec_row": "E6 control",
+      "comment": "E6 control: with the known 2 k\u03a9 across the control instance's outputs the measured admittance is higher by |Y_added|, which times 2 k\u03a9 must be 1 within +/-1 %"
+    },
+    {
+      "name": "dctl_lo_1",
+      "expr": "z_lo.z1c/z_lo.z1 - 1",
+      "unit": "1",
+      "limits": {
+        "min": -0.05,
+        "max": 0.05
+      },
+      "spec_row": "E6 control",
+      "comment": "E6 control: removing the 2 k\u03a9 as well recovers the E6 reading; the ratio must be 1 within +/-5 %"
+    },
+    {
+      "name": "settle_lo_1",
+      "expr": "t_lo.drift1",
+      "unit": "V",
+      "limits": {
+        "min": 0.0,
+        "max": 0.005
+      },
+      "spec_row": "E6 control",
+      "comment": "E6 control: maximum |\u0394V_OD| + |\u0394V_OS| from the actual AC bias over the 20 \u00b5s transient"
+    },
+    {
       "name": "rout_lo_0",
       "expr": "z_lo.r0",
       "unit": "ohm",
@@ -758,122 +928,81 @@
       "comment": "magnitude 1/|Y_drv| of the driver's own differential output impedance at 1 MHz with VCMREF = 1.125 V, state 0, 100 \u03a9 load removed on an admittance basis"
     },
     {
-      "name": "zmeas_zc_lo_1",
-      "expr": "sqrt(zc_lo.zre1*zc_lo.zre1 + zc_lo.zim1*zc_lo.zim1)",
-      "unit": "ohm",
-      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): |Z| the AC current source sees with the 100 \u03a9 load (and this step's control resistor) still across the outputs"
-    },
-    {
-      "name": "zim_zc_lo_1",
-      "expr": "zc_lo.zim1",
-      "unit": "ohm",
-      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): imaginary part of the loaded reading; its size against zmeas_zc_lo_1 is the reactive share"
-    },
-    {
-      "name": "zmeas_zc_lo_0",
-      "expr": "sqrt(zc_lo.zre0*zc_lo.zre0 + zc_lo.zim0*zc_lo.zim0)",
-      "unit": "ohm",
-      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): |Z| the AC current source sees with the 100 \u03a9 load (and this step's control resistor) still across the outputs"
-    },
-    {
-      "name": "zim_zc_lo_0",
-      "expr": "zc_lo.zim0",
-      "unit": "ohm",
-      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): imaginary part of the loaded reading; its size against zmeas_zc_lo_0 is the reactive share"
-    },
-    {
-      "name": "zctl_lo_1",
-      "expr": "zc_lo.z1",
-      "unit": "ohm",
-      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): driver impedance recovered with the 2 k\u03a9 control resistor across the outputs; graded by dctl against the E6 reading"
-    },
-    {
-      "name": "gctl_lo_1",
-      "expr": "sqrt((zc_lo.yre1 + 0.0005 - z_lo.yre1 - 1e-12)*(zc_lo.yre1 + 0.0005 - z_lo.yre1 - 1e-12) + (zc_lo.yim1 - z_lo.yim1)*(zc_lo.yim1 - z_lo.yim1))*2000",
-      "unit": "1",
-      "limits": {
-        "min": 0.99,
-        "max": 1.01
-      },
-      "spec_row": "E6 control",
-      "comment": "E6 control: with the known 2 k\u03a9 resistor inserted across the outputs the measured admittance rises by |Y_added|, which times 2 k\u03a9 must be 1 within +/-1 % -- the reading drops by the calculated amount"
-    },
-    {
-      "name": "dctl_lo_1",
-      "expr": "zc_lo.z1/z_lo.z1 - 1",
-      "unit": "1",
-      "limits": {
-        "min": -0.05,
-        "max": 0.05
-      },
-      "spec_row": "E6 control",
-      "comment": "E6 control: removing the 2 k\u03a9 as well recovers the E6 reading; the ratio must be 1 within +/-5 %, a band set by the AC solve's reproducibility as amplified in this small difference"
-    },
-    {
       "name": "zctl_lo_0",
-      "expr": "zc_lo.z0",
+      "expr": "z_lo.z0c",
       "unit": "ohm",
-      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): driver impedance recovered with the 2 k\u03a9 control resistor across the outputs; graded by dctl against the E6 reading"
+      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): driver impedance recovered on the control instance, 2 k\u03a9 across the outputs; graded by dctl against the E6 reading"
     },
     {
       "name": "gctl_lo_0",
-      "expr": "sqrt((zc_lo.yre0 + 0.0005 - z_lo.yre0 - 1e-12)*(zc_lo.yre0 + 0.0005 - z_lo.yre0 - 1e-12) + (zc_lo.yim0 - z_lo.yim0)*(zc_lo.yim0 - z_lo.yim0))*2000",
+      "expr": "sqrt((z_lo.yre0c + 0.0005 - z_lo.yre0)*(z_lo.yre0c + 0.0005 - z_lo.yre0) + (z_lo.yim0c - z_lo.yim0)*(z_lo.yim0c - z_lo.yim0))*2000",
       "unit": "1",
       "limits": {
         "min": 0.99,
         "max": 1.01
       },
       "spec_row": "E6 control",
-      "comment": "E6 control: with the known 2 k\u03a9 resistor inserted across the outputs the measured admittance rises by |Y_added|, which times 2 k\u03a9 must be 1 within +/-1 % -- the reading drops by the calculated amount"
+      "comment": "E6 control: with the known 2 k\u03a9 across the control instance's outputs the measured admittance is higher by |Y_added|, which times 2 k\u03a9 must be 1 within +/-1 %"
     },
     {
       "name": "dctl_lo_0",
-      "expr": "zc_lo.z0/z_lo.z0 - 1",
+      "expr": "z_lo.z0c/z_lo.z0 - 1",
       "unit": "1",
       "limits": {
         "min": -0.05,
         "max": 0.05
       },
       "spec_row": "E6 control",
-      "comment": "E6 control: removing the 2 k\u03a9 as well recovers the E6 reading; the ratio must be 1 within +/-5 %, a band set by the AC solve's reproducibility as amplified in this small difference"
+      "comment": "E6 control: removing the 2 k\u03a9 as well recovers the E6 reading; the ratio must be 1 within +/-5 %"
+    },
+    {
+      "name": "settle_lo_0",
+      "expr": "t_lo.drift0",
+      "unit": "V",
+      "limits": {
+        "min": 0.0,
+        "max": 0.005
+      },
+      "spec_row": "E6 control",
+      "comment": "E6 control: maximum |\u0394V_OD| + |\u0394V_OS| from the actual AC bias over the 20 \u00b5s transient"
     },
     {
       "name": "vos_mid_1",
-      "expr": "op_mid.vos1",
+      "expr": "z_mid.vos1",
       "unit": "V",
-      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): V_OS the loop settles at with VCMREF = 1.25 V, state 1"
+      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): V_OS at the AC operating point with VCMREF = 1.25 V, state 1"
     },
     {
       "name": "vod_mid_1",
-      "expr": "op_mid.vod1",
+      "expr": "z_mid.vod1",
       "unit": "V",
       "plausible_range": {
         "min": -4.5,
         "max": 4.5
       },
-      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): V_OD with VCMREF = 1.25 V, state 1"
+      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): V_OD at the AC operating point with VCMREF = 1.25 V, state 1"
     },
     {
       "name": "vos_mid_0",
-      "expr": "op_mid.vos0",
+      "expr": "z_mid.vos0",
       "unit": "V",
-      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): V_OS the loop settles at with VCMREF = 1.25 V, state 0"
+      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): V_OS at the AC operating point with VCMREF = 1.25 V, state 0"
     },
     {
       "name": "vod_mid_0",
-      "expr": "op_mid.vod0",
+      "expr": "z_mid.vod0",
       "unit": "V",
       "plausible_range": {
         "min": -4.5,
         "max": 4.5
       },
-      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): V_OD with VCMREF = 1.25 V, state 0"
+      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): V_OD at the AC operating point with VCMREF = 1.25 V, state 0"
     },
     {
       "name": "zmeas_z_mid_1",
       "expr": "sqrt(z_mid.zre1*z_mid.zre1 + z_mid.zim1*z_mid.zim1)",
       "unit": "ohm",
-      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): |Z| the AC current source sees with the 100 \u03a9 load (and this step's control resistor) still across the outputs"
+      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): |Z| the AC current source sees with the 100 \u03a9 load (and a control instance's resistor) still across the outputs"
     },
     {
       "name": "zim_z_mid_1",
@@ -885,13 +1014,48 @@
       "name": "zmeas_z_mid_0",
       "expr": "sqrt(z_mid.zre0*z_mid.zre0 + z_mid.zim0*z_mid.zim0)",
       "unit": "ohm",
-      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): |Z| the AC current source sees with the 100 \u03a9 load (and this step's control resistor) still across the outputs"
+      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): |Z| the AC current source sees with the 100 \u03a9 load (and a control instance's resistor) still across the outputs"
     },
     {
       "name": "zim_z_mid_0",
       "expr": "z_mid.zim0",
       "unit": "ohm",
       "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): imaginary part of the loaded reading; its size against zmeas_z_mid_0 is the reactive share"
+    },
+    {
+      "name": "zmeas_z_mid_1c",
+      "expr": "sqrt(z_mid.zre1c*z_mid.zre1c + z_mid.zim1c*z_mid.zim1c)",
+      "unit": "ohm",
+      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): |Z| the AC current source sees with the 100 \u03a9 load (and a control instance's resistor) still across the outputs"
+    },
+    {
+      "name": "zim_z_mid_1c",
+      "expr": "z_mid.zim1c",
+      "unit": "ohm",
+      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): imaginary part of the loaded reading; its size against zmeas_z_mid_1c is the reactive share"
+    },
+    {
+      "name": "zmeas_z_mid_0c",
+      "expr": "sqrt(z_mid.zre0c*z_mid.zre0c + z_mid.zim0c*z_mid.zim0c)",
+      "unit": "ohm",
+      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): |Z| the AC current source sees with the 100 \u03a9 load (and a control instance's resistor) still across the outputs"
+    },
+    {
+      "name": "zim_z_mid_0c",
+      "expr": "z_mid.zim0c",
+      "unit": "ohm",
+      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): imaginary part of the loaded reading; its size against zmeas_z_mid_0c is the reactive share"
+    },
+    {
+      "name": "ref_mid",
+      "expr": "z_mid.zref/2000 - 1",
+      "unit": "1",
+      "limits": {
+        "min": -0.001,
+        "max": 0.001
+      },
+      "spec_row": "E6 control",
+      "comment": "E6 control: the reduction applied to a known 2 k\u03a9 behind the same 100 \u03a9 load must return 2 k\u03a9"
     },
     {
       "name": "rout_mid_1",
@@ -914,6 +1078,45 @@
       "comment": "magnitude 1/|Y_drv| of the driver's own differential output impedance at 1 MHz with VCMREF = 1.25 V, state 1, 100 \u03a9 load removed on an admittance basis"
     },
     {
+      "name": "zctl_mid_1",
+      "expr": "z_mid.z1c",
+      "unit": "ohm",
+      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): driver impedance recovered on the control instance, 2 k\u03a9 across the outputs; graded by dctl against the E6 reading"
+    },
+    {
+      "name": "gctl_mid_1",
+      "expr": "sqrt((z_mid.yre1c + 0.0005 - z_mid.yre1)*(z_mid.yre1c + 0.0005 - z_mid.yre1) + (z_mid.yim1c - z_mid.yim1)*(z_mid.yim1c - z_mid.yim1))*2000",
+      "unit": "1",
+      "limits": {
+        "min": 0.99,
+        "max": 1.01
+      },
+      "spec_row": "E6 control",
+      "comment": "E6 control: with the known 2 k\u03a9 across the control instance's outputs the measured admittance is higher by |Y_added|, which times 2 k\u03a9 must be 1 within +/-1 %"
+    },
+    {
+      "name": "dctl_mid_1",
+      "expr": "z_mid.z1c/z_mid.z1 - 1",
+      "unit": "1",
+      "limits": {
+        "min": -0.05,
+        "max": 0.05
+      },
+      "spec_row": "E6 control",
+      "comment": "E6 control: removing the 2 k\u03a9 as well recovers the E6 reading; the ratio must be 1 within +/-5 %"
+    },
+    {
+      "name": "settle_mid_1",
+      "expr": "t_mid.drift1",
+      "unit": "V",
+      "limits": {
+        "min": 0.0,
+        "max": 0.005
+      },
+      "spec_row": "E6 control",
+      "comment": "E6 control: maximum |\u0394V_OD| + |\u0394V_OS| from the actual AC bias over the 20 \u00b5s transient"
+    },
+    {
       "name": "rout_mid_0",
       "expr": "z_mid.r0",
       "unit": "ohm",
@@ -934,122 +1137,81 @@
       "comment": "magnitude 1/|Y_drv| of the driver's own differential output impedance at 1 MHz with VCMREF = 1.25 V, state 0, 100 \u03a9 load removed on an admittance basis"
     },
     {
-      "name": "zmeas_zc_mid_1",
-      "expr": "sqrt(zc_mid.zre1*zc_mid.zre1 + zc_mid.zim1*zc_mid.zim1)",
-      "unit": "ohm",
-      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): |Z| the AC current source sees with the 100 \u03a9 load (and this step's control resistor) still across the outputs"
-    },
-    {
-      "name": "zim_zc_mid_1",
-      "expr": "zc_mid.zim1",
-      "unit": "ohm",
-      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): imaginary part of the loaded reading; its size against zmeas_zc_mid_1 is the reactive share"
-    },
-    {
-      "name": "zmeas_zc_mid_0",
-      "expr": "sqrt(zc_mid.zre0*zc_mid.zre0 + zc_mid.zim0*zc_mid.zim0)",
-      "unit": "ohm",
-      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): |Z| the AC current source sees with the 100 \u03a9 load (and this step's control resistor) still across the outputs"
-    },
-    {
-      "name": "zim_zc_mid_0",
-      "expr": "zc_mid.zim0",
-      "unit": "ohm",
-      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): imaginary part of the loaded reading; its size against zmeas_zc_mid_0 is the reactive share"
-    },
-    {
-      "name": "zctl_mid_1",
-      "expr": "zc_mid.z1",
-      "unit": "ohm",
-      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): driver impedance recovered with the 2 k\u03a9 control resistor across the outputs; graded by dctl against the E6 reading"
-    },
-    {
-      "name": "gctl_mid_1",
-      "expr": "sqrt((zc_mid.yre1 + 0.0005 - z_mid.yre1 - 1e-12)*(zc_mid.yre1 + 0.0005 - z_mid.yre1 - 1e-12) + (zc_mid.yim1 - z_mid.yim1)*(zc_mid.yim1 - z_mid.yim1))*2000",
-      "unit": "1",
-      "limits": {
-        "min": 0.99,
-        "max": 1.01
-      },
-      "spec_row": "E6 control",
-      "comment": "E6 control: with the known 2 k\u03a9 resistor inserted across the outputs the measured admittance rises by |Y_added|, which times 2 k\u03a9 must be 1 within +/-1 % -- the reading drops by the calculated amount"
-    },
-    {
-      "name": "dctl_mid_1",
-      "expr": "zc_mid.z1/z_mid.z1 - 1",
-      "unit": "1",
-      "limits": {
-        "min": -0.05,
-        "max": 0.05
-      },
-      "spec_row": "E6 control",
-      "comment": "E6 control: removing the 2 k\u03a9 as well recovers the E6 reading; the ratio must be 1 within +/-5 %, a band set by the AC solve's reproducibility as amplified in this small difference"
-    },
-    {
       "name": "zctl_mid_0",
-      "expr": "zc_mid.z0",
+      "expr": "z_mid.z0c",
       "unit": "ohm",
-      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): driver impedance recovered with the 2 k\u03a9 control resistor across the outputs; graded by dctl against the E6 reading"
+      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): driver impedance recovered on the control instance, 2 k\u03a9 across the outputs; graded by dctl against the E6 reading"
     },
     {
       "name": "gctl_mid_0",
-      "expr": "sqrt((zc_mid.yre0 + 0.0005 - z_mid.yre0 - 1e-12)*(zc_mid.yre0 + 0.0005 - z_mid.yre0 - 1e-12) + (zc_mid.yim0 - z_mid.yim0)*(zc_mid.yim0 - z_mid.yim0))*2000",
+      "expr": "sqrt((z_mid.yre0c + 0.0005 - z_mid.yre0)*(z_mid.yre0c + 0.0005 - z_mid.yre0) + (z_mid.yim0c - z_mid.yim0)*(z_mid.yim0c - z_mid.yim0))*2000",
       "unit": "1",
       "limits": {
         "min": 0.99,
         "max": 1.01
       },
       "spec_row": "E6 control",
-      "comment": "E6 control: with the known 2 k\u03a9 resistor inserted across the outputs the measured admittance rises by |Y_added|, which times 2 k\u03a9 must be 1 within +/-1 % -- the reading drops by the calculated amount"
+      "comment": "E6 control: with the known 2 k\u03a9 across the control instance's outputs the measured admittance is higher by |Y_added|, which times 2 k\u03a9 must be 1 within +/-1 %"
     },
     {
       "name": "dctl_mid_0",
-      "expr": "zc_mid.z0/z_mid.z0 - 1",
+      "expr": "z_mid.z0c/z_mid.z0 - 1",
       "unit": "1",
       "limits": {
         "min": -0.05,
         "max": 0.05
       },
       "spec_row": "E6 control",
-      "comment": "E6 control: removing the 2 k\u03a9 as well recovers the E6 reading; the ratio must be 1 within +/-5 %, a band set by the AC solve's reproducibility as amplified in this small difference"
+      "comment": "E6 control: removing the 2 k\u03a9 as well recovers the E6 reading; the ratio must be 1 within +/-5 %"
+    },
+    {
+      "name": "settle_mid_0",
+      "expr": "t_mid.drift0",
+      "unit": "V",
+      "limits": {
+        "min": 0.0,
+        "max": 0.005
+      },
+      "spec_row": "E6 control",
+      "comment": "E6 control: maximum |\u0394V_OD| + |\u0394V_OS| from the actual AC bias over the 20 \u00b5s transient"
     },
     {
       "name": "vos_hi_1",
-      "expr": "op_hi.vos1",
+      "expr": "z_hi.vos1",
       "unit": "V",
-      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): V_OS the loop settles at with VCMREF = 1.375 V, state 1"
+      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): V_OS at the AC operating point with VCMREF = 1.375 V, state 1"
     },
     {
       "name": "vod_hi_1",
-      "expr": "op_hi.vod1",
+      "expr": "z_hi.vod1",
       "unit": "V",
       "plausible_range": {
         "min": -4.5,
         "max": 4.5
       },
-      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): V_OD with VCMREF = 1.375 V, state 1"
+      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): V_OD at the AC operating point with VCMREF = 1.375 V, state 1"
     },
     {
       "name": "vos_hi_0",
-      "expr": "op_hi.vos0",
+      "expr": "z_hi.vos0",
       "unit": "V",
-      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): V_OS the loop settles at with VCMREF = 1.375 V, state 0"
+      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): V_OS at the AC operating point with VCMREF = 1.375 V, state 0"
     },
     {
       "name": "vod_hi_0",
-      "expr": "op_hi.vod0",
+      "expr": "z_hi.vod0",
       "unit": "V",
       "plausible_range": {
         "min": -4.5,
         "max": 4.5
       },
-      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): V_OD with VCMREF = 1.375 V, state 0"
+      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): V_OD at the AC operating point with VCMREF = 1.375 V, state 0"
     },
     {
       "name": "zmeas_z_hi_1",
       "expr": "sqrt(z_hi.zre1*z_hi.zre1 + z_hi.zim1*z_hi.zim1)",
       "unit": "ohm",
-      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): |Z| the AC current source sees with the 100 \u03a9 load (and this step's control resistor) still across the outputs"
+      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): |Z| the AC current source sees with the 100 \u03a9 load (and a control instance's resistor) still across the outputs"
     },
     {
       "name": "zim_z_hi_1",
@@ -1061,13 +1223,48 @@
       "name": "zmeas_z_hi_0",
       "expr": "sqrt(z_hi.zre0*z_hi.zre0 + z_hi.zim0*z_hi.zim0)",
       "unit": "ohm",
-      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): |Z| the AC current source sees with the 100 \u03a9 load (and this step's control resistor) still across the outputs"
+      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): |Z| the AC current source sees with the 100 \u03a9 load (and a control instance's resistor) still across the outputs"
     },
     {
       "name": "zim_z_hi_0",
       "expr": "z_hi.zim0",
       "unit": "ohm",
       "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): imaginary part of the loaded reading; its size against zmeas_z_hi_0 is the reactive share"
+    },
+    {
+      "name": "zmeas_z_hi_1c",
+      "expr": "sqrt(z_hi.zre1c*z_hi.zre1c + z_hi.zim1c*z_hi.zim1c)",
+      "unit": "ohm",
+      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): |Z| the AC current source sees with the 100 \u03a9 load (and a control instance's resistor) still across the outputs"
+    },
+    {
+      "name": "zim_z_hi_1c",
+      "expr": "z_hi.zim1c",
+      "unit": "ohm",
+      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): imaginary part of the loaded reading; its size against zmeas_z_hi_1c is the reactive share"
+    },
+    {
+      "name": "zmeas_z_hi_0c",
+      "expr": "sqrt(z_hi.zre0c*z_hi.zre0c + z_hi.zim0c*z_hi.zim0c)",
+      "unit": "ohm",
+      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): |Z| the AC current source sees with the 100 \u03a9 load (and a control instance's resistor) still across the outputs"
+    },
+    {
+      "name": "zim_z_hi_0c",
+      "expr": "z_hi.zim0c",
+      "unit": "ohm",
+      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): imaginary part of the loaded reading; its size against zmeas_z_hi_0c is the reactive share"
+    },
+    {
+      "name": "ref_hi",
+      "expr": "z_hi.zref/2000 - 1",
+      "unit": "1",
+      "limits": {
+        "min": -0.001,
+        "max": 0.001
+      },
+      "spec_row": "E6 control",
+      "comment": "E6 control: the reduction applied to a known 2 k\u03a9 behind the same 100 \u03a9 load must return 2 k\u03a9"
     },
     {
       "name": "rout_hi_1",
@@ -1090,6 +1287,45 @@
       "comment": "magnitude 1/|Y_drv| of the driver's own differential output impedance at 1 MHz with VCMREF = 1.375 V, state 1, 100 \u03a9 load removed on an admittance basis"
     },
     {
+      "name": "zctl_hi_1",
+      "expr": "z_hi.z1c",
+      "unit": "ohm",
+      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): driver impedance recovered on the control instance, 2 k\u03a9 across the outputs; graded by dctl against the E6 reading"
+    },
+    {
+      "name": "gctl_hi_1",
+      "expr": "sqrt((z_hi.yre1c + 0.0005 - z_hi.yre1)*(z_hi.yre1c + 0.0005 - z_hi.yre1) + (z_hi.yim1c - z_hi.yim1)*(z_hi.yim1c - z_hi.yim1))*2000",
+      "unit": "1",
+      "limits": {
+        "min": 0.99,
+        "max": 1.01
+      },
+      "spec_row": "E6 control",
+      "comment": "E6 control: with the known 2 k\u03a9 across the control instance's outputs the measured admittance is higher by |Y_added|, which times 2 k\u03a9 must be 1 within +/-1 %"
+    },
+    {
+      "name": "dctl_hi_1",
+      "expr": "z_hi.z1c/z_hi.z1 - 1",
+      "unit": "1",
+      "limits": {
+        "min": -0.05,
+        "max": 0.05
+      },
+      "spec_row": "E6 control",
+      "comment": "E6 control: removing the 2 k\u03a9 as well recovers the E6 reading; the ratio must be 1 within +/-5 %"
+    },
+    {
+      "name": "settle_hi_1",
+      "expr": "t_hi.drift1",
+      "unit": "V",
+      "limits": {
+        "min": 0.0,
+        "max": 0.005
+      },
+      "spec_row": "E6 control",
+      "comment": "E6 control: maximum |\u0394V_OD| + |\u0394V_OS| from the actual AC bias over the 20 \u00b5s transient"
+    },
+    {
       "name": "rout_hi_0",
       "expr": "z_hi.r0",
       "unit": "ohm",
@@ -1110,84 +1346,43 @@
       "comment": "magnitude 1/|Y_drv| of the driver's own differential output impedance at 1 MHz with VCMREF = 1.375 V, state 0, 100 \u03a9 load removed on an admittance basis"
     },
     {
-      "name": "zmeas_zc_hi_1",
-      "expr": "sqrt(zc_hi.zre1*zc_hi.zre1 + zc_hi.zim1*zc_hi.zim1)",
-      "unit": "ohm",
-      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): |Z| the AC current source sees with the 100 \u03a9 load (and this step's control resistor) still across the outputs"
-    },
-    {
-      "name": "zim_zc_hi_1",
-      "expr": "zc_hi.zim1",
-      "unit": "ohm",
-      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): imaginary part of the loaded reading; its size against zmeas_zc_hi_1 is the reactive share"
-    },
-    {
-      "name": "zmeas_zc_hi_0",
-      "expr": "sqrt(zc_hi.zre0*zc_hi.zre0 + zc_hi.zim0*zc_hi.zim0)",
-      "unit": "ohm",
-      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): |Z| the AC current source sees with the 100 \u03a9 load (and this step's control resistor) still across the outputs"
-    },
-    {
-      "name": "zim_zc_hi_0",
-      "expr": "zc_hi.zim0",
-      "unit": "ohm",
-      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): imaginary part of the loaded reading; its size against zmeas_zc_hi_0 is the reactive share"
-    },
-    {
-      "name": "zctl_hi_1",
-      "expr": "zc_hi.z1",
-      "unit": "ohm",
-      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): driver impedance recovered with the 2 k\u03a9 control resistor across the outputs; graded by dctl against the E6 reading"
-    },
-    {
-      "name": "gctl_hi_1",
-      "expr": "sqrt((zc_hi.yre1 + 0.0005 - z_hi.yre1 - 1e-12)*(zc_hi.yre1 + 0.0005 - z_hi.yre1 - 1e-12) + (zc_hi.yim1 - z_hi.yim1)*(zc_hi.yim1 - z_hi.yim1))*2000",
-      "unit": "1",
-      "limits": {
-        "min": 0.99,
-        "max": 1.01
-      },
-      "spec_row": "E6 control",
-      "comment": "E6 control: with the known 2 k\u03a9 resistor inserted across the outputs the measured admittance rises by |Y_added|, which times 2 k\u03a9 must be 1 within +/-1 % -- the reading drops by the calculated amount"
-    },
-    {
-      "name": "dctl_hi_1",
-      "expr": "zc_hi.z1/z_hi.z1 - 1",
-      "unit": "1",
-      "limits": {
-        "min": -0.05,
-        "max": 0.05
-      },
-      "spec_row": "E6 control",
-      "comment": "E6 control: removing the 2 k\u03a9 as well recovers the E6 reading; the ratio must be 1 within +/-5 %, a band set by the AC solve's reproducibility as amplified in this small difference"
-    },
-    {
       "name": "zctl_hi_0",
-      "expr": "zc_hi.z0",
+      "expr": "z_hi.z0c",
       "unit": "ohm",
-      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): driver impedance recovered with the 2 k\u03a9 control resistor across the outputs; graded by dctl against the E6 reading"
+      "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): driver impedance recovered on the control instance, 2 k\u03a9 across the outputs; graded by dctl against the E6 reading"
     },
     {
       "name": "gctl_hi_0",
-      "expr": "sqrt((zc_hi.yre0 + 0.0005 - z_hi.yre0 - 1e-12)*(zc_hi.yre0 + 0.0005 - z_hi.yre0 - 1e-12) + (zc_hi.yim0 - z_hi.yim0)*(zc_hi.yim0 - z_hi.yim0))*2000",
+      "expr": "sqrt((z_hi.yre0c + 0.0005 - z_hi.yre0)*(z_hi.yre0c + 0.0005 - z_hi.yre0) + (z_hi.yim0c - z_hi.yim0)*(z_hi.yim0c - z_hi.yim0))*2000",
       "unit": "1",
       "limits": {
         "min": 0.99,
         "max": 1.01
       },
       "spec_row": "E6 control",
-      "comment": "E6 control: with the known 2 k\u03a9 resistor inserted across the outputs the measured admittance rises by |Y_added|, which times 2 k\u03a9 must be 1 within +/-1 % -- the reading drops by the calculated amount"
+      "comment": "E6 control: with the known 2 k\u03a9 across the control instance's outputs the measured admittance is higher by |Y_added|, which times 2 k\u03a9 must be 1 within +/-1 %"
     },
     {
       "name": "dctl_hi_0",
-      "expr": "zc_hi.z0/z_hi.z0 - 1",
+      "expr": "z_hi.z0c/z_hi.z0 - 1",
       "unit": "1",
       "limits": {
         "min": -0.05,
         "max": 0.05
       },
       "spec_row": "E6 control",
-      "comment": "E6 control: removing the 2 k\u03a9 as well recovers the E6 reading; the ratio must be 1 within +/-5 %, a band set by the AC solve's reproducibility as amplified in this small difference"
+      "comment": "E6 control: removing the 2 k\u03a9 as well recovers the E6 reading; the ratio must be 1 within +/-5 %"
+    },
+    {
+      "name": "settle_hi_0",
+      "expr": "t_hi.drift0",
+      "unit": "V",
+      "limits": {
+        "min": 0.0,
+        "max": 0.005
+      },
+      "spec_row": "E6 control",
+      "comment": "E6 control: maximum |\u0394V_OD| + |\u0394V_OS| from the actual AC bias over the 20 \u00b5s transient"
     }
   ],
   "options": {

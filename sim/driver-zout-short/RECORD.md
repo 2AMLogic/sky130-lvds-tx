@@ -510,3 +510,169 @@ Grades against the provisional limits (450 readings each):
 | recovered impedance `dctl`, ± 5 % | 12 / 450 | 3 of 75 (`ss`/−40/1.62/2.97, `sf`/−40/1.98/2.97, `fs`/125/1.62/3.63) |
 
 The impedance counts include readings whose control misses. No row is closed.
+
+## Addendum — 2026-12-29: why the E6 controls missed, and the qualified bench (#372)
+
+**Nothing above this section has been rewritten.** Simulated, not measured.
+The bench changed (deck, request, controls); no device size, bias, schematic
+or spec row did, and `GCTL_TOL` (1 %) and `DCTL_TOL` (5 %) are unchanged.
+The previous grid (`klt-sim-a50e8d103d92`) is kept under
+`results/issue-335-final/`.
+
+### Two causes
+
+Probes: local, ngspice 47, single conditions.
+
+**1. Bench construction (the marginal `gctl` misses).** `RCTL` was in the DC
+circuit, so the reading and the control were taken at different device bias,
+and the driver's own change in admittance was counted as error in the added
+2 kΩ. With the 2 kΩ in the AC analysis only (`ac=2000`, on a second instance
+with the same DC circuit), `gctl` reads 1.000 to within 0.1 % and `dctl`
+under 0.03 % at `sf`/−40 °C/1.98 V/2.97 V, including points where the old
+bench missed.
+
+**2. Solver behaviour (the large misses, V_OD 0.85–0.95 V, V_OS 1.461 V).**
+The `.op` of some conditions ends away from any equilibrium of the circuit,
+through true gmin stepping or ngspice's transient-op fallback, and `klt sim`
+reports the step `ok` (klayout-tools#11993). Evidence:
+
+| Start of a 20 ms transient | `sf`/−40/1.98/2.97, VCMREF 1.375 V: OUTP / OUTN | `ss`/−40/1.62/2.97, VCMREF 1.25 V: OUTP / OUTN |
+|---|---|---|
+| supplies ramped from 0 | 1.5377 / 1.2085 V | 1.4148 / 1.0829 V |
+| the large-V_OD state (OUTP 1.87, OUTN 0.877, TOP 2.62 V) as `.ic` | 1.5377 / 1.2085 V | 1.4148 / 1.0829 V |
+
+Both starts end on one point, V_OD 0.329 V and 0.332 V. The 0.85–1.0 V V_OD
+and 1.46 V V_OS readings are therefore **solver artefacts**, not a second
+operating point, at these two conditions.
+
+### The bench now
+
+- `.nodeset` seeds the DC solve near the settled point, the same guess at
+  every condition. Tighter tolerances (`reltol=1e-4`, `itl1=1000`) were tried
+  first and still left `ss`/−40/1.62/2.97 off equilibrium, so solver options
+  stay at their defaults.
+- Controls per reading: `gctl`, `dctl` (bands unchanged), `ref` (the reduction
+  applied to a known 2 kΩ, ±0.1 %) and `settle` (maximum |ΔV_OD| + |ΔV_OS|
+  between the AC bias and the samples of a separate 20 µs transient, ≤ 5 mV).
+  A numeric reading from a gradable solve is *qualified* when all four pass.
+- `ref` exists because `gctl` and `dctl` are differences in which the load
+  cancels: they cannot see a load left in the reduction. `settle` exists
+  because two instances on the same wrong point agree with each other.
+
+Negative controls (`gen_zout_request.py --negctl DIR`, then
+`klt sim DIR/<name>.json --backend local --timeout-s 600`), all at
+`sf`/−40/1.98/2.97; reports under `results/issue-372/`:
+
+| Deliberate fault | Rejected by | Reading | Others |
+|---|---|---|---|
+| inserted resistance 2.2 kΩ, 2 kΩ removed (`wrong-rctl`) | `gctl`, `dctl` | `gctl` 0.909 | `ref`, `settle` pass |
+| 100 Ω load left in the reduction (`load-kept`) | `ref` | −95 % | `gctl`, `dctl`, `settle` pass |
+| no `.nodeset` (`no-nodeset`) | `settle` | 28–33 mV | `gctl`, `dctl`, `ref` pass |
+
+### AC operating point and solve qualification (review of #378)
+
+The revised deck saves the operating point ngspice uses for each AC
+linearisation (`.option keepopinfo`). Its V_OD and V_OS observers read that
+point. At each transient sample the bench compares both voltages with that AC
+bias and grades the largest sum of absolute differences over 20 µs against
+the existing 5 mV limit.
+
+At `sf`/−40 °C/1.98 V/2.97 V without the nodeset, a diagnostic standalone
+`.op` at VCMREF 1.125 V gives V_OD **1.054208 V** in state 1. The following
+AC analysis uses **0.331849 V**. The maximum transient deviation from the AC
+bias is **724.384 mV**, so this reading fails the settle control. With the
+nodeset in place, the same reading passes. The 2.2 kΩ insertion still fails
+`gctl` and `dctl`, and retaining the 100 Ω load fails `ref`.
+[No-nodeset replay](results/issue-372/ac-bias/negctl-no-nodeset.json.gz) ·
+[Wrong insertion](results/issue-372/ac-bias/negctl-wrong-rctl.json.gz) ·
+[Load retained](results/issue-372/ac-bias/negctl-load-kept.json.gz)
+
+These single-condition simulations used klt 0.10.0 and ngspice 47. Each
+cell below gives qualified readings / 6, followed by the qualified counts
+below 2 kΩ and below 1 kΩ.
+
+| Condition and grading | Resistive part | 1 MHz magnitude |
+|---|---|---|
+| [`tt`/27 °C/1.80 V/3.30 V](results/issue-372/ac-bias/nominal.json.gz) | 6/6, 0, 0 | 6/6, 0, 0 |
+| [`sf`/−40 °C/1.98 V/2.97 V](results/issue-372/ac-bias/sf.json.gz) | 6/6, 4, 0 | 6/6, 4, 0 |
+| [Same `sf` corner with `--fail-on-diagnostic nonconvergence`](results/issue-372/ac-bias/sf-strict.json.gz) | 0/6, 0, 0 | 0/6, 0, 0 |
+
+Both `sf` reports retain identical measurement cards. In the strict run,
+klt grades the solve `inconclusive`, which disqualifies all six readings
+per figure even though each bench control passed. The ordinary run grades
+the corner `fail` on the four qualified target misses per figure.
+
+The corrected G75 fleet run and its 450-reading tallies are pending. E6
+remains open. The preceding G75 report and receipt are archived in
+[issue-335-final](results/issue-335-final/).
+
+### G75 fleet run of the corrected bench (2026-12-29)
+
+This supersedes the "pending" note above. Simulated, not measured. Fleet job
+`klt-sim-51de1af27e0d` (ngspice 47, runner klt 0.10.9), submitted with
+`--wait-for-capacity 600` and no other override of `request.json`.
+[Report](results/report.json.gz) · [receipt](results/batch-receipt.json)
+
+All 75 conditions returned (65 `pass`, 10 `fail`, 0 errored, 0
+inconclusive).
+
+| Figure | Qualified / 450 | Qualified below 2 kΩ | Qualified below 1 kΩ | Qualified minimum |
+|---|---|---|---|---|
+| `rout` (resistive part) | 444 | 20 | 0 | 1126.025 Ω |
+| `zout` (1 MHz magnitude) | 444 | 30 | 0 | 1121.031 Ω |
+
+`gctl`, `dctl` and `ref` pass at every reading. The 6 unqualified readings per
+figure fail `settle` only, in both data states:
+
+| Condition | VCMREF points | V_OD at the AC point | `settle` (limit 5 mV) |
+|---|---|---|---|
+| `ss`/−40 °C/1.98 V/2.97 V | 1.125 V | 1.004 V | 22 mV |
+| `sf`/−40 °C/1.62 V/2.97 V | 1.125 V | 1.040 V | 31 mV |
+| `sf`/−40 °C/1.62 V/2.97 V | 1.375 V | 0.966 V | 638 mV |
+
+The saved AC bias and the separate transient disagree by more than 5 mV at
+these readings. At `sf`/−40 °C/1.62 V/2.97 V with VCMREF 1.375 V in state 1,
+the AC bias has V_OD 0.9655707 V. The transient replay has V_OD 0.330402 V at
+both the first sample and 20 µs. The sum of the V_OD and V_OS differences
+is already 637.559 mV at the first sample. The six impedances per figure
+are excluded from all E6 grades. The stability of the high-bias point at
+either corner remains open and requires a transient initialized from that
+point. [Review replay](https://github.com/2AMLogic/sky130-lvds-tx/pull/378#issuecomment-8194398555)
+
+At `ss`/−40 °C/1.62 V/2.97 V, where the previous grid read V_OS 1.461 V and
+V_OD 0.850 V, this run reads 1.374 V and 0.330 V at VCMREF 1.375 V and
+`settle` passes. **E6 remains open** with six unqualified readings per figure
+and qualified readings below the 2 kΩ target.
+
+### Correction -- 2026-12-29: load, start state and settling time of the historical points (review of #378)
+
+Simulated, not measured. This corrects the 20 ms table under "Two causes"
+above; that text is left as written.
+
+- **Load.** The end points given there, V_OD 0.329 V and 0.332 V, match the
+  historical AC solves with the control shunt open. The high-V_OD readings in
+  the two tabled states were not recorded that way. Each step's predecessor had
+  set both `RCTL` to 2 kΩ and the next `op` step altered only VCMREF, so
+  `op_mid` and `op_hi` were solved with the 2 kΩ shunts (and the 100 Ω loads)
+  connected.
+- **Start state.** The replay below starts from all 97 circuit-node voltages
+  saved at the recorded step, VCMFB included, with those loads connected.
+- **Settling time.** The high swing is not gone after 20 ms at `sf`.
+
+| Historical condition, data state 1 | Step | Initial V_OD | V_OD at 20 ms | Later |
+|---|---|---:|---:|---|
+| `ss`/−40 °C/1.62/2.97 V, VCMREF 1.25 V | `op_mid` | 0.849623 V | 0.316177 V | not run |
+| `sf`/−40 °C/1.98/2.97 V, VCMREF 1.375 V | `op_hi` | 0.954492 V | 0.674616 V | 0.313708 V at 40, 60 and 120 ms |
+
+The maximum timestep was 5 µs. At `sf`, 1 µs gave 0.674625 V at 20 ms, within
+10 µV of the 5 µs value.
+
+This supports calling the recorded high readings non-equilibrium points: the
+circuit leaves them with the recorded load connected. It also shows that the
+elevated swing can persist for tens of milliseconds. The replay covers these
+two states only; it says nothing about the two conditions left unqualified in
+the corrected G75 run.
+
+Testbench: [replay_historical_op.py](replay_historical_op.py)
+(`replay_historical_op.py <new empty directory>`; klt `--backend local`,
+ngspice 47, historical deck and request from commit `7ee329f`).

@@ -662,7 +662,8 @@ class DriverCharacterizationCoverageTests(unittest.TestCase):
             self.assertLessEqual(group["coverage"], 75)
             for metric in group["metrics"]:
                 self.assertEqual(
-                    metric["pass"] + metric["fail"] + metric["missing"], metric["total"]
+                    metric["pass"] + metric["fail"] + metric["missing"] + metric.get("unqualified", 0),
+                    metric["total"],
                 )
         zm = {m["spec_row"]: m for m in zout["metrics"]}
         sm = {m["spec_row"]: m for m in short["metrics"]}
@@ -709,6 +710,24 @@ class DriverCharacterizationCoverageTests(unittest.TestCase):
         self.assertEqual(zout["report_missing_measurements"], 0)
         for metric in zout["metrics"]:
             self.assertEqual(metric["missing"], 0, metric["spec_row"])
+        # Fleet job klt-sim-51de1af27e0d: six readings per figure fail the
+        # settle control, so two conditions stay unqualified (issue #372).
+        for row, passed, failed, minimum in (
+            ("E6 (resistive part)", 424, 20, 1126.025),
+            ("E6 (magnitude at 1 MHz)", 414, 30, 1121.031),
+        ):
+            metric = zm[row]
+            self.assertEqual(
+                (metric["pass"], metric["fail"], metric["unqualified"], metric["below_fallback"]),
+                (passed, failed, 6, 0),
+                row,
+            )
+            self.assertEqual(metric["min_value"], minimum, row)
+            self.assertEqual(
+                metric["incomplete_corners"],
+                ["ss/VVCCD=1.980_VVDDIO=2.970V/-40C", "sf/VVCCD=1.620_VVDDIO=2.970V/-40C"],
+                row,
+            )
         self.assertEqual(sm["E7 (current, load kept)"]["fail"], 0)
         self.assertEqual(sm["E7 (current, partner open)"]["fail"], 0)
         self.assertEqual(sm["E7 (current, outputs together)"]["fail"], 0)
@@ -719,10 +738,10 @@ class DriverCharacterizationCoverageTests(unittest.TestCase):
         self.assertEqual(sm["E7 (stress p18, partner open)"]["fail"], 450)
         self.assertEqual(sm["E7 (stress nhv, load kept)"]["fail"], 0)
         self.assertEqual(sm["E7 (stress phv, partner open)"]["fail"], 0)
-        self.assertEqual(zc["rout_hi_1"]["value"], 5362.472)
-        self.assertEqual(zc["zout_hi_1"]["value"], 3407.459)
+        self.assertEqual(zc["rout_hi_1"]["value"], 5362.533)
+        self.assertEqual(zc["zout_hi_1"]["value"], 3407.466)
         self.assertEqual(zc["vos_lo_1"]["value"], 1.119232)
-        self.assertEqual(zc["vos_hi_1"]["value"], 1.3689)
+        self.assertEqual(zc["vos_hi_1"]["value"], 1.368899)
 
         cards = {m["name"]: m for m in nominal(short)["measurements"]}
         for tag in ("pg1", "ng1", "pn1", "po1", "no1", "pg0", "ng0", "pn0", "po0", "no0"):
@@ -745,6 +764,19 @@ class DriverCharacterizationCoverageTests(unittest.TestCase):
         self.assertIn("**E6**", self.rendered)
         self.assertIn("**E7**", self.rendered)
         self.assertIn("E6 and E7 coverage", self.rendered)
+
+    def test_e6_fleet_receipt_binds_measurement_expressions(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            copy_inputs(root)
+            request_path = root / sc.ZOUT_DIR / "request.json"
+            request = sc.load_json(request_path)
+            for card in request["measurements"]:
+                if card["name"].startswith("settle_"):
+                    card["expr"] = "0"
+            write_report(request_path, request)
+            with self.assertRaisesRegex(sc.IncompatibleLoadError, "Request digest"):
+                sc.parse_zout_group(root)
 
     def test_bench_requests_match_their_netlists(self):
         # The per-device stress cards are derived from design/driver/driver.spice
@@ -821,6 +853,106 @@ class DriverCharacterizationCoverageTests(unittest.TestCase):
         self.assertEqual(cards["i_pg1"]["status"], "fail")
         self.assertGreater(cards["i_pn1"]["value"], 12e-3)
         self.assertEqual(cards["i_pn1"]["status"], "fail")
+
+
+class E6QualificationTests(unittest.TestCase):
+    probes = REPO_ROOT / "sim/driver-zout-short/results/issue-372/ac-bias"
+
+    def summarize(self, corners, figure):
+        return sc.summarize_e6(corners, figure, spec_row="E6", definition="")
+
+    def test_e6_reading_is_qualified_only_when_all_four_controls_pass(self):
+        def corner(corner_id, failing=None):
+            cards = []
+            for pt in ("lo", "mid", "hi"):
+                cards.append({"name": f"ref_{pt}", "status": "pass", "value": 0.0})
+                for st in (1, 0):
+                    cards.append({"name": f"rout_{pt}_{st}", "status": "fail", "value": 1500.0})
+                    for stem in ("gctl", "dctl", "settle"):
+                        cards.append({"name": f"{stem}_{pt}_{st}", "status": "pass", "value": 0.0})
+            for card in cards:
+                if card["name"] == failing:
+                    card["status"] = "fail"
+            return {"corner_id": corner_id, "status": "fail", "measurements": cards}
+
+        clean = self.summarize([corner("a")], "rout")
+        self.assertEqual((clean["pass"], clean["fail"], clean["below_fallback"]), (0, 6, 0))
+        self.assertEqual(clean["incomplete_corners"], [])
+        for failing, lost in (("gctl_lo_1", 1), ("dctl_mid_0", 1), ("settle_hi_1", 1), ("ref_lo", 2)):
+            metric = self.summarize([corner("a"), corner("b", failing)], "rout")
+            self.assertEqual(metric["fail"], 12 - lost, failing)
+            self.assertEqual(metric["unqualified"], lost, failing)
+            self.assertEqual(metric["incomplete_corners"], ["b"], failing)
+
+    def test_e6_negative_controls_are_each_rejected_by_their_control(self):
+        def failing_stems(name):
+            report = sc.load_json(self.probes / f"negctl-{name}.json.gz")
+            return {
+                m["name"].split("_")[0]
+                for m in report["corners"][0]["measurements"]
+                if m["status"] != "pass" and m["name"].startswith(("gctl_", "dctl_", "ref_", "settle_"))
+            }
+
+        self.assertEqual(failing_stems("wrong-rctl"), {"gctl", "dctl"})
+        self.assertEqual(failing_stems("load-kept"), {"ref"})
+        self.assertEqual(failing_stems("no-nodeset"), {"settle"})
+
+    def test_recorded_nominal_probe_matches_the_deck_and_qualifies_both_figures(self):
+        report = (self.probes / "nominal.json.gz").relative_to(REPO_ROOT).as_posix()
+        with mock.patch.object(sc, "ZOUT_REPORTS", (report,)):
+            group = sc.parse_zout_group(REPO_ROOT)
+        self.assertEqual(group["coverage"], 1)
+        self.assertEqual(group["report_missing_measurements"], 0)
+        metrics = {metric["spec_row"]: metric for metric in group["metrics"]}
+        for row in ("E6 (resistive part)", "E6 (magnitude at 1 MHz)"):
+            metric = metrics[row]
+            self.assertEqual((metric["total"], metric["pass"], metric["unqualified"]), (6, 6, 0))
+            self.assertEqual(metric["below_fallback"], 0)
+            self.assertEqual(metric["incomplete_corners"], [])
+
+    def test_settle_uses_the_ac_bias_when_the_standalone_op_disagrees(self):
+        report = sc.load_json(self.probes / "negctl-no-nodeset.json.gz")
+        cards = {m["name"]: m for m in report["corners"][0]["measurements"]}
+        self.assertAlmostEqual(cards["standalone.vod1"]["value"], 1.054208, places=5)
+        self.assertAlmostEqual(cards["vod_lo_1"]["value"], 0.3318493, places=5)
+        self.assertAlmostEqual(cards["settle_lo_1"]["value"], 0.724384, places=5)
+        self.assertEqual(cards["settle_lo_1"]["status"], "fail")
+
+    def test_diagnostic_veto_excludes_even_numeric_cards_with_passing_controls(self):
+        ordinary = sc.load_json(self.probes / "sf.json.gz")["corners"][0]
+        strict = sc.load_json(self.probes / "sf-strict.json.gz")["corners"][0]
+        self.assertEqual(ordinary["corner_id"], strict["corner_id"])
+        self.assertEqual(ordinary["status"], "fail")
+        self.assertEqual(strict["status"], "inconclusive")
+        # The veto applies to the solve. All impedance readings and all four
+        # controls retain their numeric values and individual grades.
+        self.assertEqual(ordinary["measurements"], strict["measurements"])
+        for figure in ("rout", "zout"):
+            good = self.summarize([ordinary], figure)
+            self.assertEqual((good["pass"], good["fail"], good["unqualified"]), (2, 4, 0))
+            self.assertEqual(good["below_fallback"], 0)
+            vetoed = self.summarize([strict], figure)
+            self.assertEqual((vetoed["pass"], vetoed["fail"], vetoed["unqualified"]), (0, 0, 6))
+            self.assertEqual(vetoed["below_fallback"], 0)
+            self.assertEqual(vetoed["incomplete_corners"], [strict["corner_id"]])
+
+    def test_record_excludes_all_impedance_readings_from_the_strict_probe(self):
+        report = (self.probes / "sf-strict.json.gz").relative_to(REPO_ROOT).as_posix()
+        with mock.patch.object(sc, "ZOUT_REPORTS", (report,)):
+            rendered = sc.render_markdown(sc.collect_coverage(REPO_ROOT))
+        for row in ("E6 (resistive part)", "E6 (magnitude at 1 MHz)"):
+            line = next(line for line in rendered.splitlines() if line.startswith(f"| {row} |"))
+            self.assertTrue(
+                line.endswith("| no qualified reading | no qualified reading | 0 pass / 0 fail / 0 missing / 6 unqualified |"),
+                line,
+            )
+        spec_row = next(line for line in rendered.splitlines() if line.startswith("| **E6** |"))
+        for figure in ("rout", "zout"):
+            self.assertIn(
+                f"`{figure}` 0/6 qualified, 0 pass at 2 kΩ, 0 below 2 kΩ, 0 below 1 kΩ, 6 unqualified",
+                spec_row,
+            )
+        self.assertIn("E6 remains open.", spec_row)
 
 
 if __name__ == "__main__":
