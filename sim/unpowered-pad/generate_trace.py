@@ -1,4 +1,5 @@
-"""Refresh the measured copies of the exported DUT and the unpowered bench."""
+"""Refresh the measured copies of the exported DUT and the unpowered bench,
+and the trace decks derived from the production sweep decks."""
 
 import argparse
 import re
@@ -7,6 +8,23 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 DUT = "../../design/lvds_tx_analog.spice"
 COPIES = ("pad_cell", "drv_slice", "driver", "lvds_tx_analog")
+CORE = ".include tb_unpowered.spice"
+CORE_I = ".include tb_unpowered_i.spice"
+# The P4a junction observers (issue #277) are DC probes, not stimulus. The
+# traces do not read them, and added deck text moves this bench's marginal
+# cold starts, so the trace decks leave this one include out.
+P4A_OBSERVERS = ".include tb_p4a_junctions.spice\n"
+INCLUDE = re.compile(r"^\.include .*$", re.MULTILINE)
+# (production deck, trace deck, trace title; None keeps the production title)
+DECKS = (
+    (
+        "tb_sweep_a.spice",
+        "tb_trace_a.spice",
+        "* Unpowered-pad DC bench, Trace, Sweep A pattern: "
+        "both pads swept together.",
+    ),
+    ("tb_sweep_b.spice", "tb_trace_b.spice", None),
+)
 
 
 def measured_subckt(source, name):
@@ -44,6 +62,29 @@ def measured_subckt(source, name):
     return "\n".join(lines)
 
 
+def trace_deck(path, title):
+    """The trace deck for production deck `path`: the instrumented core in
+    place of the production one, under `title` when the trace has its own.
+
+    Every other byte is carried, so the rails and the pad drive a trace run
+    diagnoses are the production deck's own. The core include must be the
+    deck's only include apart from the P4a observers, which are dropped: any
+    other observer include is refused, not silently carried or removed.
+    """
+    production = path.read_text().replace(P4A_OBSERVERS, "")
+    includes = INCLUDE.findall(production)
+    if includes != [CORE]:
+        raise ValueError(
+            f"expected {CORE} as the only include in {path.name}, found "
+            + ", ".join(includes)
+        )
+    deck = INCLUDE.sub(CORE_I, production)
+    if title is not None:
+        _, _, rest = deck.partition("\n")
+        deck = f"{title}\n{rest}"
+    return deck
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="report stale trace decks")
@@ -64,10 +105,15 @@ def main():
         if bench.count(old) != 1:
             raise ValueError(f"expected one {old.strip()} in tb_unpowered.spice")
         bench = bench.replace(old, new)
-    for filename, content in (
+    decks = [
         ("trace_i.spice", "\n\n".join(trace) + "\n"),
         ("tb_unpowered_i.spice", header + bench),
-    ):
+        *(
+            (filename, trace_deck(HERE / sweep, title))
+            for sweep, filename, title in DECKS
+        ),
+    ]
+    for filename, content in decks:
         path = HERE / filename
         if args.check:
             if path.read_text() != content:

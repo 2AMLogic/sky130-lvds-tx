@@ -46,7 +46,7 @@ library a slow boundary proxy; it is not exercised here. The Liberty corner
 name identifies each SDF; the SDF triplet selection (`corner: "max"` on the
 `ss` file, `"min"` on the `ff` file) is recorded in the probe below.
 
-## The SDF-annotated run (T1 item 7): passes, but not committable at the pin
+## The SDF-annotated run (T1 item 7): passes, but was not committable at 0.9.1
 
 The same cocotb suite (`verification/serializer/test_serializer.py`) ran
 SDF-annotated against `serializer_routed.v` with the pinned PDK's
@@ -64,8 +64,8 @@ both corners — `ss_n40C_1v76` at `corner: "max"`, `ff_n40C_1v95` at
   design (93 design nets as measured here; the SDF fixes #5296, #5705 and #6075 are in 0.9.1). No
   simulator abort, no refused SDF construct.
 
-The reports are **not committed**, and item 7 stays open, because the pinned
-release cannot publish them portably:
+The reports are **not committed**, and item 7 stays open, because the release
+they ran under (0.9.1) cannot publish them portably:
 
 1. `environment.sdf.file` in a 0.9.1 report is an **absolute host path**
    (2AMLogic/klayout-tools#5784, open) — the sole host-specific field in an
@@ -78,10 +78,11 @@ release cannot publish them portably:
 Per #169 these are not papered over (no host paths in committed evidence, no
 hand-written `$sdf_annotate` loader, no SDF stripping). The committed SDFs
 and the STA request are available for the next item-7 run. The pin bump to a
-release carrying #6434 and the #5784 fix is tracked in
-[#181](https://github.com/2AMLogic/sky130-lvds-tx/issues/181).
+release carrying #6434 and the #5784 fix is
+[#181](https://github.com/2AMLogic/sky130-lvds-tx/issues/181), landed at
+0.10.0 (below).
 
-## Pin candidate 0.10.0: both portability gaps closed, bump held (2026-12-05)
+## Pin candidate 0.10.0: both portability gaps closed (probed 2026-12-05, pinned 2026-12-28)
 
 The first PyPI release carrying both capabilities is `klayout-tools==0.10.0`
 (wheel `klayout_tools-0.10.0-py3-none-any.whl`, sha256
@@ -164,14 +165,21 @@ checkout path, checkout depth and PDK root path.
   field alone, because the combined digest concatenates per-file digests in
   absolute-path order (2AMLogic/klayout-tools#9036).
 
-**The pin is not moved yet.** At 0.10.0 the item-9 cold start cannot pass on
-the batch fleet. Its `klt sim` leg is refused by the fleet runner, which runs
-klt 0.9.0 and accepts only 0.9.x clients (`batch_job_failed`, job exit 87);
-the same request passes from a 0.9.1 client (job `klt-sim-15a3b606e701`). So
-`klt signoff --attest 9` has no passing envelope at 0.10.0 and the `signoff`
-job would be red. The bump waits on 2AMLogic/2am#9238 (the runner image
-re-baked at 0.10.0 or later), and its remaining steps stay on #181. The
-reports above are still not committed: publishing them is #169's.
+**The pin is now 0.10.0.** The bump was held from 2026-12-05 because, at
+0.10.0, the item-9 cold start could not pass on the batch fleet: its `klt sim`
+leg was refused by the fleet runner, which then ran klt 0.9.0 and accepted
+only 0.9.x clients (`batch_job_failed`, job exit 87), while the same request
+passed from a 0.9.1 client (job `klt-sim-15a3b606e701`). The hold lifted with
+2AMLogic/2am#9238: on 2026-12-28 the runner reports klt `0.10.0` and
+`runner_compatibility: "match"` for a 0.10.0 client. The leg passed as job
+`klt-sim-990d179c90eb` (three corners, exit 0), and `klt signoff --attest 9
+--update-tool-pin` re-attested the inventory at the new pin as
+`item-9-testbenches-r30.json` (cold start exit 0, no `--skip-local-only`, no
+`runner_version_check` relaxation). The pins moved together
+(`scripts/setup-env.sh`, `signoff.yml`, the item 9 inventory); `pyyaml>=6`
+is now installed beside the `--no-deps` klt, which exits 1 at start-up
+without it (`docs/environment.md`). The reports above are still not
+committed: publishing them is #169's.
 
 ## Negative control
 

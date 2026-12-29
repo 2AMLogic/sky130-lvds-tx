@@ -8,6 +8,7 @@ that adds or moves a reachable junction, or a request edit that pools, drops or
 re-grades a probe, cannot land silently (issue #277).
 """
 
+import hashlib
 import json
 import re
 import tempfile
@@ -82,8 +83,48 @@ def graded_pairs(request):
     return pairs
 
 
-def derived_pairs():
-    return {(j["anode"], j["cathode"]) for j in dj.derive()["junctions"]}
+def derived_pairs(graded=True):
+    """Pairs of the classes row P4a names (graded), or of the class it does not."""
+    return {
+        (j["anode"], j["cathode"])
+        for j in dj.derive()["junctions"]
+        if (j["class"] != dj.CLASS_NSUB) == graded
+    }
+
+
+def diagnostic_pairs(request):
+    """{name: (anode, cathode)} for the ungraded n+/p-substrate probes."""
+    nodes = observers()
+    cards = {
+        m["name"]: m
+        for m in json.loads(request.read_text(encoding="utf-8"))["measurements"]
+    }
+    found = {}
+    for anode, cathode in derived_pairs(graded=False):
+        name = dj.probe_name(anode, cathode)
+        card = cards[name]
+        if "spec_row" in card or "limits" in card:
+            raise AssertionError(f"{name}: row P4a does not name this class")
+        expression = re.search(r"\bMAX\s+(.*)$", card["spice"]).group(1)
+        expression = expression.strip().lower().replace(" ", "")
+        if expression.startswith("par('"):
+            expression = expression[5:-2]
+        else:
+            expression = nodes[expression[2:-1]]
+        found[name] = DIFFERENCE.match(expression).groups()
+    return found
+
+
+class EvidenceNetlistTests(unittest.TestCase):
+    def test_the_evidence_netlist_is_the_one_the_grid_ran_and_has_the_same_pairs(self):
+        snapshot = HERE / "results" / "issue-277" / "lvds_tx_analog.spice"
+        self.assertEqual(
+            hashlib.sha256(snapshot.read_bytes()).hexdigest()[:8], "4acd14d6"
+        )
+        self.assertEqual(
+            {(j["anode"], j["cathode"]) for j in dj.derive(snapshot)["junctions"]},
+            {(j["anode"], j["cathode"]) for j in dj.derive()["junctions"]},
+        )
 
 
 class DerivationModelTests(unittest.TestCase):
@@ -281,12 +322,16 @@ class ProbeCoverageTests(unittest.TestCase):
                     set(),
                     "reachable junctions without a per-pair graded probe",
                 )
+                extra = diagnostic_pairs(request)
+                self.assertEqual(len(extra), 30)
+                self.assertEqual(set(extra.values()), derived_pairs(graded=False))
 
     def test_the_scheme_name_of_every_junction_is_its_graded_card(self):
         for request in REQUESTS:
             cards = {
                 name: (anode, cathode) for name, anode, cathode in graded_pairs(request)
             }
+            cards.update(diagnostic_pairs(request))
             for junction in dj.derive()["junctions"]:
                 pair = (junction["anode"], junction["cathode"])
                 self.assertEqual(

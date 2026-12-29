@@ -23,9 +23,26 @@ Sizing closure and the testbenches are separate work.
 Grounds are `VSSIO` throughout; rails are `VCCD` (1.8 V) and `VDDIO` (3.3 V).
 Pin names are the ones layout and LVS should use.
 
+The CMFB OTA (`driver/`) is compensated for loop phase margin (spec row D2,
+#339): its tail, input pair and mirror load are scaled to a quarter of their
+earlier width and current together (27.2 µA tail, same gate-source voltages),
+and the MOS capacitor `CC` at `VCMFB` is about 12 pF (`L=10 W=480 nf=32`).
+Above the OTA's first pole the loop's unity-gain frequency is
+gm_OTA · |plant| / (2π C), independent of the OTA's output resistance, so the
+crossover is set by the OTA's current, this capacitor and the output stage's
+high-frequency gain; the sizing is evidenced in `sim/driver-cmfb/RECORD.md`
+(addenda of 2026-12-26 and 2026-12-27). The capacitor's size is a swept
+choice: two `fs` conditions pull it in opposite directions, and at 480 µm of
+width all 75 G75 conditions reach 45° (lowest 45.45° at `fs/-40C/1.98/3.63`,
+a thin margin by construction) with nominal phase margin 55.2°. The closed-loop
+step is gradable and well damped at nominal and at that lowest-margin point.
+The layout update is tracked in #185.
+
 Known open points, not decided here: the previous-bit tap assumes the
 serializer holds `D1` through the following `CLK`-high phase (the digital
-interface to the mux is the serializer issue's); the tap polarity is set at the
+interface to the mux is the serializer issue's; the mux's input timing is
+measured in `sim/ddr-mux-timing/RECORD.md` and the serializer does not hold
+it, #349); the tap polarity is set at the
 top by swapping `PREV`/`PREVB`; compensation and the non-overlap of `CLK`/
 `CLKB` are unsized. The CMFB sense resistors RS1 and RS2 use `L=150` (#177).
 
@@ -48,10 +65,14 @@ done
 The committed netlists were generated with klt `0.8.0`; `driver.spice` and
 `lvds_tx_analog.spice` were last regenerated with klt `0.9.1` (the `XMPS`
 bulk fix, then the #202 `ad`/`as`/`pd`/`ps`/`nrd`/`nrs` annotation fix on
-`MGTA/B`, `MGNA/B`, `MGT2A/B`), and `--check` matches both. For signoff,
-use the repository's attest environment (`.venv`) with klt `0.9.1` and
-klayout `0.28.17.post1` (`docs/environment.md`). Put `.venv/bin` first on
-`PATH` so the inventory's `klt netlist --check` commands use the same pin.
+`MGTA/B`, `MGNA/B`, `MGT2A/B`), and `--check` matches both -- at 0.9.1 and
+at the current pin: the item 1 analog freshness checks pass under klt
+`0.10.0` (5/5, #181) with the same input digest as the cited envelope. For
+signoff, use the repository's attest environment (`.venv`) with klt `0.10.0`
+and klayout `0.28.17.post1` (`docs/environment.md`). Put `.venv/bin` first on
+`PATH` so the inventory's `klt netlist --check` commands use the same pin
+(since 0.10.0 the attesting klt also shims a bare `klt` to itself for its
+declared commands).
 
 Note that **continuation-line wrapping comes from `xschem`, not `klt`**, so a
 host whose `xschem` differs from the one that last wrote these files reflows
@@ -66,7 +87,7 @@ re-attest and re-render the record (`manifests/README.md`):
 
 ```console
 klt signoff --attest 1 --inventory verification/signoff/item-1-analog-inventory.json \
-            -o verification/signoff/evidence/item-1-analog-design-sources-r7.json
+            -o verification/signoff/evidence/item-1-analog-design-sources-r8.json
 ```
 
 Unresolved symbols make xschem emit auto-named nets (`net1`, ...) with no

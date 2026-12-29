@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Per-junction binding corners from the issue #277 reports (DR-011 section 5).
 
+The binding corners cover the converged 125 C units only; no binding corner
+exists over the full grid. The probe set is that of the requests the grid ran
+(results/issue-277/request-sweep-{a,b}.json), which graded all 122 cards.
+
 For every graded P4a probe of both DC requests: the converged unit with the
 largest forward bias (the binding corner), its value and verdict, and the
 units that are open. A reading at an inconclusive unit is a diagnostic, not
@@ -193,7 +197,7 @@ def render(results=RESULTS):
         (
             sweep,
             binding(
-                results / f"report-{sweep}.json.gz", HERE / f"request-{sweep}.json"
+                results / f"report-{sweep}.json.gz", results / f"request-{sweep}.json"
             ),
         )
         for sweep in SWEEPS

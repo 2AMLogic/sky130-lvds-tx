@@ -1,0 +1,180 @@
+Warning: sky130_fd_pr__diode_pw2nd_11v0: IKR too small - model effect disabled!
+Note: Starting dynamic gmin stepping
+Warning: Dynamic gmin stepping failed
+Note: Starting true gmin stepping
+Warning: True gmin stepping failed
+Note: Starting source stepping
+Warning: source stepping failed
+Note: Transient op started
+Note: Transient op finished successfully
+
+Note: No compatibility mode selected!
+
+
+Circuit: * raw one-corner probe (issue #340): hold the engine's fallback point in a
+
+Doing analysis at TEMP = -40.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+ Reference value :  0.00000e+00
+Note: Starting dynamic gmin stepping
+Warning: Dynamic gmin stepping failed
+Note: Starting true gmin stepping
+Warning: True gmin stepping failed
+Note: Starting source stepping
+Warning: singular matrix:  check node xdrv0.xrs1.ra
+
+Warning: source stepping failed
+Note: Transient op started
+Note: Transient op finished successfully
+
+No. of Data Rows : 1
+Doing analysis at TEMP = -40.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+vccd                                      1.62
+vddio                                     2.97
+vcmref                                    1.25
+iref1                                  1.04922
+iref0                                  1.04922
+xdrv1.biasp                            1.48816
+xdrv1.tail                            0.219612
+xdrv1.n1                               1.25757
+xdrv1.vcms                             1.37074
+xdrv1.vcmfb                            2.93103
+xdrv1.xrs1.ra                          1.37413
+outp1                                  1.81905
+xdrv1.xrs2.ra                          1.36735
+outn1                                  0.92224
+xdrv1.xsel_en.selb                 2.39197e-06
+xdrv1.xsel_en.enhb                -4.08323e-06
+xdrv1.xsel_en.enh                      2.96974
+xdrv1.pgm                               1.4881
+xdrv1.ngm                              1.88003
+xdrv1.xsel_e0.selb                        1.62
+xdrv1.xsel_e0.enhb                     2.96998
+xdrv1.xsel_e0.enh                  3.14218e-05
+xdrv1.pge0                             2.96996
+xdrv1.nge0                        -2.25744e-05
+xdrv1.xsel_e1.selb                        1.62
+xdrv1.xsel_e1.enhb                     2.96998
+xdrv1.xsel_e1.enh                  3.20796e-05
+xdrv1.pge1                             2.96996
+xdrv1.nge1                         -2.7657e-05
+xdrv1.xsl_main.top                     2.56573
+xdrv1.xsl_main.xmpw                    2.31944
+xdrv1.xsl_main.well                     1.9254
+xdrv1.xsl_main.bot                    0.219591
+xdrv1.xsl_main.nbr                    0.134076
+xdrv1.xsl_e0.top                       1.81907
+xdrv1.xsl_e0.xmpw                      2.96992
+xdrv1.xsl_e0.well                      1.77023
+xdrv1.xsl_e0.bot                      0.923618
+xdrv1.xsl_e0.nbr                        0.3626
+xdrv1.xsl_e1a.top                      1.81907
+xdrv1.xsl_e1a.xmpw                     2.96993
+xdrv1.xsl_e1a.well                     1.77019
+xdrv1.xsl_e1a.bot                     0.923617
+xdrv1.xsl_e1a.nbr                     0.362592
+xdrv1.xsl_e1b.top                      1.81907
+xdrv1.xsl_e1b.xmpw                     2.96993
+xdrv1.xsl_e1b.well                      1.7702
+xdrv1.xsl_e1b.bot                     0.923617
+xdrv1.xsl_e1b.nbr                     0.362592
+xdrv0.biasp                            1.48817
+xdrv0.tail                            0.215796
+xdrv0.n1                               1.26324
+xdrv0.vcms                             1.36398
+xdrv0.vcmfb                            2.92521
+xdrv0.xrs1.ra                          1.36059
+outp0                                 0.915381
+xdrv0.xrs2.ra                          1.36737
+outn0                                  1.81264
+xdrv0.xsel_en.selb                 2.56473e-05
+xdrv0.xsel_en.enhb                 2.14405e-05
+xdrv0.xsel_en.enh                      2.97016
+xdrv0.pgm                              1.48811
+xdrv0.ngm                              1.87995
+xdrv0.xsel_e0.selb                        1.62
+xdrv0.xsel_e0.enhb                        2.97
+xdrv0.xsel_e0.enh                  1.59397e-05
+xdrv0.pge0                                2.97
+xdrv0.nge0                        -2.10178e-05
+xdrv0.xsel_e1.selb                        1.62
+xdrv0.xsel_e1.enhb                        2.97
+xdrv0.xsel_e1.enh                  1.63933e-05
+xdrv0.pge1                                2.97
+xdrv0.nge1                        -2.10199e-05
+xdrv0.xsl_main.top                     2.56102
+xdrv0.xsl_main.xmpw                    2.32184
+xdrv0.xsl_main.well                    1.91991
+xdrv0.xsl_main.bot                     0.21937
+xdrv0.xsl_main.nbr                    0.153312
+xdrv0.xsl_e0.top                       1.81267
+xdrv0.xsl_e0.xmpw                      2.96996
+xdrv0.xsl_e0.well                       1.7633
+xdrv0.xsl_e0.bot                      0.916256
+xdrv0.xsl_e0.nbr                      0.358244
+xdrv0.xsl_e1a.top                      1.81267
+xdrv0.xsl_e1a.xmpw                     2.96997
+xdrv0.xsl_e1a.well                     1.76327
+xdrv0.xsl_e1a.bot                     0.916256
+xdrv0.xsl_e1a.nbr                     0.358246
+xdrv0.xsl_e1b.top                      1.81267
+xdrv0.xsl_e1b.xmpw                     2.96997
+xdrv0.xsl_e1b.well                     1.76326
+xdrv0.xsl_e1b.bot                     0.916256
+xdrv0.xsl_e1b.nbr                     0.358246
+pcp1                                   1.81905
+pcn1                                   0.92224
+pcp0                                  0.915381
+pcn0                                   1.81264
+vpcn0#branch                       2.32466e-05
+vpcp0#branch                      -1.06296e-05
+vpcn1#branch                      -1.21904e-05
+vpcp1#branch                       1.84636e-05
+vvcmref#branch                     5.04659e-06
+vvddio#branch                       -0.0197335
+vvccd#branch                        8.5492e-06
+
+ Reference value :  0.00000e+00
+ Reference value :  1.79553e-03
+ Reference value :  4.24933e-03
+ Reference value :  7.10933e-03
+ Reference value :  1.00293e-02
+ Reference value :  1.29293e-02
+ Reference value :  1.59893e-02
+ Reference value :  1.89293e-02
+ Reference value :  2.19293e-02
+ Reference value :  2.49693e-02
+ Reference value :  2.79093e-02
+ Reference value :  3.08693e-02
+ Reference value :  3.39093e-02
+ Reference value :  3.70293e-02
+ Reference value :  4.01493e-02
+ Reference value :  4.32493e-02
+ Reference value :  4.64093e-02
+ Reference value :  4.95893e-02
+ Reference value :  5.27293e-02
+ Reference value :  5.59693e-02
+ Reference value :  5.91693e-02
+ Reference value :  6.23693e-02
+ Reference value :  6.55693e-02
+ Reference value :  6.87693e-02
+ Reference value :  7.18893e-02
+ Reference value :  7.49693e-02
+ Reference value :  7.81693e-02
+ Reference value :  8.12493e-02
+ Reference value :  8.45493e-02
+ Reference value :  8.77493e-02
+ Reference value :  9.09493e-02
+ Reference value :  9.41093e-02
+ Reference value :  9.72093e-02
+No. of Data Rows : 5010
+ngspice-47 done

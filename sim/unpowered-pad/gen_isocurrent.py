@@ -4,8 +4,8 @@
 DR-012 justifies row P4a's 0.3 V forward limit at 125 °C as an iso-current
 bound. That needs the forward current of every reachable junction at the
 limit, and that current is the sky130 model's, not a hand formula's. This
-script derives the junction geometries from the committed netlist with
-derive_junctions.py and renders one deck that forward-biases each of them
+script derives the junction geometries from the netlist the #277 grid ran on
+(results/issue-277/lvds_tx_analog.spice) with derive_junctions.py and renders one deck that forward-biases each of them
 with its channel hard off, so the reading is the junction current alone:
 
   python3 sim/unpowered-pad/gen_isocurrent.py
@@ -52,6 +52,10 @@ import derive_junctions as dj
 HERE = Path(__file__).resolve().parent
 NETLIST_TB = "tb_isocurrent.spice"
 REQUEST = "request-isocurrent.json"
+# The netlist the #277 grid ran on (sha256 4acd14d6...), kept beside its
+# evidence. design/lvds_tx_analog.spice has been resized since, and the
+# committed iso-current report does not describe the resized junctions.
+NETLIST = HERE / "results" / "issue-277" / "lvds_tx_analog.spice"
 SWEEP = "VJ 0 0.45 0.005"
 READINGS = (0.25, 0.30, 0.35)
 GEOMETRY_KEYS = ("l", "w", "nf", "area", "perimeter", "m")
@@ -59,12 +63,10 @@ GEOMETRY_KEYS = ("l", "w", "nf", "area", "perimeter", "m")
 
 def geometries(result=None):
     """Ordered list of {key, model, params, area, perimeter, members} for every modelled junction."""
-    result = result or dj.derive()
+    result = result or dj.derive(NETLIST)
     devices = {
         d.path: d
-        for d in dj.flatten(
-            dj.parse_netlist(Path(dj.NETLIST).read_text(encoding="utf-8"))
-        )
+        for d in dj.flatten(dj.parse_netlist(NETLIST.read_text(encoding="utf-8")))
     }
     found = OrderedDict()
     for junction in result["junctions"]:

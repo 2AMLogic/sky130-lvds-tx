@@ -22,8 +22,16 @@ say which device produced it.
 
 The list has to come from the netlist rather than from reading it, because
 it is large and it moves: the committed `design/lvds_tx_analog.spice`
-(`4acd14d6…`, 267 PDK devices once flattened) carries **118** distinct
+(`43c5adcf…`, 267 PDK devices once flattened) carries **118** distinct
 pad-reachable junctions on **156** devices.
+
+**Two netlists.** The grid and iso-current runs behind this record and
+`DR-012` used the earlier export `4acd14d6…`, kept at
+`sim/unpowered-pad/results/issue-277/lvds_tx_analog.spice`. The design was
+resized afterwards. Both exports derive the same 118 node pairs, which
+`test_p4a_junction_coverage.py` checks. Every voltage and current quoted from
+the #277 runs belongs to `4acd14d6…`; the grid has not been re-run on
+`43c5adcf…`.
 
 ## Decision
 
@@ -60,7 +68,7 @@ bulk, both VSSIO).
 `sim/unpowered-pad/derive_junctions.py` applies that rule to the committed
 netlist and prints the list; the appendix below is its output, and
 `test_p4a_junction_coverage.py` fails when the two disagree. As of
-`4acd14d6…` the list contains **118 junctions** on 47 reachable nodes.
+`43c5adcf…` the list contains **118 junctions** on 47 reachable nodes.
 The ratified row names two classes, accounting for 12 n-well/p-substrate
 and 76 p+/n-well pairs. The bench also probes 30 n+/p-substrate pairs,
 the class that #234 proposes to add. DR-008's 2026-11-23 amendment
@@ -120,10 +128,15 @@ the duplication #204 retired when it dropped `gt2_*` as byte-identical to
 
 ### 4. The probes
 
-Both DC requests grade one signed forward-bias probe per pair at
-≤ 0.3 V under `spec_row` P4a: 122 cards for the 118 pairs (four pairs are
-read twice, by `ja_<slice>_msp_s` and `ja_<slice>_mqt_d`, a duplication
-that predates this record and was examined, not removed, by #262).
+Both DC requests carry one signed forward-bias probe per pair: 122 cards for
+the 118 pairs (four pairs are read twice, by `ja_<slice>_msp_s` and
+`ja_<slice>_mqt_d`, a duplication that predates this record and was examined,
+not removed, by #262). The 92 cards on the 88 pairs of the two ratified
+classes are graded at ≤ 0.3 V under `spec_row` P4a. The 30 n+/p-substrate
+cards are **ungraded diagnostics** until the amendment in #234 lands, because
+ratified row P4a does not name that class. The #277 runs predate this split
+and graded all 122 cards; their requests are kept beside the reports
+(`results/issue-277/request-sweep-{a,b}.json`).
 
 - 54 pairs already had a per-pair card and keep it.
 - 64 pairs had none and gain a behavioural observer in
@@ -147,9 +160,11 @@ that predates this record and was examined, not removed, by #262).
 The grid evidence for this list is the addendum of 2026-12-07 in
 `sim/unpowered-pad/RECORD.md`, with its committed reports
 `results/issue-277/report-sweep-{a,b}.json.gz`. Only 125 °C units converged
-(4/10 in Sweep A, 3/10 in Sweep B), so **no P4a corner verdict and no binding
-corner exists**: what follows are maxima over the hot half only. All 122
-graded probes pass at the converged units. The largest converged forward bias
+(4/10 in Sweep A, 3/10 in Sweep B), so **no P4a corner verdict exists and no
+binding corner exists over the full grid**. What follows, and the per-probe
+"binding corner" in `p4a-binding.json` and the `RECORD.md` table, cover the
+converged 125 °C units only, on netlist `4acd14d6…`. All 122 probes read
+within 0.3 V at the converged units. The largest converged forward bias
 is 0.0557 V (`ja_pre_xpa`, `ss`/125 °C, Sweep A) and 0.2472 V
 (`ja_main_mspa_d`, `fs`/125 °C, Sweep B) against the 0.3 V limit, and the
 n+/p-substrate and n-well/p-substrate classes read zero to numerical noise at
@@ -189,8 +204,8 @@ verdict, and they do mean that P4a's remaining risk is at −40 °C.
 
 - Row P4a's scope is finite and checkable: `python3 -m unittest discover -s
   sim/unpowered-pad` fails if a netlist change adds, moves or removes a
-  reachable junction without a probe, or if a request pools, drops or
-  re-grades one.
+  reachable junction without a probe, if a request pools or drops one, or if
+  it grades a class row P4a does not name.
 - Closure of P4a still requires converged evidence at −40 °C and at the
   missing hot process corners. That gap includes the 12 n-well/p-substrate
   pairs, whose forward bias the DUT bench probes but whose current the

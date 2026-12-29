@@ -10,7 +10,7 @@
           "upstream": "scripts/setup-env.sh",
           "local": "scripts/setup-env.sh",
           "sha256": "30876d97bb62bb6c93c5fc84054cdf45c53ceb5ffb945e9d4a660997bfcb4c04",
-          "local_sha256": "ba0d3fc5b6fe2cb621c199e279ecd6a3bfea644898a59b0d0e513ff16d5157c6",
+          "local_sha256": "2647da987ca870e6351eb9e28db7f95fe8b945e122678905f8403e958472296b",
           "diverged": "spec/decisions/0002-vendored-setup-env-edits.md"
         }
       ]

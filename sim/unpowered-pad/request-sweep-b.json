@@ -364,20 +364,12 @@
     {
       "name": "ja_nsub_padp",
       "spice": ".meas dc ja_nsub_padp MAX par('v(VSSIO) - v(PADP)')",
-      "unit": "V",
-      "limits": {
-        "max": 0.3
-      },
-      "spec_row": "P4a"
+      "unit": "V"
     },
     {
       "name": "ja_nsub_padn",
       "spice": ".meas dc ja_nsub_padn MAX par('v(VSSIO) - v(PADN)')",
-      "unit": "V",
-      "limits": {
-        "max": 0.3
-      },
-      "spec_row": "P4a"
+      "unit": "V"
     },
     {
       "name": "ja_pre_gpa",
@@ -809,11 +801,7 @@
     {
       "name": "ja_main_mbn",
       "spice": ".meas dc ja_main_mbn MAX par('v(VSSIO) - v(xtb.xdrv.xsl_main.bot)')",
-      "unit": "V",
-      "limits": {
-        "max": 0.3
-      },
-      "spec_row": "P4a"
+      "unit": "V"
     },
     {
       "name": "ja_main_mqt_d",
@@ -874,11 +862,7 @@
     {
       "name": "ja_e0_mbn",
       "spice": ".meas dc ja_e0_mbn MAX par('v(VSSIO) - v(xtb.xdrv.xsl_e0.bot)')",
-      "unit": "V",
-      "limits": {
-        "max": 0.3
-      },
-      "spec_row": "P4a"
+      "unit": "V"
     },
     {
       "name": "ja_e0_mqt_d",
@@ -939,11 +923,7 @@
     {
       "name": "ja_e1a_mbn",
       "spice": ".meas dc ja_e1a_mbn MAX par('v(VSSIO) - v(xtb.xdrv.xsl_e1a.bot)')",
-      "unit": "V",
-      "limits": {
-        "max": 0.3
-      },
-      "spec_row": "P4a"
+      "unit": "V"
     },
     {
       "name": "ja_e1a_mqt_d",
@@ -1004,11 +984,7 @@
     {
       "name": "ja_e1b_mbn",
       "spice": ".meas dc ja_e1b_mbn MAX par('v(VSSIO) - v(xtb.xdrv.xsl_e1b.bot)')",
-      "unit": "V",
-      "limits": {
-        "max": 0.3
-      },
-      "spec_row": "P4a"
+      "unit": "V"
     },
     {
       "name": "ja_e1b_mqt_d",
@@ -1200,38 +1176,22 @@
     {
       "name": "ja_main_nbr",
       "spice": ".meas dc ja_main_nbr MAX v(JA_MAIN_NBR)",
-      "unit": "V",
-      "limits": {
-        "max": 0.3
-      },
-      "spec_row": "P4a"
+      "unit": "V"
     },
     {
       "name": "ja_e0_nbr",
       "spice": ".meas dc ja_e0_nbr MAX v(JA_E0_NBR)",
-      "unit": "V",
-      "limits": {
-        "max": 0.3
-      },
-      "spec_row": "P4a"
+      "unit": "V"
     },
     {
       "name": "ja_e1a_nbr",
       "spice": ".meas dc ja_e1a_nbr MAX v(JA_E1A_NBR)",
-      "unit": "V",
-      "limits": {
-        "max": 0.3
-      },
-      "spec_row": "P4a"
+      "unit": "V"
     },
     {
       "name": "ja_e1b_nbr",
       "spice": ".meas dc ja_e1b_nbr MAX v(JA_E1B_NBR)",
-      "unit": "V",
-      "limits": {
-        "max": 0.3
-      },
-      "spec_row": "P4a"
+      "unit": "V"
     },
     {
       "name": "ja_tg_m_gpa",
@@ -1245,11 +1205,7 @@
     {
       "name": "ja_tgn_m_gpa",
       "spice": ".meas dc ja_tgn_m_gpa MAX v(JA_TGN_M_GPA)",
-      "unit": "V",
-      "limits": {
-        "max": 0.3
-      },
-      "spec_row": "P4a"
+      "unit": "V"
     },
     {
       "name": "ja_tg_m_gpb",
@@ -1263,11 +1219,7 @@
     {
       "name": "ja_tgn_m_gpb",
       "spice": ".meas dc ja_tgn_m_gpb MAX v(JA_TGN_M_GPB)",
-      "unit": "V",
-      "limits": {
-        "max": 0.3
-      },
-      "spec_row": "P4a"
+      "unit": "V"
     },
     {
       "name": "ja_tg_m_pma",
@@ -1281,11 +1233,7 @@
     {
       "name": "ja_tgn_m_pma",
       "spice": ".meas dc ja_tgn_m_pma MAX v(JA_TGN_M_PMA)",
-      "unit": "V",
-      "limits": {
-        "max": 0.3
-      },
-      "spec_row": "P4a"
+      "unit": "V"
     },
     {
       "name": "ja_tg_m_pmb",
@@ -1299,11 +1247,7 @@
     {
       "name": "ja_tgn_m_pmb",
       "spice": ".meas dc ja_tgn_m_pmb MAX v(JA_TGN_M_PMB)",
-      "unit": "V",
-      "limits": {
-        "max": 0.3
-      },
-      "spec_row": "P4a"
+      "unit": "V"
     },
     {
       "name": "ja_tg_e_xpa",
@@ -1317,11 +1261,7 @@
     {
       "name": "ja_tgn_e_xpa",
       "spice": ".meas dc ja_tgn_e_xpa MAX v(JA_TGN_E_XPA)",
-      "unit": "V",
-      "limits": {
-        "max": 0.3
-      },
-      "spec_row": "P4a"
+      "unit": "V"
     },
     {
       "name": "ja_tg_e_xpb",
@@ -1335,11 +1275,7 @@
     {
       "name": "ja_tgn_e_xpb",
       "spice": ".meas dc ja_tgn_e_xpb MAX v(JA_TGN_E_XPB)",
-      "unit": "V",
-      "limits": {
-        "max": 0.3
-      },
-      "spec_row": "P4a"
+      "unit": "V"
     },
     {
       "name": "ja_tg_e_pea",
@@ -1353,11 +1289,7 @@
     {
       "name": "ja_tgn_e_pea",
       "spice": ".meas dc ja_tgn_e_pea MAX v(JA_TGN_E_PEA)",
-      "unit": "V",
-      "limits": {
-        "max": 0.3
-      },
-      "spec_row": "P4a"
+      "unit": "V"
     },
     {
       "name": "ja_tg_e_peb",
@@ -1371,11 +1303,7 @@
     {
       "name": "ja_tgn_e_peb",
       "spice": ".meas dc ja_tgn_e_peb MAX v(JA_TGN_E_PEB)",
-      "unit": "V",
-      "limits": {
-        "max": 0.3
-      },
-      "spec_row": "P4a"
+      "unit": "V"
     },
     {
       "name": "ja_ntg_nm_gna",
@@ -1389,11 +1317,7 @@
     {
       "name": "ja_ntgn_nm_gna",
       "spice": ".meas dc ja_ntgn_nm_gna MAX v(JA_NTGN_NM_GNA)",
-      "unit": "V",
-      "limits": {
-        "max": 0.3
-      },
-      "spec_row": "P4a"
+      "unit": "V"
     },
     {
       "name": "ja_ntg_nm_gnb",
@@ -1407,11 +1331,7 @@
     {
       "name": "ja_ntgn_nm_gnb",
       "spice": ".meas dc ja_ntgn_nm_gnb MAX v(JA_NTGN_NM_GNB)",
-      "unit": "V",
-      "limits": {
-        "max": 0.3
-      },
-      "spec_row": "P4a"
+      "unit": "V"
     },
     {
       "name": "ja_ntg_nm_nma",
@@ -1425,11 +1345,7 @@
     {
       "name": "ja_ntgn_nm_nma",
       "spice": ".meas dc ja_ntgn_nm_nma MAX v(JA_NTGN_NM_NMA)",
-      "unit": "V",
-      "limits": {
-        "max": 0.3
-      },
-      "spec_row": "P4a"
+      "unit": "V"
     },
     {
       "name": "ja_ntg_nm_nmb",
@@ -1443,11 +1359,7 @@
     {
       "name": "ja_ntgn_nm_nmb",
       "spice": ".meas dc ja_ntgn_nm_nmb MAX v(JA_NTGN_NM_NMB)",
-      "unit": "V",
-      "limits": {
-        "max": 0.3
-      },
-      "spec_row": "P4a"
+      "unit": "V"
     },
     {
       "name": "ja_ntg_nx_xna",
@@ -1461,11 +1373,7 @@
     {
       "name": "ja_ntgn_nx_xna",
       "spice": ".meas dc ja_ntgn_nx_xna MAX v(JA_NTGN_NX_XNA)",
-      "unit": "V",
-      "limits": {
-        "max": 0.3
-      },
-      "spec_row": "P4a"
+      "unit": "V"
     },
     {
       "name": "ja_ntg_nx_xnb",
@@ -1479,11 +1387,7 @@
     {
       "name": "ja_ntgn_nx_xnb",
       "spice": ".meas dc ja_ntgn_nx_xnb MAX v(JA_NTGN_NX_XNB)",
-      "unit": "V",
-      "limits": {
-        "max": 0.3
-      },
-      "spec_row": "P4a"
+      "unit": "V"
     },
     {
       "name": "ja_ntg_nx_nea",
@@ -1497,11 +1401,7 @@
     {
       "name": "ja_ntgn_nx_nea",
       "spice": ".meas dc ja_ntgn_nx_nea MAX v(JA_NTGN_NX_NEA)",
-      "unit": "V",
-      "limits": {
-        "max": 0.3
-      },
-      "spec_row": "P4a"
+      "unit": "V"
     },
     {
       "name": "ja_ntg_nx_neb",
@@ -1515,11 +1415,7 @@
     {
       "name": "ja_ntgn_nx_neb",
       "spice": ".meas dc ja_ntgn_nx_neb MAX v(JA_NTGN_NX_NEB)",
-      "unit": "V",
-      "limits": {
-        "max": 0.3
-      },
-      "spec_row": "P4a"
+      "unit": "V"
     },
     {
       "name": "ja_pwm_vccd",
@@ -1542,11 +1438,7 @@
     {
       "name": "ja_gim_nsub",
       "spice": ".meas dc ja_gim_nsub MAX v(JA_GIM_NSUB)",
-      "unit": "V",
-      "limits": {
-        "max": 0.3
-      },
-      "spec_row": "P4a"
+      "unit": "V"
     },
     {
       "name": "ja_pwm_nwsub",
@@ -1578,11 +1470,7 @@
     {
       "name": "ja_gie_nsub",
       "spice": ".meas dc ja_gie_nsub MAX v(JA_GIE_NSUB)",
-      "unit": "V",
-      "limits": {
-        "max": 0.3
-      },
-      "spec_row": "P4a"
+      "unit": "V"
     },
     {
       "name": "ja_pwe_nwsub",
@@ -1614,11 +1502,7 @@
     {
       "name": "ja_gin_nsub",
       "spice": ".meas dc ja_gin_nsub MAX v(JA_GIN_NSUB)",
-      "unit": "V",
-      "limits": {
-        "max": 0.3
-      },
-      "spec_row": "P4a"
+      "unit": "V"
     },
     {
       "name": "ja_pwn_nwsub",
@@ -1650,11 +1534,7 @@
     {
       "name": "ja_gix_nsub",
       "spice": ".meas dc ja_gix_nsub MAX v(JA_GIX_NSUB)",
-      "unit": "V",
-      "limits": {
-        "max": 0.3
-      },
-      "spec_row": "P4a"
+      "unit": "V"
     },
     {
       "name": "ja_pwx_nwsub",

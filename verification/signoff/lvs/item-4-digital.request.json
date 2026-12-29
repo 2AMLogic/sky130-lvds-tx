@@ -2,7 +2,7 @@
   "layout": {
     "file": "../../../flow/serializer/serializer_routed.gds", "top": "serializer", "deck": "sky130",
     "abstract_cells": ["sky130_fd_sc_hd__*"],
-    "abstract_cell_lef": ["/home/ubuntu/.ciel/sky130A/libs.ref/sky130_fd_sc_hd/lef/sky130_fd_sc_hd.lef"]
+    "abstract_cell_lef": ["$PDK_ROOT/sky130A/libs.ref/sky130_fd_sc_hd/lef/sky130_fd_sc_hd.lef"]
   },
   "reference": {"netlist": "../../../flow/serializer/serializer_routed.v", "top": "serializer", "form": "gate-level-verilog", "library": "sky130_fd_sc_hd", "deck": "sky130", "pdk": "sky130A"},
   "engine": "klayout",

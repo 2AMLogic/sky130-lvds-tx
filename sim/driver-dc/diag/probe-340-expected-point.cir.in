@@ -1,0 +1,21 @@
+* raw one-corner probe (issue #340): the Newton operating point of the same
+* production deck at ss / -40 C / VCCD = 1.62 V / VDDIO = 2.97 V, with the
+* two supply sources rendered at the corner values and no `alter` beforehand.
+* Same prints as probe-340-solver-point.cir.in, plus the sense and well nodes
+* of instance 1. Rendered and run by run_probes.py.
+.lib __SKY130_LIB__ ss
+.temp -40
+.include __BENCH__
+.control
+op
+print v(outp1) v(outn1) v(outp0) v(outn0) v(xdrv1.vcms) v(xdrv1.vcmfb) v(xdrv1.ngm) v(xdrv1.pgm) v(xdrv1.biasp) v(xdrv1.n1) v(xdrv1.tail)
+print v(xdrv1.xsl_main.top) v(xdrv1.xsl_main.bot) v(xdrv1.xsl_main.xmpw) v(xdrv1.xsl_e0.xmpw) v(xdrv1.xsl_e1a.xmpw) v(xdrv1.xsl_e1b.xmpw)
+print v(xdrv0.vcms) v(xdrv0.vcmfb) v(xdrv0.ngm) v(xdrv0.xsl_main.top) v(xdrv0.xsl_main.xmpw)
+let i_vddio_drawn = -i(vvddio)
+let i_vccd_drawn = -i(vvccd)
+print i_vddio_drawn
+print i_vccd_drawn
+__DEVICE_PRINTS__
+quit
+.endc
+.end

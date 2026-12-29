@@ -1,0 +1,266 @@
+{
+  "schema_version": 4,
+  "netlist": {
+    "path": "sim/driver-cmfb/cmfb_nodes.spice",
+    "scope": "repo"
+  },
+  "status": "pass",
+  "corner_count": 1,
+  "passed": 1,
+  "failed": 0,
+  "errored": 0,
+  "inconclusive": 0,
+  "diagnostic_counts": {
+    "by_code": {},
+    "by_severity": {},
+    "corners_with_diagnostics": 0
+  },
+  "metrics": {
+    "sim__corner__count": 1,
+    "sim__corner__passed_count": 1,
+    "sim__corner__failed_count": 0,
+    "sim__corner__errored_count": 0,
+    "sim__corner__inconclusive_count": 0
+  },
+  "environment": {
+    "engine": "ngspice",
+    "engine_version": "47",
+    "ngspice_binary": "/home/ubuntu/.local/bin/ngspice",
+    "engine_build": {
+      "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Fri Nov 13 23:19:32 UTC 2026\n******",
+      "binary_sha256": "39ca1adb826660324c3626f72bd946ec40704f0f3fc8e243c623f76e24b3eee2",
+      "probe": "ok",
+      "reason": null
+    },
+    "ngspice_init": {
+      "source": "request",
+      "lines": [
+        "set wnflag=1",
+        "set num_threads=1"
+      ],
+      "sha256": "sha256:794f0b1361aa1fab1fabf4be62c984d24c060a98e52cdedb8793a893ab7ab474"
+    },
+    "models_lib": {
+      "path": null,
+      "scope": "external"
+    },
+    "models_lib_sha256": "17c208a699228f5acb87bf59c09c22a4c4d3937b6766b4957737d34e8e075f64",
+    "models_lib_sha256_scope": "local",
+    "netlist_sha256": "d9caf243d097c8b70e9f14bc115102fd026b6cbfe4b3ec1c7995ccb2269277e6",
+    "netlist_sha256_scope": "staged",
+    "netlist_closure": [
+      {
+        "path": "sim/driver-cmfb/cmfb_nodes.spice",
+        "scope": "repo",
+        "sha256": "d9caf243d097c8b70e9f14bc115102fd026b6cbfe4b3ec1c7995ccb2269277e6"
+      },
+      {
+        "path": "sim/driver-cmfb/driver_cmfb_probe.spice",
+        "scope": "repo",
+        "sha256": "c6d4b1e5dd1f010f4206a555d7b8cf6aaa5821b7f2a0fab88b778888c1c70caf"
+      },
+      {
+        "path": "design/pad_cell/pad_cell.spice",
+        "scope": "repo",
+        "sha256": "11be4ca2e27e2f1fa4968792dd61a3af6a8bad9f7f755e344a306ff54f18e116"
+      }
+    ],
+    "max_workers": 1,
+    "netlist_identity": "sha256:b63601b86a4c4fdd6a09c7f92f131b73a9b25be62f178aff5a3d10608bace010",
+    "engine_host": "local",
+    "backend": {
+      "resolved": "local",
+      "source": "flag",
+      "requested": "local"
+    }
+  },
+  "coverage": {
+    "corners_simulated": 1,
+    "measurements_declared": 2,
+    "measurements_with_limits": 1,
+    "unrecognized_limit_keys": [],
+    "schema_version": 1,
+    "known": true,
+    "checked": [
+      "limit:[0,\"tt/VVCCD=1.800_VVDDIO=3.300V/27C\",\"vos_1\",\"max\"]",
+      "limit:[0,\"tt/VVCCD=1.800_VVDDIO=3.300V/27C\",\"vos_1\",\"min\"]",
+      "measurement:[0,\"tt/VVCCD=1.800_VVDDIO=3.300V/27C\",\"vcmfb_a\"]/observation"
+    ],
+    "skipped": [],
+    "inapplicable": [
+      {
+        "id": "measurement:[0,\"tt/VVCCD=1.800_VVDDIO=3.300V/27C\",\"vcmfb_a\"]/limits",
+        "reason": "characterization_without_limits"
+      }
+    ],
+    "unknown": [],
+    "nothing_checked": false,
+    "nothing_checked_reasons": []
+  },
+  "provenance": {
+    "klt_version": "0.10.13.dev179+g1fd95869542b",
+    "klt_git_commit": "1fd95869542be2281c79ae9ab7f50ded47cdee94",
+    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@1fd95869542be2281c79ae9ab7f50ded47cdee94",
+    "klayout_version": "0.30.14",
+    "pdk": {
+      "name": "sky130A",
+      "source": "PDK_ROOT environment variable",
+      "version": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "ambiguous_sources": [
+        "search root: ~/.volare"
+      ],
+      "install": {
+        "sha256": "655ebdc75356ff8fc848a3238e6216453dfa3bbcbd8caa34ae4f3298156abeb8",
+        "version": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+        "via": "artifact-broker",
+        "synced": "2026-11-23T06:49:15Z"
+      },
+      "store_layout": "manager_family"
+    },
+    "deck": {
+      "name": "sky130.lib.spice",
+      "content_hash": "sha256:17c208a699228f5acb87bf59c09c22a4c4d3937b6766b4957737d34e8e075f64",
+      "released": false
+    },
+    "input": {
+      "content_hash": "sha256:d9caf243d097c8b70e9f14bc115102fd026b6cbfe4b3ec1c7995ccb2269277e6",
+      "role": "netlist"
+    }
+  },
+  "measurements": [
+    {
+      "name": "vos_1",
+      "unit": "V",
+      "limits": {
+        "min": 1.175,
+        "max": 1.325
+      },
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "tt/VVCCD=1.800_VVDDIO=3.300V/27C",
+        "value": 1.244086,
+        "margin": 0.06908599999999998
+      },
+      "min": {
+        "corner_id": "tt/VVCCD=1.800_VVDDIO=3.300V/27C",
+        "value": 1.244086
+      },
+      "max": {
+        "corner_id": "tt/VVCCD=1.800_VVDDIO=3.300V/27C",
+        "value": 1.244086
+      },
+      "plausible_range": {
+        "min": -0.5,
+        "max": 4.0
+      },
+      "spec_row": "D2"
+    },
+    {
+      "name": "vcmfb_a",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "tt/VVCCD=1.800_VVDDIO=3.300V/27C",
+        "value": 1.225258,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "tt/VVCCD=1.800_VVDDIO=3.300V/27C",
+        "value": 1.225258
+      },
+      "max": {
+        "corner_id": "tt/VVCCD=1.800_VVDDIO=3.300V/27C",
+        "value": 1.225258
+      },
+      "plausible_range": {
+        "min": -0.5,
+        "max": 4.0
+      }
+    }
+  ],
+  "corners": [
+    {
+      "corner_id": "tt/VVCCD=1.800_VVDDIO=3.300V/27C",
+      "process": "tt",
+      "supply_v": {
+        "VVCCD": 1.8,
+        "VVDDIO": 3.3
+      },
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 24.926,
+      "peak_rss_bytes": 363208704,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vos_1",
+          "value": 1.244086,
+          "unit": "V",
+          "status": "pass",
+          "margin": 0.06908599999999998
+        },
+        {
+          "name": "vcmfb_a",
+          "value": 1.225258,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": "/home/ubuntu/scratch/issue-339/nodes1/run/tt_VVCCD1p800_VVDDIO3p300V_27C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/home/ubuntu/scratch/issue-339/nodes1/run/tt_VVCCD1p800_VVDDIO3p300V_27C/corner.cir"
+      },
+      "monte_carlo": null,
+      "passes": [
+        {
+          "name": "n0_vvcmfbb",
+          "status": "ok",
+          "points": 251,
+          "raw": "/home/ubuntu/scratch/issue-339/nodes1/run/tt_VVCCD1p800_VVDDIO3p300V_27C/ac_pass_0.raw"
+        },
+        {
+          "name": "n1_iinja",
+          "status": "ok",
+          "points": 251,
+          "raw": "/home/ubuntu/scratch/issue-339/nodes1/run/tt_VVCCD1p800_VVDDIO3p300V_27C/ac_pass_1.raw"
+        },
+        {
+          "name": "n2_iinjng",
+          "status": "ok",
+          "points": 251,
+          "raw": "/home/ubuntu/scratch/issue-339/nodes1/run/tt_VVCCD1p800_VVDDIO3p300V_27C/ac_pass_2.raw"
+        },
+        {
+          "name": "n3_iinjout",
+          "status": "ok",
+          "points": 251,
+          "raw": "/home/ubuntu/scratch/issue-339/nodes1/run/tt_VVCCD1p800_VVDDIO3p300V_27C/ac_pass_3.raw"
+        },
+        {
+          "name": "n4_iinjc",
+          "status": "ok",
+          "points": 251,
+          "raw": "/home/ubuntu/scratch/issue-339/nodes1/run/tt_VVCCD1p800_VVDDIO3p300V_27C/ac_pass_4.raw"
+        },
+        {
+          "name": "n5_iinjn1",
+          "status": "ok",
+          "points": 251,
+          "raw": "/home/ubuntu/scratch/issue-339/nodes1/run/tt_VVCCD1p800_VVDDIO3p300V_27C/ac_pass_5.raw"
+        },
+        {
+          "name": "n6_iinjt",
+          "status": "ok",
+          "points": 251,
+          "raw": "/home/ubuntu/scratch/issue-339/nodes1/run/tt_VVCCD1p800_VVDDIO3p300V_27C/ac_pass_6.raw"
+        }
+      ]
+    }
+  ]
+}

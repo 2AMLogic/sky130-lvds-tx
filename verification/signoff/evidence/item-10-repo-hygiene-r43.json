@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "kind": "generic",
+  "status": "pass",
+  "t1_item": 10,
+  "summary": "T1 item 10 (Repo hygiene): 6/6 attestation checks passed (klt signoff --attest)",
+  "source": "verification/signoff/item-10-inventory.json",
+  "attestation": {
+    "producer": "klt signoff --attest",
+    "inventory_schema_version": 1,
+    "hash_algorithm": "sha256-raw-bytes",
+    "check_count": 6,
+    "passed_count": 6,
+    "checks": [
+      {
+        "check": "present",
+        "role": "hygiene",
+        "path": ".github/workflows/signoff.yml",
+        "passed": true,
+        "content_hash": "sha256:ad1879c5ab34ee838af9b35b95e5f95754a15fb77b9489d4e69e2caf529d85cc"
+      },
+      {
+        "check": "present",
+        "role": "hygiene",
+        "path": "LICENSE",
+        "passed": true,
+        "content_hash": "sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+      },
+      {
+        "check": "present",
+        "role": "hygiene",
+        "path": "README.md",
+        "passed": true,
+        "content_hash": "sha256:541f33e942df9cde9aa1be994bf52f00870d3b3da94c38e9c459ad8d706fe53b"
+      },
+      {
+        "check": "present",
+        "role": "hygiene",
+        "path": "spec/README.md",
+        "passed": true,
+        "content_hash": "sha256:573bde13b10a37d91fb426f2e09ec652e354bd84997608bb1f8353be48b83aaa"
+      },
+      {
+        "check": "present",
+        "role": "hygiene",
+        "path": "verification/signoff/check-verdict-record.sh",
+        "passed": true,
+        "content_hash": "sha256:c28e3ffce4e7d5b5f68eb3997491af57b3b00a8870cef4595c48754f3a9f9c03"
+      },
+      {
+        "check": "command",
+        "role": "audit",
+        "name": "readme-spec-pointer",
+        "argv": [
+          "sh",
+          "verification/signoff/check-hygiene.sh"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      }
+    ],
+    "description": "Repo hygiene for sky130-lvds-tx: README, license, spec pointer, and the signoff CI workflow exist, and no package.json script prints a pass without running a check."
+  },
+  "provenance": {
+    "klt_version": "0.10.0",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
+    "klayout_version": "0.28.17-1",
+    "pdk": null,
+    "deck": null,
+    "input": {
+      "path": {
+        "path": "verification/signoff/item-10-inventory.json",
+        "scope": "repo"
+      },
+      "content_hash": "sha256:b17a43aee8c8ebbe52d5ed1e076f1cf31a90bddf37189dcfed8b8b824a3788fd"
+    }
+  }
+}

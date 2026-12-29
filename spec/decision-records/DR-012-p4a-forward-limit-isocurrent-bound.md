@@ -18,6 +18,13 @@ there: 0.3 V "is a screening threshold on signed forward bias, not a
 per-junction current limit, and it is not argued here to be consistent with
 P4's ±20 µA total", and it owed the iso-current reading to #277.
 
+**Netlist.** Every current and voltage this record takes from the #277 runs,
+including the appendix, is for the export `4acd14d6…`
+(`sim/unpowered-pad/results/issue-277/lvds_tx_analog.spice`). The committed
+`design/lvds_tx_analog.spice` is `43c5adcf…`, which resizes several
+pad-reachable devices. The iso-current bench has not been re-run on it, so
+these figures do not bound the committed circuit's junction currents.
+
 ## Decision
 
 ### 1. The question, made precise
@@ -107,7 +114,8 @@ report, and `test_p4a_evidence.py` holds this record to it.
 **P4a retains its 0.3 V screening threshold on signed forward bias.**
 For the 106 modelled pairs at 125 °C, the maximum is 2.19 µA per
 diffusion or 2.72 µA per pair. The largest sum over all 106 pairs at
-the imposed bias is 11.82 µA (`ss`), 59 % of the 20 µA per-pad limit.
+the imposed bias is 11.82 µA (`ss`). That sum spans junctions on different
+paths and is not a per-pad current.
 
 The 2.72 µA headline carries a caveat. **The pad-facing `VSSIO–PADx` pairs
 cannot be forward-biased under the P4 stimulus** (V_pad ≥ 0 with VSSIO = 0),
@@ -115,12 +123,19 @@ as PR #234 notes. Their 2.72 µA is the model's statement about the junctions,
 not a bench reading, and matters to #278's reverse standoff only as context.
 The largest pair other than these two is 1.68 µA (`VSSIO–xsl_main.bot`).
 
-**P4 fails** on the same run. At 125 °C the common-mode sweep measures
-31.09 µA per pad at `fs`, also the value at the 2.40 V endpoint. The
-differential sweep measures 166.21, 258.71
-and 286.10 µA at its three converged corners (`sf`, `ff`, `fs`). These
-pin readings include all current paths. P4a's isolated junction currents
-cannot establish compliance with P4. [Endpoint evidence and vendor test conditions](../../sim/unpowered-pad/RECORD.md#p4-pad-current-at-the-240-v-endpoint-issue-277-review)
+**P4 fails**, on the netlist of this run and on the later ones measured.
+Peak per-pad current at the converged 125 °C units:
+
+| Netlist | Common-mode sweep | Differential sweep |
+|---|---:|---:|
+| `4acd14d6…` (this run) | 31.09 µA | 286.10 µA (`fs`; 166.21 at `sf`, 258.71 at `ff`) |
+| `57d2db97…` (10× sense resistors, #177) | 31.09 µA | 206.324 µA (`fs`) |
+| #166 resize (PR #186 at `61263892`) | 39.514 µA | 215.873 µA |
+
+No P4 sweep of the committed `43c5adcf…` is recorded in this bench. These pin
+readings include all current paths; P4a's isolated junction currents cannot
+establish compliance with P4. Sources: [endpoint evidence](../../sim/unpowered-pad/RECORD.md#p4-pad-current-at-the-240-v-endpoint-issue-277-review),
+[#166 resize sweeps](../../sim/unpowered-pad/RECORD.md#addendum-2026-12-25--unpowered-pad-checks-after-integrating-the-166-resize).
 
 The iso-current voltages above are recorded so the operator can set a
 per-junction limit instead, if a tighter one is wanted: 0.27 V would make

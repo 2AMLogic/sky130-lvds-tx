@@ -219,7 +219,7 @@ def analyse(report_path=RESULTS / "report-isocurrent.json.gz"):
             geometry_of_member[member] = index
     junctions = []
     unmodelled = 0
-    for junction in dj.derive()["junctions"]:
+    for junction in dj.derive(gi.NETLIST)["junctions"]:
         members = [f"{path} {terminal}" for path, terminal in junction["members"]]
         # One entry per member diffusion, not per distinct geometry: diffusions
         # sharing a geometry are separate junctions in parallel on the pair and
@@ -283,7 +283,7 @@ def analyse(report_path=RESULTS / "report-isocurrent.json.gz"):
             process,
             sum(
                 rows[i - 1][f"{HOT}c"]["by_process"][process]["i_at_limit"]
-                for junction in dj.derive()["junctions"]
+                for junction in dj.derive(gi.NETLIST)["junctions"]
                 for i in sorted(
                     geometry_of_member[f"{path} {terminal}"]
                     for path, terminal in junction["members"]
