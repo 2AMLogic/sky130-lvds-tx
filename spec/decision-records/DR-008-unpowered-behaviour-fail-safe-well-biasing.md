@@ -58,17 +58,22 @@ bottom switches.
    the pad-connected drains. P4a grades junction bias and P4b grades well
    tracking over the sweep.
 2. **Gate tracking for the switch gates.** When VCCD = 0 V the predriver
-   output is undefined and would otherwise leave a PMOS switch on with its
-   gate at 0 V. A gate-tracking PMOS from the well to each top-switch gate,
-   gated by VCCD, pulls the gate toward the well potential when VCCD is absent
-   to turn off the switch and suppress conduction through its channel. Powered,
-   that device is off (its gate is at VCCD, above the well by at most the
-   well-switch drop) and does not load the predriver.
+   output is undefined. The well-to-gate ties `XMGTA`/`XMGTB` and pad-to-gate
+   ties `XMGT2A`/`XMGT2B` raise the top-switch gate voltage to reduce
+   conduction through the switch channels. They are intended to release
+   the gates to the predriver when VCCD is powered. In the unpowered
+   differential sweep, the ties provide a path between the pads through
+   the gate nodes and the shared `WELL`. The pad-to-well switches
+   `XMWPA`/`XMWPB` provide another path through `WELL`.
 3. **Device class of the auxiliary devices.** The well-switch and
-   gate-tracking devices are `pfet_g5v0d10v5` (thick oxide): in the 2.4 V
-   power-off test their gate-to-source voltage reaches 2.4 V, above the
-   1.98 V thin-oxide limit of D4. They carry no signal current and can be
-   minimum-size, so their speed does not matter.
+   gate-tracking devices use `pfet_g5v0d10v5` (thick oxide). With VCCD off,
+   pad-connected devices can see 2.4 V between gate and source, above the
+   1.98 V thin-oxide limit. Size the devices for both tracking and pad
+   current. At fs/125 °C in the December 7 #177 trace (DUT `57d2db97…`),
+   the high pad at 1.600 V with its partner at 0.900 V supplied 33.580 µA
+   through the `XMWP` branches and 123.502 µA through the `XMGT2` branches,
+   summed over the four slices. Each group alone exceeded the ±20 µA
+   per-pad limit. [Sweep B endpoint measurements](../../sim/unpowered-pad/RECORD.md#endpoint-current-balance-on-the-merged-circuit)
 4. **The current source needs no measure of its own** (historical
    topology; superseded for the source switch by the 2026-12-06 probe
    coverage below, where `ja_mpx_t` measures V(TOP) − V(XMPW)). The
@@ -128,8 +133,8 @@ and [ADN4661, Table 1](https://www.analog.com/media/en/technical-documentation/d
 | Row | What | Limit | Conditions |
 |---|---|---|---|
 | P4 | Pad current, unpowered | ≤ ±20 µA per pad | VCCD = VDDIO = 0 V; both pads of a pair swept 0–2.4 V together and in the partner's differential pattern (one pad at 0.9–1.6 V, the other at its complement about 1.25 V); 125 °C and −40 °C; all five process corners; **driver and pad cell attached** |
-| P4a | Junction forward bias | For each listed device, report the signed forward bias of every p+/n-well, n-well/p-substrate and n+/p-substrate junction over the P4 sweep, including junctions at zero or reverse bias. Each junction must stay at or below 0.3 V forward. The devices are the top and bottom bridge switches (including `XMSNA` and `XMSNB` in each slice), the well-switch and gate-tracking devices, the BOT bias network (`XMBTA`, `XMBTB`, `XMBN1` and `XMBN2` in each slice), the pad-to-TOP diode pair (`XMQTA` and `XMQTB` in each slice), the predriver output stages and isolation transmission gates, the source switch and its floating-well network, the pad diode `XD1`, and the grounded-gate NMOS `XMESD`. | Proposed. Same sweep and corners as P4. A junction without a per-device reading or a corner without a converged run remains open. See [probe coverage](#p4a-probe-coverage-2026-12-04-review) and the [2026-12-06 open-corner disposition](#p4a-open-corner-disposition-2026-12-06). The `XMBN1`/`XMBN2` junctions at NBR have no reading and stay open under [#277](https://github.com/2AMLogic/sky130-lvds-tx/issues/277). |
-| P4b | Well and gate tracking | Keep each slice's shared floating n-well within 0.3 V of `max(VCCD, VPADP, VPADN)` over the sweep. With VCCD = 0 V, keep every top-switch gate within 0.3 V of its well. In the unpowered state, each thin-oxide device's gate-to-source, gate-to-drain, gate-to-bulk and drain-to-source voltage magnitudes must be ≤ 1.98 V. A 1 ms ramp of VCCD and VDDIO from 0 V to nominal and back with the pad held at 1.25 V must keep the pad current within the project limit of ±1 mA. | Same corners as P4, DC sweep plus one ramp transient. See the [2026-11-23 ruling](#amendment-2026-11-23-ruling-junction-reading-of-p4b) for the terminal-pair scope and P4a for signed junction forward bias. |
+| P4a | Junction forward bias | For each listed device, report the signed forward bias of every p+/n-well, n-well/p-substrate and n+/p-substrate junction over the P4 sweep, including junctions at zero or reverse bias. Each junction must stay at or below 0.3 V forward. The devices are the top and bottom bridge switches (including `XMSNA` and `XMSNB` in each slice), the well-switch and gate-tracking devices, the BOT bias network (`XMBTA`, `XMBTB`, `XMBN1` and `XMBN2` in each slice), the pad-to-TOP diode pair (`XMQTA` and `XMQTB` in each slice), the predriver output stages, the isolation transmission gates and the four isolation-gate control inverters (outputs `GIM`, `GIE`, `GIN` and `GIX`), the source switch and its floating-well network, the pad diode `XD1`, and the grounded-gate NMOS `XMESD`. | Proposed. Same sweep and corners as P4. A junction without a per-device reading or a corner without a converged run remains open. See [probe coverage](#p4a-probe-coverage-2026-12-04-review) and the [2026-12-06 open-corner disposition](#p4a-open-corner-disposition-2026-12-06). The `XMBN1`/`XMBN2` junctions at NBR have no reading and stay open under [#277](https://github.com/2AMLogic/sky130-lvds-tx/issues/277). |
+| P4b | Well and gate tracking | Keep each slice's shared floating n-well within 0.3 V of `max(VCCD, VPADP, VPADN)` over the sweep. With VCCD = 0 V, keep every top-switch gate within 0.3 V of its well. In the unpowered state, each thin-oxide device's gate-to-source, gate-to-drain, gate-to-bulk and drain-to-source voltage magnitudes must be ≤ 1.98 V. A 1 ms ramp of VCCD and VDDIO from 0 V to nominal and back with the pad held at 1.25 V must keep the pad current within the project limit of ±1 mA. | Same corners as P4, DC sweep plus one ramp transient. See the [2026-11-23 ruling](#amendment-2026-11-23-ruling-junction-reading-of-p4b) for the terminal-pair scope and P4a for signed junction forward bias. See [P4b terminal-pair evidence](#p4b-terminal-pair-evidence) for the ungraded pairs. |
 
 These rows are measurable by DC and transient simulation of the driver with
 the pad cell, then post-layout; silicon confirms them in `measurements/`. They
@@ -214,10 +219,12 @@ report therefore cannot identify which slice produced the 0.642272 V
 In each slice the `XMBN1` source and `XMBN2` drain share NBR. Both DC
 requests omit their signed forward bias, V(VSSIO) − V(NBR). The four
 isolation wells (PWM, PWE, PWN, PWX) likewise lack a substrate-to-well
-reading, V(VSSIO) − V(well). The isolation gate drivers (GIM, GIE, GIN,
-GIX, respectively) also lack individual PMOS and NMOS drain readings,
-V(driver output) − V(well) and V(VSSIO) − V(driver output). These gaps
-and the pooled readings leave P4a's per-device verification incomplete.
+reading, V(VSSIO) − V(well). Each isolation-gate control inverter has a
+PMOS (`XMGI_P_*`) and an NMOS (`XMGI_N_*`) whose drains meet at its
+output (`GIM`, `GIE`, `GIN` or `GIX`, respectively). P4a needs individual
+drain readings, V(output) − V(well) and V(VSSIO) − V(output). Both DC
+requests lack these eight readings. The missing and pooled readings
+remain open under [#277](https://github.com/2AMLogic/sky130-lvds-tx/issues/277).
 
 Neither DC request grades the signed forward bias at deeper predriver
 diffusions on `g_*`, `s1_*` and `s2_*`, or at selector output diffusions
@@ -454,6 +461,20 @@ probe under P4a. For P4b well tracking, every `wt_*` measurement compares
 one slice's well with `VREFMAX`, defined in `tb_unpowered.spice` as
 `max(VCCD, VPADP, VPADN)`. This uses the higher pad with VCCD at 0 V in the
 differential sweep.
+
+### P4b terminal-pair evidence
+
+`tox_pre_ox` and `tox_pre_ds` grade the predriver output stages. The first
+two inverter stages of each predriver chain still need graded measurements.
+For `XMP_1ma` and `XMN_1ma`, the gate-to-drain magnitude is
+`|V(g_ma) − V(s1_ma)|`. Both devices also need gate-to-source, gate-to-bulk and
+drain-to-source magnitudes using VCCD for the PMOS source and bulk and
+VSSIO for the NMOS source and bulk. The second stage uses `s1_ma` as the
+gate and `s2_ma` as the drain. The same checks are owed for the `mb`, `ea`
+and `eb` chains. `core_max` pools absolute node voltages and supplies no
+grade for these differences. Closing P4b requires graded terminal-pair
+coverage for the thin-oxide devices and converged evidence across both DC
+sweeps on the design proposed for acceptance.
 
 ## Cross-reference: 2026-12-07 (issue #278, `DR-013` proposed)
 

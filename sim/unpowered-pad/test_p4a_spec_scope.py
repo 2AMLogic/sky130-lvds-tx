@@ -35,6 +35,11 @@ class UnpoweredPadSpecTests(unittest.TestCase):
                 )
                 self.assertNotIn("conduct appreciably", requirement)
                 self.assertIn("0.3 V forward", requirement)
+                self.assertIn(
+                    "four isolation-gate control inverters "
+                    "(outputs `GIM`, `GIE`, `GIN` and `GIX`)",
+                    requirement,
+                )
                 for junction_class in (
                     "p+/n-well",
                     "n-well/p-substrate",
