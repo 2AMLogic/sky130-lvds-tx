@@ -72,9 +72,12 @@ any positive pad voltage, so they need no measure beyond a gate held low.
    DC path from the pad, and the device's own n-well is at VDDIO = 0 V with
    its drain floating.
 5. **The ESD network** stays as `DR-001` decides: to VSSIO only. Its reverse
-   leakage (diode) and off-state leakage (snapback NMOS) are inside the P4
-   limit, together with the well-switch and gate-tracking devices'
-   subthreshold leakage and the thin-oxide switches' off leakage.
+   leakage (diode) and off-state leakage (snapback NMOS) must share the P4
+   budget with the well-switch and gate-tracking devices' subthreshold
+   leakage and the thin-oxide switches' off leakage. This is a requirement,
+   not a demonstrated result: the #166 resize fails P4
+   ([P4 current evidence](#p4-current-evidence)), and compliance of the
+   current netlist is open.
 6. **Budget.** The well-switch drains add to the pad node; they count under
    P1's *LVDS driver drains ≤ 0.5 pF* allocation, not as new budget. The
    floating well is per switch pair, so each lane's two top switches share
@@ -252,8 +255,11 @@ in B (pinned #271 and #262; the superseded #202 bench reads 0.438420 V and
 **The 0.3 V limit at 125 °C (reading, no limit change).** The 0.3 V forward
 bound is one number over the whole −40 to 125 °C range. At 125 °C
 kT/q = 34.3 mV, so a junction at 0.3 V forward carries about
-exp(0.3 / 0.0343) ≈ 6.3 × 10³ times its saturation current I_S, and I_S
-itself rises about 53× from 85 to 125 °C (above). For the larger
+exp(0.3 / (n × 0.0343)) times its saturation current I_S: about 6.3 × 10³
+for unity ideality (n = 1, an illustration) and about 3.35 × 10³ for the
+n = 1.0773 of the
+[`XD1` diode model](https://github.com/google/skywater-pdk-libs-sky130_fd_pr/blob/f62031a1be9aefe902d6d54cddd6f59b57627436/cells/diode_pw2nd_11v0/sky130_fd_pr__diode_pw2nd_11v0.model.spice).
+I_S itself also rises with temperature. For the larger
 diffusions that is not "below conduction", and the row does not claim an
 iso-current bound: 0.3 V is a screening threshold on signed forward
 bias, not a per-junction current limit, and it is not argued here to be
@@ -454,9 +460,21 @@ the two sections above that row P4a does not yet name the n+/p-substrate class.
   the base-run netlist, so P4, P4a and P4b are unverified on the current design.
 - **P4 has a recorded FAIL** ([P4 current evidence](#p4-current-evidence)). The
   ±20 µA target is unchanged.
-- **Evidence standard.** `gf180-tmds-tx` DR-0027 closes its analogous
-  unpowered-sink current claim over a fully graded 45-point grid. No P4 or P4a
-  run cited here grades its full corner grid.
+- **Grid coverage.** The historical base run's Sweep B graded all ten corners
+  and failed P4 at all ten, on a superseded DUT and bench
+  ([bench record](../../sim/unpowered-pad/RECORD.md#row-p4--pad-current-fail)).
+  No P4 or P4a run cited here on a later DUT grades its full corner grid, and
+  `43c5adcf…` has no committed P4 sweeps. `gf180-tmds-tx` DR-0027, a
+  **proposed** power-sequencing restriction that excludes a powered sink on an
+  unpowered transmitter, returns all 45 points of its grid. It illustrates grid
+  coverage and is not a ratified power-off leakage limit.
+- **Junction grading.** The 2026-11-23 amendment's statement that the bench
+  grades drain-bulk and source-bulk pairs as junctions does not hold for every
+  such pair. For example, neither DC request grades `V(VSSIO) − V(s1_ma)`, the
+  drain junction of `XMN_1ma`; `s1_ma` enters only the ungraded absolute
+  maximum `core_max`. Pairs in row P4a's scope require the signed ≤ 0.3 V
+  check; individual coverage is open under
+  [#277](https://github.com/2AMLogic/sky130-lvds-tx/issues/277).
 - **Well tracking (P4b).** The tracking criterion does not cover `XMPW`, the
   bulk of `XMPS`, or the four isolation wells (PWM, PWE, PWN, PWX). No row
   sets a tracking criterion for them.
