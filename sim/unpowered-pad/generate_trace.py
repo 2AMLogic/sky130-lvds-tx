@@ -10,6 +10,10 @@ DUT = "../../design/lvds_tx_analog.spice"
 COPIES = ("pad_cell", "drv_slice", "driver", "lvds_tx_analog")
 CORE = ".include tb_unpowered.spice"
 CORE_I = ".include tb_unpowered_i.spice"
+# The P4a junction observers (issue #277) are DC probes, not stimulus. The
+# traces do not read them, and added deck text moves this bench's marginal
+# cold starts, so the trace decks leave this one include out.
+P4A_OBSERVERS = ".include tb_p4a_junctions.spice\n"
 INCLUDE = re.compile(r"^\.include .*$", re.MULTILINE)
 # (production deck, trace deck, trace title; None keeps the production title)
 DECKS = (
@@ -64,10 +68,10 @@ def trace_deck(path, title):
 
     Every other byte is carried, so the rails and the pad drive a trace run
     diagnoses are the production deck's own. The core include must be the
-    deck's only include: an observer include is not stimulus, and whether a
-    trace carries it is a decision this function refuses to make silently.
+    deck's only include apart from the P4a observers, which are dropped: any
+    other observer include is refused, not silently carried or removed.
     """
-    production = path.read_text()
+    production = path.read_text().replace(P4A_OBSERVERS, "")
     includes = INCLUDE.findall(production)
     if includes != [CORE]:
         raise ValueError(
