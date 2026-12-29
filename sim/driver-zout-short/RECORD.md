@@ -568,3 +568,40 @@ Negative controls (`gen_zout_request.py --negctl DIR`, then
 | inserted resistance 2.2 kΩ, 2 kΩ removed (`wrong-rctl`) | `gctl`, `dctl` | `gctl` 0.909 | `ref`, `settle` pass |
 | 100 Ω load left in the reduction (`load-kept`) | `ref` | −95 % | `gctl`, `dctl`, `settle` pass |
 | no `.nodeset` (`no-nodeset`) | `settle` | 28–33 mV | `gctl`, `dctl`, `ref` pass |
+
+### AC operating point and solve qualification (review of #378)
+
+The revised deck saves the operating point ngspice uses for each AC
+linearisation (`.option keepopinfo`). Its V_OD and V_OS observers read that
+point. At each transient sample the bench compares both voltages with that AC
+bias and grades the largest sum of absolute differences over 20 µs against
+the existing 5 mV limit.
+
+At `sf`/−40 °C/1.98 V/2.97 V without the nodeset, a diagnostic standalone
+`.op` at VCMREF 1.125 V gives V_OD **1.054208 V** in state 1. The following
+AC analysis uses **0.331849 V**. The maximum transient deviation from the AC
+bias is **724.384 mV**, so this reading fails the settle control. With the
+nodeset in place, the same reading passes. The 2.2 kΩ insertion still fails
+`gctl` and `dctl`, and retaining the 100 Ω load fails `ref`.
+[No-nodeset replay](results/issue-372/ac-bias/negctl-no-nodeset.json.gz) ·
+[Wrong insertion](results/issue-372/ac-bias/negctl-wrong-rctl.json.gz) ·
+[Load retained](results/issue-372/ac-bias/negctl-load-kept.json.gz)
+
+These single-condition simulations used klt 0.10.0 and ngspice 47. Each
+cell below gives qualified readings / 6, followed by the qualified counts
+below 2 kΩ and below 1 kΩ.
+
+| Condition and grading | Resistive part | 1 MHz magnitude |
+|---|---|---|
+| [`tt`/27 °C/1.80 V/3.30 V](results/issue-372/ac-bias/nominal.json.gz) | 6/6, 0, 0 | 6/6, 0, 0 |
+| [`sf`/−40 °C/1.98 V/2.97 V](results/issue-372/ac-bias/sf.json.gz) | 6/6, 4, 0 | 6/6, 4, 0 |
+| [Same `sf` corner with `--fail-on-diagnostic nonconvergence`](results/issue-372/ac-bias/sf-strict.json.gz) | 0/6, 0, 0 | 0/6, 0, 0 |
+
+Both `sf` reports retain identical measurement cards. In the strict run,
+klt grades the solve `inconclusive`, which disqualifies all six readings
+per figure even though each bench control passed. The ordinary run grades
+the corner `fail` on the four qualified target misses per figure.
+
+The corrected G75 fleet run and its 450-reading tallies are pending. E6
+remains open. The preceding G75 report and receipt are archived in
+[issue-335-final](results/issue-335-final/).

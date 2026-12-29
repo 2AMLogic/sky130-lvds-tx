@@ -36,11 +36,13 @@
  * at 1 MHz, the frequency sim/pad-dc/request.json reads the pad capacitance
  * at; the imaginary part is recorded beside it so the reactive share is
  * visible. V_OS is moved across its window by altering VCMREF, the CMFB
- * target, to the window edges and centre (1.125, 1.25, 1.375 V); an `op` step
- * before each AC step records the V_OS the loop actually settles at, and a
-* transient from the same operating point checks that it stays there.
+ * target, to the window edges and centre (1.125, 1.25, 1.375 V). The AC analysis
+ * saves its linearisation point with keepopinfo. The settle control compares
+ * each transient sample to that bias in V_OD and V_OS.
  *
  * Circuit body only: klt sim supplies .lib/.temp/.control (no .end here).
+
+.option keepopinfo
 
 .include ../../design/driver/driver.spice
 .include ../../design/pad_cell/pad_cell.spice

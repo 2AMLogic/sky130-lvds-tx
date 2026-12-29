@@ -5,14 +5,14 @@
 source across each instance's outputs, a second (control) instance of each
 data state carrying 2 kohm in the AC analysis only, and a known 2 kohm
 reference with no driver. The request moves the common mode across the V_OS
-window by altering ``VVCMREF`` and, at each point, takes an operating point,
-one AC reading at 1 MHz and a short transient. Every AC reading is reduced to
-the impedance behind the 100 ohm load (and the control resistor) on an
+window by altering ``VVCMREF`` and, at each point, takes one AC reading at
+1 MHz, its saved DC operating point and a short transient. Each AC reading is
+reduced to the impedance behind the 100 ohm load (and the control resistor) on an
 admittance basis. Two graded figures come out of the E6 reading: ``rout_*`` is
 1/Re(Y_drv), the resistive part the row's load-error rationale is about, and
 ``zout_*`` is 1/|Y_drv| at 1 MHz, which also carries the output capacitance.
 
-A reading is *qualified* when all four controls for it pass:
+A reading is *qualified* when the solve is gradable and all four controls pass:
 
 ``gctl_*``    the admittance the control instance has over the reading
               instance, times 2 kohm (1 within ``GCTL_TOL``).
@@ -21,8 +21,8 @@ A reading is *qualified* when all four controls for it pass:
 ``ref_*``     the reduction applied to the known 2 kohm, over 2 kohm, minus 1
               (within ``REF_TOL``). It fails if the load is left in: the two
               controls above are differences in which the load cancels.
-``settle_*``  |change in V_OD| + |change in V_OS| over a ``SETTLE_S``
-              transient started from the operating point (at most
+``settle_*``  maximum of |ΔV_OD| + |ΔV_OS| across a ``SETTLE_S``
+              transient, relative to the saved AC operating point (at most
               ``SETTLE_TOL_V``). A DC solution that is not an equilibrium of
               the circuit moves; ``gctl``/``dctl``/``ref`` cannot see that,
               because both instances land on the same wrong point.
@@ -78,7 +78,7 @@ DCTL_TOL = 0.05
 # The reference is three linear elements; 0.1 % is far above solver noise and
 # far below the 95 % error of leaving the load in.
 REF_TOL = 0.001
-# 5 mV is 1.4 % of a nominal V_OD; a settled point moves by under 1 mV.
+# Keep the 5 mV settle limit (1.4 % of nominal V_OD) over the full trace.
 SETTLE_S = 20e-6
 SETTLE_STEP_S = 100e-9
 SETTLE_TOL_V = 5e-3
@@ -124,36 +124,34 @@ def build_request() -> dict[str, Any]:
     steps: list[dict[str, Any]] = []
     measurements: list[dict[str, Any]] = []
     for point, vcmref in VOS_POINTS:
-        op, ac, tran = f"op_{point}", f"z_{point}", f"t_{point}"
-        steps.append(
-            {
-                "name": op,
-                "analysis": {"kind": "op", "args": ""},
-                "alter": {"VVCMREF": vcmref},
-                "measurements": [intermediate(f"vos{s}", f"(v(outp{s})+v(outn{s}))/2", "V") for s in STATES]
-                + [intermediate(f"vod{s}", f"v(outp{s})-v(outn{s})", "V") for s in STATES],
-            }
-        )
+        ac, tran = f"z_{point}", f"t_{point}"
+        # keepopinfo creates an AC Operating Point plot immediately before the
+        # AC plot. In ngspice "op" selects the most recent matching plot.
+        cards: list[dict[str, Any]] = []
         for s in STATES:
+            p, n = f"v(op.outp{s})", f"v(op.outn{s})"
+            cards.extend([
+                intermediate(f"vos{s}", f"({p}+{n})/2", "V"),
+                intermediate(f"vod{s}", f"{p}-{n}", "V"),
+            ])
             measurements.append(
                 {
                     "name": f"vos_{point}_{s}",
-                    "expr": f"{op}.vos{s}",
+                    "expr": f"{ac}.vos{s}",
                     "unit": "V",
-                    "comment": f"DIAGNOSTIC OBSERVER, ungraded (no limits): V_OS the loop settles at with VCMREF = {vcmref:g} V, state {s}",
+                    "comment": f"DIAGNOSTIC OBSERVER, ungraded (no limits): V_OS at the AC operating point with VCMREF = {vcmref:g} V, state {s}",
                 }
             )
             measurements.append(
                 {
                     "name": f"vod_{point}_{s}",
-                    "expr": f"{op}.vod{s}",
+                    "expr": f"{ac}.vod{s}",
                     "unit": "V",
                     "plausible_range": VOD_PLAUSIBLE_V,
-                    "comment": f"DIAGNOSTIC OBSERVER, ungraded (no limits): V_OD with VCMREF = {vcmref:g} V, state {s}",
+                    "comment": f"DIAGNOSTIC OBSERVER, ungraded (no limits): V_OD at the AC operating point with VCMREF = {vcmref:g} V, state {s}",
                 }
             )
 
-        cards: list[dict[str, Any]] = []
         for s in (*STATES, *CONTROL_STATES, "ref"):
             step_cards, top = impedance_chain(ac, s, 1 / RCTL_TEST if s in CONTROL_STATES else 0.0)
             cards += step_cards
@@ -172,8 +170,15 @@ def build_request() -> dict[str, Any]:
                 "name": tran,
                 "analysis": {"kind": "tran", "args": f"{SETTLE_STEP_S:g} {SETTLE_S:g}"},
                 "alter": {"VVCMREF": vcmref},
-                "measurements": [intermediate(f"vosend{s}", f"(v(outp{s})[length(v(outp{s}))-1]+v(outn{s})[length(v(outn{s}))-1])/2", "V") for s in STATES]
-                + [intermediate(f"vodend{s}", f"v(outp{s})[length(v(outp{s}))-1]-v(outn{s})[length(v(outn{s}))-1]", "V") for s in STATES],
+                "measurements": [
+                    intermediate(
+                        f"drift{s}",
+                        f"vecmax(abs(v(outp{s})-v(outn{s}) - {ac}.vod{s})"
+                        f" + abs((v(outp{s})+v(outn{s}))/2 - {ac}.vos{s}))",
+                        "V",
+                    )
+                    for s in STATES
+                ],
             }
         )
         measurements.append(
@@ -222,11 +227,10 @@ def build_request() -> dict[str, Any]:
                     "E6 control: removing the 2 kΩ as well recovers the E6 reading; the ratio must be 1 within +/-5 %",
                 )
             )
-            drift = f"abs({tran}.vodend{s} - {op}.vod{s}) + abs({tran}.vosend{s} - {op}.vos{s})"
             measurements.append(
                 control_card(
-                    f"settle_{point}_{s}", drift, "V", 0.0, SETTLE_TOL_V,
-                    "E6 control: a transient from the operating point stays on it, so the point the AC reading is linearised about is an equilibrium of the circuit",
+                    f"settle_{point}_{s}", f"{tran}.drift{s}", "V", 0.0, SETTLE_TOL_V,
+                    "E6 control: maximum |ΔV_OD| + |ΔV_OS| from the actual AC bias over the 20 µs transient",
                 )
             )
     names = [m["name"] for m in measurements]
@@ -284,6 +288,14 @@ def negative_controls() -> dict[str, tuple[str, dict[str, Any]]]:
         "no-nodeset": variant("no-nodeset", without_nodeset()),
         "load-kept": variant("load-kept", deck),
     }
+    # Reproduce the reviewed sequence at the low reference: the standalone OP
+    # and the subsequent AC solve can reach different biases on this deck.
+    out["no-nodeset"][1]["analysis_steps"].insert(0, {
+        "name": "standalone",
+        "analysis": {"kind": "op", "args": ""},
+        "alter": {"VVCMREF": VOS_POINTS[0][1]},
+        "measurements": [{"name": "vod1", "expr": "v(outp1)-v(outn1)", "unit": "V"}],
+    })
     # The reduction forgets to remove the load.
     for step in out["load-kept"][1]["analysis_steps"]:
         for card in step["measurements"]:

@@ -746,43 +746,6 @@ class DriverCharacterizationCoverageTests(unittest.TestCase):
         self.assertIn("**E7**", self.rendered)
         self.assertIn("E6 and E7 coverage", self.rendered)
 
-    def test_e6_reading_is_qualified_only_when_all_four_controls_pass(self):
-        def corner(corner_id, failing=None):
-            cards = []
-            for pt in ("lo", "mid", "hi"):
-                cards.append({"name": f"ref_{pt}", "status": "pass", "value": 0.0})
-                for st in (1, 0):
-                    cards.append({"name": f"rout_{pt}_{st}", "status": "fail", "value": 1500.0})
-                    for stem in ("gctl", "dctl", "settle"):
-                        cards.append({"name": f"{stem}_{pt}_{st}", "status": "pass", "value": 0.0})
-            for card in cards:
-                if card["name"] == failing:
-                    card["status"] = "fail"
-            return {"corner_id": corner_id, "measurements": cards}
-
-        clean = sc.qualify_e6([corner("a")], "rout")
-        self.assertEqual((clean["qualified"], clean["below_target"], clean["below_fallback"]), (6, 6, 0))
-        self.assertEqual(clean["unqualified_corners"], [])
-        for failing, lost in (("gctl_lo_1", 1), ("dctl_mid_0", 1), ("settle_hi_1", 1), ("ref_lo", 2)):
-            q = sc.qualify_e6([corner("a"), corner("b", failing)], "rout")
-            self.assertEqual(q["qualified"], 12 - lost, failing)
-            self.assertEqual(q["unqualified_corners"], ["b"], failing)
-
-    def test_e6_negative_controls_are_each_rejected_by_their_control(self):
-        base = REPO_ROOT / "sim/driver-zout-short/results/issue-372"
-
-        def failing_stems(name):
-            report = sc.load_json(base / f"negctl-{name}.json.gz")
-            return {
-                m["name"].split("_")[0]
-                for m in report["corners"][0]["measurements"]
-                if m["status"] != "pass" and m["name"].startswith(("gctl_", "dctl_", "ref_", "settle_"))
-            }
-
-        self.assertEqual(failing_stems("wrong-rctl"), {"gctl", "dctl"})
-        self.assertEqual(failing_stems("load-kept"), {"ref"})
-        self.assertEqual(failing_stems("no-nodeset"), {"settle"})
-
     def test_bench_requests_match_their_netlists(self):
         # The per-device stress cards are derived from design/driver/driver.spice
         # and the pad cell; a regenerated request must equal the committed one.
@@ -858,6 +821,82 @@ class DriverCharacterizationCoverageTests(unittest.TestCase):
         self.assertEqual(cards["i_pg1"]["status"], "fail")
         self.assertGreater(cards["i_pn1"]["value"], 12e-3)
         self.assertEqual(cards["i_pn1"]["status"], "fail")
+
+
+class E6QualificationTests(unittest.TestCase):
+    probes = REPO_ROOT / "sim/driver-zout-short/results/issue-372/ac-bias"
+
+    def test_e6_reading_is_qualified_only_when_all_four_controls_pass(self):
+        def corner(corner_id, failing=None):
+            cards = []
+            for pt in ("lo", "mid", "hi"):
+                cards.append({"name": f"ref_{pt}", "status": "pass", "value": 0.0})
+                for st in (1, 0):
+                    cards.append({"name": f"rout_{pt}_{st}", "status": "fail", "value": 1500.0})
+                    for stem in ("gctl", "dctl", "settle"):
+                        cards.append({"name": f"{stem}_{pt}_{st}", "status": "pass", "value": 0.0})
+            for card in cards:
+                if card["name"] == failing:
+                    card["status"] = "fail"
+            return {"corner_id": corner_id, "status": "fail", "measurements": cards}
+
+        clean = sc.qualify_e6([corner("a")], "rout")
+        self.assertEqual((clean["qualified"], clean["below_target"], clean["below_fallback"]), (6, 6, 0))
+        self.assertEqual(clean["unqualified_corners"], [])
+        for failing, lost in (("gctl_lo_1", 1), ("dctl_mid_0", 1), ("settle_hi_1", 1), ("ref_lo", 2)):
+            q = sc.qualify_e6([corner("a"), corner("b", failing)], "rout")
+            self.assertEqual(q["qualified"], 12 - lost, failing)
+            self.assertEqual(q["unqualified_corners"], ["b"], failing)
+
+    def test_e6_negative_controls_are_each_rejected_by_their_control(self):
+        def failing_stems(name):
+            report = sc.load_json(self.probes / f"negctl-{name}.json.gz")
+            return {
+                m["name"].split("_")[0]
+                for m in report["corners"][0]["measurements"]
+                if m["status"] != "pass" and m["name"].startswith(("gctl_", "dctl_", "ref_", "settle_"))
+            }
+
+        self.assertEqual(failing_stems("wrong-rctl"), {"gctl", "dctl"})
+        self.assertEqual(failing_stems("load-kept"), {"ref"})
+        self.assertEqual(failing_stems("no-nodeset"), {"settle"})
+
+    def test_recorded_nominal_probe_matches_the_deck_and_qualifies_both_figures(self):
+        report = (self.probes / "nominal.json.gz").relative_to(REPO_ROOT).as_posix()
+        with mock.patch.object(sc, "ZOUT_REPORTS", (report,)):
+            group = sc.parse_zout_group(REPO_ROOT)
+        self.assertEqual(group["coverage"], 1)
+        self.assertEqual(group["report_missing_measurements"], 0)
+        for figure in ("rout", "zout"):
+            self.assertEqual(group["qualification"][figure], {
+                "total": 6, "qualified": 6, "below_target": 0,
+                "below_fallback": 0, "unqualified_corners": [],
+            })
+
+    def test_settle_uses_the_ac_bias_when_the_standalone_op_disagrees(self):
+        report = sc.load_json(self.probes / "negctl-no-nodeset.json.gz")
+        cards = {m["name"]: m for m in report["corners"][0]["measurements"]}
+        self.assertAlmostEqual(cards["standalone.vod1"]["value"], 1.054208, places=5)
+        self.assertAlmostEqual(cards["vod_lo_1"]["value"], 0.3318493, places=5)
+        self.assertAlmostEqual(cards["settle_lo_1"]["value"], 0.724384, places=5)
+        self.assertEqual(cards["settle_lo_1"]["status"], "fail")
+
+    def test_diagnostic_veto_excludes_even_numeric_cards_with_passing_controls(self):
+        ordinary = sc.load_json(self.probes / "sf.json.gz")["corners"][0]
+        strict = sc.load_json(self.probes / "sf-strict.json.gz")["corners"][0]
+        self.assertEqual(ordinary["corner_id"], strict["corner_id"])
+        self.assertEqual(ordinary["status"], "fail")
+        self.assertEqual(strict["status"], "inconclusive")
+        # The veto applies to the solve. All impedance readings and all four
+        # controls retain their numeric values and individual grades.
+        self.assertEqual(ordinary["measurements"], strict["measurements"])
+        for figure in ("rout", "zout"):
+            good = sc.qualify_e6([ordinary], figure)
+            self.assertEqual(good, dict(total=6, qualified=6, below_target=4,
+                                        below_fallback=0, unqualified_corners=[]))
+            vetoed = sc.qualify_e6([strict], figure)
+            self.assertEqual(vetoed, dict(total=6, qualified=0, below_target=0,
+                                          below_fallback=0, unqualified_corners=[strict["corner_id"]]))
 
 
 if __name__ == "__main__":

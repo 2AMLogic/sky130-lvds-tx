@@ -56,7 +56,7 @@ HISTORICAL_DECK_SHA256 = {
     "driver_tran_1g.spice": "b258e87d9e6e64baa14357019f7348f73a30057303741d689ae889e37a68e692",
     "driver_tran_400m.spice": "9717577e518de492dfa825ecd9f36add1fab6394f2439983d86b4a97936aa361",
     "pad_shunt.spice": "ce27b60c0905e18fd337fa55aab6868946ca3a2cef8abedbc982712fe5399bb4",
-    "driver_zout.spice": "1c1c2c07c0dd5ffabcbdaa796bd08dd78ba5623a9f11af4eeecb550b93bf3cd5",
+    "driver_zout.spice": "d87b3f06b68c754bc406b6083e991dba5b30eaa56f9e30f7536d834c51195939",
     "driver_short.spice": "f0e1421e0b591ddb74f246ed0d68b8429239c6cfb53552b24faa3c8b37c4f09b",
 }
 
@@ -1368,27 +1368,35 @@ def load_bench_report(
 
 
 def qualify_e6(corners: list[dict[str, Any]], figure: str) -> dict[str, Any]:
-    """Split one E6 figure's readings by whether all four bench controls passed."""
-    total = qualified = below_target = below_fallback = 0
+    """Count readings with a gradable solve, a numeric figure and four passing controls."""
+    qualified = below_target = below_fallback = 0
     unqualified: list[str] = []
+    points = ("lo", "mid", "hi")
+    states = (1, 0)
     for corner in corners:
+        # klt retains numeric cards when a solve-level diagnostic vetoes the
+        # corner. An ordinary spec miss is still a gradable solve.
+        if corner.get("status") not in ("pass", "fail"):
+            unqualified.append(corner["corner_id"])
+            continue
+        complete = True
         cards = {m["name"]: m for m in corner.get("measurements", [])}
-        for point in ("lo", "mid", "hi"):
-            for state in (1, 0):
-                total += 1
+        for point in points:
+            for state in states:
                 controls = [f"{stem}_{point}_{state}" for stem in ("gctl", "dctl", "settle")]
                 controls.append(f"ref_{point}")
                 card = cards.get(f"{figure}_{point}_{state}")
                 value = measured_value(card) if card else None
                 if value is None or any(cards.get(n, {}).get("status") != "pass" for n in controls):
-                    if corner["corner_id"] not in unqualified:
-                        unqualified.append(corner["corner_id"])
+                    complete = False
                     continue
                 qualified += 1
                 below_target += value < 2000.0
                 below_fallback += value < 1000.0
+        if not complete:
+            unqualified.append(corner["corner_id"])
     return {
-        "total": total,
+        "total": len(corners) * len(points) * len(states),
         "qualified": qualified,
         "below_target": below_target,
         "below_fallback": below_fallback,
@@ -1407,7 +1415,7 @@ def parse_zout_group(repo_root: Path) -> dict[str, Any]:
                 {},
                 {
                     **{
-                        f"RL{st}": (f"outp{st}", f"outn{st}", 100.0)
+                        f"RL{st.upper()}": (f"outp{st}", f"outn{st}", 100.0)
                         for st in ("1", "0", "1c", "0c")
                     },
                     "RCTL1C": ("outp1c", "outn1c", 1e12),
@@ -1459,19 +1467,19 @@ def parse_zout_group(repo_root: Path) -> dict[str, Any]:
         ),
         summarize_names(
             corners, names("settle"), spec_row="E6 control (operating point settled)", default_unit="V",
-            definition="|change in V_OD| + |change in V_OS| over a 20 µs transient started from the operating point",
+            definition="maximum of abs(ΔV_OD) + abs(ΔV_OS) from the saved AC operating point over the 20 µs transient",
             provisional_limit="<= 5 mV (bench control)",
         ),
         summarize_names(
             corners, names("vos"), spec_row="E6 (V_OS reached)", default_unit="V",
-            definition="DIAGNOSTIC OBSERVER: V_OS the loop settles at for each VCMREF point (1.125/1.25/1.375 V asked)",
+            definition="DIAGNOSTIC OBSERVER: V_OS at the AC operating point for each VCMREF point (1.125/1.25/1.375 V asked)",
             provisional_limit="ungraded observer (E2 window 1.125-1.375 V provisional)",
         ),
     ]
     return {
         "id": "zout_335",
         "title": "Output impedance, E6 (100 Ω diff + 4× pad_cell, 1 µA differential AC at 1 MHz, V_OS swept by VCMREF)",
-        "domain": "AC (1 MHz) + op",
+        "domain": "AC (1 MHz) + 20 µs transient",
         "attachment": "pad-loaded",
         "load": "100 Ω differential + 4× pad_cell (shunt-only)",
         "rate_or_mode": f"static, 1 µA differential AC at 1 MHz, VCMREF 1.125/1.25/1.375 V; {coverage} of 75 G75 conditions",
@@ -2079,7 +2087,7 @@ def render_markdown(data: dict[str, Any]) -> str:
             + (
                 f"E7 misses with the 100 Ω load kept: ground-short current `{tally(sm['E7 (current, load kept)'])}`, together `{tally(sm['E7 (current, outputs together)'])}`, thin-oxide stress n18 `{tally(sm['E7 (stress n18, load kept)'])}` / p18 `{tally(sm['E7 (stress p18, load kept)'])}`; with the partner output open: current `{tally(sm['E7 (current, partner open)'])}`, thin-oxide stress n18 `{tally(sm['E7 (stress n18, partner open)'])}` / p18 `{tally(sm['E7 (stress p18, partner open)'])}` (the unloaded pad rises to the current source's rail, the row E8 limitation reached by another route). "
             )
-            + f"E6 resistive-part misses `{tally(zm['E6 (resistive part)'])}`, 1 MHz magnitude misses `{tally(zm['E6 (magnitude at 1 MHz)'])}` against the 2 kΩ target. A reading is qualified when its `gctl`, `dctl`, `ref` and `settle` controls all pass (issue #372): {e6_qualified}. {e6_closure} Both benches are pre-layout schematic simulations.",
+            + f"E6 resistive-part misses `{tally(zm['E6 (resistive part)'])}`, 1 MHz magnitude misses `{tally(zm['E6 (magnitude at 1 MHz)'])}` against the 2 kΩ target. A numeric reading is qualified when the corner solve is gradable and its `gctl`, `dctl`, `ref` and `settle` controls all pass (issue #372): {e6_qualified}. {e6_closure} Both benches are pre-layout schematic simulations.",
             "",
         ]
     )
