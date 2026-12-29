@@ -245,6 +245,23 @@ class IsoCurrentEvidenceTests(unittest.TestCase):
     def setUpClass(cls):
         cls.data = pi.analyse()
 
+    def test_dr012_labels_geometry_figures_as_per_device_terminal(self):
+        # The deck reads each terminal with its multiplicity, so a figure is the
+        # total of m parallel copies and must not be attributed to one diffusion.
+        label = "per schematic device terminal, including multiplicity"
+        rendered = pi.render_markdown(pi.analyse())
+        text = " ".join(
+            DecisionRecordAppendixTests.DR012.read_text(encoding="utf-8").split()
+        )
+        for where in (rendered, text):
+            self.assertIn(label, where.lower().replace("**", ""))
+            for wrong in ("individual diffusion", "per diffusion", "-per-diffusion"):
+                self.assertNotIn(wrong, where.lower())
+        deck = (HERE / "tb_isocurrent.spice").read_text(encoding="utf-8")
+        for name, copies in (("XJ4", 4), ("XJ8", 11)):
+            card = next(l for l in deck.splitlines() if l.startswith(name + " "))
+            self.assertIn(f"mult={copies} m={copies}", card)
+
     def test_committed_isocurrent_json_is_the_rendering_of_the_committed_report(self):
         for path, data in (
             (pi.OUTPUT, self.data),

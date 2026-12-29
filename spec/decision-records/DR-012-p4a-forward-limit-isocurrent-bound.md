@@ -56,24 +56,30 @@ converged. The appendix is generated from those readings.
   **3.4 × 10³ × I_S** on the n+/p-substrate junctions of the thick-oxide
   devices and the diode, **870 × I_S** on `nfet_01v8`'s, and **610 × I_S**
   on every p+/n-well junction.
-- **Current at the limit.** Across the five process corners the modelled
-  diffusions draw 104 pA to **2.19 µA** (the ESD clamp's drain, `m` = 4,
-  at `fs`). The largest pair current is **2.72 µA** on `VSSIO–PADx` at
+- **Current at the limit.** Every per-geometry current and crossing bias
+  here is **per schematic device terminal, including multiplicity**: the
+  deck instantiates the terminal with its `m`, so the reading is the total
+  of all `m` parallel copies, not the current of one unit diffusion. Across
+  the five process corners the modelled terminals draw 104 pA to
+  **2.19 µA** (the ESD clamp's drain, all `m` = 4 copies, at `fs`). The largest pair current is **2.72 µA** on `VSSIO–PADx` at
   `fs` (2.70 µA at `tt`), summing the ESD clamp, the pad diode and the
   four bottom-switch drains at the same process corner. Summing all 106
   modelled pairs at the imposed bias gives **11.82 µA at `ss`**, the
   largest total over the five corners (11.73 µA at `tt`).
-- **The iso-current voltages, per diffusion.** On each individual
-  diffusion's own exponential, the bias at which it carries 20 µA is
+- **The iso-current voltages, per device terminal (multiplicity
+  included).** On each terminal's own exponential, the bias at which it carries 20 µA is
   **0.38–0.87 V**, and the bias at which it carries 1 µA is
-  **0.27–0.73 V**. So 0.3 V is **tighter than a 20 µA-per-diffusion limit
-  for every diffusion**, by 82 mV (the ESD clamp) to 568 mV (the smallest
-  pfet diffusion), and looser than a 1 µA-per-diffusion limit for two: the
-  ESD clamp's drain (2.19 µA at 0.3 V; 1 µA at 0.271 V) and the main
-  slice's pull-down drain (1.26 µA; 1 µA at 0.292 V).
+  **0.27–0.73 V**. So 0.3 V is **tighter than a 20 µA-per-terminal limit
+  for every device terminal**, by 82 mV (the ESD clamp) to 568 mV (the
+  smallest pfet terminal), and looser than a 1 µA-per-terminal limit for
+  two: the ESD clamp's drain (`m` = 4; 2.19 µA at 0.3 V; 1 µA at 0.271 V)
+  and the main slice's pull-down drain (`m` = 11; 1.26 µA; 1 µA at
+  0.292 V). Neither figure says that one copy of either device exceeds
+  1 µA. This record proposes no per-unit-device limit and records no
+  one-copy reading.
 - **The iso-current voltages, per node pair.** A junction in `DR-011`'s
-  sense is a node pair, and the diffusions on it conduct in parallel, so
-  the pair's bounds come from the sum of its members' exponentials, the
+  sense is a node pair, and the device terminals on it conduct in parallel,
+  so the pair's bounds come from the sum of its members' exponentials, the
   lowest over the five process corners: 20 µA at **0.375–0.866 V**
   (`VSSIO–PADx`, `fs`, lowest) and 1 µA at **0.262–0.726 V**. These are
   extrapolations from the 0.25–0.35 V readings; only the 0.25, 0.30 and
@@ -98,7 +104,7 @@ converged. The appendix is generated from those readings.
   numerical conductance is a substantial part of what is read. The readings are kept as upper bounds and no ideality factor,
   saturation current or crossing bias is derived from them: an exponential
   fitted through them is a property of the floor, not the junction. The limit at −40 °C therefore bounds every
-  diffusion to a few picoamperes. At typical process, the hot/cold current ratio
+  device terminal (all its copies) to a few picoamperes. At typical process, the hot/cold current ratio
   ranges from 358 at j12 to 1.8 × 10⁶ at j4, the ESD clamp.
 - **Cold is the adverse direction for the voltage screen.** The small current
   at −40 °C is not a margin. I_S falls by several decades from 125 °C, so a
@@ -112,7 +118,7 @@ converged. The appendix is generated from those readings.
 
 **P4a retains its 0.3 V screening threshold on signed forward bias.**
 For the 106 modelled pairs at 125 °C, the maximum is 2.19 µA per
-diffusion or 2.72 µA per pair on `4acd14d6…`; the bound for the committed
+device terminal (multiplicity included) or 2.72 µA per pair on `4acd14d6…`; the bound for the committed
 `43c5adcf…` is open. The largest sum over all 106 pairs at
 the imposed bias is 11.82 µA (`ss`). That sum spans junctions on different
 paths and is not a per-pad current.
@@ -139,8 +145,8 @@ establish compliance with P4. Sources: [endpoint evidence](../../sim/unpowered-p
 
 The iso-current voltages above are recorded so the operator can set a
 per-junction limit instead, if a tighter one is wanted: 0.27 V would make
-every individual diffusion an iso-current bound at 1 µA (the lowest is
-0.271 V), but not every node pair: the `VSSIO–PADx` pairs reach 1 µA at
+every device terminal, all copies included, an iso-current bound at 1 µA
+(the lowest is 0.271 V), but not every node pair: the `VSSIO–PADx` pairs reach 1 µA at
 0.262 V, so a per-pair 1 µA limit would sit at 0.26 V.
 
 ### 4. What this does not cover
@@ -238,6 +244,8 @@ n-well/p-substrate junctions.
 
 <!-- p4a_isocurrent.py:begin -->
 Report `report-isocurrent-junction.json.gz`, status `pass`. Measured BSIM4 ibd for MOS diffusions, two-terminal anode current for the pad diode. V_T = 34.31 mV at 125 °C and 20.09 mV at −40 °C; 0.3 V / V_T(125 °C) = 8.74, exp = 6.27e+03.
+
+Each geometry row's currents and crossing biases are per schematic device terminal, including multiplicity (the total of all m parallel copies), not per unit device.
 
 | Inst. | Model (L × W µm, nf) | Area µm² | Perim. µm | I at 0.3 V, 125 °C (tt) | 125 °C spread over process | n below / above 0.3 V | I at 0.3 V, −40 °C (tt) | ×I_S at 0.3 V | V at 20 µA, 125 °C | V at 1 µA, 125 °C |
 |---|---|---:|---:|---:|---|---|---:|---:|---:|---:|
@@ -387,7 +395,7 @@ At −40 °C every geometry has a reading within 10 × ngspice's gmin floor (gmi
 
 exp(0.3 V / (n V_T)) at 125 °C by ideality: n+/p-substrate, n = 1.077: 3.35e+03, nfet_01v8 drain/source, n = 1.293: 866, p+/n-well, n = 1.363: 610, n = 1: 6.27e+03.
 
-Per individual diffusion (not per node pair), on the single exponential through its 0.3 V reading, the bias at which it carries the 20 µA budget is 0.382–0.868 V and the bias at which it carries 1 µA is 0.271–0.728 V. Junctions above 1 µA at 0.3 V: j4, j8; above the budget at 0.3 V: none. Per node pair, with its members in parallel, 20 µA lies at 0.375–0.866 V and 1 µA at 0.262–0.726 V.
+Per schematic device terminal, including multiplicity (not per unit device or node pair), on the single exponential through its 0.3 V reading, the bias at which it carries the 20 µA budget is 0.382–0.868 V and the bias at which it carries 1 µA is 0.271–0.728 V. Geometries whose terminal is above 1 µA at 0.3 V: j4, j8; above the budget at 0.3 V: none. Per node pair, with its members in parallel, 20 µA lies at 0.375–0.866 V and 1 µA at 0.262–0.726 V.
 
-Largest single junction at the limit: 2.19 µA (11% of the budget); largest node pair 2.72 µA (13.6%, `fs`); sum over every modelled pair 11.8 µA (`ss`; `tt` 11.7 µA); pairs above the budget on their own: 0.
+Largest single device terminal (multiplicity included) at the limit: 2.19 µA (11% of the budget); largest node pair 2.72 µA (13.6%, `fs`); sum over every modelled pair 11.8 µA (`ss`; `tt` 11.7 µA); pairs above the budget on their own: 0.
 <!-- p4a_isocurrent.py:end -->

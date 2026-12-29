@@ -447,6 +447,11 @@ def render_markdown(result):
         ),
         "",
         (
+            "Each geometry row's currents and crossing biases are per schematic device terminal, including multiplicity "
+            "(the total of all m parallel copies), not per unit device."
+        ),
+        "",
+        (
             "| Inst. | Model (L × W µm, nf) | Area µm² | Perim. µm | I at 0.3 V, 125 °C (tt) | 125 °C spread over process "
             "| n below / above 0.3 V | I at 0.3 V, −40 °C (tt) | ×I_S at 0.3 V | V at 20 µA, 125 °C | V at 1 µA, 125 °C |"
         ),
@@ -522,16 +527,16 @@ def render_markdown(result):
         f"exp(0.3 V / (n V_T)) at 125 °C by ideality: {by_class}.",
         "",
         (
-            f"Per individual diffusion (not per node pair), on the single exponential through its 0.3 V reading, the bias at which it carries the 20 µA budget is "
+            f"Per schematic device terminal, including multiplicity (not per unit device or node pair), on the single exponential through its 0.3 V reading, the bias at which it carries the 20 µA budget is "
             f"{s['v_at_budget_125c_min']:.3f}–{s['v_at_budget_125c_max']:.3f} V and the bias at which it carries 1 µA is "
-            f"{s['v_at_1ua_125c_min']:.3f}–{s['v_at_1ua_125c_max']:.3f} V. Junctions above 1 µA at 0.3 V: {over_1ua}; "
+            f"{s['v_at_1ua_125c_min']:.3f}–{s['v_at_1ua_125c_max']:.3f} V. Geometries whose terminal is above 1 µA at 0.3 V: {over_1ua}; "
             f"above the budget at 0.3 V: {over_budget}. Per node pair, with its members in parallel, 20 µA lies at "
             f"{s['pair_v_at_budget_125c_min']:.3f}–{s['pair_v_at_budget_125c_max']:.3f} V and 1 µA at "
             f"{s['pair_v_at_1ua_125c_min']:.3f}–{s['pair_v_at_1ua_125c_max']:.3f} V."
         ),
         "",
         (
-            f"Largest single junction at the limit: {si(s['largest_single_junction_a'])}A "
+            f"Largest single device terminal (multiplicity included) at the limit: {si(s['largest_single_junction_a'])}A "
             f"({100 * s['largest_single_junction_a'] / BUDGET:.3g}% of the budget); largest node pair "
             f"{si(s['largest_pair_a'])}A ({100 * s['largest_pair_a'] / BUDGET:.3g}%, `{s['largest_pair_binding_process']}`); "
             f"sum over every modelled pair {si(s['sum_over_pairs_a'])}A ("

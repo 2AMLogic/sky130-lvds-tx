@@ -4074,3 +4074,12 @@ report before resolving the probes. The replay gives 0.0545148 V for
 `ja_mpx_t_main` in Sweep A, from `xtb.xdrv.xsl_main.top` to
 `xtb.xdrv.xsl_main.xmpw` (p+/n-well), including after a rename in the
 live bench. [Binding corners](results/issue-277/p4a-binding.json)
+
+### Clarification of the iso-current quantities (2026-12-29)
+
+The iso-current figures recorded above as "per diffusion" or for an
+"individual diffusion" are **per schematic device terminal, including
+multiplicity**: the total of all `m` parallel copies, not one unit diffusion.
+In particular the 2.19 µA ESD clamp drain is four copies and the 1.26 µA main
+pull-down drain is eleven. No reading or node-pair sum changes, and no
+per-unit-device limit is proposed.
