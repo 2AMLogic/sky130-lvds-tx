@@ -552,9 +552,9 @@ operating point, at these two conditions.
   first and still left `ss`/−40/1.62/2.97 off equilibrium, so solver options
   stay at their defaults.
 - Controls per reading: `gctl`, `dctl` (bands unchanged), `ref` (the reduction
-  applied to a known 2 kΩ, ±0.1 %) and `settle` (|ΔV_OD| + |ΔV_OS| over a
-  20 µs transient from the operating point, ≤ 5 mV). A reading is *qualified*
-  when all four pass.
+  applied to a known 2 kΩ, ±0.1 %) and `settle` (maximum |ΔV_OD| + |ΔV_OS|
+  between the AC bias and the samples of a separate 20 µs transient, ≤ 5 mV).
+  A numeric reading from a gradable solve is *qualified* when all four pass.
 - `ref` exists because `gctl` and `dctl` are differences in which the load
   cancels: they cannot see a load left in the reduction. `settle` exists
   because two instances on the same wrong point agree with each other.
@@ -616,10 +616,10 @@ This supersedes the "pending" note above. Simulated, not measured. Fleet job
 All 75 conditions returned (65 `pass`, 10 `fail`, 0 errored, 0
 inconclusive).
 
-| Figure | Qualified / 450 | Qualified below 2 kΩ | Qualified below 1 kΩ |
-|---|---|---|---|
-| `rout` (resistive part) | 444 | 20 | 0 |
-| `zout` (1 MHz magnitude) | 444 | 30 | 0 |
+| Figure | Qualified / 450 | Qualified below 2 kΩ | Qualified below 1 kΩ | Qualified minimum |
+|---|---|---|---|---|
+| `rout` (resistive part) | 444 | 20 | 0 | 1126.025 Ω |
+| `zout` (1 MHz magnitude) | 444 | 30 | 0 | 1121.031 Ω |
 
 `gctl`, `dctl` and `ref` pass at every reading. The 6 unqualified readings per
 figure fail `settle` only, in both data states:
@@ -630,13 +630,16 @@ figure fail `settle` only, in both data states:
 | `sf`/−40 °C/1.62 V/2.97 V | 1.125 V | 1.040 V | 31 mV |
 | `sf`/−40 °C/1.62 V/2.97 V | 1.375 V | 0.966 V | 638 mV |
 
-The `.nodeset` therefore does not reach a settled point at every condition.
-The saved points move over the 20 µs transient, so their impedances (all
-below 1 kΩ) are not used. Where they settle was not probed at these two
-conditions, so whether the circuit also has a second stable point there is
-**open**.
+The saved AC bias and the separate transient disagree by more than 5 mV at
+these readings. At `sf`/−40 °C/1.62 V/2.97 V with VCMREF 1.375 V in state 1,
+the AC bias has V_OD 0.9655707 V. The transient replay has V_OD 0.330402 V at
+both the first sample and 20 µs. The sum of the V_OD and V_OS differences
+is already 637.559 mV at the first sample. The six impedances per figure
+are excluded from all E6 grades. The stability of the high-bias point at
+either corner remains open and requires a transient initialized from that
+point. [Review replay](https://github.com/2AMLogic/sky130-lvds-tx/pull/378#issuecomment-8194398555)
 
 At `ss`/−40 °C/1.62 V/2.97 V, where the previous grid read V_OS 1.461 V and
 V_OD 0.850 V, this run reads 1.374 V and 0.330 V at VCMREF 1.375 V and
-`settle` passes. **E6 is not closed**: the two conditions above are
-unqualified, and qualified readings below the 2 kΩ target remain.
+`settle` passes. **E6 remains open** with six unqualified readings per figure
+and qualified readings below the 2 kΩ target.
