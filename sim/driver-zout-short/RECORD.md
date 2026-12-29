@@ -691,8 +691,14 @@ passed its voltage and current hold checks. The table shows `pn1`.
 | [ss, 1.98 / 2.97 V](results/issue-375/ss.json.gz) | 1.248788 | 1.271300 | 1.822219 | 0.272 | 0.00183 |
 
 The 2.624 V observation belongs to the [#335 report](results/issue-335/report-short.json.gz)
-on `f478e74d71d6`. Its classification remains open. A replay on the
-12 pF driver cannot establish whether the old operating point would hold.
+on `f478e74d71d6`. Its classification remains open. The archive contains
+neither a rawfile nor the complete node state. A local ngspice 47 replay
+substituted `git show f812cc3:design/driver/driver.spice` in the E7 deck,
+used the same PDK, temperature and initialization, altered both supplies,
+and ran `op`. At `ss` it returned OUTP 1.401114 V, VCMFB 2.934618 V and TOP
+2.525391 V. The recorded values were 1.777899, 1.786521 and 2.624363 V.
+At `sf` the replay timed out (600 s) during transient OP recovery.
+Neither replay establishes the stability of the archived high-stress state.
 
 ### Hold and tolerance
 
@@ -700,12 +706,14 @@ After recording the `short` operating point, the request holds all sources,
 shorts and loads constant for 60 ms with a maximum step of 20 µs. Every
 sample, including the transient's initial solution, is compared to the
 saved **graded** OP plot. Each `settle_<instance>` is the largest absolute
-voltage change at any distinct non-rail MOS terminal, including bulk nodes
-and disabled slices. Each `settle_i_<instance>` compares signed current
-through the short ammeter. A different transient start flags the point even
+voltage change at any of the 43 distinct MOS terminal nodes outside ground,
+the supply rails and ideal VCMREF. These include body nodes and disabled
+slices. Each shunt pad pin follows its output through a 0 V ammeter.
+Each `settle_i_<instance>` compares signed current through the short ammeter. A different transient start flags the point even
 if the transient then stays stationary. The 60 ms observation extends past
-the 40 ms relaxation seen in the historical E6 replay. This is a finite
-equilibrium check at the stated resolution.
+the 40 ms relaxation seen in the historical E6 replay. The 20 µs step cap
+also resolved the slow well recovery in the #340 DC hold. The verdict covers
+the samples in this interval. D2 small-signal stability has its own AC bench.
 
 The 5 mV per-node budget comes from the earlier E6 control and is one tenth
 of the 50 mV E3/E4 change allowance. It bounds the change in a terminal
@@ -717,5 +725,41 @@ separately from the original electrical limits.
 
 To reproduce the two single-condition probes, run
 `python3 sim/driver-zout-short/probe_equilibrium.py <directory>`, then
-`klt sim <directory>/{sf,ss}/probe.json` once per process with
-`--backend local`. The full G75 request is `request-short.json`.
+`klt sim <directory>/sf/probe.json --backend local` and the same command
+with `ss/probe.json`. The full G75 request is `request-short.json`.
+
+The [oversized-XMPS control with the hold](results/issue-375/negctl-xmps.json.gz)
+qualifies all ten instances at nominal. Its `pg1` short carries 28.43927 mA
+against 24 mA and `pn1` carries 13.14376 mA against 12 mA. Both remain
+electrical failures after qualification. Reproduce with
+`klt sim sim/driver-zout-short/negctl/request-negctl.json --backend local`.
+
+### Local G75 replay
+
+All **750/750** short-instance operating points qualified at **75/75**
+conditions. All 19,500 voltage and 2,250 current readings matched the
+previous fleet report at its recorded precision. The largest node movement
+was 2.524161 mV at the first cold probe (`pn1`, `sf`, −40 °C, 1.62 / 2.97 V).
+The largest change in signed short current was 1.129301 µA (`no1`, `sf`,
+−40 °C, 1.62 / 3.63 V). All 75 conditions reported DC homotopy recovery,
+including 36 with a nonconvergence warning. Each completed the 60 ms hold.
+
+All 750 short-current grades pass, as do all load-kept stress readings.
+Partner-open thin-oxide stress still fails at all 75 conditions, with 300
+nMOS and 450 pMOS terminal-pair limits exceeded. These failures account
+for the E7 report's overall `fail` status. The known partner-open fault
+remains the only electrical failure in this grid.
+[Local G75 report](results/issue-375/local-g75.json.gz) ·
+[Qualified counts and extrema](../driver-characterization/RECORD.md#addendum--g75-operating-point-qualification-375)
+
+The replay used klt 0.10.0, ngspice 47, pinned sky130A `f6eeac7dad08` and
+four local workers. From the repository root, run
+
+```sh
+klt sim sim/driver-zout-short/request-short.json --backend local-parallel --max-workers 4 \
+  --report-out sim/driver-zout-short/results/issue-375/local-g75.json.gz
+```
+
+The two G75 fleet submissions stopped before input upload because the
+`batch-runner-submit` AWS profile was unavailable. Both fleet reruns and
+their receipts remain open. [Fleet commands and handoff](https://github.com/2AMLogic/sky130-lvds-tx/issues/375#issuecomment-8202585593)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render ``request-short.json``, the row E7 short-circuit bench request (issue #335).
+"""Render the E7 and driver DC requests, including the operating-point hold.
 
 ``driver_short.spice`` instantiates the committed ``driver`` ten times (five
 shorts x two data states) with the pad cell on every pad. The bench grades,
@@ -43,7 +43,6 @@ Ratings (see ``RATINGS_V``):
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import sys
 from pathlib import Path
@@ -482,41 +481,44 @@ def add_hold(request: dict[str, Any], deck_path: Path) -> None:
     including bodies and the disabled slices, and the signed short current.
     """
     library = load_library()
-    step = []
+    transient = []
     cards = request["measurements"]
+    op_step = request["analysis_steps"][0]
+    fixed = {"0", "vccd", "vddio", "vcmref"}
     for name, subckt, mapping in deck_instances(deck_path, library):
         if subckt != "driver":
             continue
         tag = name.removeprefix("xdrv").lstrip("_")
         devices = expand(library, name, subckt, mapping, deck_path.name)
-        nodes = sorted({node for dev in devices for node in dev["nodes"]}
-                       - {"0", "vccd", "vddio", "vcmref"})
+        nodes = sorted({node for dev in devices for node in dev["nodes"]} - fixed)
         previous = None
         for index, node in enumerate(nodes):
             drift = f"vecmax(abs(v({node}) - v(op1.{node})))"
             expr = f"max({previous}, {drift})" if previous else drift
             previous = f"drift_{tag}_{index}"
-            step.append({"name": previous, "expr": expr, "unit": "V", "intermediate": True})
-        if name.startswith("xdrv_"):
+            transient.append({"name": previous, "expr": expr, "unit": "V", "intermediate": True})
+        if op_step["name"] == "short":
             branch = f"vsh_{tag}"
-            request["analysis_steps"][0]["measurements"].append({
+            op_step["measurements"].append({
                 "name": f"signed_{tag}", "expr": f"i({branch})", "unit": "A", "intermediate": True})
-            step.append({"name": f"di_{tag}", "expr":
-                         f"vecmax(abs(i({branch}) - short.signed_{tag}))",
-                         "unit": "A", "intermediate": True})
+            current_drift = f"vecmax(abs(i({branch}) - short.signed_{tag}))"
+            transient.append({"name": f"di_{tag}", "expr": current_drift, "unit": "A", "intermediate": True})
             cards.append({"name": f"settle_i_{tag}", "expr": f"hold.di_{tag}", "unit": "A",
                           "limits": {"min": 0, "max": SETTLE_V / 100}})
         cards.append({"name": f"settle_{tag}", "expr": f"hold.{previous}", "unit": "V",
                       "limits": {"min": 0, "max": SETTLE_V}})
-    step.append({"name": "end_time", "expr": "vecmax(time)", "unit": "s", "intermediate": True})
+    transient.append({"name": "end_time", "expr": "vecmax(time)", "unit": "s", "intermediate": True})
     cards.append({"name": "hold_complete", "expr": "hold.end_time", "unit": "s",
                   "limits": {"min": HOLD_S}})
-    request["analysis_steps"].append({"name": "hold", "analysis": {
-        "kind": "tran", "args": f"{MAX_STEP_S:g} {HOLD_S:g} 0 {MAX_STEP_S:g}"},
-        "measurements": step})
+    request["analysis_steps"].append({
+        "name": "hold",
+        "analysis": {"kind": "tran", "args": f"{MAX_STEP_S:g} {HOLD_S:g} 0 {MAX_STEP_S:g}"},
+        "measurements": transient,
+    })
 
 
 def build_dc_request() -> dict[str, Any]:
+    """Preserve the OP measurements and both-state differences of the original DC request."""
     dc = HERE.parent / "driver-dc"
     request = json.loads((dc / "request-op.json").read_text())
     op = []

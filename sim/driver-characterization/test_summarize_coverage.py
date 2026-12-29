@@ -30,6 +30,7 @@ def copy_inputs(dst_root: Path) -> None:
         "sim/driver-dc/driver_dc.spice",
         "sim/driver-dc/request.json",
         "sim/driver-dc/request-op.json",
+        "sim/driver-dc/results/issue-375/local-g75.json.gz",
         "sim/driver-dc/results/report.json.gz",
         "sim/driver-dc/results/issue-178-regression/report.json",
         "sim/driver-dc/results/issue-193-regression/report.json",
@@ -64,6 +65,7 @@ def copy_inputs(dst_root: Path) -> None:
         "sim/driver-zout-short/results/batch-receipt.json",
         "sim/driver-zout-short/driver_short.spice",
         "sim/driver-zout-short/request-short.json",
+        "sim/driver-zout-short/results/issue-375/local-g75.json.gz",
         "sim/driver-zout-short/results/issue-339-final/request-short.json.gz",
         "sim/driver-zout-short/results/report-short.json.gz",
         "sim/driver-zout-short/results/batch-receipt-short.json",
@@ -793,6 +795,18 @@ class DriverCharacterizationCoverageTests(unittest.TestCase):
             )
             self.assertEqual(proc.returncode, 0, f"{script}: {proc.stderr}{proc.stdout}")
 
+    def test_qualified_grades_in_the_recorded_local_g75_runs(self):
+        grids = self.data["hold_grids"]
+        for label, expected in (("Driver DC", 150), ("E7 shorts", 750)):
+            grid = grids[f"{label} (local-parallel)"]
+            self.assertEqual((grid["conditions"], grid["qualified"], grid["total"]), (75, expected, expected))
+            self.assertEqual(grid["flagged"], {})
+            for metric in grid["metrics"]:
+                self.assertEqual(metric["pass"] + metric["fail"], metric["total"], metric["spec_row"])
+        short_failures = {m["spec_row"]: m["fail"] for m in grids["E7 shorts (local-parallel)"]["metrics"] if m["fail"]}
+        self.assertEqual(short_failures, {"E7 (stress n18, partner open)": 300, "E7 (stress p18, partner open)": 450})
+        self.assertTrue(all(m["fail"] == 0 for m in grids["Driver DC (local-parallel)"]["metrics"]))
+
     def test_e6_request_gives_differential_v_od_its_own_plausible_range(self):
         # V_OD is negative in data state 0, so the node-voltage floor must not
         # apply to it; the node-voltage cards keep the run-wide bound.
@@ -823,9 +837,22 @@ class DriverCharacterizationCoverageTests(unittest.TestCase):
         self.assertEqual(len(graded), 10 + 10 * 4 * 3 + 20 * 3)
         for card in graded:
             self.assertNotIn("max(max(", card["expr"])
-        step_names = [m["name"] for step in request["analysis_steps"] for m in step["measurements"]]
+        step_refs = {f"{step['name']}.{m['name']}" for step in request["analysis_steps"] for m in step["measurements"]}
         for card in request["measurements"]:
-            self.assertIn(card["expr"].split(".", 1)[1], step_names)
+            self.assertIn(card["expr"], step_refs)
+        controls = {m["name"]: m["limits"] for m in request["measurements"] if "limits" in m and m not in graded}
+        limits = {"hold_complete": {"min": 0.060}}
+        for short in bench.SHORTS:
+            for state in bench.STATES:
+                limits[f"settle_{short}{state}"] = {"min": 0, "max": 0.005}
+                limits[f"settle_i_{short}{state}"] = {"min": 0, "max": 50e-6}
+        self.assertEqual(controls, limits)
+        hold = request["analysis_steps"][1]
+        node_drift = [m["expr"] for m in hold["measurements"] if m["name"].startswith("drift_")]
+        self.assertEqual(len(node_drift), 10 * 43)
+        for tag in ("pg1", "pn0", "no1"):
+            for node in (f"outn_{tag}", f"xdrv_{tag}.vcmfb", f"xdrv_{tag}.xsl_e1b.xmpw"):
+                self.assertTrue(any(f"v({node}) - v(op1.{node})" in expr for expr in node_drift), node)
         # The hierarchy resolver maps a subcircuit port to its instance node
         # and keeps internal nodes under the instance.
         ports = library["driver"]["ports"]
@@ -856,6 +883,84 @@ class DriverCharacterizationCoverageTests(unittest.TestCase):
         self.assertEqual(cards["i_pg1"]["status"], "fail")
         self.assertGreater(cards["i_pn1"]["value"], 12e-3)
         self.assertEqual(cards["i_pn1"]["status"], "fail")
+
+
+class OperatingPointHoldTests(unittest.TestCase):
+    probes = REPO_ROOT / "sim/driver-zout-short/results/issue-375"
+
+    def test_first_two_e7_probes_reproduce_every_recorded_op_card(self):
+        old = sc.load_json(self.probes.parent / "report-short.json.gz")
+        by_corner = {c["corner_id"]: c for c in old["corners"]}
+        for process in ("sf", "ss"):
+            report = sc.load_json(self.probes / f"{process}.json.gz")
+            corner, = report["corners"]
+            recorded = by_corner[corner["corner_id"]]
+            replay = {m["name"]: m["value"] for m in corner["measurements"]}
+            for m in recorded["measurements"]:
+                self.assertEqual(replay[m["name"]], m["value"], (process, m["name"]))
+            self.assertEqual(sc.summarize_hold(report, short=True)["qualified"], 10)
+
+    def test_missing_short_current_control_excludes_only_its_instance(self):
+        report = sc.load_json(self.probes / "ss.json.gz")
+        corner, = report["corners"]
+        corner["measurements"] = [m for m in corner["measurements"] if m["name"] != "settle_i_no1"]
+        result = sc.summarize_hold(report, short=True)
+        self.assertEqual(result["flagged"], {corner["corner_id"]: ["no1"]})
+        rows = {m["spec_row"]: m for m in result["metrics"]}
+        for row, count in (("current", 1), ("stress n18", 3), ("stress esd_nfet_g5v0d10v5", 6)):
+            metric = rows[f"E7 ({row}, partner open)"]
+            self.assertEqual(metric["unqualified"], count)
+            self.assertEqual(metric["pass"] + metric["fail"], metric["total"] - count)
+            for bound in ("min", "max"):
+                self.assertNotIn("no1", metric[f"{bound}_state_or_sample"])
+
+    def test_equilibrated_overcurrent_remains_a_qualified_failure(self):
+        report = sc.load_json(self.probes / "negctl-xmps.json.gz")
+        result = sc.summarize_hold(report, short=True)
+        self.assertEqual(result["qualified"], 10)
+        rows = {m["spec_row"]: m for m in result["metrics"]}
+        for row in ("E7 (current, load kept)", "E7 (current, outputs together)"):
+            self.assertGreater(rows[row]["fail"], 0, row)
+            self.assertEqual(rows[row]["unqualified"], 0, row)
+
+    def test_clamp_release_rejects_the_forced_op_and_both_state_differences(self):
+        report = sc.load_json(REPO_ROOT / "sim/driver-dc/results/issue-375/negctl-clamp.json.gz")
+        corner, = report["corners"]
+        values = {m["name"]: m["value"] for m in corner["measurements"]}
+        self.assertEqual(values["dc.vcmfb"], values["hold.start_vcmfb"])
+        self.assertGreater(values["hold.end_vcmfb"] - values["dc.vcmfb"], 0.7)
+        result = sc.summarize_hold(report, short=False)
+        self.assertEqual(result["flagged"], {corner["corner_id"]: ["1"]})
+        for m in result["metrics"]:
+            self.assertEqual(m["unqualified"], 1)
+            self.assertEqual(m["fail"], 0)
+            self.assertEqual(m["pass"], 0 if m["spec_row"] in ("E3", "E4 (DC)") else 1)
+
+    def test_local_run_cannot_satisfy_the_fleet_record(self):
+        with self.assertRaisesRegex(sc.IncompatibleLoadError, "expected batch backend"):
+            sc.read_hold_grid(REPO_ROOT, short=False, backend="batch",
+                              report_rel="sim/driver-dc/results/issue-375/local-g75.json.gz")
+
+    def test_pre_hold_fleet_report_cannot_qualify_the_new_grid(self):
+        with self.assertRaisesRegex(sc.IncompatibleLoadError, "held measurement inventory"):
+            sc.read_hold_grid(REPO_ROOT, short=True, backend="batch",
+                              report_rel="sim/driver-zout-short/results/report-short.json.gz")
+
+    def test_early_end_or_ungradable_solve_excludes_every_instance(self):
+        for reason in ("hold_complete", "step", "inconclusive", "error"):
+            report = sc.load_json(self.probes / "ss.json.gz")
+            corner, = report["corners"]
+            if reason == "hold_complete":
+                next(m for m in corner["measurements"] if m["name"] == reason)["status"] = "fail"
+            elif reason == "step":
+                corner["steps"][1]["status"] = "not_reached"
+            else:
+                corner["status"] = reason
+            result = sc.summarize_hold(report, short=True)
+            self.assertEqual(result["qualified"], 0, reason)
+            for m in result["metrics"]:
+                self.assertEqual(m["unqualified"], m["total"])
+                self.assertIsNone(m["max_value"])
 
 
 class E6QualificationTests(unittest.TestCase):

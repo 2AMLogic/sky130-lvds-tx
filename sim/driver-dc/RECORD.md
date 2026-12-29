@@ -1880,3 +1880,29 @@ differences are unqualified. To regenerate this control, run
 The [previous G75 report](results/issue-339-final/final-g75.json.gz) and
 its [original OP request](request-op.json) preserve the raw grades. The
 strict diagnostic policy and findings in the #340 addendum remain separate.
+
+### Local G75 replay
+
+All **150/150** state operating points qualified across **75/75** conditions.
+Every one of the 600 voltage and 150 current readings matches the previous
+fleet report at its recorded precision. E1 spans 329.7097–368.2251 mV and
+V_OS spans 1.236752–1.248842 V. Both states pass E1, E2 and the D2 band at
+each condition, and all 75 paired E3 and E4 DC readings pass.
+
+The largest movement at any of the 43 checked nodes was **1.517767 mV**
+(state 0, `sf`, −40 °C, VCCD 1.62 V, VDDIO 3.63 V). All 75 solves report
+homotopy recovery. All 33 with a `nonconvergence` diagnostic passed the
+hold on both states. The #340 strict run retains its separate diagnostic
+veto. [Local G75 report](results/issue-375/local-g75.json.gz) ·
+[Qualified counts and extrema](../driver-characterization/RECORD.md#addendum--g75-operating-point-qualification-375)
+
+The local run used klt 0.10.0, ngspice 47, pinned sky130A
+`f6eeac7dad08` and two workers. Run this command from the repository root.
+
+```sh
+klt sim sim/driver-dc/request.json --backend local-parallel --max-workers 2 \
+  --report-out sim/driver-dc/results/issue-375/local-g75.json.gz
+```
+
+The [fleet rerun](https://github.com/2AMLogic/sky130-lvds-tx/issues/375#issuecomment-8202585593)
+awaits a submitter with the `batch-runner-submit` AWS profile.
