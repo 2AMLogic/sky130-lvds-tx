@@ -643,3 +643,36 @@ At `ss`/−40 °C/1.62 V/2.97 V, where the previous grid read V_OS 1.461 V and
 V_OD 0.850 V, this run reads 1.374 V and 0.330 V at VCMREF 1.375 V and
 `settle` passes. **E6 remains open** with six unqualified readings per figure
 and qualified readings below the 2 kΩ target.
+
+### Correction -- 2026-12-29: load, start state and settling time of the historical points (review of #378)
+
+Simulated, not measured. This corrects the 20 ms table under "Two causes"
+above; that text is left as written.
+
+- **Load.** The end points given there, V_OD 0.329 V and 0.332 V, match the
+  historical AC solves with the control shunt open. The high-V_OD readings in
+  the two tabled states were not recorded that way. Each step's predecessor had
+  set both `RCTL` to 2 kΩ and the next `op` step altered only VCMREF, so
+  `op_mid` and `op_hi` were solved with the 2 kΩ shunts (and the 100 Ω loads)
+  connected.
+- **Start state.** The replay below starts from all 97 circuit-node voltages
+  saved at the recorded step, VCMFB included, with those loads connected.
+- **Settling time.** The high swing is not gone after 20 ms at `sf`.
+
+| Historical condition, data state 1 | Step | Initial V_OD | V_OD at 20 ms | Later |
+|---|---|---:|---:|---|
+| `ss`/−40 °C/1.62/2.97 V, VCMREF 1.25 V | `op_mid` | 0.849623 V | 0.316177 V | not run |
+| `sf`/−40 °C/1.98/2.97 V, VCMREF 1.375 V | `op_hi` | 0.954492 V | 0.674616 V | 0.313708 V at 40, 60 and 120 ms |
+
+The maximum timestep was 5 µs. At `sf`, 1 µs gave 0.674625 V at 20 ms, within
+10 µV of the 5 µs value.
+
+This supports calling the recorded high readings non-equilibrium points: the
+circuit leaves them with the recorded load connected. It also shows that the
+elevated swing can persist for tens of milliseconds. The replay covers these
+two states only; it says nothing about the two conditions left unqualified in
+the corrected G75 run.
+
+Testbench: [replay_historical_op.py](replay_historical_op.py)
+(`replay_historical_op.py <new empty directory>`; klt `--backend local`,
+ngspice 47, historical deck and request from commit `7ee329f`).
