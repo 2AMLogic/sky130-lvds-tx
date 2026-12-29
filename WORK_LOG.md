@@ -8,6 +8,24 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ## Entries
 
+### 2026-12-29
+
+- **PR #367**: chore(loom): resync installed Loom to v0.20.200
+- **Issue #348** (closed): Route the E6 fleet submission to a batch-capable host runtime
+
+### 2026-12-28
+
+- **PR #366**: chore(loom): resync installed Loom to v0.20.199
+- **PR #365**: chore(loom): resync installed Loom to v0.20.196
+- **PR #364**: build: move the klt pin from 0.9.1 to 0.10.0 and re-attest items 9 and 10 (#181)
+- **PR #363**: sim(unpowered-pad): derive the trace decks from the production sweep decks
+- **PR #361**: sim(driver-dc): record the ramped-start grid and the strict G75 on the final netlist (#340)
+- **PR #360**: layout: regenerate the driver pad GDS from the #166/#177/#339 netlist; re-attest analog items 2, 3, 4, 11 (#185)
+- **Issue #181** (closed): Update the klt pin when serializer SDF evidence is portable
+- **Issue #362** (closed): Generate unpowered-pad trace stimuli from the production sweep decks
+- **Issue #340** (closed): Resolve the cold ss operating-point miss on the merged driver resize
+- **Issue #185** (closed): layout: rework driver pad layout for the #166 sizing closure (XMPS x9.7, XMNS x5, N-switches x1.67) and refresh analog layout evidence
+
 ### 2026-12-27
 
 - **PR #358**: design(driver): final CMFB capacitor closes G75 loop margin 75/75; 1 us step deck graded from its request (#339)
@@ -339,17 +357,4 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 - **PR #64**: chore(verification): retire smoke placeholder bench, cold start runs serializer bench
 - **Issue #30** (closed): Retire placeholder smoke bench and point pnpm test at the serializer bench
 - **PR #61**: build: run serializer bench from pnpm test and drop duplicate check:all
-
-### 2026-10-29
-
-- **PR #32**: feat(signoff): attest T1 item 9 with a cold-start wrapper and pinned inventory
-- **Issue #27** (closed): T1 item 9 (testbenches shipped): item 9 inventories and attestations for both partitions
-
-### 2026-10-28
-
-- **PR #59**: chore: re-run analog DRC on the routed GDS and cite it as 3.analog (r3)
-- **Issue #58** (closed): T1 item 3 (DRC clean, analog): re-run klt drc on the routed driver/pad GDS — the cited report is bound to the pre-#48 stream
-- **PR #57**: chore: retire superseded flow/pdk-smoke stand-in counter flow
-- **Issue #39** (closed): Remove flow/pdk-smoke: superseded stand-in counter flow
-- **Issue #24** (closed): T1 item 3 (DRC clean): klt drc on the driver/pad and serializer layouts with coverage disclosed
 
