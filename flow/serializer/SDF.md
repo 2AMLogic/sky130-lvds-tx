@@ -29,6 +29,15 @@ and the outcome of the SDF-annotated functional run against them. Request:
   `DATE` header, so a later run produces a different file hash. When comparing
   timing data across runs, exclude the `DATE` line from the diff.
 
+### Generation input checks
+
+The signoff check compares the routed DEF with the input hash in
+`sdf.response.json`. klt 0.9.1 records only the SPEF path, so `sdf.sha256`
+pins the response and the SPEF together. The SPEF digest matches the original
+extraction recorded in `PNR.md`. Refresh this pair when regenerating the SDFs
+from the routed inputs. From `flow/serializer`, run
+`sha256sum sdf.response.json serializer_routed.spef > sdf.sha256`.
+
 ## Corner selection
 
 The spec's core supply is 1.8 V ± 10 % = 1.62–1.98 V (row C5,
@@ -211,6 +220,10 @@ module) are in `verification/serializer/gate-reports.sha256`, and
 re-hashes each report, the suite, its request, its netlist and its SDF. It
 also requires each report's SDF digest to equal its corner's
 `sdf.content_hash` in `sdf.response.json`, at the triplet in the table above.
+At both corners the checker requires all four named tests to pass on the
+routed netlist. On the control it requires assertion failures in walking-ones
+and back-to-back, with word-clock and reset passing. It checks the individual
+results and summary counts, including zero skips.
 Update the suite digest only when the reports are regenerated. The two passing
 reports are cited under `7.digital`.
 

@@ -15,13 +15,13 @@ BENCH = "verification/serializer"
 
 
 def regenerate_fast_corner(scratch, edit):
-    """Apply `edit` to both fast-corner reports' SDF block and repin them."""
+    """Apply `edit` to both fast-corner reports and repin them."""
     pins = scratch / BENCH / "gate-reports.sha256"
     for stem in ("gate-ff_n40C_1v95", "gate-negative-control-ff_n40C_1v95"):
         path = scratch / BENCH / f"{stem}.report.json"
         before = hashlib.sha256(path.read_bytes()).hexdigest()
         report = json.loads(path.read_text())
-        edit(report["environment"]["sdf"])
+        edit(report)
         path.write_text(json.dumps(report, indent=2) + "\n")
         after = hashlib.sha256(path.read_bytes()).hexdigest()
         pins.write_text(pins.read_text().replace(before, after))
@@ -53,12 +53,65 @@ class StaleEvidence(unittest.TestCase):
             "verification/serializer/gate-ss_n40C_1v76.report.json",
             "verification/serializer/gate-ff_n40C_1v95.request.json",
             "flow/serializer/serializer_routed.v",
+            "flow/serializer/serializer_routed.def",
             "verification/serializer/test_serializer.py",
             "flow/serializer/serializer_routed.ss_n40C_1v76.sdf",
             "verification/serializer/negative_control/serializer_routed_broken.v",
         ):
             with self.subTest(edited=edited):
                 self.assertEqual(self.run_check(edited).returncode, 1)
+
+    def test_filtered_suite_fails_after_repinning(self):
+        def reset_only(report):
+            for test in report["tests"]:
+                if test["name"] != "test_reset_clears_outputs_and_restarts_count":
+                    test.update(status="skipped", sim_time_ns=0, real_time_s=0)
+                    test.pop("error_type", None)
+                    test.pop("error_message", None)
+            report.update(status="pass", passed_count=1, failed_count=0, skipped_count=3)
+
+        result = self.run_check(mutate=lambda scratch: regenerate_fast_corner(scratch, reset_only))
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        for stem in ("gate-ff_n40C_1v95", "gate-negative-control-ff_n40C_1v95"):
+            self.assertIn(f"{stem}.report.json: unexpected test outcomes", result.stdout)
+        self.assertNotIn("bytes differ", result.stdout)
+
+    def test_duplicate_test_with_passing_counts_fails(self):
+        def duplicate(report):
+            report["tests"][0]["name"] = report["tests"][-1]["name"]
+
+        result = self.run_check(mutate=lambda scratch: regenerate_fast_corner(scratch, duplicate))
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("gate-ff_n40C_1v95.report.json: unexpected test outcomes", result.stdout)
+
+    def test_control_simulator_error_is_not_fault_detection(self):
+        def simulator_error(report):
+            for test in report["tests"]:
+                if test["status"] == "failed":
+                    test["error_type"] = "RuntimeError"
+
+        result = self.run_check(mutate=lambda scratch: regenerate_fast_corner(scratch, simulator_error))
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("gate-negative-control-ff_n40C_1v95.report.json: unexpected test outcomes",
+                      result.stdout)
+        self.assertNotIn("bytes differ", result.stdout)
+
+    def test_updated_extraction_with_fresh_pnr_digest_fails(self):
+        def update_extraction(scratch):
+            flow = scratch / "flow/serializer"
+            spef = flow / "serializer_routed.spef"
+            before = hashlib.sha256(spef.read_bytes()).hexdigest()
+            # Update both the word_clk net total and its lumped capacitance.
+            spef.write_text(spef.read_text().replace("word_clk 3.693852", "word_clk 7.387704"))
+            after = hashlib.sha256(spef.read_bytes()).hexdigest()
+            self.assertNotEqual(before, after)
+            pnr = flow / "PNR.md"
+            self.assertIn(before, pnr.read_text())
+            pnr.write_text(pnr.read_text().replace(before, after))
+
+        result = self.run_check(mutate=update_extraction)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("serializer_routed.spef changed since SDF generation", result.stdout)
 
     def test_slow_sdf_at_fast_corner_fails_after_regeneration(self):
         def swap(scratch):
@@ -67,7 +120,7 @@ class StaleEvidence(unittest.TestCase):
             shutil.copyfile(flow / "serializer_routed.ss_n40C_1v76.sdf", fast)
             digest = "sha256:" + hashlib.sha256(fast.read_bytes()).hexdigest()
             regenerate_fast_corner(
-                scratch, lambda sdf: sdf["file"].update(sha256=digest))
+                scratch, lambda report: report["environment"]["sdf"]["file"].update(sha256=digest))
 
         result = self.run_check(mutate=swap)
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
@@ -76,7 +129,7 @@ class StaleEvidence(unittest.TestCase):
 
     def test_wrong_triplet_fails_after_regeneration(self):
         result = self.run_check(mutate=lambda scratch: regenerate_fast_corner(
-            scratch, lambda sdf: sdf.update(corner="max")))
+            scratch, lambda report: report["environment"]["sdf"].update(corner="max")))
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn("SDF triplet is not `min`", result.stdout)
         self.assertNotIn("bytes differ", result.stdout)
