@@ -4026,3 +4026,51 @@ run for it and no reading changes.
 - **P4.** P4 still fails: 31.09 µA (Sweep A) and 286.10 µA (Sweep B) on
   `4acd14d6…` against 20 µA. Later figures on later netlists are in
   `DR-012` §3; none is recorded here for `43c5adcf…`.
+
+## Addendum 2026-12-29 — junction branch currents and archived probe identities (#277)
+
+The iso-current table of December 7 used terminal currents. On the same
+`4acd14d6…` geometries, the corrected deck reads the BSIM4 drain/body diode
+current for each MOS and the series ammeter for the pad diode. All ten
+process/temperature units converged with 90 readings each, including four
+independent terminal meters on j14. The run used local ngspice 47
+(binary SHA-256 `ac0358a190b4…`), klt 0.10.0 and sky130A
+open_pdks `f6eeac7d…`. The batch client lacked the AWS CLI.
+[Run report](results/issue-277/report-isocurrent-junction.json.gz)
+
+At `fs`, 125 °C and 0.30 V, j14 draws 4.40019 nA through the drain.
+The well receives 4.05623 nA, the source receives 0.343957 nA and the
+gate reads zero. The intrinsic diode reads 4.05623 nA. The fitted
+ideality over 0.25–0.30 V moves from 1.34502 (drain) to 1.35931 (diode).
+Across all 130 hot fits, the largest split between the adjacent voltage
+intervals is 0.002626 and the largest deviation from a model card is
+0.003993, both at j21, `tt`. At −40 °C the gmin floor still precludes a fit.
+[Corrected fits and pair sums](results/issue-277/p4a-isocurrent-junction.json)
+
+At 125 °C and 0.30 V the largest modelled pair draws 2.717632 µA at `fs`.
+The maximum sum over the 106 modelled pairs is 11.820281 µA at `ss`.
+DR-012 scopes those figures to the archived geometries. The five-corner
+junction-current bound for the resized `43c5adcf…` export is open.
+[DR-012](../../spec/decision-records/DR-012-p4a-forward-limit-isocurrent-bound.md)
+
+To repeat the corrected grid with the pinned PDK and tools, run from the
+repository root with `PDK_ROOT` set to the installation containing `sky130A`.
+
+```sh
+python3 sim/unpowered-pad/gen_isocurrent.py
+klt sim sim/unpowered-pad/request-isocurrent.json --backend local --report-out report-isocurrent-junction.json.gz
+python3 sim/unpowered-pad/p4a_isocurrent.py
+```
+
+The last command renders the committed corrected report. For the December 7
+terminal-current measurement, the as-run deck and request are beside its
+report in `results/issue-277/`. The corresponding renderer is
+`python3 sim/unpowered-pad/p4a_isocurrent.py --terminal`.
+
+The binding-corner replay now reads both observer includes, the XTB pin
+connections, the DUT export and the graded requests from the December 7
+archive. It checks the three circuit input hashes against each sweep's
+report before resolving the probes. The replay gives 0.0545148 V for
+`ja_mpx_t_main` in Sweep A, from `xtb.xdrv.xsl_main.top` to
+`xtb.xdrv.xsl_main.xmpw` (p+/n-well), including after a rename in the
+live bench. [Binding corners](results/issue-277/p4a-binding.json)

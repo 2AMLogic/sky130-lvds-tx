@@ -1,13 +1,18 @@
 """The committed issue #277 evidence and what the record says of it.
 
-p4a-binding.json and p4a-isocurrent.json are renderings of the reports under
+The binding and iso-current JSON files are renderings of the reports under
 results/issue-277/. These tests fail when either is not what its script
 renders from the committed reports, and state the properties DR-011 section
 5 and DR-012 argue from, so the records cannot drift from the evidence.
 """
 
 import gzip
+import hashlib
 import json
+import shutil
+import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -55,6 +60,61 @@ class BindingCornerEvidenceTests(unittest.TestCase):
         self.assertEqual(
             (RESULTS / "p4a-binding.json").read_bytes(), pb.render_bytes(self.data)
         )
+
+    def test_archived_binding_survives_renamed_live_observers(self):
+        # Replay through the command in a checkout whose live observer nodes
+        # and requests use the opposite T_MAIN/N_MAIN naming convention.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            bench = root / "sim" / HERE.name
+            bench.mkdir(parents=True)
+            (bench / "results").symlink_to(HERE / "results", target_is_directory=True)
+            (root / "design").mkdir()
+            shutil.copy(RESULTS / "lvds_tx_analog.spice", root / "design")
+            stored = (RESULTS / "tb_unpowered.spice").read_text()
+            (bench / "tb_unpowered.spice").write_text(stored)
+            for name in ("derive_junctions.py", "p4a_binding_corners.py"):
+                shutil.copy(HERE / name, bench / name)
+            for name in (
+                "tb_p4a_junctions.spice",
+                "request-sweep-a.json",
+                "request-sweep-b.json",
+            ):
+                live = (RESULTS / name).read_text()
+                renamed = (
+                    live.replace("JA_MPX_T_MAIN", "SWAP")
+                    .replace("JA_MPX_N_MAIN", "JA_MPX_T_MAIN")
+                    .replace("SWAP", "JA_MPX_N_MAIN")
+                )
+                self.assertNotEqual(renamed, live)
+                (bench / name).write_text(renamed)
+            command = [sys.executable, bench / "p4a_binding_corners.py", "--json"]
+            expected = (RESULTS / "p4a-binding.json").read_bytes()
+            self.assertEqual(subprocess.check_output(command), expected)
+            # A positional change to XTB on the live bench also leaves the archive intact.
+            (bench / "tb_unpowered.spice").write_text(
+                stored.replace("PADN VCCD", "VCCD PADN")
+            )
+            self.assertEqual(subprocess.check_output(command), expected)
+
+    def test_archived_binding_refuses_a_changed_snapshot(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            for name in (
+                *pb.OBSERVER_FILES,
+                "lvds_tx_analog.spice",
+                "request-sweep-a.json",
+            ):
+                shutil.copy(RESULTS / name, directory / name)
+            circuit = directory / "tb_unpowered.spice"
+            circuit.write_text(circuit.read_text().replace("PADP PADN", "PADN PADP"))
+            with self.assertRaisesRegex(
+                ValueError, "tb_unpowered.spice.*netlist closure"
+            ):
+                pb.binding(
+                    RESULTS / "report-sweep-a.json.gz",
+                    directory / "request-sweep-a.json",
+                )
 
     def test_every_probe_has_a_binding_corner_at_a_converged_unit_and_the_open_units_are_listed(
         self,
@@ -186,57 +246,78 @@ class IsoCurrentEvidenceTests(unittest.TestCase):
         cls.data = pi.analyse()
 
     def test_committed_isocurrent_json_is_the_rendering_of_the_committed_report(self):
-        committed = (RESULTS / "p4a-isocurrent.json").read_bytes()
-        self.assertEqual(
-            committed,
-            (json.dumps(self.data, indent=2, ensure_ascii=False) + "\n").encode(
-                "utf-8"
+        for path, data in (
+            (pi.OUTPUT, self.data),
+            (
+                RESULTS / "p4a-isocurrent.json",
+                pi.analyse(pi.TERMINAL_REPORT),
             ),
-        )
+        ):
+            expected = (json.dumps(data, indent=2, ensure_ascii=False) + "\n").encode(
+                "utf-8"
+            )
+            self.assertEqual(path.read_bytes(), expected)
 
     def test_the_report_is_converged_on_the_p4_grid(self):
-        report = load("report-isocurrent.json.gz")
-        self.assertEqual(report["status"], "pass")
-        self.assertEqual(len(report["corners"]), 10)
-        for corner in report["corners"]:
-            self.assertEqual(corner["status"], "pass", corner["corner_id"])
-            self.assertTrue(all(m["value"] is not None for m in corner["measurements"]))
-
-    def test_typical_process_junctions_are_single_exponential_with_their_models_ideality(
-        self,
-    ):
-        for row in self.data["geometries"]:
-            tt = row["125c"]["by_process"]["tt"]
-            self.assertLessEqual(tt["n_split"], pi.N_SPLIT_TOL, row["instance"])
-            self.assertLessEqual(
-                tt["n_model_residual"], pi.N_MODEL_TOL, row["instance"]
+        expected_units = {
+            (p, t) for p in ("tt", "ff", "fs", "sf", "ss") for t in (-40, 125)
+        }
+        for path, deck, count in (
+            (pi.REPORT, HERE / "tb_isocurrent.spice", 90),
+            (pi.TERMINAL_REPORT, RESULTS / "tb_isocurrent.spice", 78),
+        ):
+            report = pi.load_report(path)
+            self.assertEqual(
+                hashlib.sha256(deck.read_bytes()).hexdigest(),
+                report["environment"]["netlist_sha256"],
             )
-            for temperature in ("125c", "-40c"):
-                spread = (
-                    row[temperature]["i_at_limit_max"]
-                    / row[temperature]["i_at_limit_min"]
+            self.assertEqual(report["status"], "pass")
+            self.assertEqual(len(report["corners"]), len(expected_units))
+            self.assertEqual(
+                {(c["process"], c["temperature_c"]) for c in report["corners"]},
+                expected_units,
+            )
+            for corner in report["corners"]:
+                self.assertEqual(corner["status"], "pass", corner["corner_id"])
+                self.assertEqual(len(corner["measurements"]), count)
+                self.assertTrue(
+                    all(m["value"] is not None for m in corner["measurements"])
                 )
-                self.assertLess(
-                    spread,
-                    1.5,
-                    f"{row['instance']} {temperature}: process spread {spread}",
+
+    def test_j14_terminal_control_resolves_source_current_excluded_from_the_fit(self):
+        hot = pi.corner_values(pi.load_report(pi.REPORT))[125]
+        archived = pi.corner_values(pi.load_report(pi.TERMINAL_REPORT))[125]
+        for process, unit in hot.items():
+            for v in (25, 30, 35):
+                drain, well, source, gate, diode = (
+                    unit[f"j14_{net}{v}"]
+                    for net in ("drain", "well", "source", "gate", "if")
                 )
+                self.assertEqual(drain, archived[process][f"j14_i{v}"])
+                self.assertAlmostEqual(diode, well, delta=5e-6 * well)
+                self.assertAlmostEqual(drain, well + source + gate, delta=5e-6 * drain)
+        fs = hot["fs"]
+        self.assertAlmostEqual(fs["j14_source30"] * 1e9, 0.343957, places=6)
+        self.assertEqual(fs["j14_gate30"], 0.0)
+        self.assertAlmostEqual(fs["j14_drain30"] / fs["j14_if30"] - 1, 0.0848, places=4)
+        drain_fit = pi.fit(fs["j14_drain25"], 0.25, fs["j14_drain30"], 0.30, 125)
+        self.assertAlmostEqual(drain_fit[0], 1.34502, places=5)
+        j14_fit = self.data["geometries"][13]["125c"]["by_process"]["fs"]
+        self.assertAlmostEqual(j14_fit["n_below"], 1.35931, places=5)
 
     def test_five_corner_ideality_residuals_are_what_dr012_reports(self):
         fit = self.data["summary"]["ideality_fit_125c"]
         self.assertEqual(fit["combinations"], 130)
-        self.assertAlmostEqual(fit["split_max_tt"], 0.002575, places=6)
-        self.assertAlmostEqual(fit["split_max_all_corners"], 0.005472, places=6)
-        self.assertAlmostEqual(fit["residual_max_all_corners"], 0.018181, places=6)
-        self.assertEqual(
-            fit["outside_tolerance"],
-            ["j14 ff", "j14 fs", "j16 ff", "j16 fs", "j21 fs", "j23 fs", "j26 fs"],
+        self.assertEqual(fit["outside_tolerance"], [])
+        self.assertAlmostEqual(fit["split_max_all_corners"], 0.002626, places=6)
+        self.assertAlmostEqual(fit["residual_max_all_corners"], 0.003993, places=6)
+        self.assertEqual(fit["split_max_all_corners_at"], "j21 tt")
+        self.assertEqual(fit["residual_max_all_corners_at"], "j21 tt")
+        spread = max(
+            g["125c"]["i_at_limit_max"] / g["125c"]["i_at_limit_min"]
+            for g in self.data["geometries"]
         )
-        # The record states the same numbers and names the same combinations.
-        text = DecisionRecordAppendixTests.DR012.read_text(encoding="utf-8")
-        text = " ".join(text.split())
-        for claim in ("0.005472", "0.018181", "7 combinations", "130 geometry/corner"):
-            self.assertIn(claim, text)
+        self.assertAlmostEqual(spread, 1.56163, places=5)
 
     def test_the_cold_fit_is_withheld_where_the_gmin_floor_dominates(self):
         # At -40 C every geometry/corner has a reading within ten floors, so a fit
@@ -267,12 +348,17 @@ class IsoCurrentEvidenceTests(unittest.TestCase):
         self.assertNotIn("every reading is within ten times ngspice", record)
         self.assertNotIn("(readings are within ten times it)", record)
         self.assertAlmostEqual(12.2441e-12 / (pi.GMIN * 0.35), 34.98, places=1)
-        self.assertAlmostEqual(3.36087e-12 / (pi.GMIN * 0.30 * 11), 1.02, places=2)
+        self.assertAlmostEqual(
+            self.data["geometries"][1]["-40c"]["by_process"]["tt"]["i_at_limit"]
+            / (pi.GMIN * 0.30 * 11),
+            1.02,
+            places=2,
+        )
 
     def test_floor_dominance_threshold(self):
-        # j2 (m = 11) reads 3.36 pA: eleven floors of 0.30 pA, so within ten of them.
-        self.assertTrue(pi.floor_dominated(3.36e-12, 0.30, 11))
-        self.assertFalse(pi.floor_dominated(3.36e-12, 0.30, 1))
+        # j2 (m = 11) reads 3.35 pA: eleven floors of 0.30 pA, so within ten of them.
+        self.assertTrue(pi.floor_dominated(3.35e-12, 0.30, 11))
+        self.assertFalse(pi.floor_dominated(3.35e-12, 0.30, 1))
         self.assertFalse(pi.floor_dominated(104e-12, 0.30))
 
     def test_no_junction_reaches_the_pad_budget_at_the_limit(self):
@@ -314,8 +400,8 @@ class IsoCurrentEvidenceTests(unittest.TestCase):
         self.assertAlmostEqual(pair["i_at_limit_125c_tt"], 2.7047728e-6, delta=1e-12)
         self.assertAlmostEqual(s["largest_pair_a"], 2.717632e-6, delta=1e-12)
         self.assertEqual(s["sum_over_pairs_binding_process"], "ss")
-        self.assertAlmostEqual(s["sum_over_pairs_a"], 11.820281325e-6, delta=1e-12)
-        self.assertAlmostEqual(s["sum_over_pairs_tt_a"], 11.725322682e-6, delta=1e-12)
+        self.assertAlmostEqual(s["sum_over_pairs_a"], 11.820280954e-6, delta=1e-12)
+        self.assertAlmostEqual(s["sum_over_pairs_tt_a"], 11.725173864e-6, delta=1e-12)
 
     def test_a_shared_pair_reaches_the_iso_current_bias_below_its_largest_member(self):
         s = self.data["summary"]

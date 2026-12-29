@@ -28,7 +28,7 @@ class GeneratedIsoCurrentTests(unittest.TestCase):
         )
 
     def test_every_modelled_reachable_junction_maps_to_one_instance(self):
-        result = dj.derive()
+        result = dj.derive(gi.NETLIST, bench=gi.BENCH)
         geos = gi.geometries(result)
         served = {tuple(m.split(" ")) for g in geos for m in g["members"]}
         expected = set()
@@ -45,26 +45,48 @@ class GeneratedIsoCurrentTests(unittest.TestCase):
         self.assertEqual(expected, served)
         self.assertEqual(len(geos), 26)
 
-    def test_each_instance_forward_biases_one_junction_with_its_channel_hard_off(self):
-        deck = gi.render_tb()
-        self.assertIn("VJ J 0 DC 0\nVGP GP 0 DC 0.9\nVGN 0 GN DC 0.9\n", deck)
+    def test_each_mos_reads_its_model_drain_body_diode_with_source_at_body_potential(
+        self,
+    ):
+        self.assertIn("VJ J 0 DC 0\nVGP GP 0 DC 0.9\nVGN 0 GN DC 0.9\n", gi.render_tb())
+        request = json.loads(gi.render_request())
+        cards = {m["name"]: m["spice"] for m in request["measurements"]}
+        saved = set(request["options"]["save_vectors"])
         for index, geo in enumerate(gi.geometries(), 1):
-            ammeter, device = gi.instance(index, geo)
+            *meters, device = gi.instance(index, geo)
             pins = device.split()[1:5]
-            if geo["flavour"] == "pfet":
-                self.assertEqual(ammeter, f"VJ{index} J P{index} 0")
-                self.assertEqual(pins, [f"P{index}", "GP", "0", "0"])
-            elif geo["flavour"] == "nfet":
-                self.assertEqual(ammeter, f"VJ{index} J N{index} 0")
-                self.assertEqual(pins, ["0", "GN", f"N{index}", f"N{index}"])
+            if geo["flavour"] == "diode":
+                self.assertEqual(meters, [f"VJ{index} J A{index} 0"])
+                self.assertEqual(pins[:2], [f"A{index}", "0"])
+                vector = f"i(vj{index})"
             else:
-                self.assertEqual(ammeter, f"VJ{index} J A{index} 0")
-                self.assertEqual(device.split()[1:3], [f"A{index}", "0"])
+                if index == 14:
+                    self.assertEqual(pins, ["D14", "G14", "S14", "B14"])
+                    self.assertEqual(
+                        set(meters),
+                        {
+                            "VD14 J D14 0",
+                            "VG14 G14 GP 0",
+                            "VS14 S14 0 0",
+                            "VB14 B14 0 0",
+                        },
+                    )
+                elif geo["flavour"] == "pfet":
+                    self.assertEqual(pins, ["J", "GP", "0", "0"])
+                else:
+                    self.assertEqual(pins, ["0", "GN", "J", "J"])
+                vector = f"@m.xj{index}.m{geo['model']}[ibd]"
+                self.assertIn(vector, saved)
+            for v in (25, 30, 35):
+                name = f"j{index}_if{v}"
+                self.assertEqual(
+                    cards[name], f".meas dc {name} FIND {vector} WHEN v(J)=0.{v}"
+                )
 
-    def test_request_reads_three_forward_biases_per_instance_without_par_cards(self):
+    def test_request_reads_three_forward_biases_and_four_j14_control_currents(self):
         request = json.loads(gi.render_request())
         measurements = request["measurements"]
-        self.assertEqual(len(measurements), 3 * len(gi.geometries()))
+        self.assertEqual(len(measurements), 3 * (len(gi.geometries()) + 4))
         self.assertEqual(request["analysis"], {"kind": "dc", "args": "VJ 0 0.45 0.005"})
         self.assertEqual(
             request["corners"],

@@ -10,8 +10,8 @@ largest forward bias (the binding corner), its value and verdict, and the
 units that are open. A reading at an inconclusive unit is a diagnostic, not
 a verdict, so it is reported apart (open_max) and never as the binding
 corner. The input is the committed evidence under results/issue-277/, so the
-record's table is the evidence's own rendering; test_p4a_binding_corners.py
-fails while the committed p4a-binding.json is not what this renders.
+record's table uses the as-run observer expressions and DUT wiring. The
+report's netlist closure identifies their archived bytes by SHA-256.
 
   python3 sim/unpowered-pad/p4a_binding_corners.py            # Markdown tables
   python3 sim/unpowered-pad/p4a_binding_corners.py --json     # the same, as JSON
@@ -19,11 +19,11 @@ fails while the committed p4a-binding.json is not what this renders.
 
 import argparse
 import gzip
+import hashlib
 import json
 import re
 import sys
 from collections import OrderedDict
-from functools import cache
 from pathlib import Path
 
 import derive_junctions as dj
@@ -41,31 +41,41 @@ OBSERVER = re.compile(r"^(B\S+)\s+(\S+)\s+0\s+V\s*=\s*(.+)$")
 OBSERVER_FILES = ("tb_unpowered.spice", "tb_p4a_junctions.spice")
 
 
-@cache
-def class_by_pair():
-    """{(anode, cathode): class} for every reachable junction."""
-    return {(j["anode"], j["cathode"]): j["class"] for j in dj.derive()["junctions"]}
-
-
-@cache
-def observer_expressions():
+def observer_expressions(directory):
     """{observer node: expression} for the behavioural voltage sources the DC benches see."""
     found = {}
     for name in OBSERVER_FILES:
-        for line in dj.logical_lines((HERE / name).read_text(encoding="utf-8")):
+        for line in dj.logical_lines((directory / name).read_text(encoding="utf-8")):
             match = OBSERVER.match(line)
             if match:
                 found[match.group(2).lower()] = match.group(3).lower().replace(" ", "")
     return found
 
 
-def probe_pairs(request_path):
+def probe_pairs(request_path, netlist_closure):
     """{probe name: (anode, cathode, class)} for the graded P4a cards of a request.
 
     The pair is read from the card itself (its par() expression or the observer
     node it reads), so a junction read under two names resolves twice.
     """
     request = json.loads(Path(request_path).read_text(encoding="utf-8"))
+    directory = Path(request_path).parent
+    # The report records these inputs by their checkout paths. The archive
+    # stores their original bytes together, including the bench's XTB wiring.
+    hashes = {entry["path"]: entry["sha256"] for entry in netlist_closure}
+    netlist = directory / "lvds_tx_analog.spice"
+    for original in (
+        "design/lvds_tx_analog.spice",
+        *(f"sim/unpowered-pad/{name}" for name in OBSERVER_FILES),
+    ):
+        snapshot = directory / Path(original).name
+        if hashlib.sha256(snapshot.read_bytes()).hexdigest() != hashes.get(original):
+            raise ValueError(f"{snapshot}: does not match the report's netlist closure")
+    classes = {
+        (j["anode"], j["cathode"]): j["class"]
+        for j in dj.derive(netlist, bench=directory / "tb_unpowered.spice")["junctions"]
+    }
+    observers = observer_expressions(directory)
     pairs = OrderedDict()
     for measurement in request["measurements"]:
         if measurement.get("spec_row") != "P4a" or measurement.get("limits") != {
@@ -82,7 +92,7 @@ def probe_pairs(request_path):
         if expression.startswith("par('"):
             expression = expression[5:-2]
         elif expression.startswith("v("):
-            expression = observer_expressions()[expression[2:-1]]
+            expression = observers[expression[2:-1]]
         match = DIFFERENCE.match(expression)
         if not match:
             raise ValueError(
@@ -91,7 +101,7 @@ def probe_pairs(request_path):
         pairs[measurement["name"]] = (
             match.group(1),
             match.group(2),
-            class_by_pair()[(match.group(1), match.group(2))],
+            classes[(match.group(1), match.group(2))],
         )
     return pairs
 
@@ -117,7 +127,7 @@ def worst(name, units):
 
 def binding(report_path, request_path):
     report = load_report(report_path)
-    probes = probe_pairs(request_path)
+    probes = probe_pairs(request_path, report["environment"]["netlist_closure"])
     units = [
         {
             "corner": corner["corner_id"],

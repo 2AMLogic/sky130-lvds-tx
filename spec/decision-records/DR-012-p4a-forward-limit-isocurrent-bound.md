@@ -35,24 +35,21 @@ How much forward current does a modelled junction carry at 0.3 V and
 measures current at each pin with the driver and pad connected, and fails
 on this run (§3). Of the 118 pad-reachable pairs, 106 have current models.
 `sim/unpowered-pad/gen_isocurrent.py` derives their 26 distinct
-junction geometries from the netlist and renders a deck
-that forward-biases each of them with its channel held off
-(`tb_isocurrent.spice`, `request-isocurrent.json`), run on the P4 corner
-grid (`results/issue-277/report-isocurrent.json.gz`, 10 of 10 units
-converged). `p4a_isocurrent.py` renders the appendix below from that
-report, and `test_p4a_evidence.py` holds this record to it.
+junction geometries from the archived export and renders the forward-bias deck
+(`tb_isocurrent.spice`, `request-isocurrent.json`). The corrected request
+reads the BSIM4 drain/body diode current (`ibd`) on the 25 MOS geometries and
+the series ammeter on the two-terminal pad diode. All ten P4 grid units
+converged. The appendix is generated from those readings.
+[Corrected report](../../sim/unpowered-pad/results/issue-277/report-isocurrent-junction.json.gz)
 
 ### 2. What the models say at 125 °C
 
-- **Ideality factors.** At typical process, two-point fits on either side
-  of 0.3 V agree to within 0.003 (largest 0.002575) and to within 0.01 of
-  the model card (largest 0.004148), so each junction is a single exponential
-  there, with the ideality factor of its model card. This is the `tt` result
-  and not a five-corner one: over all 130 geometry/corner combinations the
-  largest split is 0.005472 and the largest difference from the card is
-  0.018181 (both j14 at `fs`), and 7 combinations lie outside the `tt`
-  tolerances (j14 and j16 at `ff`; j14, j16, j21, j23 and j26 at `fs`),
-  listed in the appendix. The ideality factors are: **1.077** for `nfet_g5v0d10v5`, the
+- **Ideality factors.** All 130 geometry/process combinations meet both
+  fit tolerances. The largest difference between the idealities fitted over
+  0.25–0.30 V and 0.30–0.35 V is 0.002626 (tolerance 0.003). The largest
+  difference between the lower-interval fit and its model card is 0.003993
+  (tolerance 0.01). Both occur at j21, `tt`. The model idealities are
+  **1.077** for `nfet_g5v0d10v5`, the
   ESD NFET and the pad diode (`njs`/`n` 1.0773); **1.293** for `nfet_01v8`
   (1.2928); **1.363** for both pfet flavours (1.3632). So the issue's
   "0.3 V ≈ 6.3 × 10³ × I_S", which assumes n = 1, overstates: 0.3 V is
@@ -89,12 +86,13 @@ report, and `test_p4a_evidence.py` holds this record to it.
   Effective junction geometry varies with process. For example, the
   width correction `dwc` ranges from −32.175 nm (`fs`) to +32.175 nm
   (`sf`), affecting the sidewall perimeter in this model. The simulated
-  j26 current ranges from 2.23 to 3.33 nA at those corners. The largest
-  process spread for any measured geometry at 125 °C is below 1.5 ×.
+  j26 junction current ranges from 2.19 to 3.33 nA at those corners.
+  The largest ratio of maximum to minimum current across process is
+  1.562 at j14 (6.33433 nA at `sf`, 4.05623 nA at `fs`).
   At −40 °C every geometry/corner has at least one of its three readings
   (0.25, 0.30, 0.35 V) within ten times ngspice's gmin floor (gmin · V · `m`,
   0.30 pA per unit of instance multiplicity `m` at 0.3 V; j2, `m` = 11,
-  reads 3.36 pA at `tt` against a floor of 3.3 pA, 1.02 floors, and the pad
+  reads 3.35 pA at `tt` against a floor of 3.3 pA, 1.02 floors, and the pad
   diode j3, `m` = 1, 1.48 pA, 4.9 floors). Not every reading is: j3 at
   0.35 V reads 12.24 pA, about 35 floors, in all five corners. The
   numerical conductance is a substantial part of what is read. The readings are kept as upper bounds and no ideality factor,
@@ -166,28 +164,39 @@ every individual diffusion an iso-current bound at 1 µA (the lowest is
   instances has nominal width 21.5 µm and drain perimeter 43.58 µm.
   The 2.19 µA result therefore cannot bound an unmodelled gate-edge
   contribution in silicon.
-- **Channel-type currents are excluded by construction.** Subthreshold and
-  gate-induced leakage are rows P4 and P4b's, and the method note below is
-  about keeping them out of the reading.
-- **The iso-current voltages extrapolate the pinned models' exponentials.**
-  They are the models' numbers over 0.25–0.35 V, not silicon's, and the ideality
-  fits hold at typical process only (see above).
+- **Observable.** The MOS fits use the model's drain/body diode branch at
+  the imposed bias. The alternative current path between source and drain
+  is measurable even with the offset gate bias. The control below resolves
+  those currents independently.
+- **Extrapolation.** The fits use readings at 0.25, 0.30 and 0.35 V.
+  Crossings outside that range extrapolate the pinned models.
 
-## Method note: the gate offset, and a discarded run
+## Measurement correction, 2026-12-29
 
-A MOSFET's physical source is its highest-potential terminal for a pfet and
-its lowest for an nfet. The first iso-current deck tied each gate to the
-driven drain, which for the pfet puts the gate on the physical source: the
-device then sits at Vgs = 0 with Vds ≠ 0 and conducts at its subthreshold
-point. That reading scales with Vth (a 65 × spread over the process corners
-for the thin-oxide pfets at 125 °C, 55 × the junction's own current at
-`ff`) and is not a junction current. The deck now holds the pfet gate at a
-fixed +0.9 V and the nfet gate at −0.9 V, both hard off relative to the
-physical source, with no gate-drain or drain-bulk pair that GIDL needs. No
-separate control circuit is committed for this, so the claim rests on the
-offsets and on the process spread below 1.5 × in the committed readings, not
-on a measured control. The first deck's run (`klt-sim-efb0eb4f2e27`) is discarded and not committed;
-the committed report is from the corrected deck (`klt-sim-458302f91cd7`).
+The December 7 deck measured current at each driven terminal. Its fixed gate
+biases (+0.9 V for PFETs, −0.9 V for NFETs) reduced channel conduction but
+left a measurable drain-to-source path. Its raw report, deck, request and
+fitted numbers are archived together. `p4a_isocurrent.py --terminal`
+replays that measurement. [December 7 report](../../sim/unpowered-pad/results/issue-277/report-isocurrent.json.gz)
+
+The new deck keeps the same device parameters and node potentials. At j14,
+four independent 0 V meters measure current entering the drain and leaving
+the well, source and gate. At `fs` and 125 °C the drain readings reproduce
+the original report and the well meter agrees with the intrinsic `ibd`
+reading at each sampled voltage.
+
+| Bias (V) | Drain in (nA) | Well out (nA) | Source out (nA) | Gate out (nA) | BSIM4 `ibd` (nA) |
+|---:|---:|---:|---:|---:|---:|
+| 0.25 | 1.48909 | 1.38841 | 0.100682 | 0 | 1.38841 |
+| 0.30 | 4.40019 | 4.05623 | 0.343957 | 0 | 4.05623 |
+| 0.35 | 12.9454 | 11.8265 | 1.11891 | 0 | 11.8265 |
+
+At 0.30 V the drain reads 8.48% above the junction branch. Fitting
+the first two voltages gives 1.34502 from the drain and 1.35931 from the
+junction, against 1.3632 in the card. The seven tolerance misses in the
+December 7 terminal-current fits disappear when the measured quantity is the
+junction current. The full corrected fits include all 26 geometries and
+five process corners. [Fits and pair sums](../../sim/unpowered-pad/results/issue-277/p4a-isocurrent-junction.json)
 
 ## Alternatives considered
 
@@ -201,7 +210,8 @@ the committed report is from the corrected deck (`klt-sim-458302f91cd7`).
   the model cards' ideality factors, which is the check a hand derivation
   would have needed anyway.
 - **Argue from the first iso-current deck.** Rejected: its thin-oxide pfet
-  readings were subthreshold current (method note).
+  readings included subthreshold current. The terminal-current control above
+  shows why the diode branch is needed even with offset gates.
 
 ## Consequences
 
@@ -218,7 +228,7 @@ the committed report is from the corrected deck (`klt-sim-458302f91cd7`).
 
 Proposed. It lands with `DR-011`, whose list it is the arithmetic of.
 
-## Appendix: the iso-current evidence
+## Appendix — corrected junction-current evidence
 
 The output of `python3 sim/unpowered-pad/p4a_isocurrent.py` against the
 committed report, held to the evidence by `test_p4a_evidence.py`. The first
@@ -227,36 +237,36 @@ per junction of `DR-011`'s list, largest first, and leaves out the 12
 n-well/p-substrate junctions.
 
 <!-- p4a_isocurrent.py:begin -->
-Report `report-isocurrent.json.gz`, status `pass`. V_T = 34.31 mV at 125 °C and 20.09 mV at −40 °C; 0.3 V / V_T(125 °C) = 8.74, exp = 6.27e+03.
+Report `report-isocurrent-junction.json.gz`, status `pass`. Measured BSIM4 ibd for MOS diffusions, two-terminal anode current for the pad diode. V_T = 34.31 mV at 125 °C and 20.09 mV at −40 °C; 0.3 V / V_T(125 °C) = 8.74, exp = 6.27e+03.
 
 | Inst. | Model (L × W µm, nf) | Area µm² | Perim. µm | I at 0.3 V, 125 °C (tt) | 125 °C spread over process | n below / above 0.3 V | I at 0.3 V, −40 °C (tt) | ×I_S at 0.3 V | V at 20 µA, 125 °C | V at 1 µA, 125 °C |
 |---|---|---:|---:|---:|---|---|---:|---:|---:|---:|
 | j1 | `nfet_01v8` 0.15 × 2.7, nf 3 | 0.522 | 4.76 | 17.4 nA | 16.7 n–18.2 nA | 1.290 / 1.292 | 305 fA | 878 | 0.612 V | 0.479 V |
-| j2 | `nfet_01v8` 0.15 × 2.7, nf 3 | 5.742 | 52.36 | 192 nA | 184 n–200 nA | 1.290 / 1.292 | 3.36 pA | 878 | 0.506 V | 0.373 V |
+| j2 | `nfet_01v8` 0.15 × 2.7, nf 3 | 5.742 | 52.36 | 192 nA | 184 n–200 nA | 1.290 / 1.292 | 3.35 pA | 878 | 0.506 V | 0.373 V |
 | j3 | `diode_pw2nd_11v0` pad diode | 64 | 32 | 272 nA | 272 n–272 nA | 1.077 / 1.077 | 1.48 pA | 3.36e+03 | 0.459 V | 0.348 V |
-| j4 | `esd_nfet_g5v0d10v5` 0.55 × 21.5, nf 1 | 24.94 | 174.32 | 2.19 µA | 2.19 µ–2.19 µA | 1.077 / 1.078 | 1.25 pA | 3.36e+03 | 0.382 V | 0.271 V |
+| j4 | `esd_nfet_g5v0d10v5` 0.55 × 21.5, nf 1 | 24.94 | 174.32 | 2.19 µA | 2.19 µ–2.19 µA | 1.077 / 1.078 | 1.23 pA | 3.36e+03 | 0.382 V | 0.271 V |
 | j5 | `nfet_g5v0d10v5` 0.5 × 10, nf 1 | 2.9 | 20.58 | 188 nA | 188 n–188 nA | 1.077 / 1.077 | 305 fA | 3.36e+03 | 0.472 V | 0.362 V |
 | j6 | `nfet_g5v0d10v5` 0.5 × 0.5, nf 1 | 0.145 | 1.58 | 12.9 nA | 12.5 n–13.4 nA | 1.077 / 1.077 | 300 fA | 3.37e+03 | 0.571 V | 0.461 V |
-| j7 | `nfet_g5v0d10v5` 1 × 6, nf 1 | 1.74 | 12.58 | 114 nA | 114 n–115 nA | 1.077 / 1.077 | 302 fA | 3.37e+03 | 0.491 V | 0.380 V |
+| j7 | `nfet_g5v0d10v5` 1 × 6, nf 1 | 1.74 | 12.58 | 114 nA | 114 n–115 nA | 1.077 / 1.077 | 303 fA | 3.37e+03 | 0.491 V | 0.380 V |
 | j8 | `nfet_g5v0d10v5` 1 × 6, nf 1 | 19.14 | 138.38 | 1.26 µA | 1.25 µ–1.26 µA | 1.077 / 1.077 | 3.33 pA | 3.37e+03 | 0.402 V | 0.292 V |
-| j9 | `nfet_g5v0d10v5` 0.5 × 1, nf 1 | 0.29 | 2.58 | 22.2 nA | 21.7 n–22.6 nA | 1.077 / 1.077 | 300 fA | 3.37e+03 | 0.551 V | 0.441 V |
+| j9 | `nfet_g5v0d10v5` 0.5 × 1, nf 1 | 0.29 | 2.58 | 22.2 nA | 21.7 n–22.6 nA | 1.077 / 1.077 | 301 fA | 3.37e+03 | 0.551 V | 0.441 V |
 | j10 | `nfet_01v8` 0.15 × 0.5, nf 1 | 0.145 | 1.58 | 6.84 nA | 6.58 n–7.09 nA | 1.290 / 1.292 | 302 fA | 878 | 0.653 V | 0.521 V |
 | j11 | `nfet_01v8` 0.15 × 5.5, nf 1 | 1.595 | 11.58 | 52.5 nA | 52.2 n–52.7 nA | 1.290 / 1.292 | 314 fA | 878 | 0.563 V | 0.430 V |
 | j12 | `pfet_g5v0d10v5` 8 × 0.5, nf 1 | 0.145 | 1.58 | 107 pA | 104 p–111 pA | 1.364 / 1.364 | 300 fA | 607 | 0.868 V | 0.728 V |
 | j13 | `pfet_g5v0d10v5` 0.5 × 4, nf 1 | 1.16 | 8.58 | 623 pA | 619 p–627 pA | 1.360 / 1.362 | 300 fA | 620 | 0.784 V | 0.644 V |
-| j14 | `pfet_01v8` 0.15 × 3.6, nf 4 | 0.522 | 4.76 | 5.2 nA | 4.4 n–6.33 nA | 1.359 / 1.361 | 301 fA | 623 | 0.685 V | 0.545 V |
-| j15 | `pfet_g5v0d10v5` 0.5 × 0.5, nf 1 | 0.145 | 1.58 | 107 pA | 104 p–111 pA | 1.364 / 1.364 | 300 fA | 608 | 0.868 V | 0.728 V |
-| j16 | `pfet_01v8` 0.15 × 3.6, nf 4 | 5.742 | 52.36 | 57.2 nA | 48.4 n–69.7 nA | 1.359 / 1.361 | 3.3 pA | 623 | 0.573 V | 0.433 V |
-| j17 | `pfet_g5v0d10v5` 1 × 12.8, nf 2 | 3.712 | 26.76 | 1.95 nA | 1.95 n–1.96 nA | 1.359 / 1.362 | 302 fA | 621 | 0.731 V | 0.591 V |
-| j18 | `pfet_g5v0d10v5` 1 × 12.8, nf 2 | 40.832 | 294.36 | 21.5 nA | 21.4 n–21.6 nA | 1.359 / 1.362 | 3.33 pA | 621 | 0.619 V | 0.479 V |
+| j14 | `pfet_01v8` 0.15 × 3.6, nf 4 | 0.522 | 4.76 | 5.2 nA | 4.06 n–6.33 nA | 1.359 / 1.362 | 301 fA | 622 | 0.685 V | 0.545 V |
+| j15 | `pfet_g5v0d10v5` 0.5 × 0.5, nf 1 | 0.145 | 1.58 | 107 pA | 104 p–111 pA | 1.364 / 1.364 | 300 fA | 607 | 0.868 V | 0.728 V |
+| j16 | `pfet_01v8` 0.15 × 3.6, nf 4 | 5.742 | 52.36 | 57.1 nA | 44.6 n–69.7 nA | 1.359 / 1.362 | 3.31 pA | 622 | 0.573 V | 0.433 V |
+| j17 | `pfet_g5v0d10v5` 1 × 12.8, nf 2 | 3.712 | 26.76 | 1.95 nA | 1.95 n–1.96 nA | 1.359 / 1.362 | 300 fA | 621 | 0.731 V | 0.591 V |
+| j18 | `pfet_g5v0d10v5` 1 × 12.8, nf 2 | 40.832 | 294.36 | 21.5 nA | 21.4 n–21.6 nA | 1.359 / 1.362 | 3.3 pA | 621 | 0.619 V | 0.479 V |
 | j19 | `pfet_g5v0d10v5` 0.5 × 2, nf 1 | 0.58 | 4.58 | 328 pA | 325 p–332 pA | 1.361 / 1.362 | 300 fA | 617 | 0.814 V | 0.675 V |
-| j20 | `pfet_g5v0d10v5` 0.5 × 20, nf 1 | 5.8 | 40.58 | 2.98 nA | 2.98 n–2.98 nA | 1.359 / 1.362 | 302 fA | 622 | 0.711 V | 0.571 V |
-| j21 | `pfet_01v8` 0.15 × 3.6, nf 4 | 0.783 | 7.14 | 15.8 nA | 15 n–16.9 nA | 1.359 / 1.362 | 302 fA | 622 | 0.633 V | 0.494 V |
-| j22 | `pfet_g5v0d10v5` 1 × 12.8, nf 2 | 1.856 | 13.38 | 607 pA | 599 p–614 pA | 1.360 / 1.362 | 302 fA | 620 | 0.785 V | 0.646 V |
-| j23 | `pfet_01v8` 0.15 × 3.6, nf 4 | 8.613 | 78.54 | 173 nA | 165 n–186 nA | 1.359 / 1.362 | 3.33 pA | 622 | 0.521 V | 0.382 V |
-| j24 | `pfet_g5v0d10v5` 1 × 12.8, nf 2 | 20.416 | 147.18 | 6.68 nA | 6.59 n–6.76 nA | 1.360 / 1.362 | 3.33 pA | 620 | 0.674 V | 0.534 V |
-| j25 | `pfet_01v8` 0.15 × 1, nf 1 | 0.29 | 2.58 | 7.03 nA | 6.79 n–7.31 nA | 1.359 / 1.362 | 301 fA | 622 | 0.671 V | 0.531 V |
-| j26 | `pfet_01v8` 0.15 × 11, nf 2 | 1.595 | 11.58 | 2.76 nA | 2.23 n–3.33 nA | 1.359 / 1.361 | 298 fA | 622 | 0.715 V | 0.575 V |
+| j20 | `pfet_g5v0d10v5` 0.5 × 20, nf 1 | 5.8 | 40.58 | 2.98 nA | 2.98 n–2.98 nA | 1.359 / 1.362 | 300 fA | 622 | 0.711 V | 0.571 V |
+| j21 | `pfet_01v8` 0.15 × 3.6, nf 4 | 0.783 | 7.14 | 15.8 nA | 14.6 n–16.9 nA | 1.359 / 1.362 | 303 fA | 622 | 0.633 V | 0.494 V |
+| j22 | `pfet_g5v0d10v5` 1 × 12.8, nf 2 | 1.856 | 13.38 | 607 pA | 599 p–614 pA | 1.360 / 1.362 | 300 fA | 620 | 0.785 V | 0.646 V |
+| j23 | `pfet_01v8` 0.15 × 3.6, nf 4 | 8.613 | 78.54 | 173 nA | 161 n–186 nA | 1.359 / 1.362 | 3.33 pA | 622 | 0.521 V | 0.382 V |
+| j24 | `pfet_g5v0d10v5` 1 × 12.8, nf 2 | 20.416 | 147.18 | 6.68 nA | 6.59 n–6.76 nA | 1.360 / 1.362 | 3.3 pA | 620 | 0.674 V | 0.534 V |
+| j25 | `pfet_01v8` 0.15 × 1, nf 1 | 0.29 | 2.58 | 7.03 nA | 6.74 n–7.31 nA | 1.359 / 1.362 | 301 fA | 622 | 0.671 V | 0.531 V |
+| j26 | `pfet_01v8` 0.15 × 11, nf 2 | 1.595 | 11.58 | 2.76 nA | 2.19 n–3.33 nA | 1.359 / 1.362 | 300 fA | 622 | 0.715 V | 0.575 V |
 
 Modelled junctions: 106; not modelled (n-well/p-substrate, no element in the sky130 subcircuits): 12.
 
@@ -371,7 +381,7 @@ Modelled junctions: 106; not modelled (n-well/p-substrate, no element in the sky
 
 Node-pair currents sum the member diffusions within each process corner and take the largest over the five corners; the corner is the one named in the table. Pair biases sum the members' single exponentials (fitted through 0.25 and 0.30 V) and take the lowest bias over the corners.
 
-Ideality fits at 125 °C (130 geometry/corner combinations): at `tt` the largest split between the fits below and above 0.3 V is 0.002575 (tolerance 0.003) and the largest difference from the model card is 0.004148 (tolerance 0.01). Over all five corners the largest split is 0.005472 (j14 fs) and the largest difference from the model card 0.018181 (j14 fs); 7 combinations are outside the `tt` tolerances: j14 ff, j14 fs, j16 ff, j16 fs, j21 fs, j23 fs, j26 fs.
+Ideality fits at 125 °C (130 geometry/corner combinations): at `tt` the largest split between the fits below and above 0.3 V is 0.002626 (tolerance 0.003) and the largest difference from the model card is 0.003993 (tolerance 0.01). Over all five corners the largest split is 0.002626 (j21 tt) and the largest difference from the model card 0.003993 (j21 tt); All combinations meet both tolerances.
 
 At −40 °C every geometry has a reading within 10 × ngspice's gmin floor (gmin · V · m, 0.30 pA at 0.3 V per unit multiplicity), so no ideality, saturation current or bias estimate is reported there; the readings stand as upper bounds on the junction.
 

@@ -1,38 +1,19 @@
 #!/usr/bin/env python3
 """Generate tb_isocurrent.spice and request-isocurrent.json (issue #277, DR-012).
 
-DR-012 justifies row P4a's 0.3 V forward limit at 125 °C as an iso-current
-bound. That needs the forward current of every reachable junction at the
-limit, and that current is the sky130 model's, not a hand formula's. This
-script derives the junction geometries from the netlist the #277 grid ran on
-(results/issue-277/lvds_tx_analog.spice) with derive_junctions.py and renders one deck that forward-biases each of them
-with its channel hard off, so the reading is the junction current alone:
+The 0.3 V screen in DR-012 uses the geometries of the archived #277 DUT.
+One source sweeps their forward bias from 0 to 0.45 V. For each MOSFET,
+the source and body are equipotential. Read the BSIM4 drain/body diode
+current (ibd) directly. For the two-terminal pad diode, read the current
+through its series 0 V ammeter. GP and GN reproduce the original gate
+biases. J14 also has four terminal meters to resolve its drain current
+into well, source and gate currents at the same bias.
 
   python3 sim/unpowered-pad/gen_isocurrent.py
 
-One shared source VJ sweeps 0 -> 0.45 V and every instance hangs off it
-through its own 0 V ammeter, so one sweep reads all of them. A pfet has
-its drain on the ammeter, its gate at a fixed +0.9 V (GP) and its source
-and well at 0 V: the drain junction is forward-biased and the channel is
-off. An nfet has its source and well on the ammeter, its gate at a fixed
--0.9 V (GN) and its drain at 0 V: the drain junction is forward-biased,
-the source junction is shorted, and the channel is off. The pad diode is
-driven at its anode.
-
-The fixed gate offset is what makes the reading the junction's. A MOSFET's
-physical source is its highest-potential terminal for a pfet and its
-lowest for an nfet, so a gate tied to the driven drain sits at Vgs = 0
-with Vds <> 0 and the device conducts at its subthreshold point: that
-reading scales with Vth (a 65x spread over the process corners for the
-thin-oxide pfets at 125 °C, 55x above the junction's own current at ff)
-and is not a junction current. Relative to the physical source, GP is
-+0.9 V - V and GN is -0.9 V, both hard off, and no gate-drain or
-drain-bulk pair carries the bias GIDL needs. The deck carries no separate
-control circuit for this; the offsets are the argument, not a measured check.
-
 A junction's geometry is (model, L, W, nf, area, perimeter, m): the area and
-perimeter of the driven diffusion. Terminals of different devices that share
-a geometry share a reading, as they share a forward bias in the DUT. The
+perimeter of the driven diffusion. Terminals with the same geometry use
+the same reading at each imposed bias. The
 n-well/p-substrate junctions have no element in the sky130 subcircuits and
 no area in the netlist, so they are outside this deck and DR-012 says so.
 
@@ -56,6 +37,7 @@ REQUEST = "request-isocurrent.json"
 # evidence. design/lvds_tx_analog.spice has been resized since, and the
 # committed iso-current report does not describe the resized junctions.
 NETLIST = HERE / "results" / "issue-277" / "lvds_tx_analog.spice"
+BENCH = NETLIST.with_name("tb_unpowered.spice")
 SWEEP = "VJ 0 0.45 0.005"
 READINGS = (0.25, 0.30, 0.35)
 GEOMETRY_KEYS = ("l", "w", "nf", "area", "perimeter", "m")
@@ -63,10 +45,12 @@ GEOMETRY_KEYS = ("l", "w", "nf", "area", "perimeter", "m")
 
 def geometries(result=None):
     """Ordered list of {key, model, params, area, perimeter, members} for every modelled junction."""
-    result = result or dj.derive(NETLIST)
+    result = result or dj.derive(NETLIST, bench=BENCH)
     devices = {
         d.path: d
-        for d in dj.flatten(dj.parse_netlist(NETLIST.read_text(encoding="utf-8")))
+        for d in dj.flatten(
+            dj.parse_netlist(NETLIST.read_text(encoding="utf-8")), bench=BENCH
+        )
     }
     found = OrderedDict()
     for junction in result["junctions"]:
@@ -102,7 +86,7 @@ def geometries(result=None):
 
 
 def instance(index, geo):
-    """The ammeter and device lines for one junction geometry.
+    """The device and any terminal meters for one junction geometry.
 
     The driven diffusion carries the geometry's area and perimeter; the
     shorted one is set to the same, so the device line stays a valid
@@ -113,16 +97,19 @@ def instance(index, geo):
         params["ad"] = params["as"] = geo["area"]
         params["pd"] = params["ps"] = geo["perimeter"]
     text = " ".join(f"{k}={v}" for k, v in params.items())
+    if geo["flavour"] == "pfet" and index == 14:
+        # The thin-oxide PFET with the largest residual in the terminal-current fit.
+        return [
+            "VD14 J D14 0",
+            "VB14 B14 0 0",
+            "VS14 S14 0 0",
+            "VG14 G14 GP 0",
+            f"XJ14 D14 G14 S14 B14 {geo['model']} {text}",
+        ]
     if geo["flavour"] == "pfet":
-        return [
-            f"VJ{index} J P{index} 0",
-            f"XJ{index} P{index} GP 0 0 {geo['model']} {text}",
-        ]
+        return [f"XJ{index} J GP 0 0 {geo['model']} {text}"]
     if geo["flavour"] == "nfet":
-        return [
-            f"VJ{index} J N{index} 0",
-            f"XJ{index} 0 GN N{index} N{index} {geo['model']} {text}",
-        ]
+        return [f"XJ{index} 0 GN J J {geo['model']} {text}"]
     if geo["flavour"] == "diode":
         return [
             f"VJ{index} J A{index} 0",
@@ -140,12 +127,9 @@ def render_tb(geos=None):
         "* current design/lvds_tx_analog.spice, which has resized junctions.",
         "* Circuit body only: klt sim supplies .lib/.temp/.control (no .end, no title).",
         "*",
-        "* VJ is the swept forward bias shared by every instance; each instance hangs",
-        "* off it through its own 0 V ammeter, so i(vj<n>) is that junction's forward",
-        "* current. GP (+0.9 V) and GN (-0.9 V) hold the pfet and nfet gates off",
-        "* relative to each device's physical source (see gen_isocurrent.py).",
-        "*",
-        "* Members name the DUT device and diffusion each geometry serves.",
+        "* Read each MOS drain/body diode (BSIM4 ibd) with its other diffusion",
+        "* at body potential. For the pad diode read its series ammeter.",
+        "* J14 also measures total drain current in and well/source/gate currents out.",
         "",
         "VJ J 0 DC 0",
         "VGP GP 0 DC 0.9",
@@ -163,16 +147,31 @@ def render_tb(geos=None):
 def render_request(geos=None):
     geos = geos or geometries()
     measurements = []
-    for index in range(1, len(geos) + 1):
-        for voltage in READINGS:
-            tag = f"{round(voltage * 100):02d}"
-            measurements.append(
-                {
-                    "name": f"j{index}_i{tag}",
-                    "spice": f".meas dc j{index}_i{tag} FIND i(vj{index}) WHEN v(J)={voltage:.2f}",
-                    "unit": "A",
-                }
+    vectors = []
+    for index, geo in enumerate(geos, 1):
+        if geo["flavour"] == "diode":
+            current = f"i(vj{index})"
+        else:
+            current = f"@m.xj{index}.m{geo['model']}[ibd]"
+            vectors.append(current)
+        probes = {f"j{index}_if": current}
+        if geo["flavour"] == "pfet" and index == 14:
+            probes.update(
+                j14_drain="i(vd14)",
+                j14_well="i(vb14)",
+                j14_source="i(vs14)",
+                j14_gate="i(vg14)",
             )
+        for probe, vector in probes.items():
+            for voltage in READINGS:
+                name = f"{probe}{round(voltage * 100):02d}"
+                measurements.append(
+                    {
+                        "name": name,
+                        "spice": f".meas dc {name} FIND {vector} WHEN v(J)={voltage:.2f}",
+                        "unit": "A",
+                    }
+                )
     request = OrderedDict(
         [
             ("netlist", NETLIST_TB),
@@ -190,6 +189,7 @@ def render_request(geos=None):
             (
                 "options",
                 {
+                    "save_vectors": vectors,
                     "timeout_s": 120,
                     "stage_model_inputs": True,
                     "ngspice_init": ["set wnflag=1"],
@@ -206,9 +206,7 @@ def main():
     geos = geometries()
     (HERE / NETLIST_TB).write_text(render_tb(geos), encoding="utf-8")
     (HERE / REQUEST).write_bytes(render_request(geos))
-    print(
-        f"wrote {NETLIST_TB} and {REQUEST}: {len(geos)} junction geometries, {3 * len(geos)} readings per unit"
-    )
+    print(f"wrote {NETLIST_TB} and {REQUEST} for {len(geos)} junction geometries")
 
 
 if __name__ == "__main__":

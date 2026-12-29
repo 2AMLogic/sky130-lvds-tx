@@ -24,397 +24,484 @@
   },
   "measurements": [
     {
-      "name": "j1_i25",
-      "spice": ".meas dc j1_i25 FIND i(vj1) WHEN v(J)=0.25",
+      "name": "j1_if25",
+      "spice": ".meas dc j1_if25 FIND @m.xj1.msky130_fd_pr__nfet_01v8[ibd] WHEN v(J)=0.25",
       "unit": "A"
     },
     {
-      "name": "j1_i30",
-      "spice": ".meas dc j1_i30 FIND i(vj1) WHEN v(J)=0.30",
+      "name": "j1_if30",
+      "spice": ".meas dc j1_if30 FIND @m.xj1.msky130_fd_pr__nfet_01v8[ibd] WHEN v(J)=0.30",
       "unit": "A"
     },
     {
-      "name": "j1_i35",
-      "spice": ".meas dc j1_i35 FIND i(vj1) WHEN v(J)=0.35",
+      "name": "j1_if35",
+      "spice": ".meas dc j1_if35 FIND @m.xj1.msky130_fd_pr__nfet_01v8[ibd] WHEN v(J)=0.35",
       "unit": "A"
     },
     {
-      "name": "j2_i25",
-      "spice": ".meas dc j2_i25 FIND i(vj2) WHEN v(J)=0.25",
+      "name": "j2_if25",
+      "spice": ".meas dc j2_if25 FIND @m.xj2.msky130_fd_pr__nfet_01v8[ibd] WHEN v(J)=0.25",
       "unit": "A"
     },
     {
-      "name": "j2_i30",
-      "spice": ".meas dc j2_i30 FIND i(vj2) WHEN v(J)=0.30",
+      "name": "j2_if30",
+      "spice": ".meas dc j2_if30 FIND @m.xj2.msky130_fd_pr__nfet_01v8[ibd] WHEN v(J)=0.30",
       "unit": "A"
     },
     {
-      "name": "j2_i35",
-      "spice": ".meas dc j2_i35 FIND i(vj2) WHEN v(J)=0.35",
+      "name": "j2_if35",
+      "spice": ".meas dc j2_if35 FIND @m.xj2.msky130_fd_pr__nfet_01v8[ibd] WHEN v(J)=0.35",
       "unit": "A"
     },
     {
-      "name": "j3_i25",
-      "spice": ".meas dc j3_i25 FIND i(vj3) WHEN v(J)=0.25",
+      "name": "j3_if25",
+      "spice": ".meas dc j3_if25 FIND i(vj3) WHEN v(J)=0.25",
       "unit": "A"
     },
     {
-      "name": "j3_i30",
-      "spice": ".meas dc j3_i30 FIND i(vj3) WHEN v(J)=0.30",
+      "name": "j3_if30",
+      "spice": ".meas dc j3_if30 FIND i(vj3) WHEN v(J)=0.30",
       "unit": "A"
     },
     {
-      "name": "j3_i35",
-      "spice": ".meas dc j3_i35 FIND i(vj3) WHEN v(J)=0.35",
+      "name": "j3_if35",
+      "spice": ".meas dc j3_if35 FIND i(vj3) WHEN v(J)=0.35",
       "unit": "A"
     },
     {
-      "name": "j4_i25",
-      "spice": ".meas dc j4_i25 FIND i(vj4) WHEN v(J)=0.25",
+      "name": "j4_if25",
+      "spice": ".meas dc j4_if25 FIND @m.xj4.msky130_fd_pr__esd_nfet_g5v0d10v5[ibd] WHEN v(J)=0.25",
       "unit": "A"
     },
     {
-      "name": "j4_i30",
-      "spice": ".meas dc j4_i30 FIND i(vj4) WHEN v(J)=0.30",
+      "name": "j4_if30",
+      "spice": ".meas dc j4_if30 FIND @m.xj4.msky130_fd_pr__esd_nfet_g5v0d10v5[ibd] WHEN v(J)=0.30",
       "unit": "A"
     },
     {
-      "name": "j4_i35",
-      "spice": ".meas dc j4_i35 FIND i(vj4) WHEN v(J)=0.35",
+      "name": "j4_if35",
+      "spice": ".meas dc j4_if35 FIND @m.xj4.msky130_fd_pr__esd_nfet_g5v0d10v5[ibd] WHEN v(J)=0.35",
       "unit": "A"
     },
     {
-      "name": "j5_i25",
-      "spice": ".meas dc j5_i25 FIND i(vj5) WHEN v(J)=0.25",
+      "name": "j5_if25",
+      "spice": ".meas dc j5_if25 FIND @m.xj5.msky130_fd_pr__nfet_g5v0d10v5[ibd] WHEN v(J)=0.25",
       "unit": "A"
     },
     {
-      "name": "j5_i30",
-      "spice": ".meas dc j5_i30 FIND i(vj5) WHEN v(J)=0.30",
+      "name": "j5_if30",
+      "spice": ".meas dc j5_if30 FIND @m.xj5.msky130_fd_pr__nfet_g5v0d10v5[ibd] WHEN v(J)=0.30",
       "unit": "A"
     },
     {
-      "name": "j5_i35",
-      "spice": ".meas dc j5_i35 FIND i(vj5) WHEN v(J)=0.35",
+      "name": "j5_if35",
+      "spice": ".meas dc j5_if35 FIND @m.xj5.msky130_fd_pr__nfet_g5v0d10v5[ibd] WHEN v(J)=0.35",
       "unit": "A"
     },
     {
-      "name": "j6_i25",
-      "spice": ".meas dc j6_i25 FIND i(vj6) WHEN v(J)=0.25",
+      "name": "j6_if25",
+      "spice": ".meas dc j6_if25 FIND @m.xj6.msky130_fd_pr__nfet_g5v0d10v5[ibd] WHEN v(J)=0.25",
       "unit": "A"
     },
     {
-      "name": "j6_i30",
-      "spice": ".meas dc j6_i30 FIND i(vj6) WHEN v(J)=0.30",
+      "name": "j6_if30",
+      "spice": ".meas dc j6_if30 FIND @m.xj6.msky130_fd_pr__nfet_g5v0d10v5[ibd] WHEN v(J)=0.30",
       "unit": "A"
     },
     {
-      "name": "j6_i35",
-      "spice": ".meas dc j6_i35 FIND i(vj6) WHEN v(J)=0.35",
+      "name": "j6_if35",
+      "spice": ".meas dc j6_if35 FIND @m.xj6.msky130_fd_pr__nfet_g5v0d10v5[ibd] WHEN v(J)=0.35",
       "unit": "A"
     },
     {
-      "name": "j7_i25",
-      "spice": ".meas dc j7_i25 FIND i(vj7) WHEN v(J)=0.25",
+      "name": "j7_if25",
+      "spice": ".meas dc j7_if25 FIND @m.xj7.msky130_fd_pr__nfet_g5v0d10v5[ibd] WHEN v(J)=0.25",
       "unit": "A"
     },
     {
-      "name": "j7_i30",
-      "spice": ".meas dc j7_i30 FIND i(vj7) WHEN v(J)=0.30",
+      "name": "j7_if30",
+      "spice": ".meas dc j7_if30 FIND @m.xj7.msky130_fd_pr__nfet_g5v0d10v5[ibd] WHEN v(J)=0.30",
       "unit": "A"
     },
     {
-      "name": "j7_i35",
-      "spice": ".meas dc j7_i35 FIND i(vj7) WHEN v(J)=0.35",
+      "name": "j7_if35",
+      "spice": ".meas dc j7_if35 FIND @m.xj7.msky130_fd_pr__nfet_g5v0d10v5[ibd] WHEN v(J)=0.35",
       "unit": "A"
     },
     {
-      "name": "j8_i25",
-      "spice": ".meas dc j8_i25 FIND i(vj8) WHEN v(J)=0.25",
+      "name": "j8_if25",
+      "spice": ".meas dc j8_if25 FIND @m.xj8.msky130_fd_pr__nfet_g5v0d10v5[ibd] WHEN v(J)=0.25",
       "unit": "A"
     },
     {
-      "name": "j8_i30",
-      "spice": ".meas dc j8_i30 FIND i(vj8) WHEN v(J)=0.30",
+      "name": "j8_if30",
+      "spice": ".meas dc j8_if30 FIND @m.xj8.msky130_fd_pr__nfet_g5v0d10v5[ibd] WHEN v(J)=0.30",
       "unit": "A"
     },
     {
-      "name": "j8_i35",
-      "spice": ".meas dc j8_i35 FIND i(vj8) WHEN v(J)=0.35",
+      "name": "j8_if35",
+      "spice": ".meas dc j8_if35 FIND @m.xj8.msky130_fd_pr__nfet_g5v0d10v5[ibd] WHEN v(J)=0.35",
       "unit": "A"
     },
     {
-      "name": "j9_i25",
-      "spice": ".meas dc j9_i25 FIND i(vj9) WHEN v(J)=0.25",
+      "name": "j9_if25",
+      "spice": ".meas dc j9_if25 FIND @m.xj9.msky130_fd_pr__nfet_g5v0d10v5[ibd] WHEN v(J)=0.25",
       "unit": "A"
     },
     {
-      "name": "j9_i30",
-      "spice": ".meas dc j9_i30 FIND i(vj9) WHEN v(J)=0.30",
+      "name": "j9_if30",
+      "spice": ".meas dc j9_if30 FIND @m.xj9.msky130_fd_pr__nfet_g5v0d10v5[ibd] WHEN v(J)=0.30",
       "unit": "A"
     },
     {
-      "name": "j9_i35",
-      "spice": ".meas dc j9_i35 FIND i(vj9) WHEN v(J)=0.35",
+      "name": "j9_if35",
+      "spice": ".meas dc j9_if35 FIND @m.xj9.msky130_fd_pr__nfet_g5v0d10v5[ibd] WHEN v(J)=0.35",
       "unit": "A"
     },
     {
-      "name": "j10_i25",
-      "spice": ".meas dc j10_i25 FIND i(vj10) WHEN v(J)=0.25",
+      "name": "j10_if25",
+      "spice": ".meas dc j10_if25 FIND @m.xj10.msky130_fd_pr__nfet_01v8[ibd] WHEN v(J)=0.25",
       "unit": "A"
     },
     {
-      "name": "j10_i30",
-      "spice": ".meas dc j10_i30 FIND i(vj10) WHEN v(J)=0.30",
+      "name": "j10_if30",
+      "spice": ".meas dc j10_if30 FIND @m.xj10.msky130_fd_pr__nfet_01v8[ibd] WHEN v(J)=0.30",
       "unit": "A"
     },
     {
-      "name": "j10_i35",
-      "spice": ".meas dc j10_i35 FIND i(vj10) WHEN v(J)=0.35",
+      "name": "j10_if35",
+      "spice": ".meas dc j10_if35 FIND @m.xj10.msky130_fd_pr__nfet_01v8[ibd] WHEN v(J)=0.35",
       "unit": "A"
     },
     {
-      "name": "j11_i25",
-      "spice": ".meas dc j11_i25 FIND i(vj11) WHEN v(J)=0.25",
+      "name": "j11_if25",
+      "spice": ".meas dc j11_if25 FIND @m.xj11.msky130_fd_pr__nfet_01v8[ibd] WHEN v(J)=0.25",
       "unit": "A"
     },
     {
-      "name": "j11_i30",
-      "spice": ".meas dc j11_i30 FIND i(vj11) WHEN v(J)=0.30",
+      "name": "j11_if30",
+      "spice": ".meas dc j11_if30 FIND @m.xj11.msky130_fd_pr__nfet_01v8[ibd] WHEN v(J)=0.30",
       "unit": "A"
     },
     {
-      "name": "j11_i35",
-      "spice": ".meas dc j11_i35 FIND i(vj11) WHEN v(J)=0.35",
+      "name": "j11_if35",
+      "spice": ".meas dc j11_if35 FIND @m.xj11.msky130_fd_pr__nfet_01v8[ibd] WHEN v(J)=0.35",
       "unit": "A"
     },
     {
-      "name": "j12_i25",
-      "spice": ".meas dc j12_i25 FIND i(vj12) WHEN v(J)=0.25",
+      "name": "j12_if25",
+      "spice": ".meas dc j12_if25 FIND @m.xj12.msky130_fd_pr__pfet_g5v0d10v5[ibd] WHEN v(J)=0.25",
       "unit": "A"
     },
     {
-      "name": "j12_i30",
-      "spice": ".meas dc j12_i30 FIND i(vj12) WHEN v(J)=0.30",
+      "name": "j12_if30",
+      "spice": ".meas dc j12_if30 FIND @m.xj12.msky130_fd_pr__pfet_g5v0d10v5[ibd] WHEN v(J)=0.30",
       "unit": "A"
     },
     {
-      "name": "j12_i35",
-      "spice": ".meas dc j12_i35 FIND i(vj12) WHEN v(J)=0.35",
+      "name": "j12_if35",
+      "spice": ".meas dc j12_if35 FIND @m.xj12.msky130_fd_pr__pfet_g5v0d10v5[ibd] WHEN v(J)=0.35",
       "unit": "A"
     },
     {
-      "name": "j13_i25",
-      "spice": ".meas dc j13_i25 FIND i(vj13) WHEN v(J)=0.25",
+      "name": "j13_if25",
+      "spice": ".meas dc j13_if25 FIND @m.xj13.msky130_fd_pr__pfet_g5v0d10v5[ibd] WHEN v(J)=0.25",
       "unit": "A"
     },
     {
-      "name": "j13_i30",
-      "spice": ".meas dc j13_i30 FIND i(vj13) WHEN v(J)=0.30",
+      "name": "j13_if30",
+      "spice": ".meas dc j13_if30 FIND @m.xj13.msky130_fd_pr__pfet_g5v0d10v5[ibd] WHEN v(J)=0.30",
       "unit": "A"
     },
     {
-      "name": "j13_i35",
-      "spice": ".meas dc j13_i35 FIND i(vj13) WHEN v(J)=0.35",
+      "name": "j13_if35",
+      "spice": ".meas dc j13_if35 FIND @m.xj13.msky130_fd_pr__pfet_g5v0d10v5[ibd] WHEN v(J)=0.35",
       "unit": "A"
     },
     {
-      "name": "j14_i25",
-      "spice": ".meas dc j14_i25 FIND i(vj14) WHEN v(J)=0.25",
+      "name": "j14_if25",
+      "spice": ".meas dc j14_if25 FIND @m.xj14.msky130_fd_pr__pfet_01v8[ibd] WHEN v(J)=0.25",
       "unit": "A"
     },
     {
-      "name": "j14_i30",
-      "spice": ".meas dc j14_i30 FIND i(vj14) WHEN v(J)=0.30",
+      "name": "j14_if30",
+      "spice": ".meas dc j14_if30 FIND @m.xj14.msky130_fd_pr__pfet_01v8[ibd] WHEN v(J)=0.30",
       "unit": "A"
     },
     {
-      "name": "j14_i35",
-      "spice": ".meas dc j14_i35 FIND i(vj14) WHEN v(J)=0.35",
+      "name": "j14_if35",
+      "spice": ".meas dc j14_if35 FIND @m.xj14.msky130_fd_pr__pfet_01v8[ibd] WHEN v(J)=0.35",
       "unit": "A"
     },
     {
-      "name": "j15_i25",
-      "spice": ".meas dc j15_i25 FIND i(vj15) WHEN v(J)=0.25",
+      "name": "j14_drain25",
+      "spice": ".meas dc j14_drain25 FIND i(vd14) WHEN v(J)=0.25",
       "unit": "A"
     },
     {
-      "name": "j15_i30",
-      "spice": ".meas dc j15_i30 FIND i(vj15) WHEN v(J)=0.30",
+      "name": "j14_drain30",
+      "spice": ".meas dc j14_drain30 FIND i(vd14) WHEN v(J)=0.30",
       "unit": "A"
     },
     {
-      "name": "j15_i35",
-      "spice": ".meas dc j15_i35 FIND i(vj15) WHEN v(J)=0.35",
+      "name": "j14_drain35",
+      "spice": ".meas dc j14_drain35 FIND i(vd14) WHEN v(J)=0.35",
       "unit": "A"
     },
     {
-      "name": "j16_i25",
-      "spice": ".meas dc j16_i25 FIND i(vj16) WHEN v(J)=0.25",
+      "name": "j14_well25",
+      "spice": ".meas dc j14_well25 FIND i(vb14) WHEN v(J)=0.25",
       "unit": "A"
     },
     {
-      "name": "j16_i30",
-      "spice": ".meas dc j16_i30 FIND i(vj16) WHEN v(J)=0.30",
+      "name": "j14_well30",
+      "spice": ".meas dc j14_well30 FIND i(vb14) WHEN v(J)=0.30",
       "unit": "A"
     },
     {
-      "name": "j16_i35",
-      "spice": ".meas dc j16_i35 FIND i(vj16) WHEN v(J)=0.35",
+      "name": "j14_well35",
+      "spice": ".meas dc j14_well35 FIND i(vb14) WHEN v(J)=0.35",
       "unit": "A"
     },
     {
-      "name": "j17_i25",
-      "spice": ".meas dc j17_i25 FIND i(vj17) WHEN v(J)=0.25",
+      "name": "j14_source25",
+      "spice": ".meas dc j14_source25 FIND i(vs14) WHEN v(J)=0.25",
       "unit": "A"
     },
     {
-      "name": "j17_i30",
-      "spice": ".meas dc j17_i30 FIND i(vj17) WHEN v(J)=0.30",
+      "name": "j14_source30",
+      "spice": ".meas dc j14_source30 FIND i(vs14) WHEN v(J)=0.30",
       "unit": "A"
     },
     {
-      "name": "j17_i35",
-      "spice": ".meas dc j17_i35 FIND i(vj17) WHEN v(J)=0.35",
+      "name": "j14_source35",
+      "spice": ".meas dc j14_source35 FIND i(vs14) WHEN v(J)=0.35",
       "unit": "A"
     },
     {
-      "name": "j18_i25",
-      "spice": ".meas dc j18_i25 FIND i(vj18) WHEN v(J)=0.25",
+      "name": "j14_gate25",
+      "spice": ".meas dc j14_gate25 FIND i(vg14) WHEN v(J)=0.25",
       "unit": "A"
     },
     {
-      "name": "j18_i30",
-      "spice": ".meas dc j18_i30 FIND i(vj18) WHEN v(J)=0.30",
+      "name": "j14_gate30",
+      "spice": ".meas dc j14_gate30 FIND i(vg14) WHEN v(J)=0.30",
       "unit": "A"
     },
     {
-      "name": "j18_i35",
-      "spice": ".meas dc j18_i35 FIND i(vj18) WHEN v(J)=0.35",
+      "name": "j14_gate35",
+      "spice": ".meas dc j14_gate35 FIND i(vg14) WHEN v(J)=0.35",
       "unit": "A"
     },
     {
-      "name": "j19_i25",
-      "spice": ".meas dc j19_i25 FIND i(vj19) WHEN v(J)=0.25",
+      "name": "j15_if25",
+      "spice": ".meas dc j15_if25 FIND @m.xj15.msky130_fd_pr__pfet_g5v0d10v5[ibd] WHEN v(J)=0.25",
       "unit": "A"
     },
     {
-      "name": "j19_i30",
-      "spice": ".meas dc j19_i30 FIND i(vj19) WHEN v(J)=0.30",
+      "name": "j15_if30",
+      "spice": ".meas dc j15_if30 FIND @m.xj15.msky130_fd_pr__pfet_g5v0d10v5[ibd] WHEN v(J)=0.30",
       "unit": "A"
     },
     {
-      "name": "j19_i35",
-      "spice": ".meas dc j19_i35 FIND i(vj19) WHEN v(J)=0.35",
+      "name": "j15_if35",
+      "spice": ".meas dc j15_if35 FIND @m.xj15.msky130_fd_pr__pfet_g5v0d10v5[ibd] WHEN v(J)=0.35",
       "unit": "A"
     },
     {
-      "name": "j20_i25",
-      "spice": ".meas dc j20_i25 FIND i(vj20) WHEN v(J)=0.25",
+      "name": "j16_if25",
+      "spice": ".meas dc j16_if25 FIND @m.xj16.msky130_fd_pr__pfet_01v8[ibd] WHEN v(J)=0.25",
       "unit": "A"
     },
     {
-      "name": "j20_i30",
-      "spice": ".meas dc j20_i30 FIND i(vj20) WHEN v(J)=0.30",
+      "name": "j16_if30",
+      "spice": ".meas dc j16_if30 FIND @m.xj16.msky130_fd_pr__pfet_01v8[ibd] WHEN v(J)=0.30",
       "unit": "A"
     },
     {
-      "name": "j20_i35",
-      "spice": ".meas dc j20_i35 FIND i(vj20) WHEN v(J)=0.35",
+      "name": "j16_if35",
+      "spice": ".meas dc j16_if35 FIND @m.xj16.msky130_fd_pr__pfet_01v8[ibd] WHEN v(J)=0.35",
       "unit": "A"
     },
     {
-      "name": "j21_i25",
-      "spice": ".meas dc j21_i25 FIND i(vj21) WHEN v(J)=0.25",
+      "name": "j17_if25",
+      "spice": ".meas dc j17_if25 FIND @m.xj17.msky130_fd_pr__pfet_g5v0d10v5[ibd] WHEN v(J)=0.25",
       "unit": "A"
     },
     {
-      "name": "j21_i30",
-      "spice": ".meas dc j21_i30 FIND i(vj21) WHEN v(J)=0.30",
+      "name": "j17_if30",
+      "spice": ".meas dc j17_if30 FIND @m.xj17.msky130_fd_pr__pfet_g5v0d10v5[ibd] WHEN v(J)=0.30",
       "unit": "A"
     },
     {
-      "name": "j21_i35",
-      "spice": ".meas dc j21_i35 FIND i(vj21) WHEN v(J)=0.35",
+      "name": "j17_if35",
+      "spice": ".meas dc j17_if35 FIND @m.xj17.msky130_fd_pr__pfet_g5v0d10v5[ibd] WHEN v(J)=0.35",
       "unit": "A"
     },
     {
-      "name": "j22_i25",
-      "spice": ".meas dc j22_i25 FIND i(vj22) WHEN v(J)=0.25",
+      "name": "j18_if25",
+      "spice": ".meas dc j18_if25 FIND @m.xj18.msky130_fd_pr__pfet_g5v0d10v5[ibd] WHEN v(J)=0.25",
       "unit": "A"
     },
     {
-      "name": "j22_i30",
-      "spice": ".meas dc j22_i30 FIND i(vj22) WHEN v(J)=0.30",
+      "name": "j18_if30",
+      "spice": ".meas dc j18_if30 FIND @m.xj18.msky130_fd_pr__pfet_g5v0d10v5[ibd] WHEN v(J)=0.30",
       "unit": "A"
     },
     {
-      "name": "j22_i35",
-      "spice": ".meas dc j22_i35 FIND i(vj22) WHEN v(J)=0.35",
+      "name": "j18_if35",
+      "spice": ".meas dc j18_if35 FIND @m.xj18.msky130_fd_pr__pfet_g5v0d10v5[ibd] WHEN v(J)=0.35",
       "unit": "A"
     },
     {
-      "name": "j23_i25",
-      "spice": ".meas dc j23_i25 FIND i(vj23) WHEN v(J)=0.25",
+      "name": "j19_if25",
+      "spice": ".meas dc j19_if25 FIND @m.xj19.msky130_fd_pr__pfet_g5v0d10v5[ibd] WHEN v(J)=0.25",
       "unit": "A"
     },
     {
-      "name": "j23_i30",
-      "spice": ".meas dc j23_i30 FIND i(vj23) WHEN v(J)=0.30",
+      "name": "j19_if30",
+      "spice": ".meas dc j19_if30 FIND @m.xj19.msky130_fd_pr__pfet_g5v0d10v5[ibd] WHEN v(J)=0.30",
       "unit": "A"
     },
     {
-      "name": "j23_i35",
-      "spice": ".meas dc j23_i35 FIND i(vj23) WHEN v(J)=0.35",
+      "name": "j19_if35",
+      "spice": ".meas dc j19_if35 FIND @m.xj19.msky130_fd_pr__pfet_g5v0d10v5[ibd] WHEN v(J)=0.35",
       "unit": "A"
     },
     {
-      "name": "j24_i25",
-      "spice": ".meas dc j24_i25 FIND i(vj24) WHEN v(J)=0.25",
+      "name": "j20_if25",
+      "spice": ".meas dc j20_if25 FIND @m.xj20.msky130_fd_pr__pfet_g5v0d10v5[ibd] WHEN v(J)=0.25",
       "unit": "A"
     },
     {
-      "name": "j24_i30",
-      "spice": ".meas dc j24_i30 FIND i(vj24) WHEN v(J)=0.30",
+      "name": "j20_if30",
+      "spice": ".meas dc j20_if30 FIND @m.xj20.msky130_fd_pr__pfet_g5v0d10v5[ibd] WHEN v(J)=0.30",
       "unit": "A"
     },
     {
-      "name": "j24_i35",
-      "spice": ".meas dc j24_i35 FIND i(vj24) WHEN v(J)=0.35",
+      "name": "j20_if35",
+      "spice": ".meas dc j20_if35 FIND @m.xj20.msky130_fd_pr__pfet_g5v0d10v5[ibd] WHEN v(J)=0.35",
       "unit": "A"
     },
     {
-      "name": "j25_i25",
-      "spice": ".meas dc j25_i25 FIND i(vj25) WHEN v(J)=0.25",
+      "name": "j21_if25",
+      "spice": ".meas dc j21_if25 FIND @m.xj21.msky130_fd_pr__pfet_01v8[ibd] WHEN v(J)=0.25",
       "unit": "A"
     },
     {
-      "name": "j25_i30",
-      "spice": ".meas dc j25_i30 FIND i(vj25) WHEN v(J)=0.30",
+      "name": "j21_if30",
+      "spice": ".meas dc j21_if30 FIND @m.xj21.msky130_fd_pr__pfet_01v8[ibd] WHEN v(J)=0.30",
       "unit": "A"
     },
     {
-      "name": "j25_i35",
-      "spice": ".meas dc j25_i35 FIND i(vj25) WHEN v(J)=0.35",
+      "name": "j21_if35",
+      "spice": ".meas dc j21_if35 FIND @m.xj21.msky130_fd_pr__pfet_01v8[ibd] WHEN v(J)=0.35",
       "unit": "A"
     },
     {
-      "name": "j26_i25",
-      "spice": ".meas dc j26_i25 FIND i(vj26) WHEN v(J)=0.25",
+      "name": "j22_if25",
+      "spice": ".meas dc j22_if25 FIND @m.xj22.msky130_fd_pr__pfet_g5v0d10v5[ibd] WHEN v(J)=0.25",
       "unit": "A"
     },
     {
-      "name": "j26_i30",
-      "spice": ".meas dc j26_i30 FIND i(vj26) WHEN v(J)=0.30",
+      "name": "j22_if30",
+      "spice": ".meas dc j22_if30 FIND @m.xj22.msky130_fd_pr__pfet_g5v0d10v5[ibd] WHEN v(J)=0.30",
       "unit": "A"
     },
     {
-      "name": "j26_i35",
-      "spice": ".meas dc j26_i35 FIND i(vj26) WHEN v(J)=0.35",
+      "name": "j22_if35",
+      "spice": ".meas dc j22_if35 FIND @m.xj22.msky130_fd_pr__pfet_g5v0d10v5[ibd] WHEN v(J)=0.35",
+      "unit": "A"
+    },
+    {
+      "name": "j23_if25",
+      "spice": ".meas dc j23_if25 FIND @m.xj23.msky130_fd_pr__pfet_01v8[ibd] WHEN v(J)=0.25",
+      "unit": "A"
+    },
+    {
+      "name": "j23_if30",
+      "spice": ".meas dc j23_if30 FIND @m.xj23.msky130_fd_pr__pfet_01v8[ibd] WHEN v(J)=0.30",
+      "unit": "A"
+    },
+    {
+      "name": "j23_if35",
+      "spice": ".meas dc j23_if35 FIND @m.xj23.msky130_fd_pr__pfet_01v8[ibd] WHEN v(J)=0.35",
+      "unit": "A"
+    },
+    {
+      "name": "j24_if25",
+      "spice": ".meas dc j24_if25 FIND @m.xj24.msky130_fd_pr__pfet_g5v0d10v5[ibd] WHEN v(J)=0.25",
+      "unit": "A"
+    },
+    {
+      "name": "j24_if30",
+      "spice": ".meas dc j24_if30 FIND @m.xj24.msky130_fd_pr__pfet_g5v0d10v5[ibd] WHEN v(J)=0.30",
+      "unit": "A"
+    },
+    {
+      "name": "j24_if35",
+      "spice": ".meas dc j24_if35 FIND @m.xj24.msky130_fd_pr__pfet_g5v0d10v5[ibd] WHEN v(J)=0.35",
+      "unit": "A"
+    },
+    {
+      "name": "j25_if25",
+      "spice": ".meas dc j25_if25 FIND @m.xj25.msky130_fd_pr__pfet_01v8[ibd] WHEN v(J)=0.25",
+      "unit": "A"
+    },
+    {
+      "name": "j25_if30",
+      "spice": ".meas dc j25_if30 FIND @m.xj25.msky130_fd_pr__pfet_01v8[ibd] WHEN v(J)=0.30",
+      "unit": "A"
+    },
+    {
+      "name": "j25_if35",
+      "spice": ".meas dc j25_if35 FIND @m.xj25.msky130_fd_pr__pfet_01v8[ibd] WHEN v(J)=0.35",
+      "unit": "A"
+    },
+    {
+      "name": "j26_if25",
+      "spice": ".meas dc j26_if25 FIND @m.xj26.msky130_fd_pr__pfet_01v8[ibd] WHEN v(J)=0.25",
+      "unit": "A"
+    },
+    {
+      "name": "j26_if30",
+      "spice": ".meas dc j26_if30 FIND @m.xj26.msky130_fd_pr__pfet_01v8[ibd] WHEN v(J)=0.30",
+      "unit": "A"
+    },
+    {
+      "name": "j26_if35",
+      "spice": ".meas dc j26_if35 FIND @m.xj26.msky130_fd_pr__pfet_01v8[ibd] WHEN v(J)=0.35",
       "unit": "A"
     }
   ],
   "options": {
+    "save_vectors": [
+      "@m.xj1.msky130_fd_pr__nfet_01v8[ibd]",
+      "@m.xj2.msky130_fd_pr__nfet_01v8[ibd]",
+      "@m.xj4.msky130_fd_pr__esd_nfet_g5v0d10v5[ibd]",
+      "@m.xj5.msky130_fd_pr__nfet_g5v0d10v5[ibd]",
+      "@m.xj6.msky130_fd_pr__nfet_g5v0d10v5[ibd]",
+      "@m.xj7.msky130_fd_pr__nfet_g5v0d10v5[ibd]",
+      "@m.xj8.msky130_fd_pr__nfet_g5v0d10v5[ibd]",
+      "@m.xj9.msky130_fd_pr__nfet_g5v0d10v5[ibd]",
+      "@m.xj10.msky130_fd_pr__nfet_01v8[ibd]",
+      "@m.xj11.msky130_fd_pr__nfet_01v8[ibd]",
+      "@m.xj12.msky130_fd_pr__pfet_g5v0d10v5[ibd]",
+      "@m.xj13.msky130_fd_pr__pfet_g5v0d10v5[ibd]",
+      "@m.xj14.msky130_fd_pr__pfet_01v8[ibd]",
+      "@m.xj15.msky130_fd_pr__pfet_g5v0d10v5[ibd]",
+      "@m.xj16.msky130_fd_pr__pfet_01v8[ibd]",
+      "@m.xj17.msky130_fd_pr__pfet_g5v0d10v5[ibd]",
+      "@m.xj18.msky130_fd_pr__pfet_g5v0d10v5[ibd]",
+      "@m.xj19.msky130_fd_pr__pfet_g5v0d10v5[ibd]",
+      "@m.xj20.msky130_fd_pr__pfet_g5v0d10v5[ibd]",
+      "@m.xj21.msky130_fd_pr__pfet_01v8[ibd]",
+      "@m.xj22.msky130_fd_pr__pfet_g5v0d10v5[ibd]",
+      "@m.xj23.msky130_fd_pr__pfet_01v8[ibd]",
+      "@m.xj24.msky130_fd_pr__pfet_g5v0d10v5[ibd]",
+      "@m.xj25.msky130_fd_pr__pfet_01v8[ibd]",
+      "@m.xj26.msky130_fd_pr__pfet_01v8[ibd]"
+    ],
     "timeout_s": 120,
     "stage_model_inputs": true,
     "ngspice_init": [

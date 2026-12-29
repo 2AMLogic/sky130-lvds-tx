@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Iso-current arithmetic for row P4a's 0.3 V limit (issue #277, DR-012).
 
-Reads results/issue-277/report-isocurrent.json.gz, the forward current of
+Reads results/issue-277/report-isocurrent-junction.json.gz, the forward current of
 every modelled reachable-junction geometry at 0.25, 0.30 and 0.35 V over the
 P4 corner grid, and renders what DR-012 argues from:
 
@@ -16,6 +16,7 @@ P4 corner grid, and renders what DR-012 argues from:
 
   python3 sim/unpowered-pad/p4a_isocurrent.py            # Markdown
   python3 sim/unpowered-pad/p4a_isocurrent.py --json     # the same, as JSON
+  python3 sim/unpowered-pad/p4a_isocurrent.py --terminal # historical terminal-current fit
 """
 
 import argparse
@@ -31,7 +32,9 @@ from p4a_binding_corners import load_report
 
 HERE = Path(__file__).resolve().parent
 RESULTS = HERE / "results" / "issue-277"
-OUTPUT = RESULTS / "p4a-isocurrent.json"
+REPORT = RESULTS / "report-isocurrent-junction.json.gz"
+TERMINAL_REPORT = RESULTS / "report-isocurrent.json.gz"
+OUTPUT = RESULTS / "p4a-isocurrent-junction.json"
 K_OVER_Q = 8.617333262e-5  # V/K
 FITS = OrderedDict(
     [
@@ -110,10 +113,20 @@ def corner_values(report):
     return out
 
 
-def analyse(report_path=RESULTS / "report-isocurrent.json.gz"):
+def analyse(report_path=REPORT):
+    # The two requests give the intrinsic diode and historical terminal readings
+    # distinct names. A partial set of either cannot supply the other's fit.
     report = load_report(report_path)
     values = corner_values(report)
-    geos = gi.geometries()
+    sample = values[HOT]["tt"]
+    terminal = "j1_i25" in sample
+    if terminal == ("j1_if25" in sample):
+        raise ValueError(
+            "expected exactly one of the terminal and junction current series"
+        )
+    suffix = "i" if terminal else "if"
+    circuit = dj.derive(gi.NETLIST, bench=gi.BENCH)
+    geos = gi.geometries(circuit)
     result = OrderedDict(
         [
             ("report", Path(report_path).name),
@@ -148,7 +161,9 @@ def analyse(report_path=RESULTS / "report-isocurrent.json.gz"):
         for temperature in (HOT, COLD):
             per_process = OrderedDict()
             for process, table in sorted(values[temperature].items()):
-                i25, i30, i35 = (table[f"j{index}_i{v}"] for v in ("25", "30", "35"))
+                i25, i30, i35 = (
+                    table[f"j{index}_{suffix}{v}"] for v in ("25", "30", "35")
+                )
                 # A fit through readings the gmin floor contributes to is not a
                 # device parameter: withhold it and keep the readings.
                 multiplicity = float(geo["params"].get("m", "1"))
@@ -212,6 +227,10 @@ def analyse(report_path=RESULTS / "report-isocurrent.json.gz"):
                 ]
             )
         rows.append(entry)
+    if not terminal:
+        result["current"] = (
+            "BSIM4 ibd for MOS diffusions, two-terminal anode current for the pad diode"
+        )
     result["geometries"] = rows
     # Per junction: sum the member diffusions' currents at the limit, per temperature, at tt.
     geometry_of_member = {}
@@ -220,7 +239,7 @@ def analyse(report_path=RESULTS / "report-isocurrent.json.gz"):
             geometry_of_member[member] = index
     junctions = []
     unmodelled = 0
-    for junction in dj.derive(gi.NETLIST)["junctions"]:
+    for junction in circuit["junctions"]:
         members = [f"{path} {terminal}" for path, terminal in junction["members"]]
         # One entry per member diffusion, not per distinct geometry: diffusions
         # sharing a geometry are separate junctions in parallel on the pair and
@@ -284,7 +303,7 @@ def analyse(report_path=RESULTS / "report-isocurrent.json.gz"):
             process,
             sum(
                 rows[i - 1][f"{HOT}c"]["by_process"][process]["i_at_limit"]
-                for junction in dj.derive(gi.NETLIST)["junctions"]
+                for junction in circuit["junctions"]
                 for i in sorted(
                     geometry_of_member[f"{path} {terminal}"]
                     for path, terminal in junction["members"]
@@ -419,9 +438,10 @@ def si(value):
 
 def render_markdown(result):
     s = result["summary"]
+    measurement = result.get("current", "historical terminal current")
     lines = [
         (
-            f"Report `{result['report']}`, status `{result['status']}`. V_T = {1000 * s['thermal_voltage_125c']:.2f} mV at 125 °C "
+            f"Report `{result['report']}`, status `{result['status']}`. Measured {measurement}. V_T = {1000 * s['thermal_voltage_125c']:.2f} mV at 125 °C "
             f"and {1000 * s['thermal_voltage_m40c']:.2f} mV at −40 °C; 0.3 V / V_T(125 °C) = {s['limit_over_vt_125c']:.2f}, "
             f"exp = {s['exp_limit_over_vt_125c']:.3g}."
         ),
@@ -470,6 +490,12 @@ def render_markdown(result):
     ideality = s["ideality_fit_125c"]
     over_1ua = ", ".join(s["geometries_over_1ua_at_limit"]) or "none"
     over_budget = ", ".join(s["geometries_over_budget_at_limit"]) or "none"
+    violations = ideality["outside_tolerance"]
+    tolerance_result = (
+        f"{len(violations)} combinations are outside the tolerances: {', '.join(violations)}."
+        if violations
+        else "All combinations meet both tolerances."
+    )
     lines += [
         "",
         (
@@ -484,7 +510,7 @@ def render_markdown(result):
             f"from the model card is {ideality['residual_max_tt']:.6f} (tolerance {ideality['residual_tolerance']}). Over all five corners the "
             f"largest split is {ideality['split_max_all_corners']:.6f} ({ideality['split_max_all_corners_at']}) and the largest difference "
             f"from the model card {ideality['residual_max_all_corners']:.6f} ({ideality['residual_max_all_corners_at']}); "
-            f"{len(ideality['outside_tolerance'])} combinations are outside the `tt` tolerances: {', '.join(ideality['outside_tolerance'])}."
+            f"{tolerance_result}"
         ),
         "",
         (
@@ -520,18 +546,28 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--json", action="store_true")
     parser.add_argument(
+        "--terminal",
+        action="store_true",
+        help="replay the original terminal-current report",
+    )
+    parser.add_argument(
         "--write",
         action="store_true",
-        help="write results/issue-277/p4a-isocurrent.json",
+        help="write the derived JSON beside its source report",
     )
     args = parser.parse_args(argv)
-    result = analyse()
+    result = analyse(TERMINAL_REPORT if args.terminal else REPORT)
     if args.write:
-        OUTPUT.write_bytes(
+        output = RESULTS / "p4a-isocurrent.json" if args.terminal else OUTPUT
+        output.write_bytes(
             (json.dumps(result, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
         )
-        print(f"wrote {OUTPUT.relative_to(HERE)}")
-    print(json.dumps(result, indent=2) if args.json else render_markdown(result))
+        print(f"wrote {output.relative_to(HERE)}")
+    print(
+        json.dumps(result, indent=2, ensure_ascii=False)
+        if args.json
+        else render_markdown(result)
+    )
     return 0
 
 
