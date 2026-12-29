@@ -13,6 +13,9 @@ record=${SIGNOFF_RECORD:-$record}
 # A fresh render can still grade a layout report made with an older or missing deck.
 python3 -I verification/signoff/check-layout-deck.py "$manifest" || exit 1
 
+# Nor does it re-hash the SDF-annotated reports or their inputs.
+python3 -I verification/signoff/check-sdf-reports.py || exit 1
+
 fresh=$(mktemp) || exit 1
 trap 'rm -f "$fresh" "$fresh.a" "$fresh.b"' EXIT
 trap 'exit 1' HUP INT TERM

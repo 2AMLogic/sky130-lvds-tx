@@ -414,7 +414,9 @@ The specific form of the second control is the geometric check's own
 Inventory: `verification/signoff/item-9-inventory.json`; envelopes
 `verification/signoff/evidence/item-9-testbenches-r*.json` (append-only; the
 manifest cites the latest), produced by `klt signoff --attest 9` at the pinned
-klt (`0.10.0` since #181, envelope `r30`; `0.9.1` before). Its `cold_start`
+klt (`0.10.0` since #181, envelope `r30`; `0.9.1` before). The latest, `r31`
+(#169), adds the SDF-annotated serializer requests and the fault-injected
+routed netlist ([`flow/serializer/SDF.md`](../flow/serializer/SDF.md)). Its `cold_start`
 (`verification/signoff/cold-start.sh`) is `local_only`, so CI re-hashes the
 inventoried files but does not re-run it.
 

@@ -26,7 +26,7 @@ are drafted and reviewed (#2), with operator rulings recorded in `DR-008`.
 correction) are proposed on top (`spec/README.md`). The ratification record in
 the spec header is still "not yet".
 
-**T1 checklist ([`docs/design-evidence-tiers.md`](https://github.com/2AMLogic/klayout-tools/blob/v0.10.0/docs/design-evidence-tiers.md) bundled in pinned `klayout-tools==0.10.0`): 14 of 22 rows met**, per
+**T1 checklist ([`docs/design-evidence-tiers.md`](https://github.com/2AMLogic/klayout-tools/blob/v0.10.0/docs/design-evidence-tiers.md) bundled in pinned `klayout-tools==0.10.0`): 15 of 22 rows met**, per
 the committed `klt signoff` record (klt 0.10.0).
 
 | Item | Analog | Digital | Evidence / note |
@@ -37,7 +37,7 @@ the committed `klt signoff` record (klt 0.10.0).
 | 4 LVS clean | met | met | driver `match` on the GDS #185 regenerated from the current `driver.spice` (137/137 devices, 58/58 nets, sense-resistor `L` compared, scale-expanded reference); the predriver matches on the same GDS, 90/90 devices with bodies verified (#180). Resistor `R`/`W`/`A`/`P` are not compared and the report says so (`verification/README.md`) |
 | 5 Corner verification vs a ratified spec | unmet (`no_evidence`) | unmet (`partial_coverage`) | the spec is not ratified; digital cites the RTL suite but not STA (#169) |
 | 6 Monte Carlo | unmet | unmet | no evidence |
-| 7 Post-layout verification | unmet | unmet | no evidence cited; the serializer's SDF-annotated runs pass and are portable at the 0.10.0 pin, but are not yet committed (#169; `flow/serializer/SDF.md`) |
+| 7 Post-layout verification | unmet | met | digital: SDF-annotated serializer suite, 4/4 at both in-window setup extremes; delays only, no SDF timing checks (`flow/serializer/SDF.md`). Analog: no evidence cited |
 | 8 Characterization report | unmet | unmet | `sim/driver-characterization/RECORD.md` (#291) joins the driver evidence and lists the gaps before it can support item 8 |
 | 9 Testbenches shipped | met | met | cocotb serializer bench with negative control, `sim/pdk-smoke` and, since #168, the `sim/driver-tran` bench (`verification/signoff/item-9-inventory.json`) |
 | 10 Repo hygiene | met | met | attested, CI-checked (`.github/workflows/signoff.yml`) |
@@ -117,10 +117,6 @@ The two pull requests for item 3 are held; see "Blocked and waiting".
 
 ## Next
 
-- **Publish the serializer's SDF-annotated reports for item 7 digital (#169)**
-  with klt 0.10.0. The two-checkout portability probe passed, and item 9
-  revision 30 records a successful cold start with the batch runner. See
-  [the SDF record](../flow/serializer/SDF.md).
 - **The benches `sim/driver-characterization/RECORD.md` lists as missing**
   ("Remaining gaps"): the D2 CMFB loop-gain and phase-margin bench now
   exists (#333, `sim/driver-cmfb/`) and found the loop unstable at the
@@ -180,8 +176,10 @@ The two pull requests for item 3 are held; see "Blocked and waiting".
 
 ## Blocked and waiting
 
-- **Spec ratification** (human). Items 5 to 8 cannot grade `met` against an
-  unratified spec. The spec's own open items ask for the vendor-literature
+- **Spec ratification** (human). Items 5, 6 and 8 cannot grade `met` against
+  an unratified spec. Item 7 digital is already recorded `met` (functional
+  behaviour under SDF delays, not a check against a spec row); that grade
+  ratifies nothing, and T1 still needs the ratified spec. The spec's own open items ask for the vendor-literature
   numbers in E3, E4 and E7 to be checked against the licensed standard's text
   at ratification, and whether S3's "every Liberty corner" covers libraries
   below the supply floor is left to ratification (`flow/serializer/STA.md`).
@@ -206,8 +204,9 @@ The two pull requests for item 3 are held; see "Blocked and waiting".
    design issue target those three 1 Gb/s gaps and check the fallback against
    the same baseline?
 2. Should the spec be ratified as it stands, with the recorded misses kept as
-   findings, or only after the driver closes its DC rows? Items 5 to 8 cannot
-   grade either way until it is.
+   findings, or only after the driver closes its DC rows? Items 5, 6 and 8
+   cannot grade either way until it is; item 7 digital's recorded `met` does
+   not decide this.
 3. At ratification, does row S3 cover the `ss` Liberty libraries at
    1.28–1.44 V, below the 1.62 V supply floor?
 4. P4 is still missed and #174 is closed. Should a new issue own the residual

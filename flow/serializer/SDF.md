@@ -29,6 +29,15 @@ and the outcome of the SDF-annotated functional run against them. Request:
   `DATE` header, so a later run produces a different file hash. When comparing
   timing data across runs, exclude the `DATE` line from the diff.
 
+### Generation input checks
+
+The signoff check compares the routed DEF with the input hash in
+`sdf.response.json`. klt 0.9.1 records only the SPEF path, so `sdf.sha256`
+pins the response and the SPEF together. The SPEF digest matches the original
+extraction recorded in `PNR.md`. Refresh this pair when regenerating the SDFs
+from the routed inputs. From `flow/serializer`, run
+`sha256sum sdf.response.json serializer_routed.spef > sdf.sha256`.
+
 ## Corner selection
 
 The spec's core supply is 1.8 V ± 10 % = 1.62–1.98 V (row C5,
@@ -46,7 +55,7 @@ library a slow boundary proxy; it is not exercised here. The Liberty corner
 name identifies each SDF; the SDF triplet selection (`corner: "max"` on the
 `ss` file, `"min"` on the `ff` file) is recorded in the probe below.
 
-## The SDF-annotated run (T1 item 7): passes, but was not committable at 0.9.1
+## The first SDF-annotated run at 0.9.1: passed, but was not committable
 
 The same cocotb suite (`verification/serializer/test_serializer.py`) ran
 SDF-annotated against `serializer_routed.v` with the pinned PDK's
@@ -64,8 +73,8 @@ both corners — `ss_n40C_1v76` at `corner: "max"`, `ff_n40C_1v95` at
   design (93 design nets as measured here; the SDF fixes #5296, #5705 and #6075 are in 0.9.1). No
   simulator abort, no refused SDF construct.
 
-The reports are **not committed**, and item 7 stays open, because the release
-they ran under (0.9.1) cannot publish them portably:
+Those reports were **not committed**, because the release they ran under
+(0.9.1) could not publish them portably:
 
 1. `environment.sdf.file` in a 0.9.1 report is an **absolute host path**
    (2AMLogic/klayout-tools#5784, open) — the sole host-specific field in an
@@ -178,17 +187,94 @@ passed from a 0.9.1 client (job `klt-sim-15a3b606e701`). The hold lifted with
 `runner_version_check` relaxation). The pins moved together
 (`scripts/setup-env.sh`, `signoff.yml`, the item 9 inventory); `pyyaml>=6`
 is now installed beside the `--no-deps` klt, which exits 1 at start-up
-without it (`docs/environment.md`). The reports above are still not
-committed: publishing them is #169's.
+without it (`docs/environment.md`). The committed reports are described below (#169).
+
+## Committed annotated reports (#169, klt 0.10.0)
+
+Run from the repository root at the pin (klt `0.10.0`, cocotb `2.0.1`, Icarus
+`13.0`, PDK sky130A at open_pdks
+`f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`), once per request in
+`verification/serializer/`. The requests pass SHA-256 digests of
+`sdf_serializer_bench.py` and `test_serializer.py` into cocotb through
+`env`. The loader verifies both digests in the simulator and executes the
+same suite bytes it hashed. klt records the values in each raw report's
+`environment.env`.
+
+When either Python file changes, use `sha256sum` to update
+`SERIALIZER_LOADER_SHA256` and `SERIALIZER_SUITE_SHA256` in the four
+requests, then rerun each leg. Keep the reports as emitted.
+
+```console
+klt functional-verification verification/serializer/<name>.request.json \
+    --pdk-root <root> --format json \
+    -o verification/serializer/.klt/<name> \
+    > verification/serializer/<name>.report.json
+```
+
+Refresh the report byte pins after all four legs return their expected results.
+
+```console
+(cd verification/serializer && sha256sum gate-*.report.json > gate-reports.sha256)
+```
+
+| Report (`<name>`) | Netlist | SDF triplet | Exit | Result | `annotated` |
+|---|---|---|---|---|---|
+| `gate-ss_n40C_1v76` | routed | `max` | 0 | 4/4 pass | `true` (`partial`) |
+| `gate-ff_n40C_1v95` | routed | `min` | 0 | 4/4 pass | `true` (`partial`) |
+| `gate-negative-control-ss_n40C_1v76` | routed, fault injected | `max` | 3 | 2 pass, 2 fail | `true` (`partial`) |
+| `gate-negative-control-ff_n40C_1v95` | routed, fault injected | `min` | 3 | 2 pass, 2 fail | `true` (`partial`) |
+
+Each report drops the four classes listed for the probe above
+(`timingcheck` 19, `zero_delay_alias_port_interconnect` 2,
+`zero_delay_bus_port_source_interconnect` 8,
+`zero_delay_internal_bus_net_interconnect` 24).
+`verification/signoff/check-sdf-reports.py` (run by the CI `signoff` job)
+re-hashes each report, its request, its netlist and its SDF. For each report
+it also compares the recorded loader and suite digests with the current
+Python files and the request. This detects a stale corner even if another
+corner has been regenerated and the report byte pins have been refreshed.
+Each report's SDF digest must equal its corner's
+`sdf.content_hash` in `sdf.response.json`, at the triplet in the table above.
+At both corners the checker requires all four named tests to pass on the
+routed netlist. On the control it requires assertion failures in walking-ones
+and back-to-back, with word-clock and reset passing. It checks the individual
+results and summary counts, including zero skips.
+Each report must name the netlist it ran (the routed netlist, or the faulted
+copy for a control) as its one repository source, beside the two cell models at
+their pinned digests. It must record `annotated: true` with `entries: all` and
+exactly the four dropped classes above; the three zero-delay counts are exact
+and `timingcheck` may be 19 or 20. The two passing reports are cited under
+`7.digital`.
 
 ## Negative control
 
-The control is the RTL pair (`rtl.report.json` pass, 4/4;
-`negative-control.report.json` fail, 3/4 — word-clock, walking-ones and
-back-to-back fail, reset passes; both committed beside the requests). There
-is no broken *gate-level* netlist to annotate: synthesizing and routing one
-is out of scope for #169 (it would change the serializer), so an annotated
-control is not available — the control is established at RTL only.
+**RTL.** `rtl.report.json` passes 4/4; `negative-control.report.json` fails
+3/4 (word-clock, walking-ones and back-to-back fail, reset passes).
+
+**Annotated, gate level.**
+`negative_control/serializer_routed_broken.v` is `serializer_routed.v` with
+one injected fault: the two output aliases are exchanged
+(`assign dout[0] = sr[1];`, `assign dout[1] = sr[0];`), so each pair of bits
+leaves in the wrong order. No cell, instance or internal net changes, so the
+committed SDFs apply unedited and nothing is re-synthesized or re-routed. At
+both corners `test_bit_order_walking_ones` and
+`test_no_dropped_or_repeated_bit_back_to_back` fail on their word-stream
+assertions (walking ones arrive as `0x2, 0x1, 0x8, 0x4, ...`); word-clock and
+reset pass, as expected for a fault on the data outputs only.
+
+What this control does not show:
+
+- It establishes that the annotated run checks the data stream of the netlist
+  it is given. It does not inject a **timing** fault, so it says nothing about
+  whether a delay violation would be caught, and it does not exercise the
+  word-clock or reset tests.
+- An interleaved cocotb log line can split one of the 20 timing-check
+  warnings. klt 0.10.0 then reports 19 dropped entries
+  (2AMLogic/klayout-tools#10257, 2AMLogic/klayout-tools#11810).
+- A first attempt changed `_072_` from `nor2_1` to `nand2_1` (a counter
+  fault). klt refused both runs (exit 1): the SDF's `CELLTYPE` no longer
+  matched the instance, so annotation did not fully apply and no test verdict
+  was produced. That is not a detection and no report is committed for it.
 
 ## Not covered
 
@@ -198,4 +284,6 @@ control is not available — the control is established at RTL only.
 - The three unconstrained output endpoints of `STA.md`'s completeness note
   (`dout[0]`, `dout[1]`, `word_clk`) are carried by the same DEF + Liberty —
   unchanged here.
+- The standard-cell model files are outside the repository; CI records their
+  digests but cannot re-hash them.
 - Out of scope: re-routing, spec S3 ratification, a toolchain pin change.

@@ -11,6 +11,7 @@ import math
 import re
 import sys
 from collections import Counter
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -56,7 +57,7 @@ HISTORICAL_DECK_SHA256 = {
     "driver_tran_1g.spice": "b258e87d9e6e64baa14357019f7348f73a30057303741d689ae889e37a68e692",
     "driver_tran_400m.spice": "9717577e518de492dfa825ecd9f36add1fab6394f2439983d86b4a97936aa361",
     "pad_shunt.spice": "ce27b60c0905e18fd337fa55aab6868946ca3a2cef8abedbc982712fe5399bb4",
-    "driver_zout.spice": "bd6e07f08d2a631de7e5d77c908d047f83d7bf5b60caca15607a9995e1c0adbc",
+    "driver_zout.spice": "d87b3f06b68c754bc406b6083e991dba5b30eaa56f9e30f7536d834c51195939",
     "driver_short.spice": "f0e1421e0b591ddb74f246ed0d68b8429239c6cfb53552b24faa3c8b37c4f09b",
 }
 
@@ -151,6 +152,7 @@ def parse_spice_deck(deck_path: Path) -> dict[str, Any]:
     resistors: dict[str, tuple[str, str, float]] = {}
     capacitors: dict[str, tuple[str, str, float]] = {}
     includes: list[str] = []
+    ac_values: dict[str, float] = {}
     instances: list[tuple[str, str]] = []
 
     for line in logical_lines:
@@ -161,6 +163,8 @@ def parse_spice_deck(deck_path: Path) -> dict[str, Any]:
             includes.append(parts[1].strip("\"'"))
         elif lower.startswith(("r", "c")):
             devices = resistors if lower.startswith("r") else capacitors
+            if lower.startswith("r") and len(parts) == 5 and parts[4].lower().startswith("ac="):
+                ac_values[head.upper()] = parse_spice_value(parts.pop()[3:])
             if len(parts) != 4 or head.upper() in devices:
                 raise IncompatibleLoadError(
                     f"Unsupported or duplicate load in {deck_path.name}: {line}"
@@ -176,6 +180,7 @@ def parse_spice_deck(deck_path: Path) -> dict[str, Any]:
     return {
         "resistors": resistors,
         "capacitors": capacitors,
+        "ac_values": ac_values,
         "includes": includes,
         "instances": instances,
     }
@@ -195,6 +200,7 @@ def validate_deck_load(
     alters: dict[str, Any] | None = None,
     require_pad_cell: bool | None = None,
     require_driver: bool | None = None,
+    expected_ac_values: dict[str, float] | None = None,
     group_label: str,
 ) -> None:
     parsed = parse_spice_deck(deck_path)
@@ -220,6 +226,12 @@ def validate_deck_load(
     if alter_upper:
         raise IncompatibleLoadError(
             f"{group_label}: unexpected load alterations {sorted(alter_upper)}"
+        )
+
+    if parsed["ac_values"] != (expected_ac_values or {}):
+        raise IncompatibleLoadError(
+            f"{group_label}: AC-only resistances {parsed['ac_values']} in {deck_path.name}, "
+            f"expected {expected_ac_values or {}}"
         )
 
     subckts = {subckt for _, subckt in parsed["instances"]}
@@ -274,11 +286,19 @@ def validate_report_binding(
         raise IncompatibleLoadError(f"{group_label}: report contains no corners")
 
 
-def check_receipt(report: dict, receipt_path: Path, request: dict | None = None) -> str:
+def check_receipt(
+    report: dict,
+    receipt_path: Path,
+    request: dict | None = None,
+    *,
+    check_netlist: bool = False,
+) -> str:
     receipt = load_json(receipt_path)
     job = report.get("environment", {}).get("remote", {}).get("job_id")
     if not job or job != receipt.get("job_id"):
         raise IncompatibleLoadError(f"Report job differs from {receipt_path}")
+    if check_netlist and receipt.get("netlist_sha256") != report["environment"]["netlist_sha256"]:
+        raise IncompatibleLoadError(f"Report netlist digest differs from {receipt_path}")
     if request is not None:
         # These klt receipts hash canonical JSON without batch submission settings.
         payload = {k: v for k, v in request.items() if k != "batch"}
@@ -1215,35 +1235,47 @@ def summarize_names(
     definition: str,
     provisional_limit: str,
     default_unit: str,
+    qualifies: Callable[[str | None, dict[str, dict[str, Any]], str], bool] | None = None,
+    fallback_min: float | None = None,
 ) -> dict[str, Any]:
-    """One metric over several named readings per corner (every reading counts)."""
+    """Summarize named readings per corner, excluding readings that fail qualification."""
     values: list[tuple[float, str, str]] = []
-    pass_count = fail_count = missing_count = 0
+    pass_count = fail_count = missing_count = unqualified_count = below_fallback = 0
+    incomplete_corners: list[str] = []
     inconclusive = 0
     unit = default_unit
     for corner in corners:
-        if corner.get("status") == "inconclusive":
+        corner_status = corner.get("status")
+        if corner_status == "inconclusive":
             inconclusive += 1
         by_name = {m["name"]: m for m in corner.get("measurements", [])}
+        complete = True
         for name in names:
-            card = by_name.get(name)
-            if card is None:
-                missing_count += 1
-                continue
+            card = by_name.get(name, {})
             if card.get("unit"):
                 unit = card["unit"]
             val = measured_value(card)
             if val is None:
                 missing_count += 1
+                complete = False
+                continue
+            if qualifies is not None and not qualifies(corner_status, by_name, name):
+                unqualified_count += 1
+                complete = False
                 continue
             values.append((float(val), corner["corner_id"], name))
-            if card.get("status") == "pass":
-                pass_count += 1
-            elif card.get("status") == "fail":
-                fail_count += 1
+            pass_count += card["status"] == "pass"
+            fail_count += card["status"] == "fail"
+            if fallback_min is not None:
+                below_fallback += val < fallback_min
+        if not complete:
+            incomplete_corners.append(corner["corner_id"])
     mn = min(values, key=lambda x: x[0]) if values else None
     mx = max(values, key=lambda x: x[0]) if values else None
-    return {
+    status = "fail" if fail_count else "pass"
+    if not values:
+        status = "unqualified" if unqualified_count else "missing"
+    metric = {
         "name": ", ".join(names),
         "spec_row": spec_row,
         "definition": definition,
@@ -1260,8 +1292,13 @@ def summarize_names(
         "missing": missing_count,
         "inconclusive": inconclusive,
         "total": len(corners) * len(names),
-        "status": "missing" if not values else ("fail" if fail_count else "pass"),
+        "status": status,
     }
+    if qualifies is not None:
+        metric.update(unqualified=unqualified_count, incomplete_corners=incomplete_corners)
+    if fallback_min is not None:
+        metric["below_fallback"] = below_fallback
+    return metric
 
 
 def g75_conditions() -> set[tuple[str, int, float, float]]:
@@ -1292,6 +1329,8 @@ def load_bench_report(
     request_rel: str,
     deck_checks: list[tuple[dict[str, Any], dict[str, tuple[str, str, float]], dict[str, tuple[str, str, float]]]],
     group_label: str,
+    expected_ac_values: dict[str, float] | None = None,
+    bind_request_to_receipt: bool = False,
 ) -> tuple[dict[str, Any], str, dict[str, Any], int]:
     """Validate one E6/E7 report against its deck, request and DUT; return it with its G75 coverage.
 
@@ -1310,6 +1349,7 @@ def load_bench_report(
             alters=alters,
             require_pad_cell=True,
             require_driver=True,
+            expected_ac_values=expected_ac_values,
             group_label=group_label,
         )
     validate_report_binding(
@@ -1334,10 +1374,7 @@ def load_bench_report(
     if not covered <= expected or len(covered) != len(report["corners"]):
         raise IncompatibleLoadError(f"{group_label}: report corners are not distinct G75 conditions")
     request = load_json(repo_root / request_rel)
-    declared = requested_cards(request)
-    for step in request.get("analysis_steps", []):
-        declared.update(f"{step['name']}.{m['name']}" for m in step["measurements"] if not m.get("intermediate"))
-    if declared != {m["name"] for m in report["measurements"]}:
+    if requested_cards(request) != {m["name"] for m in report["measurements"]}:
         raise IncompatibleLoadError(f"{group_label}: request differs from the recorded measurement inventory")
     job_id = report["environment"].get("remote", {}).get("job_id")
     if job_id:
@@ -1348,14 +1385,54 @@ def load_bench_report(
         # The E7 run was submitted with a `--timeout-s` override, which klt
         # folds into the staged request, so the receipt's request digest is not
         # comparable with the committed file; the job and the deck are.
-        submit = load_json(repo_root / receipt)
-        if submit.get("job_id") != job_id or submit.get("netlist_sha256") != report["environment"]["netlist_sha256"]:
-            raise IncompatibleLoadError(f"{group_label}: receipt job or deck differs from the report")
+        check_receipt(
+            report,
+            repo_root / receipt,
+            request if bind_request_to_receipt else None,
+            check_netlist=True,
+        )
     return report, report_rel, request, len(covered)
 
 
+E6_POINTS = ("lo", "mid", "hi")
+
+
+def e6_state_names(stem: str) -> list[str]:
+    return [f"{stem}_{point}_{state}" for point in E6_POINTS for state in (1, 0)]
+
+
+def qualify_e6(corner_status: str | None, cards: dict[str, dict[str, Any]], name: str) -> bool:
+    # klt retains numeric cards after a diagnostic veto. An ordinary limit
+    # miss is still a gradable solve.
+    _, point, state = name.split("_")
+    controls = (
+        f"gctl_{point}_{state}",
+        f"dctl_{point}_{state}",
+        f"ref_{point}",
+        f"settle_{point}_{state}",
+    )
+    return corner_status in ("pass", "fail") and all(
+        cards.get(control, {}).get("status") == "pass" for control in controls
+    )
+
+
+def summarize_e6(
+    corners: list[dict[str, Any]], figure: str, *, spec_row: str, definition: str
+) -> dict[str, Any]:
+    return summarize_names(
+        corners,
+        e6_state_names(figure),
+        spec_row=spec_row,
+        definition=definition,
+        provisional_limit=">= 2000 ohm target, >= 1000 ohm fallback (provisional)",
+        default_unit="ohm",
+        qualifies=qualify_e6,
+        fallback_min=1000.0,
+    )
+
+
 def parse_zout_group(repo_root: Path) -> dict[str, Any]:
-    report, report_rel, _, coverage = load_bench_report(
+    report, report_rel, request, coverage = load_bench_report(
         repo_root,
         report_rels=ZOUT_REPORTS,
         deck_rel=f"{ZOUT_DIR}/driver_zout.spice",
@@ -1364,67 +1441,66 @@ def parse_zout_group(repo_root: Path) -> dict[str, Any]:
             (
                 {},
                 {
-                    "RL1": ("outp1", "outn1", 100.0),
-                    "RL0": ("outp0", "outn0", 100.0),
-                    "RCTL1": ("outp1", "outn1", 1e12),
-                    "RCTL0": ("outp0", "outn0", 1e12),
-                },
-                {},
-            ),
-            (
-                {"RCTL1": 2000.0, "RCTL0": 2000.0},
-                {
-                    "RL1": ("outp1", "outn1", 100.0),
-                    "RL0": ("outp0", "outn0", 100.0),
-                    "RCTL1": ("outp1", "outn1", 2000.0),
-                    "RCTL0": ("outp0", "outn0", 2000.0),
+                    **{
+                        f"RL{st.upper()}": (f"outp{st}", f"outn{st}", 100.0)
+                        for st in ("1", "0", "1c", "0c")
+                    },
+                    "RCTL1C": ("outp1c", "outn1c", 1e12),
+                    "RCTL0C": ("outp0c", "outn0c", 1e12),
+                    "RLREF": ("outpref", "outnref", 100.0),
+                    "RREF": ("outpref", "outnref", 2000.0),
                 },
                 {},
             ),
         ],
+        expected_ac_values={"RCTL1C": 2000.0, "RCTL0C": 2000.0},
         group_label="zout_335",
+        bind_request_to_receipt=True,
     )
     corners = report["corners"]
-    points = ("lo", "mid", "hi")
-    states = (1, 0)
-    names = lambda stem: [f"{stem}_{pt}_{st}" for pt in points for st in states]  # noqa: E731
-    fallback = [
-        v
-        for c in corners
-        for m in c.get("measurements", [])
-        if m["name"].startswith(("zout_", "rout_")) and (v := measured_value(m)) is not None
-    ]
     metrics = [
-        summarize_names(
-            corners, names("rout"), spec_row="E6 (resistive part)", default_unit="ohm",
+        summarize_e6(
+            corners, "rout", spec_row="E6 (resistive part)",
             definition="1/real(Y_drv): the resistive part of the driver's own differential output impedance, 100 Ω load removed on an admittance basis, at VCMREF 1.125/1.25/1.375 V (lo/mid/hi) in both states",
-            provisional_limit=">= 2000 ohm target, >= 1000 ohm fallback (provisional)",
         ),
-        summarize_names(
-            corners, names("zout"), spec_row="E6 (magnitude at 1 MHz)", default_unit="ohm",
+        summarize_e6(
+            corners, "zout", spec_row="E6 (magnitude at 1 MHz)",
             definition="1/abs(Y_drv): magnitude of the driver's own differential output impedance at 1 MHz, same points and states; carries the output capacitance as well as the resistance",
-            provisional_limit=">= 2000 ohm target, >= 1000 ohm fallback (provisional)",
         ),
         summarize_names(
-            corners, names("gctl"), spec_row="E6 control (added admittance)", default_unit="1",
-            definition="admittance the 2 kΩ control resistor adds across the outputs, read from the two loaded AC readings, times 2 kΩ",
+            corners, e6_state_names("gctl"), spec_row="E6 control (added admittance)", default_unit="1",
+            definition="admittance the control instance (2 kΩ across its outputs, AC analysis only) has over the reading instance, times 2 kΩ",
             provisional_limit="1 +/- 0.01 (bench control)",
         ),
         summarize_names(
-            corners, names("dctl"), spec_row="E6 control (recovered impedance)", default_unit="1",
+            corners, e6_state_names("dctl"), spec_row="E6 control (recovered impedance)", default_unit="1",
             definition="driver impedance recovered with the 2 kΩ control in place over the E6 reading, minus 1",
             provisional_limit="0 +/- 0.05 (bench control)",
         ),
         summarize_names(
-            corners, names("vos"), spec_row="E6 (V_OS reached)", default_unit="V",
-            definition="DIAGNOSTIC OBSERVER: V_OS the loop settles at for each VCMREF point (1.125/1.25/1.375 V asked)",
+            corners, [f"ref_{pt}" for pt in E6_POINTS], spec_row="E6 control (reduction reference)", default_unit="1",
+            definition="the reduction applied to a known 2 kΩ behind the 100 Ω load, over 2 kΩ, minus 1",
+            provisional_limit="0 +/- 0.001 (bench control)",
+        ),
+        summarize_names(
+            corners, e6_state_names("settle"), spec_row="E6 control (AC/transient bias agreement)", default_unit="V",
+            definition="maximum of abs(ΔV_OD) + abs(ΔV_OS) from the saved AC operating point over the 20 µs transient",
+            provisional_limit="<= 5 mV (bench control)",
+        ),
+        summarize_names(
+            corners, e6_state_names("vos"), spec_row="E6 (V_OS reached)", default_unit="V",
+            definition="DIAGNOSTIC OBSERVER: V_OS at the AC operating point for each VCMREF point (1.125/1.25/1.375 V asked)",
             provisional_limit="ungraded observer (E2 window 1.125-1.375 V provisional)",
         ),
     ]
+    job_id = report["environment"].get("remote", {}).get("job_id")
+    source_note = f"Coverage: {coverage} of 75 G75 conditions in this report"
+    if job_id:
+        source_note += f"; fleet job `{job_id}`"
     return {
         "id": "zout_335",
         "title": "Output impedance, E6 (100 Ω diff + 4× pad_cell, 1 µA differential AC at 1 MHz, V_OS swept by VCMREF)",
-        "domain": "AC (1 MHz) + op",
+        "domain": "AC (1 MHz) + 20 µs transient",
         "attachment": "pad-loaded",
         "load": "100 Ω differential + 4× pad_cell (shunt-only)",
         "rate_or_mode": f"static, 1 µA differential AC at 1 MHz, VCMREF 1.125/1.25/1.375 V; {coverage} of 75 G75 conditions",
@@ -1432,24 +1508,17 @@ def parse_zout_group(repo_root: Path) -> dict[str, Any]:
         "dut_path": "design/driver/driver.spice",
         "dut_sha256": DRIVER_335,
         "source_path": report_rel,
-        "source_note": f"Coverage: {coverage} of 75 G75 conditions in this report"
-        + (
-            "; the fleet G75 run was refused for capacity (`batch_no_capacity`, shared vCPU budget) on 2026-12-26, so this is the local nominal-condition probe."
-            if coverage < 75
-            else f"; fleet job `{report['environment']['remote']['job_id']}`."
-        ),
+        "source_note": source_note + ".",
         "corners_total": report["corner_count"],
         "passed_corners": report["passed"],
         "failed_corners": report["failed"],
         "errored_corners": report["errored"],
         "inconclusive_corners": report["inconclusive"],
         "report_status": report["status"],
-        "report_missing_measurements": missing_card_counts(report, requested_cards(load_json(repo_root / (ZOUT_DIR + '/request.json')))).total(),
+        "report_missing_measurements": missing_card_counts(report, requested_cards(request)).total(),
         "e1_e2_d2_applicability": "Not applicable (E6 bench: differential small-signal impedance; E1/E2/D2 are graded by sim/driver-dc)",
         "metrics": metrics,
         "coverage": coverage,
-        "fallback_fail": sum(1 for v in fallback if v < 1000.0),
-        "readings": len(fallback),
     }
 
 
@@ -1763,6 +1832,8 @@ def format_extremum(
 ) -> str:
     if status == "inapplicable":
         return "inapplicable"
+    if status == "unqualified":
+        return "no qualified reading"
     if val is None or corner is None:
         return "missing"
     if state_or_sample:
@@ -1774,14 +1845,16 @@ def format_counts(metric: dict[str, Any]) -> str:
     status = metric["status"]
     if status == "inapplicable":
         return "inapplicable"
-    if status == "missing":
+    if status == "missing" and "unqualified" not in metric:
         return f"0 pass / 0 fail / {metric['missing']} missing"
     if status == "observer":
         return f"ungraded ({metric['observed']}/{metric['total']} observed, {metric['missing']} missing)"
     base = (
         f"{metric['pass']} pass / {metric['fail']} fail / {metric['missing']} missing"
     )
-    if metric.get("inconclusive"):
+    if "unqualified" in metric:
+        base += f" / {metric['unqualified']} unqualified"
+    elif metric.get("inconclusive"):
         base += f" / {metric['inconclusive']} inconclusive"
     return base
 
@@ -1822,11 +1895,32 @@ def render_markdown(data: dict[str, Any]) -> str:
             f"{current} |"
         )
 
-    cov6 = f"{zout['coverage']} of 75 conditions, `{zout['source_path']}`"
-    e6_status = (
-        f"resistive part `1/Re(Y)` passes `{tally(zm['E6 (resistive part)'], 'pass')}` readings and the 1 MHz magnitude `{tally(zm['E6 (magnitude at 1 MHz)'], 'pass')}` "
-        f"against 2 kΩ ({zout['readings']} readings, {zout['fallback_fail']} below the 1 kΩ fallback); control `gctl` passes `{tally(zm['E6 control (added admittance)'], 'pass')}`; {cov6}"
+    e6_figures = (
+        ("rout", zm["E6 (resistive part)"]),
+        ("zout", zm["E6 (magnitude at 1 MHz)"]),
     )
+    e6_summaries = []
+    for figure, metric in e6_figures:
+        qualified = metric["pass"] + metric["fail"]
+        summary = (
+            f"`{figure}` {qualified}/{metric['total']} qualified, {metric['pass']} pass at 2 kΩ, "
+            f"{metric['fail']} below 2 kΩ, {metric['below_fallback']} below 1 kΩ, "
+            f"{metric['unqualified']} unqualified"
+        )
+        if metric["missing"]:
+            summary += f", {metric['missing']} missing"
+        if metric["incomplete_corners"]:
+            corners = ", ".join(f"`{c}`" for c in metric["incomplete_corners"])
+            summary += f" (affected corners {corners})"
+        e6_summaries.append(summary)
+    e6_qualified = ". ".join(e6_summaries) + "."
+    e6_open = ""
+    if zout["coverage"] < 75 or any(
+        metric["fail"] or metric["incomplete_corners"] for _, metric in e6_figures
+    ):
+        e6_open = " E6 remains open."
+    cov6 = f"{zout['coverage']} of 75 conditions, `{zout['source_path']}`"
+    e6_status = f"{e6_qualified}{e6_open} {cov6}"
     cov7 = f"{short['coverage']} of 75 conditions, `{short['source_path']}`"
     e7_status = (
         f"load kept: ground-short current `{tally(sm['E7 (current, load kept)'], 'pass')}` pass, together `{tally(sm['E7 (current, outputs together)'], 'pass')}`; "
@@ -2003,11 +2097,7 @@ def render_markdown(data: dict[str, Any]) -> str:
             "3. **Missing applicable Monte Carlo coverage**: `spec/target-spec.md` marks E1, E2, E3, E4, D2, and D3 as *statistical* rows requiring local-mismatch Monte Carlo (`N ≥ 200` proposed) at `tt`/27 °C/1.80 V/3.30 V, `ss`/125 °C/1.62 V/2.97 V, and `ff`/−40 °C/1.98 V/3.63 V. Zero local-mismatch Monte Carlo runs are committed.",
             f"4. **Missing D2 CMFB loop-gain and phase-margin evidence**: Row D2 requires simulated AC open-loop gain and phase margin `≥ 45°` across G75 + MC in addition to transient settling and offset. Only the DC regulation-band check (`v_os_reg_0/1` within `1.175–1.325 V`, {tally(dc_grades['D2'], 'pass')} pass, {tally(dc_grades['D2'])} fail, {dc_grades['D2']['missing']} missing) is committed; no AC loop-stability simulation exists.",
             f"5. **Unresolved misses and unratified provisional specification**: Even deterministically at schematic level, E1 misses `{tally(dc_grades['E1'])}`, E2 misses `{tally(dc_grades['E2'])}`, D2 misses `{tally(dc_grades['D2'])}`, E4 dynamic `V_OS(PP)` misses `{tally(t1g_r2['seq.m_vos_pp'])}` (r2, 1 Gb/s), and E9 eye height misses `{tally(t1g_r2['seq.m_eye_h_v'])}` (r2, 1 Gb/s) or `{tally(t1g_r3_360['seq.m_eye_h_v'])}` (r3, 1 Gb/s at 360 ps). Meanwhile `spec/target-spec.md` remains **`{data['spec_status']}`**, so every comparison above is provisional and cannot earn T1 item 8 signoff or a manifest citation.",
-            f"6. **E6 and E7 coverage** (`sim/driver-zout-short/`, issue #335): both rows are graded from `{zout['source_path']}` and `{short['source_path']}`, which cover {zout['coverage']} and {short['coverage']} of the 75 G75 conditions respectively. "
-            + (
-                "The E6 fleet run was refused for capacity (`batch_no_capacity`, shared vCPU budget) when this record was generated, so E6 is graded at the committed condition only and the remaining conditions are missing evidence, not passes. "
-                if zout["coverage"] < 75 else ""
-            )
+            f"6. **E6 and E7 coverage** (`sim/driver-zout-short/`, issues #335 and #372): both rows are graded from `{zout['source_path']}` and `{short['source_path']}`, which cover {zout['coverage']} and {short['coverage']} of the 75 G75 conditions respectively. "
             + (
                 "The E7 fleet run was refused for capacity when this record was generated, so E7 is graded at the committed condition only. "
                 if short["coverage"] < 75 else ""
@@ -2015,7 +2105,7 @@ def render_markdown(data: dict[str, Any]) -> str:
             + (
                 f"E7 misses with the 100 Ω load kept: ground-short current `{tally(sm['E7 (current, load kept)'])}`, together `{tally(sm['E7 (current, outputs together)'])}`, thin-oxide stress n18 `{tally(sm['E7 (stress n18, load kept)'])}` / p18 `{tally(sm['E7 (stress p18, load kept)'])}`; with the partner output open: current `{tally(sm['E7 (current, partner open)'])}`, thin-oxide stress n18 `{tally(sm['E7 (stress n18, partner open)'])}` / p18 `{tally(sm['E7 (stress p18, partner open)'])}` (the unloaded pad rises to the current source's rail, the row E8 limitation reached by another route). "
             )
-            + f"E6 resistive-part misses `{tally(zm['E6 (resistive part)'])}`, 1 MHz magnitude misses `{tally(zm['E6 (magnitude at 1 MHz)'])}` against the 2 kΩ target. Both benches are pre-layout schematic simulations.",
+            + f"E6 grades, extrema and fallback counts use readings with a gradable corner solve and passing `gctl`, `dctl`, `ref` and `settle` controls. {e6_qualified}{e6_open} Both benches are pre-layout schematic simulations.",
             "",
         ]
     )
