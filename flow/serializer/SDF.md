@@ -204,10 +204,14 @@ klt functional-verification verification/serializer/<name>.request.json \
 Each passing report drops the four classes listed for the probe above
 (`timingcheck` 20, `zero_delay_alias_port_interconnect` 2,
 `zero_delay_bus_port_source_interconnect` 8,
-`zero_delay_internal_bus_net_interconnect` 24). The reports' SHA-256 digests
-are in `verification/serializer/gate-reports.sha256`, and
+`zero_delay_internal_bus_net_interconnect` 24). The SHA-256 digests of the
+reports and of the suite (`test_serializer.py`, which a report names only by
+module) are in `verification/serializer/gate-reports.sha256`, and
 `verification/signoff/check-sdf-reports.py` (run by the CI `signoff` job)
-re-hashes each report, its request, its netlist and its SDF. The two passing
+re-hashes each report, the suite, its request, its netlist and its SDF. It
+also requires each report's SDF digest to equal its corner's
+`sdf.content_hash` in `sdf.response.json`, at the triplet in the table above.
+Update the suite digest only when the reports are regenerated. The two passing
 reports are cited under `7.digital`.
 
 ## Negative control

@@ -283,7 +283,8 @@ record**, produced by the regeneration command below. Never hand-edit it.
     check, and it does not settle the STA failures recorded for item 5. The
     `content_hash` of each entry is the report's
     `provenance.input.content_hash`, which is what klt 0.10.0 compares; it
-    binds neither the report bytes nor the inputs on disk. Those are bound by
+    binds neither the report bytes nor the inputs on disk. Those, the cocotb
+    suite and the per-corner SDF from `sdf.response.json` are bound by
     [`check-sdf-reports.py`](../verification/signoff/check-sdf-reports.py)
     against
     [`gate-reports.sha256`](../verification/serializer/gate-reports.sha256),

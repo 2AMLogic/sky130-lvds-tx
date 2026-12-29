@@ -176,8 +176,10 @@ The two pull requests for item 3 are held; see "Blocked and waiting".
 
 ## Blocked and waiting
 
-- **Spec ratification** (human). Items 5 to 8 cannot grade `met` against an
-  unratified spec. The spec's own open items ask for the vendor-literature
+- **Spec ratification** (human). Items 5, 6 and 8 cannot grade `met` against
+  an unratified spec. Item 7 digital is already recorded `met` (functional
+  behaviour under SDF delays, not a check against a spec row); that grade
+  ratifies nothing, and T1 still needs the ratified spec. The spec's own open items ask for the vendor-literature
   numbers in E3, E4 and E7 to be checked against the licensed standard's text
   at ratification, and whether S3's "every Liberty corner" covers libraries
   below the supply floor is left to ratification (`flow/serializer/STA.md`).
@@ -202,8 +204,9 @@ The two pull requests for item 3 are held; see "Blocked and waiting".
    design issue target those three 1 Gb/s gaps and check the fallback against
    the same baseline?
 2. Should the spec be ratified as it stands, with the recorded misses kept as
-   findings, or only after the driver closes its DC rows? Items 5 to 8 cannot
-   grade either way until it is.
+   findings, or only after the driver closes its DC rows? Items 5, 6 and 8
+   cannot grade either way until it is; item 7 digital's recorded `met` does
+   not decide this.
 3. At ratification, does row S3 cover the `ss` Liberty libraries at
    1.28–1.44 V, below the 1.62 V supply floor?
 4. P4 is still missed and #174 is closed. Should a new issue own the residual

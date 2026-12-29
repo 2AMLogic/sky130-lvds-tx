@@ -7,6 +7,11 @@ standard-cell model files are outside the repository and are not re-hashed
 here; `klt functional-verification --check` covers them locally
 (manifests/README.md).
 
+The reports name the cocotb suite only by module, so its digest is pinned
+beside theirs; update it only when the reports are regenerated. Each report's
+SDF must also be the one generated for its corner, read at that corner's
+triplet.
+
 Run from the repository root.
 """
 
@@ -16,7 +21,10 @@ import sys
 from pathlib import Path
 
 BENCH = Path("verification/serializer")
-CORNERS = ("ss_n40C_1v76", "ff_n40C_1v95")
+# Each corner and the SDF triplet it is simulated with (flow/serializer/SDF.md).
+CORNERS = {"ss_n40C_1v76": "max", "ff_n40C_1v95": "min"}
+SUITE = BENCH / "test_serializer.py"
+SDF_RECORD = Path("flow/serializer/sdf.response.json")
 NETLIST = Path("flow/serializer/serializer_routed.v")
 CONTROL_NETLIST = BENCH / "negative_control/serializer_routed_broken.v"
 
@@ -47,6 +55,10 @@ def problems():
     for line in (BENCH / "gate-reports.sha256").read_text().splitlines():
         digest, name = line.split()
         pins[name] = digest
+    if pins.get(SUITE.name) != sha256(SUITE):
+        yield f"{SUITE}: bytes differ from gate-reports.sha256"
+    record = json.loads(SDF_RECORD.read_text())
+    generated = {c["corner"]: c["sdf"]["content_hash"] for c in record["corners"]}
 
     manifest = json.loads(Path("manifests/sky130-lvds-tx.json").read_text())
     cited = {e["file"]: e["content_hash"] for e in manifest["evidence"]["7.digital"]}
@@ -57,7 +69,7 @@ def problems():
     if injected_fault(NETLIST.read_text()) != CONTROL_NETLIST.read_text():
         yield f"{CONTROL_NETLIST} is not {NETLIST} with only the dout bits swapped"
 
-    for corner in CORNERS:
+    for corner, triplet in CORNERS.items():
         for stem in (f"gate-{corner}", f"gate-negative-control-{corner}"):
             path = BENCH / f"{stem}.report.json"
             if pins.get(path.name) != sha256(path):
@@ -70,8 +82,13 @@ def problems():
             if provenance["request_sha256"] != request_sha256(BENCH / f"{stem}.request.json"):
                 yield f"{path}: request changed since the run"
             environment = report["environment"]
+            sdf = environment["sdf"]
+            if sdf["file"]["sha256"] != generated[corner]:
+                yield f"{path}: SDF is not the {corner} file in {SDF_RECORD}"
+            if sdf["corner"] != triplet:
+                yield f"{path}: SDF triplet is not `{triplet}`"
             inputs = [s for s in environment["sources"] if s["scope"] == "repo"]
-            inputs.append(environment["sdf"]["file"])
+            inputs.append(sdf["file"])
             for entry in inputs:
                 if entry["sha256"].removeprefix("sha256:") != sha256(entry["path"]):
                     yield f"{path}: {entry['path']} changed since the run"
