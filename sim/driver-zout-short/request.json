@@ -671,6 +671,10 @@
       "name": "vod_lo_1",
       "expr": "op_lo.vod1",
       "unit": "V",
+      "plausible_range": {
+        "min": -4.5,
+        "max": 4.5
+      },
       "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): V_OD with VCMREF = 1.125 V, state 1"
     },
     {
@@ -683,6 +687,10 @@
       "name": "vod_lo_0",
       "expr": "op_lo.vod0",
       "unit": "V",
+      "plausible_range": {
+        "min": -4.5,
+        "max": 4.5
+      },
       "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): V_OD with VCMREF = 1.125 V, state 0"
     },
     {
@@ -839,6 +847,10 @@
       "name": "vod_mid_1",
       "expr": "op_mid.vod1",
       "unit": "V",
+      "plausible_range": {
+        "min": -4.5,
+        "max": 4.5
+      },
       "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): V_OD with VCMREF = 1.25 V, state 1"
     },
     {
@@ -851,6 +863,10 @@
       "name": "vod_mid_0",
       "expr": "op_mid.vod0",
       "unit": "V",
+      "plausible_range": {
+        "min": -4.5,
+        "max": 4.5
+      },
       "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): V_OD with VCMREF = 1.25 V, state 0"
     },
     {
@@ -1007,6 +1023,10 @@
       "name": "vod_hi_1",
       "expr": "op_hi.vod1",
       "unit": "V",
+      "plausible_range": {
+        "min": -4.5,
+        "max": 4.5
+      },
       "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): V_OD with VCMREF = 1.375 V, state 1"
     },
     {
@@ -1019,6 +1039,10 @@
       "name": "vod_hi_0",
       "expr": "op_hi.vod0",
       "unit": "V",
+      "plausible_range": {
+        "min": -4.5,
+        "max": 4.5
+      },
       "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): V_OD with VCMREF = 1.375 V, state 0"
     },
     {

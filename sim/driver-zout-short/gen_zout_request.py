@@ -54,6 +54,12 @@ I_AC_A = 1e-6
 R_LOAD = 100.0
 RCTL_OPEN = 1e12
 RCTL_TEST = 2000.0
+# options.node_voltage_bounds applies to every unit-V card, but V_OD is a
+# difference of two nodes and is negative in data state 0. Its own range is the
+# widest difference two in-bounds nodes can have.
+NODE_BOUNDS_V = {"min": -0.5, "max": 4.0}
+VOD_SPAN_V = NODE_BOUNDS_V["max"] - NODE_BOUNDS_V["min"]
+VOD_PLAUSIBLE_V = {"min": -VOD_SPAN_V, "max": VOD_SPAN_V}
 Z_TARGET_OHM = 2000.0  # E6 target; the 1 kOhm fallback is tallied from the same values
 # The control is graded at the admittance level (|Y_added| x 2 kohm = 1 within
 # +/-1 %), where the two readings' difference is well conditioned, and the
@@ -125,6 +131,7 @@ def build_request() -> dict[str, Any]:
                     "name": f"vod_{point}_{s}",
                     "expr": f"{op}.vod{s}",
                     "unit": "V",
+                    "plausible_range": VOD_PLAUSIBLE_V,
                     "comment": f"DIAGNOSTIC OBSERVER, ungraded (no limits): V_OD with VCMREF = {vcmref:g} V, state {s}",
                 }
             )
@@ -211,7 +218,7 @@ def build_request() -> dict[str, Any]:
         "options": {
             "stage_model_inputs": True,
             "ngspice_init": ["set wnflag=1", "set num_threads=1"],
-            "node_voltage_bounds": {"min": -0.5, "max": 4.0},
+            "node_voltage_bounds": NODE_BOUNDS_V,
         },
         "batch": {"capacity_wait_s": 600},
     }
