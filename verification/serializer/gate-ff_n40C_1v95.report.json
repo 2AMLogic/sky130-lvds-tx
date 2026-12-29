@@ -1,0 +1,128 @@
+{
+  "schema_version": 4,
+  "engine": "icarus",
+  "hdl_toplevel": "serializer",
+  "testbench": "test_serializer",
+  "status": "pass",
+  "test_count": 4,
+  "passed_count": 4,
+  "failed_count": 0,
+  "skipped_count": 0,
+  "tests": [
+    {
+      "name": "test_word_clock_is_div4_50pct",
+      "status": "passed",
+      "sim_time_ns": 69.0,
+      "real_time_s": 0.005353689193725586
+    },
+    {
+      "name": "test_bit_order_walking_ones",
+      "status": "passed",
+      "sim_time_ns": 125.0,
+      "real_time_s": 0.007294416427612305
+    },
+    {
+      "name": "test_no_dropped_or_repeated_bit_back_to_back",
+      "status": "passed",
+      "sim_time_ns": 1629.0,
+      "real_time_s": 0.07132077217102051
+    },
+    {
+      "name": "test_reset_clears_outputs_and_restarts_count",
+      "status": "passed",
+      "sim_time_ns": 51.0,
+      "real_time_s": 0.0019068717956542969
+    }
+  ],
+  "coverage": null,
+  "trace": null,
+  "environment": {
+    "engine": "icarus",
+    "engine_version": "13.0",
+    "tools": [],
+    "cocotb_version": "2.0.1",
+    "results_xml": {
+      "path": "verification/serializer/.klt/gate-ff_n40C_1v95/results_icarus.xml",
+      "scope": "repo",
+      "sha256": "sha256:1fc4253ee1da8452af4f8b8b21cb6dcffd890ed9d358f2091e3ca1cdc15a9480"
+    },
+    "test_log": {
+      "path": "verification/serializer/.klt/gate-ff_n40C_1v95/test_icarus.log",
+      "scope": "repo",
+      "sha256": "sha256:41f8713c06118a980c8a741ce90df2a4418c0e56903f92a7020697669c751430"
+    },
+    "build_log": {
+      "path": "verification/serializer/.klt/gate-ff_n40C_1v95/build_icarus.log",
+      "scope": "repo",
+      "sha256": "sha256:32d6de3225d3f08f0c91005c16e7243ed9d30ca69a886896b912472a4d51e5fb"
+    },
+    "random_seed": 21,
+    "source_defines": [],
+    "env": {},
+    "parameters": {},
+    "plusargs": [],
+    "initial_state": null,
+    "sdf": {
+      "file": {
+        "path": "flow/serializer/serializer_routed.ff_n40C_1v95.sdf",
+        "scope": "repo",
+        "sha256": "sha256:793efb7f3b23d8f61f94ee294aff52e517b045464fcde10d99f96236b42446d2"
+      },
+      "corner": "min",
+      "entries": "all",
+      "annotated": true,
+      "partial": true,
+      "dropped": {
+        "timingcheck": {
+          "count": 20,
+          "reason": "Icarus Verilog implements SDF delay annotation (IOPATH/INTERCONNECT) but not SDF TIMINGCHECK -- every TIMINGCHECK section in the SDF is dropped, so $setup/$hold/$width checks run against the cell library's own placeholder timing, not the characterised limits in the SDF"
+        },
+        "zero_delay_alias_port_interconnect": {
+          "count": 2,
+          "reason": "Icarus Verilog cannot insert an intermodpath onto a top-level port bit the gate-level netlist drives through a Verilog 'assign' alias (the shape a P&R backend produces for a constant/tie-cell-driven output: 'assign uio_oe[0] = net0;'), so every INTERCONNECT entry with such a destination fails with 'Could not find intermodpath!'. Entries whose every min:typ:max delay value is zero model no delay at any corner, so they are removed before annotation and counted here instead of failing the run -- a non-zero-delay entry on the same destination is left in place and still fails loudly"
+        },
+        "zero_delay_bus_port_source_interconnect": {
+          "count": 8,
+          "reason": "Icarus Verilog can fail to insert an intermodpath for an INTERCONNECT entry whose source is a bit-selected top-level input port -- such an entry fails with 'Could not find intermodpath!'. Entries whose every min:typ:max delay value is zero model no delay at any corner, so they are removed before annotation and counted here instead of failing the run -- a non-zero-delay entry on the same source is left in place and still fails loudly"
+        },
+        "zero_delay_internal_bus_net_interconnect": {
+          "count": 24,
+          "reason": "Icarus Verilog fails to insert an intermodpath for EVERY INTERCONNECT entry that runs across a bit-select of an internal wire -- both endpoints are ordinary instance pins, and the entry's text is byte-identical to an entry on a scalar net that annotates cleanly, so the decision is made from the netlist the run already compiles (measured live on Icarus 13.0, issue #6075: 0-of-N entries applied at any fanout, unlike a top-level port bit's last-declared-survivor rule). Entries whose every min:typ:max delay value is zero model no delay at any corner, so they are removed before annotation and counted here instead of failing the run -- a non-zero-delay entry on the same net is left in place and still fails loudly"
+        }
+      },
+      "timescale": "1ns",
+      "time_unit": "1ns"
+    },
+    "sources": [
+      {
+        "path": null,
+        "scope": "external",
+        "sha256": "7d4b1441d06b0f2b9662befa675a0484d77149e04eb42a5f1fa2d4cfded7b2ce"
+      },
+      {
+        "path": null,
+        "scope": "external",
+        "sha256": "4a183a476baef9abb68d82808d24d8f2907ed7b6cdebff8d03002f45b12e7833"
+      },
+      {
+        "path": "flow/serializer/serializer_routed.v",
+        "scope": "repo",
+        "sha256": "0ee679daaa4fad342e6b9983a57ef15dff3653e8fac9cda5919fc02542ce5e15"
+      }
+    ]
+  },
+  "provenance": {
+    "klt_version": "0.10.0",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
+    "klayout_version": "0.28.17-1",
+    "pdk": null,
+    "deck": null,
+    "input": {
+      "role": "source",
+      "content_hash": "sha256:97ac81591a084d9992663b2d8030e707285e7dbcec700190bacf57ab5dd76997"
+    },
+    "request_sha256": "4e94eea286aa45f5f647bdd836ced53d59ba0a60f64c734e8365cbadb6caa213",
+    "sdf_sha256": "793efb7f3b23d8f61f94ee294aff52e517b045464fcde10d99f96236b42446d2"
+  }
+}

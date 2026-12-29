@@ -1,0 +1,23 @@
+{
+  "schema": "klt.functional_verification.request/1",
+  "engine": "icarus",
+  "sources": ["../../flow/serializer/serializer_routed.v"],
+  "hdl_toplevel": "serializer",
+  "testbench": {
+    "module": "test_serializer",
+    "search_path": "."
+  },
+  "pdk": {
+    "variant": "sky130A",
+    "cell_library": "sky130_fd_sc_hd"
+  },
+  "options": {
+    "timescale": ["1ns", "1ps"],
+    "random_seed": 21,
+    "build_args": ["-g2005"],
+    "sdf": {
+      "file": "../../flow/serializer/serializer_routed.ff_n40C_1v95.sdf",
+      "corner": "min"
+    }
+  }
+}

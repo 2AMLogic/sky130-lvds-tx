@@ -9,10 +9,11 @@
   "tier": null,
   "t1_item_count": 22,
   "build_t1_item_count": 22,
-  "t1_met_count": 14,
+  "t1_met_count": 13,
   "unmet_reason_counts": {
-    "no_evidence": 7,
-    "partial_coverage": 1
+    "no_evidence": 6,
+    "partial_coverage": 1,
+    "unverifiable_provenance": 2
   },
   "source_doc": "docs/design-evidence-tiers.md",
   "source_doc_content_hash": "sha256:6df22f04827861ce3f33e4a8753e1bcee7c78c79fdd806e2d04802efab2f05ca",
@@ -789,10 +790,54 @@
       "notes": [
         "A `klt pex` citation is only as good as the **device-body bias** of the netlist it ran on (#1983). A device body left on an anonymous, deck-synthesized net has no DC bias path at all, which makes a resimulation of that extracted netlist *physically wrong, not merely imprecise* (`docs/cli/extract.md` \u2192 \"Coverage\") \u2014 the run converges and reports numbers, and those numbers are not comparable to the schematic leg they are being diffed against. A `klt pex` report states the condition in its own `body_bias` block (`docs/cli/pex.md`), and `klt signoff` surfaces it verbatim on this item's citation (`citation.body_bias`). **It does not grade on it**: an item-7 citation whose `body_bias.status` is `\"unbiased\"` still renders `met`, because the condition is a deck-coverage property some PDKs produce on every layout they extract, not a defect this command can adjudicate. So a claim citing item 7 must read that field and state whether its post-layout numbers were measured on a properly-biased netlist \u2014 claimant-enforced, exactly like item 3's DRC-coverage disclosure. The same discipline applies upstream at item 4: `klt lvs`'s `body_verification` block says whether the compare verified the body ties at all, and `\"unchecked\"` (a pre-extracted netlist) is not `\"verified\"`."
       ],
-      "status": "unmet",
-      "reason": "no_evidence",
+      "status": "met",
+      "reason": null,
       "graded_by_build": true,
-      "citation": null
+      "citation": {
+        "file": "verification/serializer/gate-ss_n40C_1v76.report.json",
+        "command": null,
+        "kind": "functional-verification",
+        "check_status": "pass",
+        "content_hash": "sha256:97ac81591a084d9992663b2d8030e707285e7dbcec700190bacf57ab5dd76997",
+        "input_verified": null,
+        "exit_status": 0
+      },
+      "citations_graded": [
+        {
+          "citation": "verification/serializer/gate-ss_n40C_1v76.report.json",
+          "status": "met",
+          "reason": null,
+          "content_hash": "sha256:97ac81591a084d9992663b2d8030e707285e7dbcec700190bacf57ab5dd76997",
+          "input_verified": null
+        },
+        {
+          "citation": "verification/serializer/gate-ff_n40C_1v95.report.json",
+          "status": "met",
+          "reason": null,
+          "content_hash": "sha256:97ac81591a084d9992663b2d8030e707285e7dbcec700190bacf57ab5dd76997",
+          "input_verified": null
+        }
+      ],
+      "citations": [
+        {
+          "file": "verification/serializer/gate-ss_n40C_1v76.report.json",
+          "command": null,
+          "kind": "functional-verification",
+          "check_status": "pass",
+          "content_hash": "sha256:97ac81591a084d9992663b2d8030e707285e7dbcec700190bacf57ab5dd76997",
+          "input_verified": null,
+          "exit_status": 0
+        },
+        {
+          "file": "verification/serializer/gate-ff_n40C_1v95.report.json",
+          "command": null,
+          "kind": "functional-verification",
+          "check_status": "pass",
+          "content_hash": "sha256:97ac81591a084d9992663b2d8030e707285e7dbcec700190bacf57ab5dd76997",
+          "input_verified": null,
+          "exit_status": 0
+        }
+      ]
     },
     {
       "tier": "T1",
@@ -828,34 +873,39 @@
       "partition_boundary": "Everything from the 8-bit parallel-word capture register through the 8:1\u21922:1 shift/load reduction stage and the \u00f74 word counter is synthesized `sky130_fd_sc_hd` standard-cell logic on the 1.8 V core rail, and the 2:1 DDR retiming multiplexer, the predriver, the current-steering driver with its common-mode feedback and pre-emphasis, and the pad cell with its ESD network are custom analog.",
       "text": "every claimed measurement's testbench committed, with a documented cold-start invocation a third party can run; pinned PDK revision.",
       "notes": [],
-      "status": "met",
-      "reason": null,
+      "status": "unmet",
+      "reason": "unverifiable_provenance",
       "graded_by_build": true,
-      "citation": {
-        "file": "verification/signoff/evidence/item-9-testbenches-r30.json",
-        "command": null,
-        "kind": "generic",
-        "check_status": "pass",
-        "content_hash": "sha256:a36f1f443dac14e1d00a75c90afa8b3f326875b24ced99af269ba56de3103969",
-        "input_verified": true,
-        "exit_status": 0,
+      "citation": null,
+      "detail": {
         "artifact_binding": {
-          "t1_item": 9,
-          "path": {
-            "path": "verification/signoff/item-9-inventory.json",
-            "scope": "repo"
-          },
-          "content_hash": "sha256:a36f1f443dac14e1d00a75c90afa8b3f326875b24ced99af269ba56de3103969",
-          "input_verified": true,
-          "summary": "T1 item 9 (Testbenches shipped): 100/100 attestation checks passed (klt signoff --attest)",
-          "source": "verification/signoff/item-9-inventory.json",
-          "attestation": {
-            "producer": "klt signoff --attest",
-            "inventory_schema_version": 1,
-            "check_count": 100,
-            "passed_count": 100,
-            "description": "Testbenches shipped for sky130-lvds-tx, both partitions: the committed PDK-smoke benches (analog ngspice via klt sim, digital cocotb/Icarus serializer bench with a negative control, synthesis and P&R requests, the serializer klt functional-verification requests -- RTL good leg plus negative control -- and the post-route SDF corner request, and the powered driver transient bench: PRBS-7 G75 grids at two rates plus an E5 negative-control fixture, analog ngspice via klt sim), the CMFB loop-gain bench (issue #333: a Tian series-injection AC grid over G75, a closed-loop VCMREF-step cross-check and a negative control, with the nominal-first requests, the loop-probe driver that gen_probe.py derives from the committed design/driver/driver.spice by path, and the record reducer; analog ngspice via klt sim), every .py file under sim/driver-tran/ and sim/driver-cmfb/ (bench generators, analysis helpers and their unit tests alike; the directory is inventoried whole, so an unlisted .py there is a bug), the cold-start wrapper script that drives them (listed so its bytes are hashed), one cold-start command, and the pinned PDK and tool versions."
-          }
+          "members": [
+            {
+              "path": "verification/serializer/gate-ff_n40C_1v95.request.json",
+              "content_hash": "sha256:c000de2ee34fdc2531dff0d1357611b3f1840f755a054d208d0050db5e99ff85",
+              "status": "unverifiable"
+            },
+            {
+              "path": "verification/serializer/gate-negative-control-ff_n40C_1v95.request.json",
+              "content_hash": "sha256:09bbf7c70fe2823493b5d2f7e9c1c792b6635262c4a2007b2e57986cfb8486e1",
+              "status": "unverifiable"
+            },
+            {
+              "path": "verification/serializer/gate-negative-control-ss_n40C_1v76.request.json",
+              "content_hash": "sha256:cce0eddd1c5a9385515ddf76b1d2b9c32644393904cd925129439dc49ccac494",
+              "status": "unverifiable"
+            },
+            {
+              "path": "verification/serializer/gate-ss_n40C_1v76.request.json",
+              "content_hash": "sha256:ca17052746c0c2bcf8f36af1ee36f03da62c7ba943d44b52a717740ece1016b4",
+              "status": "unverifiable"
+            },
+            {
+              "path": "verification/serializer/negative_control/serializer_routed_broken.v",
+              "content_hash": "sha256:d45149605558f86368b515b84c732c57fec4cc51f5b09d696c700d17652a2e9e",
+              "status": "unverifiable"
+            }
+          ]
         }
       }
     },
@@ -867,34 +917,39 @@
       "partition_boundary": "Everything from the 8-bit parallel-word capture register through the 8:1\u21922:1 shift/load reduction stage and the \u00f74 word counter is synthesized `sky130_fd_sc_hd` standard-cell logic on the 1.8 V core rail, and the 2:1 DDR retiming multiplexer, the predriver, the current-steering driver with its common-mode feedback and pre-emphasis, and the pad cell with its ESD network are custom analog.",
       "text": "every claimed measurement's testbench committed, with a documented cold-start invocation a third party can run; pinned PDK revision.",
       "notes": [],
-      "status": "met",
-      "reason": null,
+      "status": "unmet",
+      "reason": "unverifiable_provenance",
       "graded_by_build": true,
-      "citation": {
-        "file": "verification/signoff/evidence/item-9-testbenches-r30.json",
-        "command": null,
-        "kind": "generic",
-        "check_status": "pass",
-        "content_hash": "sha256:a36f1f443dac14e1d00a75c90afa8b3f326875b24ced99af269ba56de3103969",
-        "input_verified": true,
-        "exit_status": 0,
+      "citation": null,
+      "detail": {
         "artifact_binding": {
-          "t1_item": 9,
-          "path": {
-            "path": "verification/signoff/item-9-inventory.json",
-            "scope": "repo"
-          },
-          "content_hash": "sha256:a36f1f443dac14e1d00a75c90afa8b3f326875b24ced99af269ba56de3103969",
-          "input_verified": true,
-          "summary": "T1 item 9 (Testbenches shipped): 100/100 attestation checks passed (klt signoff --attest)",
-          "source": "verification/signoff/item-9-inventory.json",
-          "attestation": {
-            "producer": "klt signoff --attest",
-            "inventory_schema_version": 1,
-            "check_count": 100,
-            "passed_count": 100,
-            "description": "Testbenches shipped for sky130-lvds-tx, both partitions: the committed PDK-smoke benches (analog ngspice via klt sim, digital cocotb/Icarus serializer bench with a negative control, synthesis and P&R requests, the serializer klt functional-verification requests -- RTL good leg plus negative control -- and the post-route SDF corner request, and the powered driver transient bench: PRBS-7 G75 grids at two rates plus an E5 negative-control fixture, analog ngspice via klt sim), the CMFB loop-gain bench (issue #333: a Tian series-injection AC grid over G75, a closed-loop VCMREF-step cross-check and a negative control, with the nominal-first requests, the loop-probe driver that gen_probe.py derives from the committed design/driver/driver.spice by path, and the record reducer; analog ngspice via klt sim), every .py file under sim/driver-tran/ and sim/driver-cmfb/ (bench generators, analysis helpers and their unit tests alike; the directory is inventoried whole, so an unlisted .py there is a bug), the cold-start wrapper script that drives them (listed so its bytes are hashed), one cold-start command, and the pinned PDK and tool versions."
-          }
+          "members": [
+            {
+              "path": "verification/serializer/gate-ff_n40C_1v95.request.json",
+              "content_hash": "sha256:c000de2ee34fdc2531dff0d1357611b3f1840f755a054d208d0050db5e99ff85",
+              "status": "unverifiable"
+            },
+            {
+              "path": "verification/serializer/gate-negative-control-ff_n40C_1v95.request.json",
+              "content_hash": "sha256:09bbf7c70fe2823493b5d2f7e9c1c792b6635262c4a2007b2e57986cfb8486e1",
+              "status": "unverifiable"
+            },
+            {
+              "path": "verification/serializer/gate-negative-control-ss_n40C_1v76.request.json",
+              "content_hash": "sha256:cce0eddd1c5a9385515ddf76b1d2b9c32644393904cd925129439dc49ccac494",
+              "status": "unverifiable"
+            },
+            {
+              "path": "verification/serializer/gate-ss_n40C_1v76.request.json",
+              "content_hash": "sha256:ca17052746c0c2bcf8f36af1ee36f03da62c7ba943d44b52a717740ece1016b4",
+              "status": "unverifiable"
+            },
+            {
+              "path": "verification/serializer/negative_control/serializer_routed_broken.v",
+              "content_hash": "sha256:d45149605558f86368b515b84c732c57fec4cc51f5b09d696c700d17652a2e9e",
+              "status": "unverifiable"
+            }
+          ]
         }
       }
     },
@@ -910,7 +965,7 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "verification/signoff/evidence/item-10-repo-hygiene-r44.json",
+        "file": "verification/signoff/evidence/item-10-repo-hygiene-r45.json",
         "command": null,
         "kind": "generic",
         "check_status": "pass",
@@ -949,7 +1004,7 @@
       "reason": null,
       "graded_by_build": true,
       "citation": {
-        "file": "verification/signoff/evidence/item-10-repo-hygiene-r44.json",
+        "file": "verification/signoff/evidence/item-10-repo-hygiene-r45.json",
         "command": null,
         "kind": "generic",
         "check_status": "pass",

@@ -15,11 +15,11 @@
       "content_hash": "sha256:94653ab3d75fd3d45df02e572dfa8024fe76812c29ea9cc89483dae91526a1bf"
     },
     "9": {
-      "file": "verification/signoff/evidence/item-9-testbenches-r30.json",
-      "content_hash": "sha256:a36f1f443dac14e1d00a75c90afa8b3f326875b24ced99af269ba56de3103969"
+      "file": "verification/signoff/evidence/item-9-testbenches-r31.json",
+      "content_hash": "sha256:c69810fcc24679da731bacaea95ba4f37d60c448e0eff23510eab98c1a21fa16"
     },
     "10": {
-      "file": "verification/signoff/evidence/item-10-repo-hygiene-r44.json",
+      "file": "verification/signoff/evidence/item-10-repo-hygiene-r45.json",
       "content_hash": "sha256:b17a43aee8c8ebbe52d5ed1e076f1cf31a90bddf37189dcfed8b8b824a3788fd"
     },
     "2.analog": {
@@ -72,6 +72,16 @@
       "file": "verification/serializer/rtl.report.json",
       "content_hash": "sha256:54a5186f0b3dc4bbb60138a05ab0670fb06c6d770c8536e348fd2ad8c4ec8571"
     },
+    "7.digital": [
+      {
+        "file": "verification/serializer/gate-ss_n40C_1v76.report.json",
+        "content_hash": "sha256:97ac81591a084d9992663b2d8030e707285e7dbcec700190bacf57ab5dd76997"
+      },
+      {
+        "file": "verification/serializer/gate-ff_n40C_1v95.report.json",
+        "content_hash": "sha256:97ac81591a084d9992663b2d8030e707285e7dbcec700190bacf57ab5dd76997"
+      }
+    ],
     "11.analog": [
       {
         "file": "verification/signoff/evidence/item-11-erc-analog-r7.json",
