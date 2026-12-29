@@ -36,7 +36,7 @@ Inventory: `verification/signoff/item-9-inventory.json`.
 
 | Constant | Value |
 |---|---|
-| `KLT_VERSION` | `0.9.1` (both venvs) |
+| `KLT_VERSION` | `0.10.0` (both venvs) |
 | `KLAYOUT_VERSION` | `0.28.17.post1` (`.venv`, attest/CI) |
 | `PNR_KLAYOUT_VERSION` | `0.30.13` (`.venv-pnr`, P&R) |
 | `CIEL_VERSION` | `2.6.1` |
@@ -51,19 +51,22 @@ Inventory: `verification/signoff/item-9-inventory.json`.
 (`spec/decisions/0005-split-pnr-venv-pin.md`):
 
 - **`.venv`** — the attest/CI pair: `klayout==0.28.17.post1` first, then
-  `klayout-tools==0.9.1` with `--no-deps` (deliberately violating klt's own
-  `klayout>=0.30` floor, issue #104), plus the pinned Yosys. Use it for
-  `klt signoff --attest`, evidence regeneration and CI parity.
+  `klayout-tools==0.10.0` with `--no-deps` (deliberately violating klt's own
+  `klayout>=0.30` floor, issue #104), with klt's two other runtime
+  dependencies (`jsonschema>=4.0`, `pyyaml>=6`) installed explicitly —
+  without pyyaml klt 0.10.x exits 1 at start-up — plus the pinned Yosys.
+  Use it for `klt signoff --attest`, evidence regeneration and CI parity.
 - **`.venv-pnr`** — the place-and-route pair: `klayout==0.30.13` (pinned
-  exactly, `PNR_KLAYOUT_VERSION`) with `klayout-tools==0.9.1` installed
+  exactly, `PNR_KLAYOUT_VERSION`) with `klayout-tools==0.10.0` installed
   normally (no `--no-deps`), so klt's `klayout>=0.30` floor is satisfied.
   Use it for `klt place-and-route` **and for the DRC/LVS/ERC gates run on
-  its outputs** (`klt drc`, `klt lvs`, `klt erc`) — it is the only
-  provisioned environment in which P&R runs at all (`Layout.read_bytes` is
-  0.30.x-only; upstream `2AMLogic/klayout-tools#5768`), and it is the
-  module every committed digital DRC/LVS/ERC envelope was produced under
-  (those envelopes record `klayout_version_mismatch: true` against the
-  attest pin). The attest venv is not able to run P&R itself.
+  its outputs** (`klt drc`, `klt lvs`, `klt erc`). Until klt 0.10.0 it was
+  the only provisioned environment in which P&R ran at all
+  (`Layout.read_bytes` is 0.30.x-only; upstream
+  `2AMLogic/klayout-tools#5768`); at 0.10.0 the std-cell GDS merge no
+  longer needs the 0.30 module, but the split stays until
+  `spec/decisions/0005-split-pnr-venv-pin.md` is revisited. The cited DRC,
+  LVS and ERC reports use this module and the klt 0.10.0 `sky130` deck.
   `klt sta` on P&R outputs also runs under `.venv-pnr` in practice.
 
 ```
@@ -77,25 +80,29 @@ klt place-and-route flow/serializer/pnr.request.json --format json
 through `PDK_ROOT`, which is venv-independent.
 
 **Reversal condition**: the split collapses to one venv when
-`2AMLogic/klayout-tools#5768` lands.
+`2AMLogic/klayout-tools#5768` lands — met at klt 0.10.0, where the P&R GDS
+merge runs under either module; collapsing it is a separate decision.
 
 ## Notes
 
-- The venv's `klt` is `0.9.1` (PyPI), installed `--no-deps` so the venv can
-  carry `klayout==0.28.17.post1` next to it: klt declares `klayout>=0.30`, but
-  the older module is what serialises the committed driver-pad GDS to its
-  attested bytes (a 0.30.x module re-encodes two TEXT `MAG` records in the
-  stock pad-frame cell; issue #104). klt's envelope output does not depend on
-  the module version. `KLT_SIM_BACKEND` is read from 0.7.0 on, so this client
-  honours the host's batch default; no sim was run against the venv's `klt`
-  for this bump. The PDK smoke sim was run with the host `klt`
-  (`sim/pdk-smoke/RECORD.md`).
-- `klayout-tools==0.10.0` (PyPI, 2026-12-05) is not pinned yet. It carries the
-  two capabilities #181 needs, verified from two checkouts
-  (`flow/serializer/SDF.md`), but at 0.10.0 the item-9 cold start cannot pass
-  on the batch fleet: the fleet runner is klt 0.9.0 and refuses 0.10.x
-  clients, so `klt signoff --attest 9` has no passing envelope. The bump waits
-  on 2AMLogic/2am#9238.
+- The venv's `klt` is `0.10.0` (PyPI, wheel sha256
+  `7318120b43cbb86075d43ce064bf6aac7be2610bc732004a91fd20a62e0d9393`),
+  installed `--no-deps` so the venv can carry `klayout==0.28.17.post1` next
+  to it: klt declares `klayout>=0.30`, but the older module is what
+  serialises the committed driver-pad GDS to its attested bytes (a 0.30.x
+  module re-encodes two TEXT `MAG` records in the stock pad-frame cell;
+  issue #104). klt's envelope output does not depend on the module version.
+  `KLT_SIM_BACKEND` is read from 0.7.0 on, so this client honours the host's
+  batch default; the item-9 cold start passed at the pin with its `klt sim`
+  leg on the batch fleet from this client (the same request run standalone
+  was job `klt-sim-990d179c90eb`, runner klt `0.10.0`,
+  `runner_compatibility: match`; #181).
+- Item 2 analog uses the klt 0.9.1 generator recorded for the shipped GDS.
+  The optional `.venv-gds` environment pairs it with KLayout 0.28.17.post1.
+  At klt 0.10.0 the generated top cell grows from 850.52 × 584.5 µm to
+  852.26 × 630.74 µm. To reproduce the shipped bytes and check the pad
+  footprint, device placements and well ties, follow the
+  [driver-pad regeneration recipe](../layout/README.md#reproduce-the-shipped-driver-pad-gds).
 - A batch worker's image carries its own sky130A (`open_pdks c6d73a35…`,
   not this pin). A `klt sim` request that must run on the pinned models sets
   `options.stage_model_inputs: true` so the pinned library ships with the job.

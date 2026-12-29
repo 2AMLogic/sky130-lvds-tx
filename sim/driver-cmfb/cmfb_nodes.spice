@@ -1,0 +1,55 @@
+* CMFB loop, node by node -- the diagnostic behind the compensation in
+* RECORD.md's addendum (issue #339). Simulated, not measured; schematic level.
+*
+* The loop is cut for real here, unlike cmfb_loop.spice: the amplifier output
+* (VCMFB_A) is left open and the pass-gate side (VCMFB_B) is held at its
+* closed-loop DC value by an IDEAL source (DR-007), so the operating point is
+* the closed-loop one and the loop no longer closes. One `driver`, state 1,
+* one corner (request-nodes.json: nominal), the row E5 load and the driver DC
+* bench's frozen stimulus, exactly as cmfb_loop.spice.
+*
+* request-nodes.json runs seven AC passes at that operating point, each
+* activating one IDEAL excitation (the rest are 0):
+*   pass 0  1 V on VCMFB_B   -- the forward path, node by node
+*   pass 1  1 A into VCMFB_A -- the amplifier output impedance
+*   pass 2  1 A into NG      -- the pass-gate on-resistance with the gate load
+*   pass 3  1 A into OUTP    -- the output common-mode node
+*   pass 4  1 A into VCMS    -- the sense node
+*   pass 5  1 A into N1      -- the mirror node
+*   pass 6  1 A into TAIL    -- the tail node
+* Each pass's rawfile keeps every saved vector (options.keep_artifacts), and
+* `summarize.py --nodes CORNER_DIR` decimates them into the two tables the
+* record carries. The current sources reach three nodes that are internal to
+* `driver` (NG, N1, TAIL) by hierarchical name, which ngspice accepts and
+* which the generated probe driver needs no extra pin for.
+*
+* VVCMFBB hard-codes the closed-loop value of VCMFB at nominal, 1.226206 V on
+* the compensated driver (DUT sha256 5a308c39...); the uncompensated one
+* (f478e74d...) sat at 1.226190 V. Re-read v(vcmfba1) from a closed-loop run
+* before reusing this deck on another netlist.
+*
+* Circuit body only: klt sim supplies .lib/.temp/.control (no .end here).
+
+.include driver_cmfb_probe.spice
+.include ../../design/pad_cell/pad_cell.spice
+
+VVCCD  vccd  0 DC 1.8
+VVDDIO vddio 0 DC 3.3
+VVCMREF vcmref 0 DC 1.25
+IIREF1  0 iref1 DC 54.3u
+
+VVCMFBB vcmfbb1 0 DC 1.226206 AC 0
+IINJA 0 vcmfba1 DC 0 AC 0
+IINJNG 0 xdrv1.ngm DC 0 AC 0
+IINJOUT 0 outp1 DC 0 AC 0
+IINJC 0 vcms1 DC 0 AC 0
+IINJN1 0 xdrv1.n1 DC 0 AC 0
+IINJT 0 xdrv1.tail DC 0 AC 0
+
+xdrv1 0 vccd 0 vccd  0 vccd 0 vccd  vccd 0 0  iref1 vcmref
++ outp1 outn1  vccd vddio 0  vcmfba1 vcmfbb1 vcms1  driver
+RL1 outp1 outn1 100
+CLP1 outp1 0 1.0p
+CLN1 outn1 0 1.0p
+XPADP1 outp1 0 pad_cell
+XPADN1 outn1 0 pad_cell

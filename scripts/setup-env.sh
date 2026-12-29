@@ -49,26 +49,30 @@ cd "${REPO_ROOT}" || exit 1
 # --- pinned versions -- keep in sync with docs/environment.md -------------
 # Every constant in this block must appear in that doc's "Pinned versions"
 # table. Keep assignments in plain NAME="value" form so a checker can parse them.
-KLT_VERSION="0.9.1"
+KLT_VERSION="0.10.0"
 # The klayout module is pinned alongside klt because it, not klt, serialises
 # the generated layout bytes: `gen_driver_pad.py` runs under this module and
 # a 0.30.x module re-encodes two TEXT `MAG` records in the stock pad-frame
 # cell, so the committed GDS would stop regenerating byte-identically
-# (issue #104). `klayout-tools==0.9.1` declares `klayout>=0.30`, which the
+# (issue #104). `klayout-tools==0.10.0` declares `klayout>=0.30`, which the
 # byte-reproducibility pin below violates on purpose -- so klt is installed
-# `--no-deps` on top of it (its only other runtime dependency,
-# `jsonschema>=4.0`, is installed explicitly). klt's envelope output does not
-# depend on the module version (verified under 0.28.17 and 0.30.13 in
-# issue #104), so only the byte-writing interpreter is held back.
+# `--no-deps` on top of it (its two other runtime dependencies,
+# `jsonschema>=4.0` and `pyyaml>=6`, are installed explicitly; without
+# pyyaml klt 0.10.x exits 1 at start-up, issue #181). klt's envelope output
+# does not depend on the module version (verified under 0.28.17 and 0.30.13
+# in issue #104), so only the byte-writing interpreter is held back.
 # Wheels: klayout 0.28.17.post1 ships CPython 3.10-3.12 only (no cp313).
 KLAYOUT_VERSION="0.28.17.post1"
 # The dedicated P&R venv's klayout module
 # (spec/decisions/0005-split-pnr-venv-pin.md): klt 0.9.1's place-and-route
-# std-cell GDS merge needs a 0.30.x-only API (`Layout.read_bytes`, upstream
-# klayout-tools#5768), but the attest/CI venv above holds klayout back at
-# 0.28.17.post1 for byte-reproducible GDS writes (issue #104). Pinned
-# exactly -- not `>=0.30` -- so the P&R toolchain does not drift the next
-# time a 0.30.x ships. The P&R venv reuses this same klt pin (`KLT_VERSION`).
+# std-cell GDS merge needed a 0.30.x-only API (`Layout.read_bytes`, upstream
+# klayout-tools#5768); at 0.10.0 the merge no longer does, but the split
+# stays until 0005's collapse is decided on its own, and the committed digital
+# DRC/LVS/ERC envelopes were produced under this 0.30.x module. The
+# attest/CI venv above holds klayout back at 0.28.17.post1 for
+# byte-reproducible GDS writes (issue #104). Pinned exactly -- not `>=0.30`
+# -- so the P&R toolchain does not drift the next time a 0.30.x ships. The
+# P&R venv reuses this same klt pin (`KLT_VERSION`).
 # The constant must stay prefixed (`PNR_*`): check-driver-pad-gds.sh parses
 # the bare `KLAYOUT_VERSION` above with a ^-anchored sed, which a second
 # bare assignment would break.
@@ -215,19 +219,20 @@ fi
 
 # The pinned klayout module goes in FIRST (klt's dependency floor
 # `klayout>=0.30` would conflict with it); klt then goes on top with
-# `--no-deps`, with its one other runtime dependency (`jsonschema>=4.0`)
-# installed explicitly. Why the older module wins: see the KLAYOUT_VERSION
-# comment in the pin block above.
+# `--no-deps`, with its two other runtime dependencies (`jsonschema>=4.0`
+# and `pyyaml>=6`, which 0.10.0 added) installed explicitly.
+# Why the older module wins: see the KLAYOUT_VERSION comment in the pin
+# block above.
 if ! "${VENV_PIP}" install --quiet \
-    "klayout==${KLAYOUT_VERSION}" "jsonschema>=4.0" \
+    "klayout==${KLAYOUT_VERSION}" "jsonschema>=4.0" "pyyaml>=6" \
     cocotb "ciel==${CIEL_VERSION}"; then
-  echo "FATAL: failed to install klayout/jsonschema/cocotb/ciel into ${VENV_DIR}."
+  echo "FATAL: failed to install klayout/jsonschema/pyyaml/cocotb/ciel into ${VENV_DIR}."
   echo "  -> common causes: no network access to PyPI, or no C/C++"
   echo "     toolchain for a dependency's native build (install Xcode CLI"
   echo "     tools on macOS: 'xcode-select --install'; build-essential on"
   echo "     Debian/Ubuntu)."
   echo "  -> re-run with the venv's own pip for a full traceback:"
-  echo "       ${VENV_PIP} install \"klayout==${KLAYOUT_VERSION}\" \"jsonschema>=4.0\" cocotb ciel==${CIEL_VERSION}"
+  echo "       ${VENV_PIP} install \"klayout==${KLAYOUT_VERSION}\" \"jsonschema>=4.0\" \"pyyaml>=6\" cocotb ciel==${CIEL_VERSION}"
   exit 1
 fi
 

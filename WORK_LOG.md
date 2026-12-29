@@ -2,8 +2,104 @@
 
 Chronological record of merged PRs and closed issues. Maintained by the Guide role.
 
+## Archives
+
+- [2026-10](work_log/WORK_LOG_2026-10.md)
+
+## Entries
+
+### 2026-12-27
+
+- **PR #358**: design(driver): final CMFB capacitor closes G75 loop margin 75/75; 1 us step deck graded from its request (#339)
+- **Issue #339** (closed): design: finish CMFB phase-margin closure across G75 and grade the compensated step response (D2)
+
+### 2026-12-26
+
+- **PR #356**: chore(loom): resync installed Loom to v0.20.187
+- **PR #354**: design: compensate the CMFB loop and re-grade it over G75 (#339)
+- **PR #355**: fix: remove the retired worktree:return npm script
+- **PR #347**: sim: explain the nominal pad-eye height loss after the #166 resize
+- **Issue #352** (closed): Remove the retired worktree:return package script
+- **Issue #343** (closed): Explain the nominal pad-eye height loss after the #166 driver resize
+- **PR #351**: sim(driver-dc): the cold ss 897 mV point is the engine's last-resort state, not a circuit operating point
+- **PR #350**: sim(ddr-mux-timing): measure the DDR mux input aperture and state the serializer output constraints
+- **PR #344**: sim(driver-cmfb): CMFB loop-gain bench for row D2 (Tian series injection)
+- **PR #346**: chore(loom): resync installed Loom to v0.20.186
+- **PR #345**: sim: bench output impedance (E6) and short-circuit current and stress (E7) (#335)
+- **Issue #333** (closed): Add a CMFB loop-gain and phase-margin bench for spec row D2
+
+### 2026-12-25
+
+- **PR #342**: chore(loom): resync installed Loom to v0.20.184
+- **PR #186**: analog: resize driver bias/tail/sink/switches to pass E1/E2/D2 at all 75 G75 conditions
+- **Issue #166** (closed): design: close driver V_OD / V_OS (spec rows E1, E2, D2) at the 24 G75 conditions the driver-dc bench records as misses
+
+### 2026-12-24
+
+- **PR #331**: sim: deck-grade the V9 candidate for row P4 on the fleet — met at every converged unit, not adopted (#325)
+- **Issue #325** (closed): Unpowered pad: grade the V9 sizes on the full decks and adopt them only if row P4 holds
+- **PR #329**: docs: record the V9 candidate's fleet submission, not admitted for capacity (follow-up to #328)
+- **PR #328**: docs(sim): trace the unpowered pad-current miss (row P4), add fleet receipts and a hot-corner candidate (#174)
+- **PR #317**: Bump Repo Skills 0.29.20 -> 0.29.29
+- **PR #326**: chore(loom): resync installed Loom to v0.20.176
+- **Issue #174** (closed): Unpowered pad: bring P4 pad current within ±20 µA on the merged driver (residual after #177)
+- **PR #322**: test: add negative controls for the trace-deck freshness gate
+- **Issue #321** (closed): generate_trace.py --check is a CI gate with no negative-control test
+- **PR #320**: feat: add --check to expand-scale.py and gate derived netlists in CI
+- **Issue #318** (closed): CI does not check that derived netlists (trace decks, scale-expanded LVS reference) are current
+- **PR #183**: analog: raise CM sense resistors 10x to cut unpowered pad-to-pad current; trace the residual paths
+- **Issue #177** (closed): Bring differential and hot-corner unpowered pad currents within the P4 limit
+
+### 2026-12-23
+
+- **PR #316**: refactor(sim): drop live netlist hashes from coverage record
+- **Issue #157** (closed): layout: tie the pad-cell p-tub and deep-n-well ring (the 4 erc.missing_tie DR-009 defers), and fix DR-009's #24 cross-reference
+- **Issue #315** (closed): simplify: stop writing live design-netlist hashes into the generated driver coverage record
+
+### 2026-12-22
+
+- **PR #313**: docs: look up signoff evidence revisions in the block manifest
+- **Issue #312** (closed): manifests/README.md: read the cited envelope revisions from the block manifest instead of restating them
+- **PR #310**: chore(loom): resync installed Loom to v0.20.165
+- **PR #308**: chore(loom): resync installed Loom to v0.20.164
+
+### 2026-12-21
+
+- **PR #305**: docs: align README status with the signoff and STA records
+- **Issue #304** (closed): README.md: T1 met count (13 of 22) and ss_n40C_1v60 slack (+0.093 ns) are behind the signoff and STA records
+- **PR #303**: docs: refresh the roadmap to 2026-12-21
+- **PR #301**: feat(layout): route the predriver and tie its DR-010 floating wells
+- **Issue #180** (closed): Implement the predriver isolation wells in layout and refresh analog signoff evidence
+- **PR #299**: feat(layout): label floating wells, tie the pad body to its rails and refresh analog signoff evidence
+- **Issue #77** (closed): layout: label the DR-008 floating WELL net and tie the pad-pair substrate to VSSIO so item 11 analog ERC can declare both
+- **Issue #114** (closed): Document (and file upstream) the two klt/host toolchain frictions worked around in PR #111
+
+### 2026-12-17
+
+- **PR #297**: Bump Repo Skills 0.26.1 -> 0.29.20
+
+### 2026-12-16
+
+- **PR #295**: chore(loom): resync installed Loom to v0.20.144
+
+### 2026-12-13
+
+- **PR #290**: chore(loom): resync installed Loom to v0.20.125
+- **PR #292**: feat(sim): add driver E1/E2/D2 coverage table generator by load
+- **Issue #291** (closed): T1 item 8 — summarize differential swing and common-mode coverage by load
+
+### 2026-12-10
+
+- **PR #289**: fix(verification): fail RTL lint when rtl/ has no Verilog sources
+- **Issue #172** (closed): Retire the RTL lint harness's empty-directory success path
+
 ### 2026-12-08
 
+- **PR #287**: chore(loom): resync installed Loom to v0.20.112
+- **PR #284**: docs(spec): cite SLLS261N §7.6 for the SN65LVDS31 power-off leakage in DR-013
+- **PR #286**: docs(spec): cite SLLS261N §7.6 for the SN65LVDS31 in DR-008 and target-spec, recorded as DR-014
+- **Issue #282** (closed): Correct the SN65LVDS31 leakage citation in DR-013
+- **Issue #285** (closed): Correct the SN65LVDS31 SLLS261N section citation in DR-008 and target-spec (ratified text)
 - **PR #281**: feat(sim): add row P4c, a per-device reverse-standoff bench for the pad junctions (DR-013)
 - **Issue #278** (closed): spec: reverse-standoff row and per-device bench for pad n+/p-substrate junctions (split out of P4a)
 
@@ -257,50 +353,3 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 - **Issue #39** (closed): Remove flow/pdk-smoke: superseded stand-in counter flow
 - **Issue #24** (closed): T1 item 3 (DRC clean): klt drc on the driver/pad and serializer layouts with coverage disclosed
 
-### 2026-10-27
-
-- **PR #55**: build: pin klayout-tools to the 0.8.0 PyPI release
-- **Issue #54** (closed): Bump klayout-tools pin dac2b5daceb6 → 0.8.0
-- **PR #51**: feat: route the analog driver from its netlist so LVS compares topology
-- **PR #50**: docs: diagnose VNB power finding as abstract-extraction tool gap
-- **Issue #48** (closed): T1 item 4 prerequisite (analog): route the driver/pad layout so LVS compares topology
-- **PR #43**: docs: record probe klt lvs reports for analog and digital partitions
-- **PR #46**: docs: classify stock pad frame met4/met5 DRC findings and re-cite item 3 analog
-- **PR #45**: feat: record klt drc reports per partition and cite them for T1 item 3
-- **Issue #44** (closed): Analog pad frame reports 486 met4/met5 DRC violations under klt drc sky130 deck
-- **PR #41**: feat: place ddr_mux and predriver in the layout generator and attest item 2 analog
-- **PR #38**: feat: place driver, drv_sel and drv_slice devices in the layout generator
-- **PR #36**: docs: sync manifests README verdict count and CI freshness list with signoff record
-- **PR #35**: feat: generate pad-cell GDS with a grounded-gate ESD clamp (stage 1 of T1 item 2 analog)
-- **PR #33**: feat: route serializer netlist with a VCCD power grid for T1 item 2
-- **PR #28**: feat(design): analog schematics and derived netlists for T1 item 1
-- **PR #29**: feat: add 8:1 serializer RTL, cocotb bench, netlist and item 1 digital attestation
-- **Issue #22** (closed): T1 item 2 (layout, analog): driver and pad-cell layout in the 75 µm analog pad slot
-- **Issue #34** (closed): manifests/README.md 'Current verdict' still says 4 of 22 items met after item 2 (digital) landed
-- **Issue #23** (closed): T1 item 2 (layout, digital): place-and-route the serializer to a committed routed GDS with a PDN
-- **Issue #20** (closed): T1 item 1 (design sources, analog): schematics and derived netlists for the DDR mux, predriver, current-steering driver and pad cell
-- **Issue #21** (closed): T1 item 1 (design sources, digital): serializer RTL (8:1→2:1 reduction, ÷4 word counter) and its synthesized netlist
-
-### 2026-10-24
-
-- **PR #8**: ci: add T1 signoff manifest, item 10 attestation and freshness workflow
-- **Issue #5** (closed): Signoff scaffolding: block manifest, committed klt signoff record, and CI (T1 item 10)
-
-### 2026-10-21
-
-- **PR #15**: Bump Repo Skills 0.24.3 -> 0.24.7
-- **PR #14**: build: wire pnpm lint/test/check scripts to RTL lint and smoke bench
-- **Issue #13** (closed): Wire package.json check:ci/check:all/test/lint to the real verification checks (currently vacuous exit-0 stubs)
-
-### 2026-10-20
-
-- **PR #9**: docs(spec): propose LVDS transmitter target spec and decision records
-- **Issue #2** (closed): Draft and ratify the target spec
-
-### 2026-10-17
-
-- **PR #10**: feat: pin sky130 environment and commit analog and digital PDK smoke runs
-- **PR #7**: feat(verification): cocotb/Icarus smoke harness with negative control, lint and CI
-- **PR #1**: chore(loom): Install Loom 0.19.1180
-- **Issue #4** (closed): Test harness skeleton: adopt-or-record gf180-tmds-tx's cocotb runner and negative-control pattern, plus RTL lint and CI (T1 item 9)
-- **Issue #3** (closed): Pin the sky130 environment (adopt sky130-modexp's setup, include sky130_fd_io) and commit analog and digital smoke runs

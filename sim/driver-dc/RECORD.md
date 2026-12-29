@@ -885,3 +885,973 @@ the 15 E1 and 13 E2 misses above remain the sizing follow-up's input, and the
 E8 question at the three conditions above 1.98 V remains unresolved. This run
 covers the driver only — the bench does not include the predriver, whose
 powered behaviour the transmission gates of DR-010 were never corner-swept.
+
+## Addendum 2026-12-07 — G75 with the #177 sense resistors
+
+The final #177 driver (`3adb16c4…`) passes 51 of 75 static conditions. The
+24 failing conditions match the #175 baseline. At nominal supplies and 27 °C,
+V_OS is 1.253748 V. The limiting `fs` / 1.62 V / 3.63 V / 125 °C condition
+reaches 2.482044 V against the 1.375 V upper limit. The #177 record compares
+both temperature extremes and the earlier floating-well driver.
+[Current-balance and powered results](../unpowered-pad/RECORD.md#powered-common-mode-regression-at-g75)
+and [G75 report](results/issue-177-final/report.json.gz).
+
+## Addendum 2026-12-24 — G75 on the fleet for the unchanged driver (#174)
+
+The driver is the #177 revision unchanged (`3adb16c4…`); PR #186 had not
+landed, and nothing in this pass edits `design/`. The run exists because
+#174's final powered regression was owed on the batch fleet, with a receipt.
+Batch job `klt-sim-3421020fe25f` (Spot `m6i.4xlarge`, `us-east-1`, 75 units,
+145 s of run after a 165 s capacity wait) passes **51 of 75** conditions. The
+receipt's `state` reads `failed` because the runner exits 3 when a graded
+measurement fails; all 75 units completed.
+
+Compared with the pre-change report on the same base
+(`results/issue-177-final/report.json.gz`, taken with the `local-parallel`
+backend on the same netlists), the miss set is identical: no condition that
+passed now fails and none is fixed. Every V_OS and V_OD reading is equal to
+the pre-change reading, so the movement is 0 mV for both. At nominal `tt`,
+1.80 V / 3.30 V, 27 °C, both data states: V_OS = 1.253748 V and
+V_OD = 354.1443 mV. The largest V_OS is still 2.482044 V at `fs`, 1.62 V /
+3.63 V, 125 °C, against the 1.375 V upper limit (the #166 sizing miss).
+V_OS spans 1.247141–1.773940 V at −40 °C and 1.248912–2.482044 V at 125 °C;
+V_OD spans 118.5850–373.1120 mV across G75.
+
+Ten passing conditions carry the `nonconvergence` warning ("Dynamic gmin
+stepping failed"), the same ten as the pre-change run; the powered request
+does not grade on that diagnostic. The fleet client (klt 0.10.11) also
+records an informational `dc_homotopy_recovery` entry on 65 conditions, which
+the earlier local client (0.9.2) did not report.
+
+[G75 report](results/issue-174/report.json.gz) and
+[batch receipt](results/issue-174/batch-g75/batch-receipt.json).
+
+## Addendum 2026-12-24 — G75 on the V9 candidate for row P4 (#325): two base passes lost
+
+**Simulated, not measured; graded against the PROPOSED rows E1, E2 and D2.
+Append-only.** The driver is the #325 candidate: the ten V9 size edits
+(`sim/unpowered-pad/RECORD.md`, same day) applied to
+`design/driver/driver.spice` (`fa2255fba8d8…`) at base `d714b3c`. Nothing is
+adopted and `design/` on `main` is unchanged. Batch job `klt-sim-c4cf0af6e736`
+(Spot `m6i.4xlarge`, `us-east-1`, 75 units, 149 s of run after a 404 s
+capacity wait over five launch attempts) passes **53 of 75** conditions. The
+base on the same revision, `results/issue-174/report.json.gz` (driver
+`3adb16c4…`, job `klt-sim-3421020fe25f`), passes 51. The receipt's `state`
+reads `failed` because the runner exits 3 when a graded measurement fails; all
+75 units completed. #325's criterion for this deck is that no condition or
+graded row passing on the base fails on the candidate; it does not hold.
+
+| Row | Passing conditions, base | Passing conditions, candidate | Fail → pass | Pass → fail |
+|---|---:|---:|---:|---:|
+| E1, V_OD in both data states (247–454 mV) | 61 | 60 | 1 | **2** |
+| E2, V_OS window (1.125–1.375 V) | 62 | 67 | 5 | 0 |
+| D2, regulation band (1.175–1.325 V) | 62 | 66 | 4 | 0 |
+| Every row | 51 | 53 | 4 conditions | **2 conditions** |
+
+The two lost conditions, both E1 in both data states, at `sf` and 125 °C with
+VDDIO at its lower rail:
+
+| Condition | V_OD, base → candidate | E1 margin, base → candidate | V_OS, base → candidate |
+|---|---|---|---|
+| `sf`/125 °C, VCCD 1.62 V, VDDIO 2.97 V | 258.7014 → 245.1775 mV (−13.52 mV) | +11.70 → −1.82 mV | 1.262370 → 1.260988 V |
+| `sf`/125 °C, VCCD 1.98 V, VDDIO 2.97 V | 257.7162 → 244.0465 mV (−13.67 mV) | +10.72 → −2.96 mV | 1.259811 → 1.258927 V |
+
+The gains are rows that already missed on the base and move towards their
+windows where the candidate lowers V_OS at `ss` and `fs`: E2 and D2 at
+`tt`/125 °C (VCCD 1.62 V; VDDIO 2.97 V and 3.63 V), at `ss`/125 °C
+(1.80 V / 3.30 V), at `ss`/27 °C (1.62 V / 3.63 V) and at `fs`/125 °C
+(1.98 V / 2.97 V), and E1 at `ss`/125 °C (1.62 V / 3.63 V), where V_OD rises
+from 218.174 to 271.862 mV and V_OS falls from 2.337406 to 2.141901 V, still
+over its window.
+
+**V_OD and V_OS movement.** Candidate minus base, data state 1 (data state 0
+differs from it by at most 0.67 mV in V_OD and 4.6 mV in V_OS on the
+candidate, against 9 µV and 42 µV on the base; the `dv_od` and `dv_os` rows
+pass at every condition on both): V_OD moves −19.07 to
++58.81 mV, median magnitude 6.9 mV; V_OS moves −239.2 to +35.4 mV, median
+magnitude 0.4 mV. The movement is not uniform: by process the mean V_OS
+change is −20.9 mV at `tt`, −0.6 mV at `ff`, −53.2 mV at `ss`, −0.5 mV at
+`sf` and −47.3 mV at `fs`, and by rail pair it is −51.7 mV at 1.62 V / 2.97 V,
+−35.2 mV at 1.62 V / 3.63 V, −24.5 mV at 1.80 V / 3.30 V, −10.6 mV at
+1.98 V / 2.97 V and −0.4 mV at 1.98 V / 3.63 V. The largest single change is
+at `fs`, 1.62 V / 2.97 V, 125 °C: V_OD 166.713 → 225.525 mV and V_OS
+2.158209 → 2.008555 V; the largest V_OS change is at `ss`, 1.80 V / 3.30 V,
+125 °C: 1.537596 → 1.298380 V. At nominal `tt`, 1.80 V / 3.30 V, 27 °C, V_OS
+= 1.253748 V and V_OD = 354.1443 mV on the base and 1.253383 V and 345.9720 mV
+on the candidate (−0.4 mV and −8.2 mV).
+
+| Quantity (data state 1) | Base | Candidate |
+|---|---|---|
+| V_OS at −40 °C | 1.247141–1.773940 V | 1.247076–1.682068 V |
+| V_OS at 27 °C | 1.247292–1.964386 V | 1.247155–1.845503 V |
+| V_OS at 125 °C | 1.248912–2.482044 V | 1.248500–2.502389 V |
+| V_OD across G75 | 118.5850–373.1120 mV | 117.4870–367.1800 mV |
+| Smallest V_OD | 118.5850 mV at `sf`, 1.98 V / 2.97 V, −40 °C | 117.4870 mV at the same condition |
+| Largest V_OS | 2.482044 V at `fs`, 1.62 V / 3.63 V, 125 °C | 2.502389 V at the same condition |
+
+Twelve passing conditions carry the `nonconvergence` warning ("Dynamic gmin
+stepping failed"), against ten on the base; the powered request does not grade
+on that diagnostic.
+
+What this says for #325: the candidate is not free in the powered driver. The
+longer pad switch lowers V_OD by about 13.5 mV at `sf`/125 °C on the low I/O
+rail, which is more than the 11.7 and 10.7 mV the base has in hand there, so
+two conditions drop below the 247 mV floor. Any route that keeps the doubled
+channel length has to recover those two margins or accept the loss.
+
+[G75 report](results/issue-325/report.json.gz) and
+[batch receipt](results/issue-325/batch-g75/batch-receipt.json).
+
+## Addendum — 2026-11-21: sizing closure against E1/E2/D2 (#166)
+
+**Nothing above this section has been rewritten.** This addendum records the
+sizing iteration issue #166 asked for: the per-miss-group diagnosis, the device
+changes it justified, and the re-run of the **unchanged** bench over the full
+G75 grid. The design this addendum starts from is the post-#177 tree (sense
+resistors `XRS1`/`XRS2` L=150, PR #183), whose powered re-run is committed at
+`results/issue-177-sense/` — that is the *before* column everywhere below.
+
+### Headline: 75 of 75 conditions pass every graded row
+
+| Spec row | Before (post-#177) | This run |
+|---|---:|---:|
+| E1 (V_OD 247–454 mV) | 61 / 75 | **75 / 75** |
+| E2 window (1.125–1.375 V) | 62 / 75 | **75 / 75** |
+| E2/D2 regulation band (1.175–1.325 V) | 62 / 75 | **75 / 75** |
+| E3 (ΔV_OD ≤ 50 mV) | 75 / 75 | **75 / 75** |
+| E4 DC half (ΔV_OS ≤ 50 mV) | 75 / 75 | **75 / 75** |
+| any-miss | 24 / 75 | **0 / 75** |
+
+0 errored, 0 inconclusive. Observed ranges: V_OD **329.7 – 368.2 mV**, V_OS
+**1.2395 – 1.2492 V** (the entire grid now sits inside the ±75 mV regulation
+band, worst deviation from 1.25 V: 10.5 mV), |ΔV_OD| ≤ 138 nV, |ΔV_OS| ≤ 0.5 nV
+(the E3/E4 structural caveat above applies unchanged). Nominal
+`tt`/27 °C/1.80 V/3.30 V: V_OD **349.5 mV** — on E1's 350 mV design nominal —
+V_OS 1.2454 V. `IREF` stays 54.3 µA, frozen, exactly as the bench forces it.
+
+### What did NOT change
+
+`sim/driver-dc/request.json` and `sim/driver-dc/driver_dc.spice` are
+byte-identical to the #116 run (`request.json` sha256 `ae71cd45…`, deck sha256
+`c522327d…` — same values as that addendum's provenance), `VCMREF` stays 1.25 V,
+the pad cells, loads and gate-drive pattern are untouched, and no spec row,
+corner grid or limit moved. `design/predriver/` is untouched. Every change is a
+device size inside `design/driver/` (plus the two regenerated netlists that
+embed it).
+
+### Diagnosis — one root, two miss groups
+
+All numbers below are measured operating points from the *old* sizing, at the
+old grid's miss conditions (probe method at the end of this addendum).
+
+**The root: the bias branch's geometry.** `XMNB1`/`XMNB2` (W=2, L=1) carry the
+54.3 µA reference at V_IREF ≈ 1.54–1.73 V over PVT, and the diode `XMPB`
+(W=2, L=1) sits at V_SG ≈ 2.21–2.26 V nominal-to-cold. Two consequences:
+
+1. **`BIASP` = VDDIO − V_SG lands at 0.67–0.71 V** at the cold slow corners
+   with VDDIO = 2.97 V — *below* |V_th(XMPP)| ≈ 1.1 V, the threshold of the
+   enable-path pfet pass that must conduct `BIASP` to the tail gates. `XMPP`
+   falls subthreshold and drops ~0.42 V (measured `ss`/−40 °C/1.62 V/2.97 V:
+   `biasp` 0.708 V, `XMPS` |V_gs| 1.843 V). With V_th(pfet_g5v0d10v5) = 1.185 V
+   at that corner, `XMPS` is left with V_ov = 0.66 V and delivers 1.49 mA
+   instead of the 3.5 mA mirror current — **V_OD 148.5 mV while V_OS stays
+   regulated at 1.252 V**. This is the entire E1 miss group at VDDIO = 2.97 V
+   (12 of 14 conditions) and the `sf`/−40 °C/1.80 V/3.30 V miss (BIASP 0.67 V,
+   same strangle, milder). The same overdrive also puts `XMPS`'s V_dsat near
+   1.2–1.4 V everywhere, leaving no saturation margin on a 2.97 V rail once the
+   common mode rides high.
+2. **The N-side steering switch starves at VCCD = 1.62 V.** `XMSNB`
+   (nfet_01v8, gate = VCCD) shows V_th = 0.839 V (`fs`/125 °C) to 0.951 V
+   (`ss`/−40 °C); with BOT ≈ 0.4 V its V_ov is 0.20–0.40 V and its *saturation*
+   current (3.0–1.5 mA) falls below the tail's offer. The surplus piles up on
+   OUTN as V_ds (measured 2.15 V at `fs`/125 °C — also the E8 stress
+   observation above, now explained), and V_OS runs away to 1.77–2.59 V.
+   Above V_OS ≈ 1.9 V three secondary effects lock in: the CMFB diff pair's
+   input range is exceeded (XM1 hogs the tail, TAIL rises to 0.95 V, XM2 cuts
+   off with 23 pA, mirror load XML2 at 0.5 nA), so `VCMFB` rails at VDDIO — the
+   loop's corrective action is already maximal, not absent; the `XMNP` pass
+   threshold caps NG at VDDIO − 0.71 V; and TOP − VCCD exceeds |V_th(p)|, so
+   the *off* P switch conducts too (both P switches measured on: 1.47 mA /
+   1.60 mA). `XMNS` was separately undersized — W = 66 µm total needed
+   NG = 2.04 V at nominal to sink 3.5 mA, leaving no authority margin under a
+   2.97 V rail (NG_max ≈ 2.26 V).
+
+### The change (all in `design/driver/`; DR-002 flavours, DR-005 SCALE sharing and the DR-008 well network untouched)
+
+| Device | Role | Old (W/L, nf) | New (W/L, nf) | Why |
+|---|---|---|---|---|
+| `XMPB` | bias diode | 2/1, 1 | **22/1**, 1 | V_SG 2.21 → 1.33 V nominal; BIASP ≥ 1.46 V as probed at single conditions (`diag/` decks, one corner per run; not swept — no grid-wide BIASP observer report is committed), above the `XMPP` pass threshold there. Grid-wide, the effect is evidenced only through the graded V_OD (75/75) |
+| `XMPS` (per slice, `m=SCALE`) | tail source | 12.8/1, 2 | **124/1**, 2 | main-slice W ratio to `XMPB` reduced from 70.4:1 to 62.0:1 (all four slices: 89.6:1 → 78.9:1) to trade against the lower overdrive; simulated nominal 3.495 mA. Saturation margin at VDDIO = 2.97 V (≥ 1 V V_sd) is a single-condition probe, not swept |
+| `XMNB1`/`XMNB2` | IREF diode + mirror | 2/1, 1 | **32/1**, 1 | V_IREF 1.54 → 0.95 V nominal, so the CMFB tail device is no longer 0.6 V past its saturation edge |
+| `XMT` | CMFB tail | 4/1, 1 | **64/1**, 1 | same 2×IREF design ratio against the widened diode |
+| `XM1`/`XM2` | CMFB diff pair | 10/1, 1 | **40/1**, 1 | V_gs 0.99 → 0.93 V, TAIL 0.19 → 0.24–0.32 V ≥ V_ov(XMT): the amplifier's tail is (at worst marginally) saturated instead of deep in triode |
+| `XML1`/`XML2` | CMFB mirror load | 4/1, 1 | **12/1**, 1 | pull-up range: sources the branch current down to V_sd ≈ 0.6 V, so VCMFB can reach ≈ VDDIO − 0.65 V while regulating |
+| `XMNS` (per slice) | sink | 6/1, 1 | **30/1**, 1 | sinks 3.5 mA at NG ≤ 1.36 V at the probed conditions (not swept; no grid-wide NG report is committed) instead of 2.04 V at nominal before |
+| `XMSNA`/`XMSNB` (per slice) | N steering switches | 2.7/0.15, 3 | **4.5/0.15**, 3 | design estimate: saturation current ≥ ~4.4 mA at VCCD = 1.62 V with V_th up to 0.95 V (hand estimate, not a committed grid measurement); the grid-wide evidence that the switch conducts is the graded V_OS (75/75) |
+
+`XMSPA`/`XMSPB` (P steering switches) are unchanged: gate 0 V drive leaves them
+≥ 10× over-margined. ad/as/pd/ps/nrd/nrs follow the same sky130 xschem
+conventions as before on every edited card.
+
+### Before/after at all 24 previously-missing conditions
+
+V_OD/V_OS of data state 1, mV and V; *before* = `results/issue-177-sense/`,
+*after* = `results/issue-166-sizing/`:
+
+| Condition | V_OD before | V_OD after | V_OS before | V_OS after |
+|---|---:|---:|---:|---:|
+| tt/1.62 V/2.97 V/−40 °C | 230.6 | 336.0 | 1.2527 | 1.2484 |
+| tt/1.62 V/2.97 V/125 °C | 303.2 | 344.6 | 1.5278 | 1.2456 |
+| tt/1.62 V/3.63 V/125 °C | 361.8 | 363.7 | 1.4228 | 1.2408 |
+| tt/1.98 V/2.97 V/−40 °C | 229.9 | 335.1 | 1.2524 | 1.2484 |
+| ss/1.62 V/2.97 V/−40 °C | 148.5 | 331.5 | 1.2520 | 1.2492 |
+| ss/1.62 V/2.97 V/27 °C | 214.8 | 334.3 | 1.2564 | 1.2485 |
+| ss/1.62 V/2.97 V/125 °C | 249.4 | 339.1 | 1.7716 | 1.2471 |
+| ss/1.80 V/3.30 V/125 °C | 331.7 | 349.7 | 1.5377 | 1.2443 |
+| ss/1.62 V/3.63 V/27 °C | 368.6 | 354.1 | 1.4332 | 1.2446 |
+| ss/1.62 V/3.63 V/125 °C | 219.2 | 358.7 | 2.3417 | 1.2422 |
+| ss/1.98 V/2.97 V/−40 °C | 147.9 | 329.7 | 1.2517 | 1.2491 |
+| ss/1.98 V/2.97 V/27 °C | 214.1 | 333.2 | 1.2546 | 1.2484 |
+| sf/1.62 V/2.97 V/−40 °C | 119.0 | 332.2 | 1.2513 | 1.2487 |
+| sf/1.62 V/2.97 V/27 °C | 184.0 | 335.1 | 1.2539 | 1.2479 |
+| sf/1.80 V/3.30 V/−40 °C | 231.4 | 342.8 | 1.2500 | 1.2470 |
+| sf/1.98 V/2.97 V/−40 °C | 118.6 | 330.6 | 1.2512 | 1.2487 |
+| sf/1.98 V/2.97 V/27 °C | 183.3 | 334.1 | 1.2536 | 1.2478 |
+| fs/1.62 V/2.97 V/−40 °C | 312.9 | 339.4 | 1.7690 | 1.2481 |
+| fs/1.62 V/2.97 V/27 °C | 265.0 | 342.9 | 1.9661 | 1.2471 |
+| fs/1.62 V/2.97 V/125 °C | 166.6 | 347.8 | 2.1615 | 1.2452 |
+| fs/1.80 V/3.30 V/125 °C | 304.3 | 358.3 | 1.8816 | 1.2423 |
+| fs/1.62 V/3.63 V/27 °C | 342.9 | 361.6 | 1.7881 | 1.2432 |
+| fs/1.62 V/3.63 V/125 °C | 128.4 | 366.0 | 2.5928 | 1.2403 |
+| fs/1.98 V/2.97 V/125 °C | 318.9 | 348.3 | 1.4263 | 1.2449 |
+
+The two worst corners the issue named: **condition 72** (`fs`/125 °C/1.62 V/
+3.63 V) moves V_OD 128.4 → 366.0 mV and V_OS 2.5928 → 1.2403 V; the E1-worst
+**`sf`/−40 °C/1.98 V/2.97 V** moves 118.6 → 330.6 mV. The worst *passing*
+margin anywhere in the new grid is 79 mV of E1 (low edge, `ss`/1.98 V/2.97 V/
+−40 °C, 329.7 mV) and 85.8 mV of E1 (high edge, `fs`/1.62 V/3.63 V/125 °C,
+368.2 mV).
+
+### The E8 observation is resolved as a side effect
+
+The three conditions whose V_OS exceeded the 1.98 V thin-oxide ceiling
+(2.593/2.342/2.162 V) no longer exist: the new V_OS maximum over the grid is
+**1.2492 V** and the maximum single-ended pad node is **1.4244 V**. The
+>1.98 V question this record carried is closed by the sizing change; a
+per-device E8 verdict is still its own bench and is not claimed here.
+
+### Negative control — re-run, still fails as designed
+
+`VCMREF` 1.25 → 1.35 V at `tt`/27 °C/1.80 V/3.30 V, everything else unchanged
+(`diag/request-negctl.json`, run with `klt sim --backend local`, ngspice 47,
+the pinned sky130A models; report committed as `diag/negctl-report.json`).
+`v_os_1` now carries the main bench's 1.175–1.325 V regulation-band limits
+(spec row E2), so the control is graded rather than merely printed: V_OS
+tracks to **1.345311 V**, **+99.916 mV** against the nominal-grid 1.245395 V
+for +100 mV of `VCMREF`, which is **20.311 mV above the band edge** — the run
+reports `status: fail`, 0 passed / 1 failed, `v_os_1 [fail]`. So `v_os_*` is
+reading the regulated common mode. (An earlier revision of this record
+quoted 1.3453 V / +95.9 mV from a request whose `v_os_1` had no limits, which
+returned 1 passed / 0 failed; that +95.9 mV figure was wrong and that run did
+not grade the control.)
+
+### Provenance
+
+| Field | Value |
+|---|---|
+| DUT netlist sha256 | `12ea39c7c8c9eda9bdd07d28a05915403e0734a23acee4de02c7a12d7c7904b9` (`design/driver/driver.spice`, regenerated with the pinned netlister, klt 0.8.0 / xschem per `docs/environment.md`) |
+| Top-level netlist sha256 | `dfd3dfb201de5efa168da0b8dc96b6880ef6ce0b825084a1ea273125ed85b1a8` (`design/lvds_tx_analog.spice`, regenerated same) |
+| Testbench + request | byte-identical to the #116 addendum's run (deck `c522327d…`, request `ae71cd45…`) |
+| Model library sha256 | `17c208a699228f5acb87bf59c09c22a4c4d3937b6766b4957737d34e8e075f64` (unchanged) |
+| Client | `klt 0.9.3.dev2575+g6bd18bbc8637`, klayout 0.30.13 |
+| Engine | ngspice 47 on the batch worker (`env.engine_host: worker`), `options.ngspice_init` `wnflag=1`/`num_threads=1` unchanged — still load-bearing |
+| Backend | `batch`, job `klt-sim-e46a2e558897`, 75 units, us-east-1 |
+
+Reproduce (fleet; single-corner debug probes may run locally):
+
+```console
+PDK_ROOT=<pinned ciel root> klt sim sim/driver-dc/request.json \
+    --backend batch --wait-for-capacity 600 \
+    --report-out sim/driver-dc/results/issue-166-sizing/report.json
+```
+
+Results: `results/issue-166-sizing/summary.json` (per-condition values and
+per-row pass flags) and `report.json`/`report.json.gz` (the full `klt sim`
+report, committed verbatim).
+
+### Probe method (the diagnosis evidence)
+
+Internal nodes and device operating points are not `klt sim` measurements
+(device-current probing through `klt sim` is
+[klayout-tools#7067](https://github.com/2AMLogic/klayout-tools/issues/7067));
+they were taken with two kinds of single-corner local probe, each committed
+under `sim/driver-dc/diag/`:
+
+- `request-diag.json` — the bench deck with ungraded observers on
+  `xdrv1`'s internal nodes (`biasp`, `vcmfb`, `n1`, `tail`, `vcms`, `pgm`,
+  `ngm`, the main slice's `top`/`bot`/`well`, `xsel_en.enh`, `v(iref1)`),
+  corners pinned per probe (one condition per run, `--backend local`).
+- `probe-fs125.cir`, `probe-ssm40.cir` — raw `ngspice -b` decks, run through
+  `diag/run-probe.sh` (resolves the PDK library from `PDK_ROOT`, default
+  `~/.ciel`, and sets `wnflag` before the netlist is read; no absolute paths
+  in the decks). They probe whichever driver `DRIVER_SPICE` names — by default
+  the **current** sizing. To reproduce the quoted *old-sizing* numbers use the
+  post-#177, pre-resize driver:
+  `git show 7be1ca4:design/driver/driver.spice > /tmp/driver-pre-resize.spice`
+  then `DRIVER_SPICE=/tmp/driver-pre-resize.spice sim/driver-dc/diag/run-probe.sh probe-fs125.cir`
+  (one operating point each, at `fs`/125 °C/1.62 V/3.63 V and `ss`/−40 °C/1.62 V/2.97 V on the
+  *old* sizing) printing `@m…[id/vth/vgs/vds]` for the nine devices named in
+  the diagnosis. Every number quoted above comes from one of these two probes
+  or from `request-diag.json`.
+
+### Stated limitations of this run
+
+- **No Monte Carlo, no transient** — E1–E4's statistical halves, E4's V_OS(PP),
+  E5/E9 and D2's ≥ 45° phase margin are all still open benches. D2's DC
+  regulation half now passes at every G75 condition; the loop-gain/phase
+  evidence is #168's to re-run **after** this change (its device sizes are
+  invalidated by it, per #168's cross-reference).
+- **The analog layout now lags the schematic.** `XMPS` ≈ ×9.7, `XMNS` ×5,
+  `XMSNA/B` ×1.67 total width: the committed layout evidence (T1 items 2, 3,
+  4, 11 analog) predates this change and LVS against the new netlist will not
+  hold until the layout is reworked. That rework is filed as #185 and must be coordinated with the open analog-layout work
+  #77 / PR #79, which already carries a layout delta. The item 1 analog
+  attestation is re-made against the new sources (r5); items 2/3/4/11 analog
+  are cited as *predating* this change, not as fresh.
+- The poly sense resistors remain typical at all 75 conditions (unchanged
+  limitation from the main record).
+
+## Addendum 2026-12-25 — G75 rerun on the merged #166 driver
+
+The integration uses `main` at `dee16ac2baab2706e0323702d42aa832292df514`
+and the resized driver at PR #186 head
+`61263892a34f3e8daa113cfcb9e69b6debae0247`. This includes the #177
+sense resistors at L = 150 µm and the merged pad-tracking circuit, including
+the `XMPS` bulk tie to `XMPW`. The November sizing report above predates
+these netlists. The [P4/P4c reruns](../unpowered-pad/RECORD.md#addendum-2026-12-25--unpowered-pad-checks-after-integrating-the-166-resize)
+include the complete pad path.
+
+The [merged G75 report](results/issue-166-merged/resized-g75.json.gz) grades
+74 of 75 conditions as passing. At `ss` / −40 °C / 1.62 V / 2.97 V, ngspice
+reported a dynamic gmin stepping failure and returned V_OD = 896.46 and
+897.02 mV for states 0 and 1. V_OS was 1.374377 and 1.367985 V. Both states
+miss E1 and the D2 regulation band. The passing units span 329.705–368.186 mV
+for V_OD and 1.239478–1.249138 V for V_OS. The November report's same
+condition measured 331.469 mV and 1.249186 V in state 1 on the earlier
+netlist. The merged circuit's 75/75 claim remains open.
+
+A [single-condition repeat](results/issue-166-merged/cold-ss-repeat.json.gz)
+using the production request reproduced the same failure and warning. Three
+additional probes using `itl1=500`, `gminsteps=100 srcsteps=100`, and
+`gminsteps=0 srcsteps=100` also returned excessive swing (895.87–897.02 mV
+in state 1) with a convergence warning in every case.
+
+The [internal-node probe](results/issue-166-merged/cold-ss-observed.json.gz)
+puts `VCMFB` at 2.929 V, near the 2.97 V rail, and `TOP` at 2.564 V.
+The two driver copies draw 19.740 mA from VDDIO. In the
+[bulk-tie control](results/issue-166-merged/cold-ss-body-control.json.gz),
+the only circuit edit ties the `XMPS` bulk back to VDDIO. V_OD returns to
+331.833 mV and V_OS to 1.249188 V. `VCMFB` drops to 1.278 V, `TOP` to
+1.817 V and the supply draw to 6.945 mA. This is consistent with the
+[earlier export](results/issue-166-merged/cold-ss-earlier-design.json.gz)
+and isolates the interaction with the floating-body tie. The control
+does not model the power-off behavior of the merged tie. Issue #340
+tracks whether the high-current point is reachable under physical
+startup, and its resolution with powered and unpowered coverage.
+
+The [resized + V9 G75 report](results/issue-166-merged/resized-v9-g75.json.gz)
+grades 73 pass, one fail and one timeout. At `sf` / −40 °C / 1.98 V /
+3.63 V the returned state-1 V_OD is 1033.815 mV after a convergence
+warning. The `tt` / −40 °C / 1.80 V / 3.30 V unit timed out at 120 s.
+
+The common-mode negative control at `tt` / 27 °C / 1.80 V / 3.30 V drives
+`VCMREF` to 1.35 V and gives 1.345311 V at `v_os_1`, 20.311 mV above
+the 1.325 V regulation limit. The
+[control report](results/issue-166-merged/negative-control.json.gz)
+grades that condition as a failure.
+
+### Inputs and reproduction
+
+| Circuit | `design/driver/driver.spice` SHA-256 | `design/lvds_tx_analog.spice` SHA-256 |
+|---|---|---|
+| #166 resize | `f478e74d71d625e560f0f289af3fac3681d5714233b1d2666e5ecefeaffd6811` | `0a9d14f8c920b8f8bec74aafd5126d26602ae014872e7e21eb9d18d32e851e33` |
+| #166 resize + V9 | `c1d602e8622dbb2dfae003e91df7cff60b7342940e2ac803adca3e69f5a01611` | `083716d51db61b4daf7f38bae79d677f013dca4bedbd153e0d2dfe4b33f0db66` |
+
+The batch client stopped before submitting any jobs because the fleet
+provisioner was unavailable. The results use `local-parallel` with klt
+`0.9.2.dev111+g978f7464fae1`, ngspice 47 and sky130A open_pdks
+`f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`. The model library SHA-256 is
+`17c208a699228f5acb87bf59c09c22a4c4d3937b6766b4957737d34e8e075f64`.
+The reports include the netlist closure hashes, diagnostics and engine
+identity. They omit the local ngspice launcher pathname. The scratch-copy
+reports identify their inputs by SHA-256.
+
+From the checkout root with `PDK_ROOT` set to the pinned installation:
+
+```sh
+klt sim sim/driver-dc/request.json --backend local-parallel --max-workers 3 --report-out g75.json
+klt sim sim/driver-dc/diag/request-negctl.json --backend local-parallel --max-workers 1 --report-out negative-control.json
+for bench in sweep-a sweep-b standoff; do
+  klt sim "sim/unpowered-pad/request-$bench.json" --backend local-parallel --max-workers 2 --report-out "$bench.json"
+done
+```
+
+For the V9 comparison, apply
+[v9-spice.patch](../unpowered-pad/results/issue-166-merged/v9-spice.patch) in a
+scratch checkout of the resized circuit and repeat G75 and the three
+unpowered requests. The V9 patch copies the ten device geometries in #325's
+graded candidate onto the two SPICE exports used by these benches. The
+schematic source and active signoff evidence are for the resized circuit.
+
+### Merged signoff
+
+The pinned CI environment re-attested item 10 and reproduced `r39` byte for
+byte. The workflow resolves the item 10 citation from the manifest. All
+published item 10 revisions on `main` are preserved. The item 1 analog
+`r8` envelope matched under the workflow's check, and the signoff verdict
+record reproduced byte for byte.
+
+A fresh LVS run over the merged scale-expanded driver reference reproduced
+the committed analog `r8` report byte for byte. The layout's earlier widths
+and sense-resistor length produce the documented mismatch. Analog items 4
+and 11 remain unmet pending the layout refresh (#185).
+
+## Addendum 2026-12-26 — the cold `ss` unit: where the 897 mV point lives (#340)
+
+The unit is `ss` / −40 °C / 1.62 V / 2.97 V on the merged #166 driver
+(`design/driver/driver.spice` `f478e74d…`, bench deck `c522327d…`, request
+`ae71cd45…`, all unchanged). Everything below is simulated at schematic level
+with ngspice 47 and the pinned sky130A library (`17c208a6…`), one process per
+probe at one corner. No device, tie, spec row, grid or limit was changed, so
+P4 and P4c were not re-run.
+
+### Headline
+
+**The high-current point is the operating-point solver's, not the circuit's.**
+At this corner the engine's three DC homotopies fail in sequence and it
+returns the end of its last-resort pseudo-transient ("Transient op started /
+finished successfully"). That state is a slow quasi-steady point of the
+floating well, not a DC solution: a Newton solve that converges gives the
+expected point. In a fixed-supply transient, the floating well recharges from
+the fallback state and V_OD is 332.3 mV at the 5 ms sample. Whether a ramped
+supply and enable sequence reaches the fallback state remains open. The
+start-up runs at this corner are recorded below.
+
+### The two points, with the `XMPS` body and channel currents
+
+`diag/run_probes.py` renders the production deck and runs it two ways; the
+parsed outputs are committed in `results/issue-340/probes/` with the raw
+engine logs. `solver-point` is the deck exactly as `klt sim` drives it (its
+own 1.8 V / 3.3 V sources, `alter` to the corner, `op`) and reproduces the
+committed report's 897.0199 mV; `expected-point` renders the two supplies at
+the corner values with no `alter`. Instance 1, main slice (`m=11`, `W=124`,
+`nf=2`):
+
+| Quantity | Solver point | Expected point |
+|---|---:|---:|
+| Engine path | dynamic gmin, true gmin and source stepping all **failed**; "Transient op finished" | dynamic gmin failed; **true gmin stepping completed** |
+| V_OD / V_OS, state 1 | 897.020 mV / 1.367985 V | 331.836 mV / 1.249188 V |
+| OUTP / OUTN | 1.816495 / 0.919475 V | 1.415106 / 1.083270 V |
+| I(VDDIO), both instances | 19.740 mA | 6.945 mA |
+| `VCMFB` / `NG` | 2.929232 / 1.880021 V | 1.278258 / 1.278258 V |
+| `TOP` (XMPS drain) | 2.563792 V | 1.817340 V |
+| `XMPW` (XMPS bulk) | **2.320477 V** (0.650 V below VDDIO) | 2.969996 V (3.8 µV below VDDIO) |
+| `XMPS` channel current `id` | **9.7127 mA** | 3.3233 mA |
+| `XMPS` source–bulk junction `ibs` | **1.8125 nA** (forward-biased 0.6495 V) | 3.4e-17 A |
+| `XMPS` drain–bulk junction `ibd` / `isub` | 2.68 pA / 1e-16 A | −12.7 pA / 4e-16 A |
+| `XMPS` `vgs` / `vds` / `vbs` | 1.4819 / 0.4062 / **0.6495 V** | 1.4818 / 1.1527 / 0.0000 V |
+| `XMPS` `vth` / `vdsat` | **0.8847** / 0.3657 V | **1.1986** / 0.2381 V |
+| `XMPVA` (well pull-up) `id`, `\|vgs\|` vs `vth` | 37.4 pA; 0.406 V < 0.800 V — **off** | 13.8 pA; 1.153 V > 1.062 V — on, `vds` 3.8 µV |
+| `XMNP` (NG pass) `vgs`, `id` | 0.041 V, 3.7 nA — cut off | 1.692 V, on |
+
+The body current is not the excess current: it is 1.8 nA. The excess is
+channel current that a **forward body bias** lets through. In the solver's
+state `TOP` sits 0.406 V below VDDIO, so the well pull-up `XMPVA` is off and
+`XMPW` floats 0.65 V under its rail; BSIM4 reports that as `vbs = +0.65 V`
+and lowers `XMPS`'s threshold from 1.199 V to 0.885 V, which raises the
+overdrive from 0.28 V to 0.60 V and the slice current from 3.3 mA to
+9.7 mA. The sink cannot take it (the N switch starves at VCCD = 1.62 V),
+V_OS rides to 1.37 V, the amplifier rails `VCMFB`, and `XMNP` cuts off so
+`NG` floats at the 1.88 V its own leakage sets. Every step of that chain
+depends on `XMPW` sitting below VDDIO, which only a not-yet-settled well does.
+
+### The solver's point does not hold
+
+With the supplies held at the corner values, ngspice runs `op` and then a
+100 ms `tran` with a 20 µs maximum step. As the two stepping sequences in
+`results/issue-340/probes/hold.json` show, `tran` solves its own initial
+operating point. Its first V_OD sample is 896.8 mV, compared with 897.020 mV
+in the standalone `op` probe.
+
+| Time | V_OD | V_OS | `VCMFB` | `NG` | `TOP` | `XMPW` | I(VDDIO) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 896.8 mV | 1.3706 V | 2.931 V | 1.880 V | 2.566 V | 2.319 V | 19.734 mA |
+| 116 µs | 903.9 mV | 1.2530 V | 1.850 V | 1.881 V | 2.483 V | 2.353 V | 19.438 mA |
+| 1.0 ms | 840.0 mV | 1.2521 V | 1.728 V | 1.728 V | 2.420 V | 2.420 V | 17.745 mA |
+| 5.0 ms | 332.3 mV | 1.2492 V | 1.279 V | 1.279 V | 1.801 V | 2.970 V | 6.954 mA |
+| 100 ms | 332.3 mV | 1.2492 V | 1.279 V | 1.279 V | 1.801 V | 2.970 V | 6.954 mA |
+
+The well recharges through the forward-biased source–bulk junction and the
+subthreshold `XMPVA`. At the 5 ms and 100 ms samples, V_OD and V_OS are
+within E1, E2 and the D2 DC regulation band in both data states. Over 80–100 ms
+the largest peak-to-peak variation among the sampled voltages is 81.2 µV
+(state 1 V_OS). The 20 µs maximum step resolves the well's slow recovery but
+cannot establish small-signal stability at the CMFB crossover. The D2
+phase-margin measurement is in `sim/driver-cmfb/RECORD.md` (#339).
+During recovery the sampled V_OD and supply current peak at 920 mV and
+19.906 mA before falling as the well approaches VDDIO.
+
+### Supply and enable sequencing — committed bench, no settled verdict yet
+
+`startup.spice` is the production bench with sequenced sources only: the same
+two instances, loads, pad cells and gate pattern. The high data inputs track
+VCCD even while `EN` is low. The rail ammeters read positive current from
+source to load, in amperes. The initial solve has both rails, `EN`, `VCMREF`
+and both `IREF` sources at zero. The references switch to 1.25 V and 54.3 µA
+per instance at the first sample strictly after `t_ref`.
+
+`diag/gen_startup.py` writes `diag/request-startup.json` (36 rows: ramp
+100 µs / 1 ms / 10 ms × order together / VDDIO first / VCCD first × enable
+tracking / one ramp after both rails × references just after t = 0 / after
+both rails). The request grades
+E1, E2 and the D2 band at the end of each 100 ms run. The `settled` row
+requires peak-to-peak variation of V_OD, V_OS, `XMPW` and `VCMFB` over the
+last 40 ms ≤ 5 mV. `klt sim --dry-run` accepts it (36 units).
+
+The two local attempts below used the earlier deck, in which the high data
+inputs followed `EN`, the ammeters read load-to-source current and `u(0)`
+applied half-strength references at the initial solve for `t_ref=0`.
+Neither attempt reached the settling window
+(`tran 10u … 0 20u`, default tolerances, klt `0.10.11.dev1174`):
+
+| Sequence | Window | Outcome |
+|---|---|---|
+| VDDIO first, 10 ms ramps, EN one ramp after both rails, references after both rails | 3 ms | completed in 37 s wall; VDDIO had reached 0.9 V and both pads were still at millivolts |
+| together, 1 ms ramps, EN tracking VCCD, references at t = 0 | 2.5 ms (also 100 ms) | **not completed**: 420 s (900 s) wall, run stopped; the time step collapses once the rails reach their values |
+
+Neither row has an end-of-sequence V_OD, V_OS, supply current or settling
+verdict. Whether a ramped start enters the well-low state, and what the
+circuit does on that path, is open (next section).
+
+### What this does not close
+
+- **The sequencing grid** has to run somewhere that can afford the collapsed
+  time step, or with a shorter window and a step that completes. Local
+  single-sequence runs on a shared worker and a 300 s fleet unit budget are
+  not enough. Nothing here says a ramped start is safe.
+- **G75 with nonconvergence graded `inconclusive`.** `diag/request-g75-strict.json`
+  is the production request plus `fail_on_diagnostic: ["nonconvergence",
+  "singular_matrix"]` and five instance-1 observers. Its batch submission
+  (`--submit-only --wait-for-capacity 600`) blocked past 900 s and no report
+  was collected, so the 74/75 figure of the December 25 addendum is unchanged
+  and this addendum re-grades nothing. The committed merged report carries 31
+  `nonconvergence` warnings: the failing unit and 30 units graded `pass`; under
+  the strict request those 30 would read `inconclusive`, not `pass`.
+  The request selects three hosts, and klt 0.9.1 supports `--submit-only`
+  for a single host. Run the blocking batch command from the checkout root
+  with `PDK_ROOT` set to the pinned installation.
+
+  ```console
+  klt sim sim/driver-dc/diag/request-g75-strict.json \
+      --backend batch --wait-for-capacity 600 --report-out g75-strict.json
+  ```
+
+  After the run, `jq -e '.corners | length == 75' g75-strict.json` verifies
+  that the saved report contains all 75 corner results.
+
+- **The engine's path is fragile, and that is the finding.** With the same
+  circuit and corner, an `alter` before `op` ends in the pseudo-transient and
+  a supply rendered at its final value converges by true gmin stepping. A
+  failed dynamic-gmin attempt appears in both logs, so the strict policy
+  flags both for `nonconvergence`. The subsequent solver messages distinguish
+  true gmin recovery from the pseudo-transient fallback.
+- **The floating well's margin is thin by design.** The well pull-up `XMPVA`
+  needs `VDDIO − TOP > |V_th|` to hold `XMPW` at the rail: at this corner that
+  is 1.153 V against 1.062 V. Raising `TOP` by about 91 mV at that threshold
+  would reduce the overdrive to zero. A state that lifts `TOP` towards VDDIO
+  (disable, a fast enable, an overshoot) puts the bulk tie in its deadband
+  until the well recharges. Whether a design change is warranted is a decision
+  for #340's follow-up. A change to the tie would need P4 and P4c re-run
+  and a decision record beside `DR-008`.
+
+### Provenance
+
+| Field | Value |
+|---|---|
+| DUT / top-level netlist | `f478e74d…` / `0a9d14f8…` (unchanged from the December 25 addendum) |
+| Deck / request | `driver_dc.spice` `c522327d…`, `request.json` `ae71cd45…` (unchanged) |
+| Probes | `diag/probe-340-{solver,expected}-point.cir.in`, `diag/probe-340-hold.cir.in`, run by `diag/run_probes.py` |
+| Engine | ngspice 47, local, `set wnflag=1` / `set num_threads=1` |
+| Reproduce | `sim/driver-dc/diag/run_probes.py --out <dir>` (all three, one process each) |
+
+## Addendum — 2026-12-26: G75 on the compensated CMFB driver (#339)
+
+**Nothing above this section has been rewritten.** Issue #339 compensated the
+CMFB loop (its phase margin was −50° at nominal) and asked that the DC bench be
+re-run on the compensated netlist. This addendum records that run: the
+**unchanged** bench over the full G75 grid on `design/driver/driver.spice`
+sha256 `5a308c39b2e7bd2efebd7cae9e85e6a99ef527ed78437e6d45a77fa4aa2c7a75`
+(embedded in `design/lvds_tx_analog.spice`, which this deck includes by path).
+The *before* column is the #166 run above (`results/issue-166-merged/`), the
+last grid on main before this one. Simulated, schematic level, against the
+PROPOSED spec; E1–E4 stay statistical and no row is closed.
+
+### Headline: 75 of 75 conditions pass every graded row
+
+| Spec row | Before (#166 sizing) | This run (compensated CMFB) |
+|---|---:|---:|
+| E1 (V_OD 247–454 mV) | 74 / 75 | **75 / 75** |
+| E2 window (1.125–1.375 V) | 75 / 75 | **75 / 75** |
+| E2/D2 regulation band (1.175–1.325 V) | 74 / 75 | **75 / 75** |
+| E3 (ΔV_OD ≤ 50 mV) | 75 / 75 | **75 / 75** |
+| E4 DC half (ΔV_OS ≤ 50 mV) | 75 / 75 | **75 / 75** |
+| any-miss | 1 / 75 | **0 / 75** |
+
+0 errored, 0 inconclusive; the runner exits 0. Observed ranges: V_OD **329.7 –
+368.2 mV** (unchanged on both ends: `ss/-40C/1.98/2.97` and
+`ff/125C/1.98/3.63`), V_OS **1.2368 – 1.2488 V**, the whole grid inside the
+±75 mV regulation band with a worst deviation from 1.25 V of 13.2 mV (10.5 mV
+before), |ΔV_OD| ≤ 1.4 µV, |ΔV_OS| ≤ 7 nV (the E3/E4 structural caveat above
+applies unchanged), pad shunt currents ≤ 2.2 nA. Nominal `tt`/27 °C/1.80 V/
+3.30 V: V_OD **349.5 mV** (unchanged), V_OS **1.2441 V** (1.2454 V before: the
+OTA's systematic offset grew 1.3 mV as its current fell to a quarter). `IREF`
+stays 54.3 µA, frozen.
+
+**The one earlier miss did not reproduce.** `ss/-40C/1.62/2.97`, the condition
+#340 tracks, failed E1 and the regulation band in the #166 run at V_OD
+0.8970 V and V_OS 1.3680 / 1.3744 V. On this netlist the same deck solves it
+at V_OD **0.3318 V**, inside E1 and V_OS **1.2488 / 1.2488 V**, in
+regulation. The unit carries a `nonconvergence` diagnostic (dynamic gmin
+stepping failed) followed by `dc_homotopy_recovery` (recovered by true gmin
+stepping); the #166 run's unit at this condition carried only the first and
+settled on the high-current point. So this is the solver's DC answer at a
+recovered operating point, not a claim about startup: the transient bench
+still errors at that condition (`../driver-tran/RECORD.md`,
+`r5-compensated`). The preceding #340 probes on the uncompensated #166 driver
+show that its high-current point was the solver's pseudo-transient fallback
+and decays as the well recharges. The 75/75 above uses the existing request;
+the strict-diagnostic grid and the ramped-start study remain open. To replay
+#340's probes on the original DUT, use `main` at `b496601` (the merge of #351,
+with the diagnostic decks and the uncompensated #166 design).
+
+### What did NOT change
+
+`sim/driver-dc/request.json` (sha256 `ae71cd45…`) and `sim/driver-dc/driver_dc.spice`
+(sha256 `c522327d…`) are byte-identical to the #166 run; `VCMREF` stays
+1.25 V, the pad cells, loads and gate-drive pattern are untouched, and no spec
+row, corner grid or limit moved. Inside `design/driver/` only the CMFB OTA
+changed (`XMT` W 64 → 16, `XM1`/`XM2` W 40 → 10, `XML1`/`XML2` W 12 → 3) and
+its `VCMFB` capacitor `XCC` (L=2 W=20 nf=1 → L=10 W=625 nf=32); the bias
+branch, the source, the switches and the sink are the #166 sizing.
+
+### Provenance
+
+Fleet job `klt-sim-8476937004cd` (spot `m6i.4xlarge`, 75 units, 153 s, exit 0,
+capacity wait 173 s over three attempts), client klt
+`0.10.13.dev179+g1fd95869542b` / KLayout 0.30.14, fleet ngspice 47 binary
+sha256 `b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e`,
+model library `17c208a6…`. Results:
+[report](results/issue-339-compensated/compensated-g75.json.gz) and
+[receipt](results/issue-339-compensated/batch-receipt.json); the table above
+counts the report's own per-card statuses.
+
+```sh
+export PDK_ROOT="${PDK_ROOT:-$HOME/.ciel}"
+klt sim sim/driver-dc/request.json --backend batch --wait-for-capacity 600 \
+    -o <dir> --report-out <dir>/report.json.gz
+```
+
+## Addendum — 2026-12-27: G75 on the final CMFB capacitor (#339)
+
+**Nothing above this section has been rewritten.** The #339 loop-margin work
+ended by resizing one device: the `VCMFB` MOS capacitor `XCC` of the CMFB,
+`L=10 W=625 nf=32` → `L=10 W=480 nf=32` (about 16 pF → 12 pF), which lifts the
+three `fs` / 3.63 V loop-margin misses over 45° and completes the grid at
+75 / 75 (`../driver-cmfb/RECORD.md`, addendum of 2026-12-27). The issue asks
+that this bench be re-run on the final revision whenever the circuit changes;
+this addendum records that run: the **unchanged** deck and request over the
+full G75 grid. The deck includes `design/driver/driver.spice` (sha256
+`4bb17385ec8a…261a`) and `design/pad_cell/pad_cell.spice` directly. The *before* column is the
+compensated run above (`results/issue-339-compensated/`). Simulated, schematic
+level, against the PROPOSED spec; E1–E4 stay statistical and no row is closed.
+
+| Spec row | Before (16 pF capacitor) | This run (12 pF capacitor) |
+|---|---:|---:|
+| E1 (V_OD 247–454 mV) | 75 / 75 | **75 / 75** |
+| E2 window (1.125–1.375 V) | 75 / 75 | **75 / 75** |
+| E2/D2 regulation band (1.175–1.325 V) | 75 / 75 | **75 / 75** |
+| E3 (ΔV_OD ≤ 50 mV) | 75 / 75 | **75 / 75** |
+| E4 DC half (ΔV_OS ≤ 50 mV) | 75 / 75 | **75 / 75** |
+| any-miss | 0 / 75 | **0 / 75** |
+
+0 errored, 0 inconclusive; the runner exits 0. **All 750 card
+grades are unchanged**; 110 of the 750 numerical values differ (|ΔV_OD| and
+|ΔV_OS| floors, a few V_OD and pad shunt current readings), none by more than
+1.9 µV on a voltage, as a capacitor across the amplifier output should leave
+it: V_OD
+329.7 – 368.2 mV at the same two conditions, V_OS 1.2368 – 1.2488 V at the same
+two, nominal `tt`/27 °C/1.80 V/3.30 V V_OD 349.5 mV and V_OS 1.2441 V to the
+microvolt, |ΔV_OD| and |ΔV_OS| at the same structural floors, pad shunt
+currents ≤ 2.2 nA. `ss/-40C/1.62/2.97`, the condition #340 tracks, solves at
+V_OD 0.3318 V and V_OS 1.2488 / 1.2488 V, in regulation, carrying the same
+`nonconvergence` then `dc_homotopy_recovery` diagnostics as before (33
+conditions carry the pair, against 31 in the run before); this is the solver's
+recovered DC answer, not a claim about startup, and #340 remains open.
+
+### Provenance
+
+Fleet job `klt-sim-5bfc6d2b32b0` (75 units, launched 16:56 and collected
+17:00 UTC on 2026-12-27, exit 0; its first submission at the 600 s capacity
+wait was refused for `batch_no_capacity`, so it was resubmitted with a 3000 s
+wait), client klt `0.10.14.dev890+g7f510ae0cc2a` / KLayout 0.30.14, fleet
+ngspice 47 binary sha256 `b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e`,
+model library `17c208a6…`. `sim/driver-dc/request.json` (sha256 `ae71cd45…`)
+and `sim/driver-dc/driver_dc.spice` are byte-identical to the runs above.
+Results: [report](results/issue-339-final/final-g75.json.gz) and
+[receipt](results/issue-339-final/batch-receipt.json); the table above counts
+the report's own per-card statuses.
+
+```sh
+export PDK_ROOT="${PDK_ROOT:-$HOME/.ciel}"
+klt sim sim/driver-dc/request.json --backend batch --wait-for-capacity 600 \
+    -o <dir> --report-out <dir>/report.json.gz
+```
+
+## Addendum — 2026-12-28: the ramped-start grid and the strict G75 on the final netlist (#340)
+
+**Nothing above this section has been rewritten.** The two items the December
+26 addendum left open — the supply and enable sequencing grid with a settled
+verdict, and G75 with nonconvergence graded `inconclusive` — are recorded here
+on the final netlist, `design/driver/driver.spice` sha256
+`4bb17385ec8a…261a` (the 12 pF `XCC` revision the December 27 addendum
+graded), after #339 closed. Both requests keep their rows, limits and grid
+unchanged; the one solver change is the integration rule, recorded below.
+Simulated, schematic level, with ngspice 47 and the pinned sky130A library
+(`17c208a6…`); no device, tie, spec row, corner grid or limit changed, so P4
+and P4c were not re-run.
+
+### Headline
+
+**No sequenced start holds the high-current point.** All 36 sequences at
+`ss` / −40 °C / 1.62 V / 2.97 V end on the operating point the DC grids solve
+at this corner — V_OD 331.8 mV, V_OS 1.2488 V in both data states, 6.80 mA from
+VDDIO, the `XMPS` well at the rail — and every `settled` row passes. The
+897 mV state remains what the December 26 probes found, the operating-point
+solver's pseudo-transient fallback; no physical start-up comes to rest in it.
+
+**Most starts make an excursion on the way.** In 30 of the 36 sequences
+V_OD peaks at 387–885 mV and I(VDDIO) at 7.9–19.5 mA before the run ends on
+the point above. These are separate whole-run maxima: they do not show that
+both were reached at the same instant, or that any row reached the solver's
+897.0 mV / 19.74 mA operating point (which also has V_OS 1.368 V). Only the 6
+rows with `EN` tracking VCCD, the references on from t = 0 and VDDIO not first
+show no V_OD excursion. On the one row sampled locally V_OD is back within
+3 mV of its final value about 100 µs after the enable step; recovery time was
+not measured on the other rows. Every row passes the `settled` figure over
+60–100 ms. The excursions are ungraded; they are listed below.
+
+**Strict G75: 42 pass, 33 inconclusive, 0 fail, 0 error.** Every graded value
+is within its limit at all 75 conditions. The 33 inconclusive units are
+exactly the 33 that carry `nonconvergence` in the production report, and
+their graded voltages agree with that report to the last digit.
+
+### Why the earlier attempts stalled, and the one solver change
+
+The December 26 attempts ran the uncompensated #166 driver, whose CMFB loop
+had −50° of phase margin, and its time step collapsed. On the compensated
+netlist the 100 ms window completes in 21.6–37.5 s per unit at the default
+tolerances with no collapse. What did not go away depends on the integration
+rule: under ngspice's default trapezoidal rule a short probe of
+together / 1 ms showed V_OS alternating at every 20 µs step,
+1.25185 ↔ 1.24590 V, 6.0 mV peak-to-peak, `TOP` 2.2 mV, `VCMFB` 0.6 mV, not
+decaying over 3 ms. With `method=gear` the same sequence is flat and lands on
+the DC operating point (V_OD 331.84 mV, V_OS 1.24884 V, the G75 figures for
+this corner), so the alternation is the rule's ringing, not the circuit.
+
+It does not follow that the trapezoidal rule fails the 5 mV `settled` row.
+Replayed locally (`klt sim --backend local`, ngspice 47) with
+`options.ngspice_options` removed from the request:
+
+| Row (together / 1 ms, references at t = 0) | Run / window | Trapezoidal pp | Gear pp (fleet) |
+|---|---|---:|---:|
+| `EN` tracking VCCD | 3 ms / 2.5–3 ms | 5.91 mV (over the limit) | — |
+| `EN` tracking VCCD | 100 ms / 60–100 ms | 0.820 mV (pass) | 22.27 nV |
+| `EN` after both rails | 100 ms / 60–100 ms | 3.527 mV (pass) | 15.61 nV |
+
+The 6 mV figure is therefore a short-run reading of the `EN`-tracking row, not
+what the request grades. The other 34 sequences were not run under the
+trapezoidal rule.
+`diag/gen_startup.py` therefore sets `method=gear` through
+`options.ngspice_options`, which the report echoes as
+`environment.ngspice_options`; gear's numerical damping bears on a step
+response, not on the end-of-sequence values or the settling figure the
+request grades. The local probes and replays behind these figures are not
+committed.
+
+### The sequencing grid
+
+`diag/request-startup.json` (`efe4afe5…`) is `diag/gen_startup.py`'s 36 rows:
+ramp 100 µs / 1 ms / 10 ms × order together / VDDIO first / VCCD first ×
+`EN` tracking VCCD / one ramp after both rails × references just after t = 0
+/ after both rails, on `startup.spice` (`4ee82625…`), run by `klt sim` on the
+fleet. Each row is the production deck's two instances, loads, pad cells and gate
+pattern with sequenced sources; the graded rows read the end of the 100 ms run
+against the production limits. Every row is `pass` with no corner-level
+diagnostic; the report-level warning is described under Provenance. The
+end-of-sequence values are the same to the digit in all 36
+rows — V_OD 331.84 mV in both states, V_OS 1.24884 V, 6.803 mA from VDDIO,
+`XMPW` 2.9700 V, `TOP` 1.817 V, `VCMFB` = `NG` 1.278 V — which are the strict
+G75's values for this corner (next section); the settling figure is at most
+30.95 nV peak-to-peak against the 5 mV row. Units ran 21.6–37.5 s each.
+
+| Sequence | Status | V_OD 1 / 0 (mV) | V_OS 1 / 0 (V) | I(VDDIO) (mA) | XMPW (V) | pp (nV) | V_OD max (mV) | V_OS max (V) | I max (mA) | Wall (s) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| together/100us/en-tracks-vccd/refs-at-t0 | pass | 331.8 / 331.8 | 1.249 / 1.249 | 6.803 | 2.9700 | 19.50 | 335.9 | 1.345 | 6.88 | 23.6 |
+| together/100us/en-tracks-vccd/refs-after-both-rails | pass | 331.8 / 331.8 | 1.249 / 1.249 | 6.803 | 2.9700 | 18.73 | 850.2 | 2.953 | 17.70 | 23.6 |
+| together/100us/en-after-both-rails/refs-at-t0 | pass | 331.8 / 331.8 | 1.249 / 1.249 | 6.803 | 2.9700 | 22.52 | 402.0 | 1.658 | 8.16 | 23.5 |
+| together/100us/en-after-both-rails/refs-after-both-rails | pass | 331.8 / 331.8 | 1.249 / 1.249 | 6.803 | 2.9700 | 11.33 | 400.8 | 1.659 | 8.14 | 22.8 |
+| vddio-first/100us/en-tracks-vccd/refs-at-t0 | pass | 331.8 / 331.8 | 1.249 / 1.249 | 6.803 | 2.9700 | 5.71 | 523.6 | 2.893 | 10.61 | 23.7 |
+| vddio-first/100us/en-tracks-vccd/refs-after-both-rails | pass | 331.8 / 331.8 | 1.249 / 1.249 | 6.803 | 2.9700 | 19.14 | 645.0 | 2.949 | 13.08 | 23.6 |
+| vddio-first/100us/en-after-both-rails/refs-at-t0 | pass | 331.8 / 331.8 | 1.249 / 1.249 | 6.803 | 2.9700 | 15.30 | 690.1 | 2.950 | 14.01 | 23.3 |
+| vddio-first/100us/en-after-both-rails/refs-after-both-rails | pass | 331.8 / 331.8 | 1.249 / 1.249 | 6.803 | 2.9700 | 11.50 | 678.0 | 2.950 | 13.76 | 22.8 |
+| vccd-first/100us/en-tracks-vccd/refs-at-t0 | pass | 331.8 / 331.8 | 1.249 / 1.249 | 6.803 | 2.9700 | 10.55 | 336.1 | 1.339 | 6.89 | 21.6 |
+| vccd-first/100us/en-tracks-vccd/refs-after-both-rails | pass | 331.8 / 331.8 | 1.249 / 1.249 | 6.803 | 2.9700 | 5.83 | 810.7 | 2.952 | 16.71 | 22.7 |
+| vccd-first/100us/en-after-both-rails/refs-at-t0 | pass | 331.8 / 331.8 | 1.249 / 1.249 | 6.803 | 2.9700 | 8.92 | 422.9 | 1.741 | 8.58 | 22.7 |
+| vccd-first/100us/en-after-both-rails/refs-after-both-rails | pass | 331.8 / 331.8 | 1.249 / 1.249 | 6.803 | 2.9700 | 4.70 | 431.2 | 1.740 | 8.75 | 22.6 |
+| together/1ms/en-tracks-vccd/refs-at-t0 | pass | 331.8 / 331.8 | 1.249 / 1.249 | 6.803 | 2.9700 | 22.27 | 331.8 | 1.331 | 6.80 | 24.5 |
+| together/1ms/en-tracks-vccd/refs-after-both-rails | pass | 331.8 / 331.8 | 1.249 / 1.249 | 6.803 | 2.9700 | 11.20 | 836.0 | 2.953 | 17.31 | 23.5 |
+| together/1ms/en-after-both-rails/refs-at-t0 | pass | 331.8 / 331.8 | 1.249 / 1.249 | 6.803 | 2.9700 | 15.61 | 387.0 | 1.611 | 7.86 | 22.8 |
+| together/1ms/en-after-both-rails/refs-after-both-rails | pass | 331.8 / 331.8 | 1.249 / 1.249 | 6.803 | 2.9700 | 15.48 | 389.7 | 1.617 | 7.92 | 22.3 |
+| vddio-first/1ms/en-tracks-vccd/refs-at-t0 | pass | 331.8 / 331.8 | 1.249 / 1.249 | 6.803 | 2.9700 | 18.40 | 477.6 | 2.882 | 9.77 | 23.0 |
+| vddio-first/1ms/en-tracks-vccd/refs-after-both-rails | pass | 331.8 / 331.8 | 1.249 / 1.249 | 6.803 | 2.9700 | 4.47 | 712.1 | 2.950 | 14.48 | 21.9 |
+| vddio-first/1ms/en-after-both-rails/refs-at-t0 | pass | 331.8 / 331.8 | 1.249 / 1.249 | 6.803 | 2.9700 | 11.02 | 691.7 | 2.950 | 14.03 | 23.3 |
+| vddio-first/1ms/en-after-both-rails/refs-after-both-rails | pass | 331.8 / 331.8 | 1.249 / 1.249 | 6.803 | 2.9700 | 19.36 | 674.8 | 2.950 | 13.70 | 22.9 |
+| vccd-first/1ms/en-tracks-vccd/refs-at-t0 | pass | 331.8 / 331.8 | 1.249 / 1.249 | 6.803 | 2.9700 | 12.98 | 331.8 | 1.355 | 6.80 | 23.0 |
+| vccd-first/1ms/en-tracks-vccd/refs-after-both-rails | pass | 331.8 / 331.8 | 1.249 / 1.249 | 6.803 | 2.9700 | 20.00 | 834.3 | 2.952 | 17.28 | 22.4 |
+| vccd-first/1ms/en-after-both-rails/refs-at-t0 | pass | 331.8 / 331.8 | 1.249 / 1.249 | 6.803 | 2.9700 | 30.95 | 411.3 | 1.755 | 8.35 | 23.0 |
+| vccd-first/1ms/en-after-both-rails/refs-after-both-rails | pass | 331.8 / 331.8 | 1.249 / 1.249 | 6.803 | 2.9700 | 13.77 | 410.3 | 1.761 | 8.33 | 22.7 |
+| together/10ms/en-tracks-vccd/refs-at-t0 | pass | 331.8 / 331.8 | 1.249 / 1.249 | 6.803 | 2.9700 | 8.44 | 331.8 | 1.335 | 6.80 | 37.5 |
+| together/10ms/en-tracks-vccd/refs-after-both-rails | pass | 331.8 / 331.8 | 1.249 / 1.249 | 6.803 | 2.9700 | 8.77 | 787.2 | 2.951 | 16.20 | 22.6 |
+| together/10ms/en-after-both-rails/refs-at-t0 | pass | 331.8 / 331.8 | 1.249 / 1.249 | 6.803 | 2.9700 | 9.80 | 737.1 | 2.951 | 15.04 | 21.7 |
+| together/10ms/en-after-both-rails/refs-after-both-rails | pass | 331.8 / 331.8 | 1.249 / 1.249 | 6.803 | 2.9700 | 11.25 | 740.2 | 2.951 | 15.08 | 23.8 |
+| vddio-first/10ms/en-tracks-vccd/refs-at-t0 | pass | 331.8 / 331.8 | 1.249 / 1.249 | 6.803 | 2.9700 | 10.65 | 420.8 | 2.851 | 8.89 | 25.0 |
+| vddio-first/10ms/en-tracks-vccd/refs-after-both-rails | pass | 331.8 / 331.8 | 1.249 / 1.249 | 6.803 | 2.9700 | 6.64 | 885.3 | 2.944 | 19.46 | 24.3 |
+| vddio-first/10ms/en-after-both-rails/refs-at-t0 | pass | 331.8 / 331.8 | 1.249 / 1.249 | 6.803 | 2.9700 | 21.90 | 728.6 | 2.951 | 14.83 | 23.7 |
+| vddio-first/10ms/en-after-both-rails/refs-after-both-rails | pass | 331.8 / 331.8 | 1.249 / 1.249 | 6.803 | 2.9700 | 19.77 | 727.5 | 2.951 | 14.81 | 23.6 |
+| vccd-first/10ms/en-tracks-vccd/refs-at-t0 | pass | 331.8 / 331.8 | 1.249 / 1.249 | 6.803 | 2.9700 | 9.57 | 331.8 | 1.716 | 6.80 | 22.5 |
+| vccd-first/10ms/en-tracks-vccd/refs-after-both-rails | pass | 331.8 / 331.8 | 1.249 / 1.249 | 6.803 | 2.9700 | 11.49 | 820.7 | 2.952 | 16.95 | 23.8 |
+| vccd-first/10ms/en-after-both-rails/refs-at-t0 | pass | 331.8 / 331.8 | 1.249 / 1.249 | 6.803 | 2.9700 | 10.54 | 748.3 | 2.951 | 15.29 | 24.1 |
+| vccd-first/10ms/en-after-both-rails/refs-after-both-rails | pass | 331.8 / 331.8 | 1.249 / 1.249 | 6.803 | 2.9700 | 16.01 | 746.5 | 2.951 | 15.25 | 22.1 |
+
+Three ungraded excursion rows record what the circuit does on the way (last
+three columns). They fall into three groups:
+
+- **`EN` tracking VCCD, references on from t = 0, VDDIO not first** (6 rows):
+  no V_OD excursion — V_OD max 331.8–336.1 mV and I(VDDIO) max 6.80–6.89 mA,
+  the end values; V_OS peaks at 1.33–1.72 V while the rails rise and the loop
+  is outside its range.
+- **`EN` tracking VCCD, references stepped on after both rails** (9 rows): the
+  deepest transit. V_OS reaches 2.94–2.95 V, V_OD 645–885 mV and I(VDDIO)
+  13.1–19.5 mA; the largest maxima are on `vddio-first` at 10 ms.
+- **The other 21 rows** (`EN` one ramp after both rails at either reference
+  timing, and `vddio-first` with the references at t = 0): V_OS max
+  1.61–2.95 V, V_OD max 387–748 mV, I(VDDIO) max 7.9–15.3 mA.
+
+`results/issue-340/startup/enable-step-samples.json` carries reduced samples
+of one local run of `together/10ms/en-after-both-rails/refs-after-both-rails`
+(not a fleet unit; its MAX rows read 734.9 mV and 14.98 mA against the fleet's
+740.2 mV and 15.08 mA) and shows the transit on that row. With `EN` low the
+outputs sit at 0.99 V with `XMPW` at the rail and `NG` at 0. The enable step
+drops `TOP` to 0.39 V and `XMPW` with it to 2.51 V (0.46 V under the rail)
+within 20 ns; the outputs then rise to the rail (2.95 V at 0.2 µs) while `NG`
+is still low, the loop raises `NG` through 1.0 to 1.57 V, and the sink pulls
+the outputs down through V_OD 735 mV at 15.0 mA (0.7 µs) with `XMPW` at
+2.68 V, 0.29 V under the rail. From 2 µs the loop holds V_OS at 1.249–1.251 V
+while V_OD stays at 583 mV until the well recharges; V_OD is back within 3 mV
+of its final value 103 µs after the step, and the samples at 13 ms intervals
+to 100 ms are identical to the microvolt. The well drops under the rail as in
+the December 26 probes, but by less (0.46 V at most in these samples against
+0.65 V), and on this row it recovers. The disabled-state voltages and the depth of the transit depend
+on where the floating P-switch gate `PG` is left, which no row grades.
+
+`diag/summarize_340.py startup <report>` prints the table from the committed
+report.
+
+### Strict G75
+
+`diag/request-g75-strict.json` (`91dee5b3…`) is the production request plus
+`fail_on_diagnostic: ["nonconvergence", "singular_matrix"]` and five
+instance-1 observers, over the unchanged deck `driver_dc.spice`
+(`c522327d…`). Under that policy a unit that emits `nonconvergence` is
+`inconclusive` whatever its values read.
+
+| Spec row | Production (December 27) | Strict (this run) |
+|---|---:|---|
+| E1 (V_OD 247–454 mV) | 75 / 75 | 42 pass, 33 in limits and inconclusive, 0 fail |
+| E2 window (1.125–1.375 V) | 75 / 75 | 42 pass, 33 in limits and inconclusive, 0 fail |
+| E2/D2 regulation band (1.175–1.325 V) | 75 / 75 | 42 pass, 33 in limits and inconclusive, 0 fail |
+| E3 (ΔV_OD ≤ 50 mV) | 75 / 75 | 42 pass, 33 in limits and inconclusive, 0 fail |
+| E4 DC half (ΔV_OS ≤ 50 mV) | 75 / 75 | 42 pass, 33 in limits and inconclusive, 0 fail |
+
+The 33 inconclusive units are the same 33 as the production report's
+`nonconvergence` set: every one reads "Dynamic gmin stepping failed" and is
+recovered by true gmin stepping (`dc_homotopy_recovery`), and no other
+corner-level code appears besides the `inconclusive` grade itself (the
+report-level warning is described under Provenance). They are spread over every process corner
+and every supply pair — 23 at −40 °C, 9 at 27 °C and 1 at 125 °C — with V_OD
+329.7–361.6 mV and V_OS 1.2416–1.2488 V, `XMPW` at the rail and 6.76–7.40 mA
+from VDDIO. The cold `ss` unit, `ss/-40C/1.62/2.97`, solves at V_OD 331.84 /
+331.84 mV, V_OS 1.2488 / 1.2488 V, `XMPW` 2.9700 V, 6.80 mA, and is
+inconclusive on that diagnostic alone. The production report's 75 / 75 stands
+as a statement about values; as a statement about trusted solves the grid is
+42 / 75. `diag/summarize_340.py strict <report>` lists the 33 with their codes
+and values.
+
+### What this does not close
+
+- **The 33 `inconclusive` units are a solver-path condition, not a circuit
+  miss, and whether a solve recovered by true gmin stepping is accepted as
+  evidence is a ruling for the spec owner.** Their values agree with the
+  production grid to the last digit and, at the cold unit, with the end of
+  every ramped start; nothing here moves a limit or the policy.
+- **The transient bench still errors at the cold unit** (`../driver-tran/RECORD.md`,
+  `r6-final`); it starts from its own operating point and is not this deck.
+- **The disabled state is not a designed potential.** With `EN` low and the
+  rails up the outputs sit wherever the floating P-switch gate leaves them
+  (0.99 V on the row probed locally), and the depth of the enable transient
+  depends on it. It is outside every row this bench grades and is recorded
+  as an observation for the unpowered-behaviour decision record (`DR-008`),
+  not as a verdict.
+- **The start-up excursions** (whole-run maxima up to 885 mV and 19.5 mA;
+  about 100 µs on the one sampled row) is not graded by any row; E4's dynamic half is measured on
+  data transitions in the transient bench.
+- **E1–E4 stay statistical**; no Monte Carlo ran here.
+
+### Provenance
+
+Both reports carry one report-level diagnostic,
+`batch_ngspice_init_unverified`: the worker reports do not confirm that
+ngspice applied `options.ngspice_init` (`ngspice_init.sha256` is null). It is
+the caveat recorded above for the #339 fleet runs, and it bears on `wnflag=1`
+("The wnflag trap"). The evidence that the init was honored here is indirect:
+every unit exited without the `Pclm` fatal that a dropped `wnflag` is recorded
+to cause, and the cold-corner values agree between the two runs and with the
+production grid.
+
+| Field | Value |
+|---|---|
+| DUT | `design/driver/driver.spice` `4bb17385ec8a…261a`, `design/pad_cell/pad_cell.spice` `11be4ca2…` |
+| Startup deck / request | `startup.spice` `4ee82625…`, `diag/request-startup.json` `efe4afe5…` (rows, limits and grid as committed in #351; `ngspice_options.method=gear` added) |
+| Startup fleet run | jobs `klt-sim-26869039a93f`, `klt-sim-3b39c628eeb3`, `klt-sim-85e147ce384f`, `klt-sim-f85fe4c98a8b` (spot `m6i.4xlarge`, 9 units each, 55–58 s each, exit 0), first launched 02:16 and last collected 02:41 UTC on 2026-12-28; capacity waits 295–948 s (5–15 attempts) at the 600 s wait |
+| DC deck / strict request | `driver_dc.spice` `c522327d…`, `diag/request-g75-strict.json` `91dee5b3…` (unchanged) |
+| Strict fleet run | jobs `klt-sim-bca084a69156`, `klt-sim-dd19150a58b1`, `klt-sim-3decc610da9c` (spot `m6i.4xlarge`, 25 units each, 65–68 s each, exit 4 on the `inconclusive` verdict), submitted 01:30 and collected 02:07 UTC on 2026-12-28; capacity waits 64 s, 85 s and 754 s (13 attempts) |
+| Client / engine | klt `0.10.14.dev1254+g7a6dc17f8b51` / KLayout 0.30.14; fleet ngspice 47 binary sha256 `b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e`; model library `17c208a6…` |
+| Results | [startup](results/issue-340/startup/startup.json.gz) and [receipt](results/issue-340/startup/batch-receipt.json); [strict G75](results/issue-340/g75-strict/g75-strict.json.gz) and [receipt](results/issue-340/g75-strict/batch-receipt.json) |
+
+```sh
+export PDK_ROOT="${PDK_ROOT:-$HOME/.ciel}"
+klt sim sim/driver-dc/diag/request-g75-strict.json --backend batch --wait-for-capacity 600 \
+    -o <dir> --report-out <dir>/report.json.gz
+klt sim sim/driver-dc/diag/request-startup.json --backend batch --wait-for-capacity 600 \
+    -o <dir> --report-out <dir>/report.json.gz
+```

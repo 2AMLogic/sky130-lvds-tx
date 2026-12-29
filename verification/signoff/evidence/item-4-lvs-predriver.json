@@ -1,0 +1,392 @@
+{
+  "schema_version": 3,
+  "engine": "klayout",
+  "layout": {
+    "path": "layout/sky130_lvds_tx_driver_pad.gds",
+    "scope": "repo"
+  },
+  "reference": {
+    "path": "design/predriver/predriver.spice",
+    "scope": "repo"
+  },
+  "top": "sky130_lvds_tx_predriver",
+  "reference_top": "PREDRIVER",
+  "reference_conversion": {
+    "form": "subckt-call",
+    "deck": "sky130",
+    "device_map": null
+  },
+  "parameter_tolerance": null,
+  "options": {
+    "combine_devices": true,
+    "combine_devices_per_circuit": null,
+    "combine_devices_max_attempts": 5,
+    "flatten_layout": true,
+    "flatten_reference": true,
+    "netgen_setup": null,
+    "parameter_tolerance": null,
+    "compare_parameters": null,
+    "power_connectivity": null,
+    "anchor_top_level_pins": null,
+    "strict_top_level_pin_count": false,
+    "compare_mos_flavour": true,
+    "supply_nets": [
+      "GND",
+      "VCC",
+      "VDD",
+      "VGND",
+      "VPWR",
+      "VSS"
+    ],
+    "finfet_bulk": null
+  },
+  "hints_applied": null,
+  "constant_nets_applied": null,
+  "status": "match",
+  "power_connectivity": {
+    "status": "unchecked",
+    "reason": "reference.form is 'subckt-call', whose reference netlist carries its own power/ground pins and nets -- they take part in the ordinary compare, so this check (which exists to cover the signal-only 'gate-level-verilog' form) does not apply",
+    "power_pins": [],
+    "power_pins_derivation": null,
+    "instance_count": 0,
+    "expected_nets": null,
+    "unchecked_expected_pins": [],
+    "excluded_pins": [],
+    "findings": [],
+    "finding_count": 0
+  },
+  "body_verification": {
+    "status": "verified",
+    "reason": null,
+    "device_classes": [],
+    "device_count": 0,
+    "findings": [],
+    "finding_count": 0
+  },
+  "device_parameter_coverage": [],
+  "mismatch_count": 1,
+  "error_count": 0,
+  "category_counts": {
+    "topology": 1
+  },
+  "category_error_counts": {},
+  "counts": {
+    "nets": {
+      "layout": 48,
+      "reference": 48,
+      "matched": 48
+    },
+    "devices": {
+      "layout": 90,
+      "reference": 90,
+      "matched": 90
+    },
+    "pins": {
+      "layout": 19,
+      "reference": 15,
+      "matched": 19
+    }
+  },
+  "device_classes": [
+    "nfet",
+    "pfet",
+    "pnp",
+    "sky130_fd_pr__model__cap_mim",
+    "sky130_fd_pr__model__cap_mim_m4",
+    "resistor",
+    "diode_pw2nd_05v5",
+    "diode_pw2nd_05v5_lvt",
+    "diode_pw2nd_05v5_nvt",
+    "diode_pw2nd_11v0",
+    "diode_pd2nw_05v5",
+    "diode_pd2nw_05v5_lvt",
+    "diode_pd2nw_05v5_hvt",
+    "diode_pd2nw_11v0"
+  ],
+  "environment": {
+    "engine": "klayout",
+    "engine_version": "0.30.13",
+    "netgen_binary": null,
+    "layout_sha256": "67fd2a4f7be4c51bf197a75e31c71764e4149e5ccd0c225ab03604bf64230bd7",
+    "reference_sha256": "2f6e4f0c4e9cdcef1d030f94da94fd213b546a4624b8c7c9948e4daed8fa047c",
+    "extracted_netlist": null
+  },
+  "provenance": {
+    "klt_version": "0.9.1",
+    "klt_git_commit": "4d0d29be4fd991f499d59e783a908082d5e24c56",
+    "klt_reinstall_spec": "klayout-tools==0.9.1",
+    "klayout_version": "0.30.13",
+    "pdk": null,
+    "deck": {
+      "name": "sky130",
+      "content_hash": "sha256:029ef177c1f4e872c13cc81093f94a02a9bbfe1f51939a88194a83532d60bf7c",
+      "released": true
+    },
+    "input": {
+      "content_hash": "sha256:67fd2a4f7be4c51bf197a75e31c71764e4149e5ccd0c225ab03604bf64230bd7",
+      "role": "layout"
+    },
+    "klayout_version_mismatch": true
+  },
+  "mismatches": [
+    {
+      "category": "topology",
+      "severity": "warning",
+      "description": "device class has no counterpart on the other side, but no devices of this class were extracted either -- not a real topology mismatch: 'pnp'",
+      "side": "layout",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": null,
+        "class": "pnp"
+      },
+      "property": null,
+      "details": null,
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    }
+  ],
+  "net_correspondence": [
+    {
+      "layout": "EN",
+      "reference": "EN",
+      "pin": true
+    },
+    {
+      "layout": "\\$13",
+      "reference": "ENB",
+      "pin": false
+    },
+    {
+      "layout": "\\$37",
+      "reference": "GIE",
+      "pin": false
+    },
+    {
+      "layout": "\\$36",
+      "reference": "GIM",
+      "pin": false
+    },
+    {
+      "layout": "\\$44",
+      "reference": "GIN",
+      "pin": false
+    },
+    {
+      "layout": "\\$45",
+      "reference": "GIX",
+      "pin": false
+    },
+    {
+      "layout": "GNA",
+      "reference": "GNA",
+      "pin": true
+    },
+    {
+      "layout": "GNB",
+      "reference": "GNB",
+      "pin": true
+    },
+    {
+      "layout": "GPA",
+      "reference": "GPA",
+      "pin": true
+    },
+    {
+      "layout": "GPB",
+      "reference": "GPB",
+      "pin": true
+    },
+    {
+      "layout": "\\$16",
+      "reference": "G_EA",
+      "pin": false
+    },
+    {
+      "layout": "\\$33",
+      "reference": "G_EB",
+      "pin": false
+    },
+    {
+      "layout": "\\$3",
+      "reference": "G_MA",
+      "pin": false
+    },
+    {
+      "layout": "\\$8",
+      "reference": "G_MB",
+      "pin": false
+    },
+    {
+      "layout": "\\$20",
+      "reference": "IN_3NEA",
+      "pin": false
+    },
+    {
+      "layout": "\\$31",
+      "reference": "IN_3NEB",
+      "pin": false
+    },
+    {
+      "layout": "\\$14",
+      "reference": "IN_3NMA",
+      "pin": false
+    },
+    {
+      "layout": "\\$25",
+      "reference": "IN_3NMB",
+      "pin": false
+    },
+    {
+      "layout": "\\$19",
+      "reference": "IN_3PEA",
+      "pin": false
+    },
+    {
+      "layout": "\\$27",
+      "reference": "IN_3PEB",
+      "pin": false
+    },
+    {
+      "layout": "\\$6",
+      "reference": "IN_3PMA",
+      "pin": false
+    },
+    {
+      "layout": "\\$26",
+      "reference": "IN_3PMB",
+      "pin": false
+    },
+    {
+      "layout": "\\$22",
+      "reference": "N_GEA",
+      "pin": false
+    },
+    {
+      "layout": "\\$21",
+      "reference": "N_GEB",
+      "pin": false
+    },
+    {
+      "layout": "\\$9",
+      "reference": "N_GMA",
+      "pin": false
+    },
+    {
+      "layout": "\\$7",
+      "reference": "N_GMB",
+      "pin": false
+    },
+    {
+      "layout": "PQ",
+      "reference": "PQ",
+      "pin": true
+    },
+    {
+      "layout": "PQB",
+      "reference": "PQB",
+      "pin": true
+    },
+    {
+      "layout": "PWE",
+      "reference": "PWE",
+      "pin": true
+    },
+    {
+      "layout": "PWM",
+      "reference": "PWM",
+      "pin": true
+    },
+    {
+      "layout": "PWN",
+      "reference": "PWN",
+      "pin": true
+    },
+    {
+      "layout": "PWX",
+      "reference": "PWX",
+      "pin": true
+    },
+    {
+      "layout": "Q",
+      "reference": "Q",
+      "pin": true
+    },
+    {
+      "layout": "QB",
+      "reference": "QB",
+      "pin": true
+    },
+    {
+      "layout": "\\$17",
+      "reference": "S1_EA",
+      "pin": false
+    },
+    {
+      "layout": "\\$29",
+      "reference": "S1_EB",
+      "pin": false
+    },
+    {
+      "layout": "\\$4",
+      "reference": "S1_MA",
+      "pin": false
+    },
+    {
+      "layout": "\\$24",
+      "reference": "S1_MB",
+      "pin": false
+    },
+    {
+      "layout": "\\$18",
+      "reference": "S2_EA",
+      "pin": false
+    },
+    {
+      "layout": "\\$30",
+      "reference": "S2_EB",
+      "pin": false
+    },
+    {
+      "layout": "\\$5",
+      "reference": "S2_MA",
+      "pin": false
+    },
+    {
+      "layout": "\\$15",
+      "reference": "S2_MB",
+      "pin": false
+    },
+    {
+      "layout": "VCCD",
+      "reference": "VCCD",
+      "pin": true
+    },
+    {
+      "layout": "VSSIO",
+      "reference": "VSSIO",
+      "pin": true
+    },
+    {
+      "layout": "XNA",
+      "reference": "XNA",
+      "pin": true
+    },
+    {
+      "layout": "XNB",
+      "reference": "XNB",
+      "pin": true
+    },
+    {
+      "layout": "XPA",
+      "reference": "XPA",
+      "pin": true
+    },
+    {
+      "layout": "XPB",
+      "reference": "XPB",
+      "pin": true
+    }
+  ]
+}

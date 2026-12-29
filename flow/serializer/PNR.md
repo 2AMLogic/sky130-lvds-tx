@@ -74,7 +74,7 @@ netlist, per the pin decision in `spec/decisions/0005-split-pnr-venv-pin.md`:
 | Request / response | `pnr.request.json` / `pnr.response.json` |
 | Input netlist | `serializer_synth.v`, sha256 `c9760e742c2d3979b42795345cce86394152de8d4a1bb0dd17c5328a79025353` (matches `provenance.input.content_hash`) |
 | PDK | sky130A, open_pdks `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7` (`PDK_ROOT` resolved to the pinned revision; see `provenance.pdk` and `layer_map` in the response) |
-| `klt` | `0.9.1` (`.venv-pnr` pin, with `klayout==0.30.13`; `spec/decisions/0005-split-pnr-venv-pin.md`) |
+| `klt` | The #119 run: `0.9.1`. The committed response is a regeneration of the same request at `0.10.0` (2026-12-28, #181); both under `.venv-pnr` with `klayout==0.30.13` (`spec/decisions/0005-split-pnr-venv-pin.md`) |
 | OpenROAD | `26Q3-1510-g6cb3f2b704` |
 | P&R corner | `ss_n40C_1v60`, sweep `ss_100C_1v60` / `ss_n40C_1v60` / `ss_n40C_1v76` / `tt_025C_1v80` / `ff_n40C_1v95`; seed 1; clock 1.6 ns |
 | Stage reached | `route`, status ok, `warnings: []` |
@@ -109,10 +109,11 @@ netlist, per the pin decision in `spec/decisions/0005-split-pnr-venv-pin.md`:
   passes at every corner inside the spec's supply range, and the S3 verdict
   stays NOT MET only because the sub-1.62 V `ss` libraries still fail (ratification
   question, out of scope).
-- DRC (#24), LVS (#25) and the supply `klt erc` spec (#26) of this GDS are
-  separate items; they were re-run for this re-closure and are claimed by
-  their own envelopes (`item-3-drc-digital-r3.json`,
-  `item-4-lvs-digital-r4.json`, `item-11-erc-digital-r3.json`), not here.
+- The current DRC, LVS and ERC reports on this GDS use the klt 0.10.0 sky130
+  deck (`item-3-drc-digital-r4.json`, `item-4-lvs-digital-r5.json` and
+  `item-11-erc-digital-r4.json`). Item 11 cites the LVS and ERC reports
+  alongside the P&R response. ERC found one island per rail and checked
+  substrate continuity from the layout.
 - Not integrated with the analog pad slot or any top-level floorplan.
 
 ## Reproducibility
@@ -134,6 +135,24 @@ re-route. The item 2 envelope
 by `klt signoff --attest 2` (klayout-tools#4188's producer) under the attest
 venv, with the regeneration claim backed by that script; the r2 envelope is
 hand-written history.
+
+**The response was regenerated at klt `0.10.0` (#181).** At that pin
+`klt place-and-route --check --rerun` reported `drifted` against the 0.9.1
+response on 38 fields, every one of them the 0.10.0 schema: 36 fields the
+0.9.1 response did not carry (`clock_roots`, `timing_repair`,
+`via_pad_trim.tip_check`, `power_stack_repair`,
+`congestion.completeness.pin_connectivity`, `partially_routed_net_count`
+`None` → `0`, per-stage `threads`, `library_limit_report_path`), and two
+`null_reasons` texts retired with the value they explained. No design number
+moved, and the fresh GDS, Verilog and DEF were byte-identical to the
+committed artifacts above; `check-serializer-pnr.sh` then reported `match`
+and the same byte-identity. The fresh SPEF differs from the committed one in
+272 of its 4008 lines, all text: one `*VERSION` line (`"0.9.1"` →
+`"0.10.0"`) and 271 lines whose only change is bracket escaping
+(`cap\[0\]` → `cap[0]`); every value is identical. The committed SPEF stays
+the 0.9.1 copy that `sta.response.json` and `STA.md` were computed from, so
+the four artifacts are no longer literal copies of one 0.10.0 run: the GDS,
+Verilog and DEF are, the SPEF is the 0.9.1 text of the same parasitics.
 
 ```console
 source .venv-pnr/bin/activate
@@ -165,7 +184,9 @@ stay as append-only history.
 The paths inside `pnr.response.json` (`gds_path`, `def_path`, `verilog_path`,
 `spef_sta.spef_path`) name klt's scratch directory
 `flow/serializer/.klt/place-and-route/`, which is not committed; the files
-above are copies of those outputs, and the response is otherwise verbatim.
+above are copies of those outputs, and the response is otherwise verbatim
+(since the 0.10.0 regeneration the SPEF copy is the 0.9.1 text of the same
+parasitics; see "Reproducibility").
 Recorded as a klt tool gap at 2AMLogic/klayout-tools#4231.
 
 The binding is executed, not merely transcribed:
