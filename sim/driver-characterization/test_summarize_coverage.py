@@ -703,6 +703,12 @@ class DriverCharacterizationCoverageTests(unittest.TestCase):
         self.assertEqual(short["coverage"], 75)
         self.assertEqual(zout["coverage"], 75)
         self.assertEqual(short["errored_corners"], 0)
+        # The E6 grid is complete: every condition has every requested reading.
+        self.assertEqual(zout["errored_corners"], 0)
+        self.assertEqual(zout["inconclusive_corners"], 0)
+        self.assertEqual(zout["report_missing_measurements"], 0)
+        for metric in zout["metrics"]:
+            self.assertEqual(metric["missing"], 0, metric["spec_row"])
         self.assertEqual(sm["E7 (current, load kept)"]["fail"], 0)
         self.assertEqual(sm["E7 (current, partner open)"]["fail"], 0)
         self.assertEqual(sm["E7 (current, outputs together)"]["fail"], 0)
@@ -752,6 +758,18 @@ class DriverCharacterizationCoverageTests(unittest.TestCase):
                 cwd=bench,
             )
             self.assertEqual(proc.returncode, 0, f"{script}: {proc.stderr}{proc.stdout}")
+
+    def test_e6_request_gives_differential_v_od_its_own_plausible_range(self):
+        # V_OD is negative in data state 0, so the node-voltage floor must not
+        # apply to it; the node-voltage cards keep the run-wide bound.
+        request = json.loads((REPO_ROOT / "sim/driver-zout-short/request.json").read_text(encoding="utf-8"))
+        bounds = request["options"]["node_voltage_bounds"]
+        span = bounds["max"] - bounds["min"]
+        for card in request["measurements"]:
+            if card["name"].startswith("vod_"):
+                self.assertEqual(card["plausible_range"], {"min": -span, "max": span}, card["name"])
+            else:
+                self.assertNotIn("plausible_range", card, card["name"])
 
     def test_e7_request_grades_every_device_class_at_its_rating(self):
         sys.path.insert(0, str(REPO_ROOT / "sim/driver-zout-short"))

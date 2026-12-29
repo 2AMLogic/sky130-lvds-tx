@@ -443,3 +443,70 @@ E7 current readings move by at most 1.03 µA: nominal `i_pg1` and `i_no1` are
 (`ff/125C/1.62/3.63`) and 4.973 mA (`sf/-40C/1.62/3.63`).
 No row is closed. Client klt `0.10.14.dev890+g7f510ae0cc2a` / KLayout
 0.30.14, fleet ngspice 47 binary sha256 `b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e`.
+
+## Addendum — 2026-12-29: why two E6 units are inconclusive (#335)
+
+**Nothing above this section has been rewritten.** The E6 grid was re-run
+with a corrected request: `results/report.json.gz` and
+`results/batch-receipt.json` are now fleet job `klt-sim-a50e8d103d92`
+(75 units, c6i.4xlarge spot, runner klt 0.10.0, ngspice 47 binary sha256
+`b53a1e335ff2…`, client klt `0.10.15.dev961+ged0128f4ade4`): **54 pass,
+21 fail, 0 errored, 0 inconclusive, no missing reading**. Runner exit 3. The
+previous pair (`klt-sim-d23b3a9a49fe`) is kept under
+`results/issue-339-final/`. Two earlier submits this day, with 600 s and
+4200 s capacity waits, were refused (`batch_no_capacity`) and ran nothing.
+
+### Why the previous run had two inconclusive units
+
+A bench fault in the request. `options.node_voltage_bounds` (−0.5 V to 4.0 V)
+applies to every measurement with unit `V`, which includes the V_OD
+observers. V_OD is a difference of two nodes and is negative in data state 0.
+At `ss`/−40 °C/1.62 V/2.97 V and `sf`/−40 °C/1.98 V/2.97 V it reaches
+−0.85 V and −0.95 V, so the runner rejected those readings while accepting
+the mirrored positive ones in state 1. `gen_zout_request.py` now gives the
+V_OD cards their own `plausible_range` of ±4.5 V, the widest difference two
+in-bounds nodes can have. No limit, node bound, deck or netlist changed, and
+every reading equals the previous run's; only the grading of those two units
+moved, from `inconclusive` to `fail`.
+
+### What those two conditions show
+
+They are misses (data state 1; state 0 mirrors):
+
+| Condition | VCMREF | V_OS reached | V_OD | `rout` | `zout` | `gctl` | `dctl` |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `ss`/−40/1.62/2.97 | 1.125 V | 1.124 V | 0.333 V | 1980 Ω | 1788 Ω | 2.72 | −58 % |
+| | 1.25 V | **1.461 V** | **0.850 V** | 1475 Ω | 1355 Ω | 2.41 | −45 % |
+| | 1.375 V | 1.462 V | 0.849 V | 1226 Ω | 1154 Ω | 2.15 | −35 % |
+| `sf`/−40/1.98/2.97 | 1.125 V | 1.123 V | 0.332 V | 2131 Ω | 2110 Ω | 2.81 | −66 % |
+| | 1.25 V | 1.248 V | 0.315 V | 1491 Ω | 1482 Ω | 0.976 | +1.8 % |
+| | 1.375 V | 1.374 V | **0.954 V** | 1126 Ω | 1121 Ω | 3.70 | −60 % |
+
+Every `gctl` reading in this table misses 1 ± 1 %, so none of these
+impedances is a qualified measurement. The operating points were reached
+through `true_gmin_stepping`. Whether the large V_OD readings are a real
+second operating point or a solver artefact is not established here.
+
+### E6 over G75
+
+Achieved V_OS:
+
+| VCMREF asked | V_OS reached | Readings outside 1.125–1.375 V |
+|---:|---:|---:|
+| 1.125 V | 1.112–1.124 V | 150 / 150 (all 1–13 mV below the window edge) |
+| 1.25 V | 1.237–1.461 V | 2 / 150 (`ss`/−40/1.62/2.97) |
+| 1.375 V | 1.361–1.462 V | 2 / 150 (`ss`/−40/1.62/2.97) |
+
+Grades against the provisional limits (450 readings each):
+
+| Figure | Below 2 kΩ target | Below 1 kΩ fallback | Observed |
+|---|---:|---:|---:|
+| resistive part `rout` | 24 (6 conditions) | 0 | 1.02–12.4 kΩ |
+| magnitude at 1 MHz `zout` | 34 (10 conditions) | 0 | 1.01–7.5 kΩ |
+
+| 2 kΩ control | Readings missing its band | Conditions |
+|---|---:|---:|
+| added admittance `gctl`, 1 ± 1 % | 78 / 450 | 21 of 75, mostly at 1.62 V VCCD or 2.97 V VDDIO |
+| recovered impedance `dctl`, ± 5 % | 12 / 450 | 3 of 75 (`ss`/−40/1.62/2.97, `sf`/−40/1.98/2.97, `fs`/125/1.62/3.63) |
+
+The impedance counts include readings whose control misses. No row is closed.
