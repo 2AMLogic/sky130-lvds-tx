@@ -146,7 +146,7 @@ XWELLTOP WELL WELL VCCD WELL sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=0.5
 
     def setUp(self):
         self.result = dj.derive(
-            self.write(self.NETLIST), top="top", dut="u", seeds=("padp",)
+            self.write(self.NETLIST), top="top", dut="u", seeds=("padp",), bench=None
         )
 
     @staticmethod
@@ -178,7 +178,9 @@ XWELLTOP WELL WELL VCCD WELL sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=0.5
     def test_flatten_names_nodes_as_the_bench_does(self):
         devices = {
             d.path: d
-            for d in dj.flatten(dj.parse_netlist(self.NETLIST), top="top", dut="u")
+            for d in dj.flatten(
+                dj.parse_netlist(self.NETLIST), top="top", dut="u", bench=None
+            )
         }
         self.assertEqual(
             devices["u.xmsna"].pins,
@@ -252,11 +254,60 @@ XWELLTOP WELL WELL VCCD WELL sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=0.5
             "XCORE DEEP CLK VSSIO VSSIO", "XCORE VSSIO CLK DEEP U.BOT"
         )
         with self.assertRaisesRegex(ValueError, "not the substrate"):
-            dj.derive(self.write(netlist), top="top", dut="u", seeds=("padp",))
+            dj.derive(
+                self.write(netlist), top="top", dut="u", seeds=("padp",), bench=None
+            )
 
     def test_an_unknown_device_model_is_refused(self):
         with self.assertRaises(dj.UnknownDevice):
             dj.flavour_of("sky130_fd_pr__cap_mim_m3_1")
+
+    def test_a_pdk_variant_with_other_junctions_is_refused(self):
+        # Same family and pins as a modelled device, different junctions:
+        # res_generic_nd has body diodes, diode_pd2nw_11v0 is p+/n-well.
+        for modelled, variant in (
+            ("res_high_po_1p41", "res_generic_nd"),
+            ("diode_pw2nd_11v0", "diode_pd2nw_11v0"),
+        ):
+            with self.subTest(variant=variant):
+                netlist = self.NETLIST.replace(modelled, variant)
+                self.assertNotEqual(netlist, self.NETLIST)
+                with self.assertRaisesRegex(dj.UnknownDevice, variant):
+                    dj.derive(
+                        self.write(netlist),
+                        top="top",
+                        dut="u",
+                        seeds=("padp",),
+                        bench=None,
+                    )
+
+
+class BenchWiringTests(unittest.TestCase):
+    def test_the_dut_ports_are_bound_from_the_bench_instance(self):
+        # Swapping two ports in the declaration alone rewires the DUT in the
+        # bench, which connects by position: PADN's net becomes the supply.
+        text = dj.NETLIST.read_text(encoding="utf-8")
+        declared = next(
+            line for line in text.splitlines() if line.startswith(f".subckt {dj.TOP} ")
+        )
+        self.assertIn(" PADN VCCD ", declared)
+        swapped = text.replace(declared, declared.replace(" PADN VCCD ", " VCCD PADN "))
+        pairs = {
+            (j["anode"], j["cathode"])
+            for j in dj.derive(DerivationModelTests.write(swapped))["junctions"]
+        }
+        self.assertEqual(len(pairs), 182)
+        self.assertIn(("vssio", "xtb.xmux.clkb"), pairs)
+
+    def test_a_bench_instance_that_does_not_match_the_ports_is_refused(self):
+        bench = DerivationModelTests.write("xtb PADP VCCD top\n")
+        with self.assertRaisesRegex(ValueError, "2 nodes for the 3 ports"):
+            dj.derive(
+                DerivationModelTests.write(DerivationModelTests.NETLIST),
+                top="top",
+                seeds=("padp",),
+                bench=bench,
+            )
 
 
 class ReachableJunctionListTests(unittest.TestCase):

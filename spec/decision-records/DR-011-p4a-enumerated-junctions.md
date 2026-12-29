@@ -47,6 +47,11 @@ rule is stated over elements regardless of how they are biased:
   drain-bulk and source-bulk junctions; a diode's junction; a pfet's
   n-well to p-substrate junction; a resistor's two terminals.
 - **Not connections.** Gates (oxide) and capacitors.
+- **Models.** These rules are applied only to the exact PDK models the
+  netlist uses, listed in `derive_junctions.py`. Any other model, including
+  a variant of the same family, is refused until it has its own rule.
+- **Wiring.** The DUT's ports take the nodes the bench's `xtb` instance
+  connects to them, by position.
 - **Anchors.** The rails (VCCD, VDDIO, VSSIO) and the bench's 0 V inputs
   are reached but never crossed: an ideal 0 V source cannot carry the pad
   potential onward, so nothing on the far side of a rail is reachable

@@ -25,6 +25,10 @@ Model of a DC path (DR-011 section 2):
   substrate is derived.
 * resistor (res_high_po): a DC path between its two terminals. Its body pin
   carries only capacitors in the sky130 subcircuit, so it is no junction.
+* Only the exact models in MODEL_FLAVOUR have these rules; any other PDK
+  model is refused.
+* The DUT's ports take the node names the bench's `xtb` instance wires to
+  them, by position.
 * Anything else is refused: a primitive element (R, C, D, ...), a directive
   other than .subckt/.ends/.end, or an instance outside a .subckt could be a
   DC path the derivation would miss.
@@ -49,6 +53,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 NETLIST = HERE.parent.parent / "design" / "lvds_tx_analog.spice"
 TOP = "lvds_tx_analog"
+BENCH = HERE / "tb_unpowered.spice"
 
 DUT = "xtb"
 SUBSTRATE = "vssio"
@@ -57,10 +62,19 @@ RAILS = ("vccd", "vddio", "vssio")
 CORE_INPUTS = ("d0", "d0b", "d1", "d1b", "clk", "en", "em0", "em1", "iref", "vcmref")
 ANCHORS = frozenset(("0",) + RAILS + CORE_INPUTS)
 
-PFET = re.compile(r"^sky130_fd_pr__(?:esd_)?pfet_")
-NFET = re.compile(r"^sky130_fd_pr__(?:esd_)?nfet_")
-DIODE = re.compile(r"^sky130_fd_pr__diode_")
-RESISTOR = re.compile(r"^sky130_fd_pr__res_")
+# The models whose junctions and DC paths have been checked, by exact name. A
+# family prefix is not enough: res_generic_nd carries body diodes that
+# res_high_po does not, and diode_pd2nw is p+/n-well where diode_pw2nd is n+
+# in p-well. Add a model only together with its rule in junctions_of/dc_edges.
+MODEL_FLAVOUR = {
+    "sky130_fd_pr__pfet_01v8": "pfet",
+    "sky130_fd_pr__pfet_g5v0d10v5": "pfet",
+    "sky130_fd_pr__nfet_01v8": "nfet",
+    "sky130_fd_pr__nfet_g5v0d10v5": "nfet",
+    "sky130_fd_pr__esd_nfet_g5v0d10v5": "nfet",
+    "sky130_fd_pr__diode_pw2nd_11v0": "diode",
+    "sky130_fd_pr__res_high_po_1p41": "resistor",
+}
 PDK_MODEL = re.compile(r"^sky130_fd_pr__")
 PARAM_REF = re.compile(r"\{(\w+)\}")
 
@@ -81,15 +95,10 @@ class UnknownDevice(Exception):
 
 
 def flavour_of(model):
-    if PFET.match(model):
-        return "pfet"
-    if NFET.match(model):
-        return "nfet"
-    if DIODE.match(model):
-        return "diode"
-    if RESISTOR.match(model):
-        return "resistor"
-    raise UnknownDevice(model)
+    try:
+        return MODEL_FLAVOUR[model]
+    except KeyError:
+        raise UnknownDevice(model) from None
 
 
 def logical_lines(text):
@@ -202,11 +211,27 @@ def substitute(value, scope):
     )
 
 
-def flatten(subckts, top=TOP, dut=DUT):
+def bench_nodes(bench, top=TOP, dut=DUT):
+    """The bench nodes on the `dut` instance of `top`, in positional order."""
+    found = [
+        tokens
+        for tokens in (
+            line.lower().split()
+            for line in logical_lines(Path(bench).read_text(encoding="utf-8"))
+        )
+        if tokens[0] == dut
+    ]
+    if len(found) != 1 or found[0][-1] != top:
+        raise ValueError(f"{bench}: expected one `{dut} ... {top}` instance")
+    return found[0][1:-1]
+
+
+def flatten(subckts, top=TOP, dut=DUT, bench=BENCH):
     """Flatten `top` as bench instance `dut` into a list of PDK devices.
 
-    A node is named by its top-level port where it is one (PADP, VCCD, ...) and
-    otherwise by its hierarchical bench path (xtb.xdrv.xsl_main.well), the
+    A top-level port is named by the node `bench` wires it to, by position
+    (PADP, VCCD, ...); with bench=None, by the port's own name. Any other node
+    is named by its hierarchical bench path (xtb.xdrv.xsl_main.well), the
     name the bench's observers use.
     """
     devices = []
@@ -240,9 +265,12 @@ def flatten(subckts, top=TOP, dut=DUT):
                 devices.append(Device(prefix + inst.name, inst.model, pins_map, params))
 
     top_sub = subckts[top]
-    expand(
-        top_sub, {port: port for port in top_sub.ports}, dict(top_sub.params), dut + "."
-    )
+    nodes = top_sub.ports if bench is None else bench_nodes(bench, top, dut)
+    if len(nodes) != len(top_sub.ports):
+        raise ValueError(
+            f"{bench}: {len(nodes)} nodes for the {len(top_sub.ports)} ports of {top}"
+        )
+    expand(top_sub, dict(zip(top_sub.ports, nodes)), dict(top_sub.params), dut + ".")
     return devices
 
 
@@ -310,10 +338,17 @@ def node_order(node):
     return (node not in PADS, node not in ANCHORS, node)
 
 
-def derive(netlist=NETLIST, top=TOP, dut=DUT, seeds=PADS, anchors=ANCHORS):
+def derive(
+    netlist=NETLIST,
+    top=TOP,
+    dut=DUT,
+    seeds=PADS,
+    anchors=ANCHORS,
+    bench=BENCH,
+):
     """Return the derivation as an OrderedDict (see render_markdown)."""
     subckts = parse_netlist(Path(netlist).read_text(encoding="utf-8"))
-    devices = flatten(subckts, top, dut)
+    devices = flatten(subckts, top, dut, bench)
     visited = reachable_nodes(devices, seeds, anchors)
     movable = visited - anchors
     junctions = OrderedDict()
