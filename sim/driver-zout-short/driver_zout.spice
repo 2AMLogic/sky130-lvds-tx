@@ -4,15 +4,23 @@
 * Simulated, not measured. Grades the committed `driver` subcircuit against
 * the PROPOSED spec; it changes no device, bias or schematic. The circuit is
 * sim/driver-dc/driver_dc.spice (rails, ideal VCMREF and per-instance IREF,
-* gate-drive pattern, 100 ohm load and a pad_cell on every pad node) with two
-* additions per instance. See sim/driver-zout-short/RECORD.md.
+* gate-drive pattern, 100 ohm load and a pad_cell on every pad node) with an
+* AC source added. See sim/driver-zout-short/RECORD.md.
 *
 *   IAC<s>   an IDEAL small-signal current source (DR-007), DC 0 and AC 1 uA,
 *            from OUTN to OUTP: +1 uA into OUTP and -1 uA out of OUTN, a purely
 *            differential excitation that leaves the common mode alone.
-*   RCTL<s>  the control resistor across the outputs. 1e12 ohm (open) in the
-*            E6 reading; request.json alters it to 2 kohm for the control.
- *
+*   RCTL<s>C the control resistor, on a second instance <s>C of each state:
+*            1e12 ohm (open) at DC and 2 kohm in the AC analysis only
+*            (ngspice "ac="), so instance <s>C has the reading instance's DC
+*            circuit and differs from it by exactly the inserted resistor.
+*   RREF     a known 2 kohm, with the same 100 ohm load and AC source and no
+*            driver: the reduction applied to it must return 2 kohm.
+*   .nodeset  an initial guess near the settled operating point, the same for
+*            every condition. It only seeds the DC solve. Without it the
+*            solve of some conditions ends away from the circuit's equilibrium
+*            (issue #372); the settle control checks the result either way.
+*
  * Method. The AC analysis is linearised about the DC operating point that the
  * 100 ohm load holds, so the voltage the current source sees is the driver in
  * parallel with that load. request.json removes the load on an admittance
@@ -29,7 +37,8 @@
  * at; the imaginary part is recorded beside it so the reactive share is
  * visible. V_OS is moved across its window by altering VCMREF, the CMFB
  * target, to the window edges and centre (1.125, 1.25, 1.375 V); an `op` step
- * before each AC step records the V_OS the loop actually settles at.
+ * before each AC step records the V_OS the loop actually settles at, and a
+* transient from the same operating point checks that it stays there.
  *
  * Circuit body only: klt sim supplies .lib/.temp/.control (no .end here).
 
@@ -48,7 +57,6 @@ xdrv1 0 vccd 0 vccd  0 vccd 0 vccd  vccd 0 0  iref1 vcmref
 + outp1 outn1  vccd vddio 0  driver
 RL1 outp1 outn1 100
 IAC1 outn1 outp1 DC 0 AC 1u
-RCTL1 outp1 outn1 1e12
 VPCP1 outp1 pcp1 DC 0
 XPADP1 pcp1 0 pad_cell
 VPCN1 outn1 pcn1 DC 0
@@ -59,8 +67,47 @@ xdrv0 vccd 0 vccd 0  vccd 0 vccd 0  vccd 0 0  iref0 vcmref
 + outp0 outn0  vccd vddio 0  driver
 RL0 outp0 outn0 100
 IAC0 outn0 outp0 DC 0 AC 1u
-RCTL0 outp0 outn0 1e12
 VPCP0 outp0 pcp0 DC 0
 XPADP0 pcp0 0 pad_cell
 VPCN0 outn0 pcn0 DC 0
 XPADN0 pcn0 0 pad_cell
+
+* Control instance of data state 1.
+IIREF1c 0 iref1c DC 54.3u
+xdrv1c 0 vccd 0 vccd  0 vccd 0 vccd  vccd 0 0  iref1c vcmref
++ outp1c outn1c  vccd vddio 0  driver
+RL1c outp1c outn1c 100
+IAC1c outn1c outp1c DC 0 AC 1u
+RCTL1C outp1c outn1c 1e12 ac=2000
+VPCP1c outp1c pcp1c DC 0
+XPADP1c pcp1c 0 pad_cell
+VPCN1c outn1c pcn1c DC 0
+XPADN1c pcn1c 0 pad_cell
+
+* Control instance of data state 0.
+IIREF0c 0 iref0c DC 54.3u
+xdrv0c vccd 0 vccd 0  vccd 0 vccd 0  vccd 0 0  iref0c vcmref
++ outp0c outn0c  vccd vddio 0  driver
+RL0c outp0c outn0c 100
+IAC0c outn0c outp0c DC 0 AC 1u
+RCTL0C outp0c outn0c 1e12 ac=2000
+VPCP0c outp0c pcp0c DC 0
+XPADP0c pcp0c 0 pad_cell
+VPCN0c outn0c pcn0c DC 0
+XPADN0c pcn0c 0 pad_cell
+
+* Initial guess for the DC solve (see the header).
+.nodeset v(outp1)=1.41 v(outn1)=1.09 v(xdrv1.vcms)=1.25 v(xdrv1.vcmfb)=1.2 v(xdrv1.tail)=0.3
++ v(xdrv1.n1)=1.38 v(xdrv1.xsl_main.top)=1.9 v(xdrv1.xsl_main.bot)=0.9 v(xdrv1.xsl_main.well)=1.9
+.nodeset v(outn0)=1.41 v(outp0)=1.09 v(xdrv0.vcms)=1.25 v(xdrv0.vcmfb)=1.2 v(xdrv0.tail)=0.3
++ v(xdrv0.n1)=1.38 v(xdrv0.xsl_main.top)=1.9 v(xdrv0.xsl_main.bot)=0.9 v(xdrv0.xsl_main.well)=1.9
+.nodeset v(outp1c)=1.41 v(outn1c)=1.09 v(xdrv1c.vcms)=1.25 v(xdrv1c.vcmfb)=1.2 v(xdrv1c.tail)=0.3
++ v(xdrv1c.n1)=1.38 v(xdrv1c.xsl_main.top)=1.9 v(xdrv1c.xsl_main.bot)=0.9 v(xdrv1c.xsl_main.well)=1.9
+.nodeset v(outn0c)=1.41 v(outp0c)=1.09 v(xdrv0c.vcms)=1.25 v(xdrv0c.vcmfb)=1.2 v(xdrv0c.tail)=0.3
++ v(xdrv0c.n1)=1.38 v(xdrv0c.xsl_main.top)=1.9 v(xdrv0c.xsl_main.bot)=0.9 v(xdrv0c.xsl_main.well)=1.9
+
+* Reduction reference: the load, the AC source and a known 2 kohm.
+VREFN outnref 0 DC 0
+RLREF outpref outnref 100
+IACREF outnref outpref DC 0 AC 1u
+RREF outpref outnref 2000

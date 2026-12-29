@@ -1,27 +1,38 @@
 #!/usr/bin/env python3
-"""Render ``request.json``, the row E6 output-impedance bench request (issue #335).
+"""Render ``request.json``, the row E6 output-impedance bench request (issues #335, #372).
 
 ``driver_zout.spice`` is the DC bench with a 1 uA differential AC current
-source and a control resistor across each instance's outputs. The request
-moves the common mode across the V_OS window by altering ``VVCMREF`` and, at
-each point, takes two AC readings at 1 MHz: one with the control resistor open
-(the E6 reading) and one with 2 kohm across the outputs (the control). Both
-are reduced to the driver's own impedance by removing the 100 ohm load and the
-control resistor on an admittance basis. The control is graded two ways:
-``gctl_*`` is the admittance the 2 kohm adds, read from the two loaded
-measurements, times 2 kohm (1 within ``GCTL_TOL``); ``dctl_*`` is the
-recovered impedance over the reading (1 within ``DCTL_TOL``).
+source across each instance's outputs, a second (control) instance of each
+data state carrying 2 kohm in the AC analysis only, and a known 2 kohm
+reference with no driver. The request moves the common mode across the V_OS
+window by altering ``VVCMREF`` and, at each point, takes an operating point,
+one AC reading at 1 MHz and a short transient. Every AC reading is reduced to
+the impedance behind the 100 ohm load (and the control resistor) on an
+admittance basis. Two graded figures come out of the E6 reading: ``rout_*`` is
+1/Re(Y_drv), the resistive part the row's load-error rationale is about, and
+``zout_*`` is 1/|Y_drv| at 1 MHz, which also carries the output capacitance.
 
-The 2 kohm control sits directly across the outputs, so it also loads the DC
-operating point (100 ohm in parallel with 2 kohm): the driver's devices sit at
-a different V_DS and their own impedance legitimately moves about 1 % between
-the two readings (measured, ``tt``/27 C/1.80 V/3.30 V: 1.0-1.3 %). The control
-is therefore graded at the admittance level, where the two loaded readings
-differ by exactly the inserted resistor, and the recovered impedance is held
-only to ``DCTL_TOL``. Two graded figures come out of the E6 reading:
-``rout_*`` is 1/Re(Y_drv), the resistive part the row's load-error rationale
-is about, and ``zout_*`` is 1/|Y_drv| at 1 MHz, which also carries the output
-capacitance.
+A reading is *qualified* when all four controls for it pass:
+
+``gctl_*``    the admittance the control instance has over the reading
+              instance, times 2 kohm (1 within ``GCTL_TOL``).
+``dctl_*``    the control instance's recovered impedance over the reading
+              (1 within ``DCTL_TOL``).
+``ref_*``     the reduction applied to the known 2 kohm, over 2 kohm, minus 1
+              (within ``REF_TOL``). It fails if the load is left in: the two
+              controls above are differences in which the load cancels.
+``settle_*``  |change in V_OD| + |change in V_OS| over a ``SETTLE_S``
+              transient started from the operating point (at most
+              ``SETTLE_TOL_V``). A DC solution that is not an equilibrium of
+              the circuit moves; ``gctl``/``dctl``/``ref`` cannot see that,
+              because both instances land on the same wrong point.
+
+The control resistor is AC-only because a resistor in the DC circuit also
+moves the driver's bias, and with it the admittance the control is meant to
+hold constant (issue #372).
+
+``--negctl DIR`` writes three deliberately broken variants of the bench, each
+of which one control must reject.
 """
 
 from __future__ import annotations
@@ -49,10 +60,10 @@ G75_CORNERS = {
 # Spec row E2 window edges and centre (V); the CMFB target is altered to each.
 VOS_POINTS = (("lo", 1.125), ("mid", 1.25), ("hi", 1.375))
 STATES = (1, 0)
+CONTROL_STATES = tuple(f"{s}c" for s in STATES)
 FREQ_HZ = "1meg"
 I_AC_A = 1e-6
 R_LOAD = 100.0
-RCTL_OPEN = 1e12
 RCTL_TEST = 2000.0
 # options.node_voltage_bounds applies to every unit-V card, but V_OD is a
 # difference of two nodes and is negative in data state 0. Its own range is the
@@ -61,22 +72,24 @@ NODE_BOUNDS_V = {"min": -0.5, "max": 4.0}
 VOD_SPAN_V = NODE_BOUNDS_V["max"] - NODE_BOUNDS_V["min"]
 VOD_PLAUSIBLE_V = {"min": -VOD_SPAN_V, "max": VOD_SPAN_V}
 Z_TARGET_OHM = 2000.0  # E6 target; the 1 kOhm fallback is tallied from the same values
-# The control is graded at the admittance level (|Y_added| x 2 kohm = 1 within
-# +/-1 %), where the two readings' difference is well conditioned, and the
-# recovered driver impedance is graded to +/-5 %: that ratio is a small
-# difference of large admittances (the driver's ~2e-4 S against the load's
-# 1e-2 S), so the AC solve's own reproducibility -- measured at 1e-4 relative
-# of the loaded reading on this deck -- is amplified about fiftyfold in it.
+# GCTL_TOL and DCTL_TOL are unchanged from issue #335.
 GCTL_TOL = 0.01
 DCTL_TOL = 0.05
+# The reference is three linear elements; 0.1 % is far above solver noise and
+# far below the 95 % error of leaving the load in.
+REF_TOL = 0.001
+# 5 mV is 1.4 % of a nominal V_OD; a settled point moves by under 1 mV.
+SETTLE_S = 20e-6
+SETTLE_STEP_S = 100e-9
+SETTLE_TOL_V = 5e-3
 
 
 def intermediate(name: str, expr: str, unit: str = "ohm") -> dict[str, Any]:
     return {"name": name, "expr": expr, "unit": unit, "intermediate": True}
 
 
-def impedance_chain(step: str, state: int, g_ctl: float) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """The lets that reduce one AC reading to the driver's own impedance."""
+def impedance_chain(step: str, state: str, g_ctl: float) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """The lets that reduce one AC reading to the impedance behind the load."""
     p, n = f"outp{state}", f"outn{state}"
     step_cards = [
         intermediate(f"zre{state}", f"real(v({p})-v({n}))/{I_AC_A:g}"),
@@ -91,7 +104,7 @@ def impedance_chain(step: str, state: int, g_ctl: float) -> tuple[list[dict[str,
             "name": f"zmeas_{step}_{state}",
             "expr": f"sqrt({step}.zre{state}*{step}.zre{state} + {step}.zim{state}*{step}.zim{state})",
             "unit": "ohm",
-            "comment": f"DIAGNOSTIC OBSERVER, ungraded (no limits): |Z| the AC current source sees with the 100 Ω load (and this step's control resistor) still across the outputs",
+            "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): |Z| the AC current source sees with the 100 Ω load (and a control instance's resistor) still across the outputs",
         },
         {
             "name": f"zim_{step}_{state}",
@@ -103,11 +116,15 @@ def impedance_chain(step: str, state: int, g_ctl: float) -> tuple[list[dict[str,
     return step_cards, top
 
 
+def control_card(name: str, expr: str, unit: str, low: float, high: float, comment: str) -> dict[str, Any]:
+    return {"name": name, "expr": expr, "unit": unit, "limits": {"min": low, "max": high}, "spec_row": "E6 control", "comment": comment}
+
+
 def build_request() -> dict[str, Any]:
     steps: list[dict[str, Any]] = []
     measurements: list[dict[str, Any]] = []
     for point, vcmref in VOS_POINTS:
-        op = f"op_{point}"
+        op, ac, tran = f"op_{point}", f"z_{point}", f"t_{point}"
         steps.append(
             {
                 "name": op,
@@ -135,78 +152,88 @@ def build_request() -> dict[str, Any]:
                     "comment": f"DIAGNOSTIC OBSERVER, ungraded (no limits): V_OD with VCMREF = {vcmref:g} V, state {s}",
                 }
             )
-        for step, rctl in ((f"z_{point}", RCTL_OPEN), (f"zc_{point}", RCTL_TEST)):
-            cards: list[dict[str, Any]] = []
-            for s in STATES:
-                step_cards, top = impedance_chain(step, s, 1 / rctl)
-                cards += step_cards
+
+        cards: list[dict[str, Any]] = []
+        for s in (*STATES, *CONTROL_STATES, "ref"):
+            step_cards, top = impedance_chain(ac, s, 1 / RCTL_TEST if s in CONTROL_STATES else 0.0)
+            cards += step_cards
+            if s != "ref":
                 measurements += top
-            steps.append(
+        steps.append(
+            {
+                "name": ac,
+                "analysis": {"kind": "ac", "args": f"lin 1 {FREQ_HZ} {FREQ_HZ}"},
+                "alter": {"VVCMREF": vcmref},
+                "measurements": cards,
+            }
+        )
+        steps.append(
+            {
+                "name": tran,
+                "analysis": {"kind": "tran", "args": f"{SETTLE_STEP_S:g} {SETTLE_S:g}"},
+                "alter": {"VVCMREF": vcmref},
+                "measurements": [intermediate(f"vosend{s}", f"(v(outp{s})[length(v(outp{s}))-1]+v(outn{s})[length(v(outn{s}))-1])/2", "V") for s in STATES]
+                + [intermediate(f"vodend{s}", f"v(outp{s})[length(v(outp{s}))-1]-v(outn{s})[length(v(outn{s}))-1]", "V") for s in STATES],
+            }
+        )
+        measurements.append(
+            control_card(
+                f"ref_{point}", f"{ac}.zref/{RCTL_TEST:g} - 1", "1", -REF_TOL, REF_TOL,
+                "E6 control: the reduction applied to a known 2 kΩ behind the same 100 Ω load must return 2 kΩ",
+            )
+        )
+        for s in STATES:
+            c = f"{s}c"
+            for name, what in (("rout", "r"), ("zout", "z")):
+                text = (
+                    f"resistive part 1/Re(Y_drv) of the driver's own differential output impedance with VCMREF = {vcmref:g} V, state {s}: the figure the row's load-error rationale (100 Ω against it) is about"
+                    if name == "rout"
+                    else f"magnitude 1/|Y_drv| of the driver's own differential output impedance at 1 MHz with VCMREF = {vcmref:g} V, state {s}, 100 Ω load removed on an admittance basis"
+                )
+                measurements.append(
+                    {
+                        "name": f"{name}_{point}_{s}",
+                        "expr": f"{ac}.{what}{s}",
+                        "unit": "ohm",
+                        "limits": {"min": Z_TARGET_OHM},
+                        "spec_row": "E6",
+                        "comment": text,
+                    }
+                )
+            measurements.append(
                 {
-                    "name": step,
-                    "analysis": {"kind": "ac", "args": f"lin 1 {FREQ_HZ} {FREQ_HZ}"},
-                    "alter": {"VVCMREF": vcmref, "RCTL1": rctl, "RCTL0": rctl},
-                    "measurements": cards,
+                    "name": f"zctl_{point}_{s}",
+                    "expr": f"{ac}.z{c}",
+                    "unit": "ohm",
+                    "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): driver impedance recovered on the control instance, 2 kΩ across the outputs; graded by dctl against the E6 reading",
                 }
             )
-            for s in STATES:
-                if rctl == RCTL_OPEN:
-                    measurements.append(
-                        {
-                            "name": f"rout_{point}_{s}",
-                            "expr": f"{step}.r{s}",
-                            "unit": "ohm",
-                            "limits": {"min": Z_TARGET_OHM},
-                            "spec_row": "E6",
-                            "comment": f"resistive part 1/Re(Y_drv) of the driver's own differential output impedance with VCMREF = {vcmref:g} V, state {s}: the figure the row's load-error rationale (100 Ω against it) is about",
-                        }
-                    )
-                    measurements.append(
-                        {
-                            "name": f"zout_{point}_{s}",
-                            "expr": f"{step}.z{s}",
-                            "unit": "ohm",
-                            "limits": {"min": Z_TARGET_OHM},
-                            "spec_row": "E6",
-                            "comment": f"magnitude 1/|Y_drv| of the driver's own differential output impedance at 1 MHz with VCMREF = {vcmref:g} V, state {s}, 100 Ω load removed on an admittance basis",
-                        }
-                    )
-                else:
-                    measurements.append(
-                        {
-                            "name": f"zctl_{point}_{s}",
-                            "expr": f"{step}.z{s}",
-                            "unit": "ohm",
-                            "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): driver impedance recovered with the 2 kΩ control resistor across the outputs; graded by dctl against the E6 reading",
-                        }
-                    )
-                    gx = f"({step}.yre{s} + {1 / RCTL_TEST:g} - z_{point}.yre{s} - {1 / RCTL_OPEN:g})"
-                    gy = f"({step}.yim{s} - z_{point}.yim{s})"
-                    measurements.append(
-                        {
-                            "name": f"gctl_{point}_{s}",
-                            "expr": f"sqrt({gx}*{gx} + {gy}*{gy})*{RCTL_TEST:g}",
-                            "unit": "1",
-                            "limits": {"min": 1 - GCTL_TOL, "max": 1 + GCTL_TOL},
-                            "spec_row": "E6 control",
-                            "comment": "E6 control: with the known 2 kΩ resistor inserted across the outputs the measured admittance rises by |Y_added|, which times 2 kΩ must be 1 within +/-1 % -- the reading drops by the calculated amount",
-                        }
-                    )
-                    measurements.append(
-                        {
-                            "name": f"dctl_{point}_{s}",
-                            "expr": f"{step}.z{s}/z_{point}.z{s} - 1",
-                            "unit": "1",
-                            "limits": {"min": -DCTL_TOL, "max": DCTL_TOL},
-                            "spec_row": "E6 control",
-                            "comment": "E6 control: removing the 2 kΩ as well recovers the E6 reading; the ratio must be 1 within +/-5 %, a band set by the AC solve's reproducibility as amplified in this small difference",
-                        }
-                    )
+            gx = f"({ac}.yre{c} + {1 / RCTL_TEST:g} - {ac}.yre{s})"
+            gy = f"({ac}.yim{c} - {ac}.yim{s})"
+            measurements.append(
+                control_card(
+                    f"gctl_{point}_{s}", f"sqrt({gx}*{gx} + {gy}*{gy})*{RCTL_TEST:g}", "1", 1 - GCTL_TOL, 1 + GCTL_TOL,
+                    "E6 control: with the known 2 kΩ across the control instance's outputs the measured admittance is higher by |Y_added|, which times 2 kΩ must be 1 within +/-1 %",
+                )
+            )
+            measurements.append(
+                control_card(
+                    f"dctl_{point}_{s}", f"{ac}.z{c}/{ac}.z{s} - 1", "1", -DCTL_TOL, DCTL_TOL,
+                    "E6 control: removing the 2 kΩ as well recovers the E6 reading; the ratio must be 1 within +/-5 %",
+                )
+            )
+            drift = f"abs({tran}.vodend{s} - {op}.vod{s}) + abs({tran}.vosend{s} - {op}.vos{s})"
+            measurements.append(
+                control_card(
+                    f"settle_{point}_{s}", drift, "V", 0.0, SETTLE_TOL_V,
+                    "E6 control: a transient from the operating point stays on it, so the point the AC reading is linearised about is an equilibrium of the circuit",
+                )
+            )
     names = [m["name"] for m in measurements]
     if len(set(names)) != len(names):
         raise ValueError("duplicate top-level measurement names")
-    defined = {c["name"] for step in steps for c in step["measurements"]}
-    dangling = [m["expr"] for m in measurements if not all(tok.split(".")[1] in defined for tok in _refs(m["expr"]))]
+    defined = {f"{step['name']}.{c['name']}" for step in steps for c in step["measurements"]}
+    dangling = [m["expr"] for m in measurements if not set(_refs(m["expr"])) <= defined]
     if dangling:
         raise ValueError(f"top-level cards read undefined step results: {dangling[:3]}")
     return {
@@ -224,6 +251,46 @@ def build_request() -> dict[str, Any]:
     }
 
 
+def negative_controls() -> dict[str, tuple[str, dict[str, Any]]]:
+    """Broken benches, each at the condition that exposes it: (deck, request)."""
+    deck = (HERE / DECK).read_text(encoding="utf-8").replace("../../design", str(HERE.parents[1] / "design"))
+    corner = {"process": ["sf"], "temperature_c": [-40], "supply_v": {"VVCCD": [1.98], "VVDDIO": [2.97]}}
+
+    def variant(name: str, text: str) -> tuple[str, dict[str, Any]]:
+        request = build_request()
+        request.update(netlist=f"{name}.spice", corners=corner)
+        return text, request
+
+    def mutated(old: str, new: str) -> str:
+        if old not in deck:
+            raise ValueError(f"negative control: {old!r} is not in {DECK}")
+        return deck.replace(old, new)
+
+    def without_nodeset() -> str:
+        kept, dropping = [], False
+        for line in deck.splitlines(keepends=True):
+            dropping = line.startswith(".nodeset") or (dropping and line.startswith("+"))
+            if not dropping:
+                kept.append(line)
+        text = "".join(kept)
+        if text == deck:
+            raise ValueError(f"negative control: no .nodeset in {DECK}")
+        return text
+
+    out = {
+        # The inserted resistor is 10 % off the value the reduction removes.
+        "wrong-rctl": variant("wrong-rctl", mutated("ac=2000", "ac=2200")),
+        # No initial guess for the DC solve, as in the bench of issue #335.
+        "no-nodeset": variant("no-nodeset", without_nodeset()),
+        "load-kept": variant("load-kept", deck),
+    }
+    # The reduction forgets to remove the load.
+    for step in out["load-kept"][1]["analysis_steps"]:
+        for card in step["measurements"]:
+            card["expr"] = card["expr"].replace(f" - {1 / R_LOAD:g} - ", " - ")
+    return out
+
+
 def _refs(expr: str) -> list[str]:
     import re
 
@@ -233,12 +300,19 @@ def _refs(expr: str) -> list[str]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true", help="fail if the committed request differs")
+    parser.add_argument("--negctl", type=Path, metavar="DIR", help="write the negative-control decks and requests to DIR")
     args = parser.parse_args(argv)
     try:
         rendered = json.dumps(build_request(), indent=2) + "\n"
     except ValueError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
+    if args.negctl:
+        args.negctl.mkdir(parents=True, exist_ok=True)
+        for name, (deck, request) in negative_controls().items():
+            (args.negctl / f"{name}.spice").write_text(deck, encoding="utf-8")
+            (args.negctl / f"{name}.json").write_text(json.dumps(request, indent=2) + "\n", encoding="utf-8")
+        return 0
     out = HERE / REQUEST
     if args.check:
         if not out.is_file() or out.read_text(encoding="utf-8") != rendered:
