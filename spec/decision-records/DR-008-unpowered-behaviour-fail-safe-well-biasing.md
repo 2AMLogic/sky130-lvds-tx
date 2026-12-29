@@ -165,6 +165,13 @@ VSSIO, so that junction is at zero bias by topology.
 
 ### P4a probe coverage (2026-12-04 review)
 
+This section lists which probes exist and which readings are missing. It does
+not extend row P4a's device list. For devices named as candidates under
+[open points](#open-points-recorded-with-the-2026-12-01-amendment-2026-12-29),
+[#277](https://github.com/2AMLogic/sky130-lvds-tx/issues/277) decides
+inclusion, and an individual report named here is required only if #277
+includes the device.
+
 Each DC request grades 69 junction probes against the 0.3 V forward limit.
 Eight `ja_pre_*` probes read the individual drain-to-body biases of the
 predriver output PMOS devices. Eight `ja_tg*` /
@@ -185,21 +192,22 @@ requests omit their signed forward bias, V(VSSIO) − V(NBR). The four
 isolation wells (PWM, PWE, PWN, PWX) likewise lack a substrate-to-well
 reading, V(VSSIO) − V(well). Each isolation-gate control inverter has a
 PMOS (`XMGI_P_*`) and an NMOS (`XMGI_N_*`) whose drains meet at its
-output (`GIM`, `GIE`, `GIN` or `GIX`, respectively). P4a needs individual
-drain readings, V(output) − V(well) and V(VSSIO) − V(output). Both DC
-requests lack these eight readings. The missing and pooled readings
+output (`GIM`, `GIE`, `GIN` or `GIX`, respectively). If #277 includes these
+inverters, P4a would need individual drain readings, V(output) − V(well) and
+V(VSSIO) − V(output). Both DC requests lack these eight readings. The missing and pooled readings
 remain open under [#277](https://github.com/2AMLogic/sky130-lvds-tx/issues/277).
 
 Neither DC request grades the signed forward bias at deeper predriver
 diffusions on `g_*`, `s1_*` and `s2_*`, or at selector output diffusions
-on `pgm`, `ngm`, `pge0`, `nge0`, `pge1` and `nge1`. For example, the
-predriver node `s1_ma` needs separate readings for the
+on `pgm`, `ngm`, `pge0`, `nge0`, `pge1` and `nge1`. For example, individual
+coverage of the predriver node `s1_ma` would take separate readings for the
 `XMP_1ma` drain-to-well junction, V(s1_ma) − V(VCCD), and the
 `XMN_1ma` substrate-to-drain junction, V(VSSIO) − V(s1_ma).
 `core_max` pools absolute node voltages and supplies neither signed
-reading. Closure under [#277](https://github.com/2AMLogic/sky130-lvds-tx/issues/277)
-requires establishing which of these junctions the pads can bias and
-grading each reachable junction at converged P4 corners.
+reading. [#277](https://github.com/2AMLogic/sky130-lvds-tx/issues/277) is to
+establish which of these junctions the pads can bias and whether row P4a
+includes them; each included junction would be graded at converged P4
+corners.
 
 ### P4a forward-bias evidence
 
@@ -215,7 +223,10 @@ VSSIO at 0 V, the minimum pad voltage is 0 V in A and +0.9 V in B. The
 maximum of `V(VSSIO) − V(PAD)` is therefore 0 V in A and −0.9 V in B.
 The `XMSNA`/`XMSNB` drain-substrate, `XD1` cathode-to-substrate and `XMESD`
 drain-substrate junctions are at zero or reverse bias by topology for the
-P4 stimulus. They still require per-device reporting. The four BOT
+P4 stimulus. Row P4a requires per-device reporting of the `XMSNA`/`XMSNB`
+and `XD1` junctions; an individual `XMESD` report would be required if #277
+includes that clamp. `ja_nsub_padp` and `ja_nsub_padn` each read all the
+pad-connected junctions on one pad through one node voltage. The four BOT
 readings depend on the solved circuit, and the corner diagnostics determine
 which readings the reports grade. Forward-clamp characterization of `XD1`
 would use V_pad below VSSIO. Proposed row P4c tests reverse standoff at

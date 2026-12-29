@@ -1659,7 +1659,7 @@ Gap statement for the P4a rows of this record. Their grading is against the
 superseded two-class row text (p+/n-well and n-well/p-substrate). They are not
 re-graded against the widened three-class text, which adds the n+/p-substrate
 class to the stated row scope (the base run already carried both pad probes;
-this amendment changes only Markdown), and the issue #202 reruns leave every P4a probe
+this amendment leaves the simulation requests, decks and archived grades unchanged), and the issue #202 reruns leave every P4a probe
 `inconclusive` (all five −40 °C corners nonconverged in both sweeps). The
 pinned #271 and #262 runs also show the P4 current condition failing at
 converged corners: `max |ipad*|` is 3.72 / 15.66 / 31.09 µA at A tt / ff / fs
