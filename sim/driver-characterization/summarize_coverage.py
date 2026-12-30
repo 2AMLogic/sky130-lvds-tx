@@ -12,6 +12,7 @@ import re
 import sys
 from collections import Counter
 from collections.abc import Callable
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -771,7 +772,7 @@ def parse_pad_loaded_dc_report(
             )
     else:
         job_id = check_receipt(report, report_path.with_name("batch-receipt.json"))
-    request = load_json(repo_root / "sim/driver-dc/request.json")
+    request = load_json(repo_root / "sim/driver-dc/request-op.json")
     validate_corner_grid(report, request, group_id)
     expected = requested_cards(request)
     if expected != {m["name"] for m in report["measurements"]}:
@@ -1527,12 +1528,67 @@ E7_SHORTS_OPEN = ("po", "no")
 E7_CLASSES = (("n18", "nfet_01v8"), ("p18", "pfet_01v8"), ("nhv", "nfet_g5v0d10v5"), ("phv", "pfet_g5v0d10v5"))
 
 
+def short_tags(shorts: tuple[str, ...]) -> list[str]:
+    return [f"{short}{state}" for short in shorts for state in (1, 0)]
+
+
+def short_metrics(corners: list[dict], qualifies: Callable | None = None) -> list[dict]:
+    summarize = partial(summarize_names, corners, qualifies=qualifies)
+
+    limit_text = {
+        "n18": "<= 1.98 V (DR-002 item 2, row E8; provisional)",
+        "p18": "<= 1.98 V (DR-002 item 2, row E8; provisional)",
+        "nhv": "abs(V_GS),abs(V_GD) <= 5.5 V, abs(V_DS) <= 11.0 V (PDK documentation model-validity ranges)",
+        "phv": "abs(V_GS),abs(V_GD) <= 5.5 V, abs(V_DS) <= 11.0 V (PDK documentation model-validity ranges)",
+        "esd": "abs(V_GS),abs(V_GD) <= 5.0 V, abs(V_DS) <= 11.0 V (PDK documentation model-validity ranges)",
+    }
+    metrics = [
+        summarize(
+            [f"i_{t}" for t in short_tags(E7_SHORTS_LOADED[:2])], spec_row="E7 (current, load kept)", default_unit="A",
+            definition="current through a ground short on OUTP or OUTN with the 100 Ω load kept across the pair, both data states",
+            provisional_limit="<= 24 mA (provisional)",
+        ),
+        summarize(
+            [f"i_{t}" for t in short_tags(E7_SHORTS_OPEN)], spec_row="E7 (current, partner open)", default_unit="A",
+            definition="current through a ground short on OUTP or OUTN with the other output open, both data states (harsher reading of 'either output shorted to ground')",
+            provisional_limit="<= 24 mA (provisional)",
+        ),
+        summarize(
+            [f"i_{t}" for t in short_tags(("pn",))], spec_row="E7 (current, outputs together)", default_unit="A",
+            definition="current through the short between OUTP and OUTN (V_OD = 0), 100 Ω load kept, both data states",
+            provisional_limit="<= 12 mA (provisional)",
+        ),
+    ]
+    for where, shorts in (("load kept", E7_SHORTS_LOADED), ("partner open", E7_SHORTS_OPEN)):
+        for key, _ in E7_CLASSES:
+            metrics.append(
+                summarize(
+                    [f"m_{t}_{key}_{pair}" for t in short_tags(shorts) for pair in ("gs", "gd", "ds")],
+                    spec_row=f"E7 (stress {key}, {where})",
+                    default_unit="V",
+                    definition=f"largest abs(V_GS), abs(V_GD), abs(V_DS) over the {key} devices of each instance, shorts with {where}",
+                    provisional_limit=limit_text[key],
+                )
+            )
+        metrics.append(
+            summarize(
+                [f"m_{p}_{t}_esd_{pair}" for t in short_tags(shorts) for p in ("p", "n") for pair in ("gs", "gd", "ds")],
+                spec_row=f"E7 (stress esd_nfet_g5v0d10v5, {where})",
+                default_unit="V",
+                definition=f"largest abs(V_GS), abs(V_GD), abs(V_DS) over each pad cell's esd_nfet_g5v0d10v5, shorts with {where}",
+                provisional_limit=limit_text["esd"],
+            )
+        )
+    return metrics
+
+
 def parse_short_group(repo_root: Path) -> dict[str, Any]:
-    report, report_rel, _, coverage = load_bench_report(
+    """Preserve the raw pre-hold E7 baseline for the historical tables."""
+    report, report_rel, request, coverage = load_bench_report(
         repo_root,
         report_rels=SHORT_REPORTS,
         deck_rel=f"{ZOUT_DIR}/driver_short.spice",
-        request_rel=f"{ZOUT_DIR}/request-short.json",
+        request_rel=f"{ZOUT_DIR}/results/issue-339-final/request-short.json.gz",
         deck_checks=[
             (
                 {},
@@ -1543,53 +1599,6 @@ def parse_short_group(repo_root: Path) -> dict[str, Any]:
         group_label="short_335",
     )
     corners = report["corners"]
-    tags = lambda shorts: [f"{s}{st}" for s in shorts for st in (1, 0)]  # noqa: E731
-    limit_text = {
-        "n18": "<= 1.98 V (DR-002 item 2, row E8; provisional)",
-        "p18": "<= 1.98 V (DR-002 item 2, row E8; provisional)",
-        "nhv": "abs(V_GS),abs(V_GD) <= 5.5 V, abs(V_DS) <= 11.0 V (PDK documentation model-validity ranges)",
-        "phv": "abs(V_GS),abs(V_GD) <= 5.5 V, abs(V_DS) <= 11.0 V (PDK documentation model-validity ranges)",
-        "esd": "abs(V_GS),abs(V_GD) <= 5.0 V, abs(V_DS) <= 11.0 V (PDK documentation model-validity ranges)",
-    }
-    metrics = [
-        summarize_names(
-            corners, [f"i_{t}" for t in tags(E7_SHORTS_LOADED[:2])], spec_row="E7 (current, load kept)", default_unit="A",
-            definition="current through a ground short on OUTP or OUTN with the 100 Ω load kept across the pair, both data states",
-            provisional_limit="<= 24 mA (provisional)",
-        ),
-        summarize_names(
-            corners, [f"i_{t}" for t in tags(E7_SHORTS_OPEN)], spec_row="E7 (current, partner open)", default_unit="A",
-            definition="current through a ground short on OUTP or OUTN with the other output open, both data states (harsher reading of 'either output shorted to ground')",
-            provisional_limit="<= 24 mA (provisional)",
-        ),
-        summarize_names(
-            corners, [f"i_{t}" for t in tags(("pn",))], spec_row="E7 (current, outputs together)", default_unit="A",
-            definition="current through the short between OUTP and OUTN (V_OD = 0), 100 Ω load kept, both data states",
-            provisional_limit="<= 12 mA (provisional)",
-        ),
-    ]
-    for where, shorts in (("load kept", E7_SHORTS_LOADED), ("partner open", E7_SHORTS_OPEN)):
-        for key, _ in E7_CLASSES:
-            metrics.append(
-                summarize_names(
-                    corners,
-                    [f"m_{t}_{key}_{pair}" for t in tags(shorts) for pair in ("gs", "gd", "ds")],
-                    spec_row=f"E7 (stress {key}, {where})",
-                    default_unit="V",
-                    definition=f"largest abs(V_GS), abs(V_GD), abs(V_DS) over the {key} devices of each instance, shorts with {where}",
-                    provisional_limit=limit_text[key],
-                )
-            )
-        metrics.append(
-            summarize_names(
-                corners,
-                [f"m_{p}_{t}_esd_{pair}" for t in tags(shorts) for p in ("p", "n") for pair in ("gs", "gd", "ds")],
-                spec_row=f"E7 (stress esd_nfet_g5v0d10v5, {where})",
-                default_unit="V",
-                definition=f"largest abs(V_GS), abs(V_GD), abs(V_DS) over each pad cell's esd_nfet_g5v0d10v5, shorts with {where}",
-                provisional_limit=limit_text["esd"],
-            )
-        )
     return {
         "id": "short_335",
         "title": "Short-circuit current and device stress, E7 (five shorts × two states, pad cells attached)",
@@ -1614,11 +1623,184 @@ def parse_short_group(repo_root: Path) -> dict[str, Any]:
         "errored_corners": report["errored"],
         "inconclusive_corners": report["inconclusive"],
         "report_status": report["status"],
-        "report_missing_measurements": missing_card_counts(report, requested_cards(load_json(repo_root / (ZOUT_DIR + '/request-short.json')))).total(),
+        "report_missing_measurements": missing_card_counts(report, requested_cards(request)).total(),
         "e1_e2_d2_applicability": "Not applicable (E7 bench: short-circuit operating points; E1/E2/D2 are graded by sim/driver-dc)",
-        "metrics": metrics,
+        "metrics": short_metrics(corners),
         "coverage": coverage,
     }
+
+
+# Each electrical reading belongs to a driver instance. The two DC differences
+# need both instances. ESD stress cards name the pad side before its driver.
+def hold_instances(measurement: str) -> tuple[str, ...]:
+    if measurement in ("dv_od", "dv_os"):
+        return ("1", "0")
+    fields = measurement.split("_")
+    if fields[0] == "m":
+        return (fields[2] if fields[1] in ("p", "n") else fields[1],)
+    return (fields[-1],)
+
+
+def failed_hold_controls(status: str | None, cards: dict[str, dict], tag: str) -> list[str]:
+    if status not in ("pass", "fail"):
+        return [f"solve {status}"]
+    controls = ["hold_complete", f"settle_{tag}"]
+    if tag not in ("0", "1"):
+        controls.append(f"settle_i_{tag}")
+    failures = []
+    for control in controls:
+        card = cards.get(control, {})
+        value = measured_value(card)
+        if value is None:
+            failures.append(f"{control} missing or ungradable")
+        elif card["status"] != "pass":
+            failures.append(f"{control} {format_num(value)} {card['unit']}")
+    return failures
+
+
+def qualify_held_reading(status: str | None, cards: dict[str, dict], name: str) -> bool:
+    return all(not failed_hold_controls(status, cards, tag) for tag in hold_instances(name))
+
+
+def summarize_hold(report: dict, short: bool) -> dict:
+    op = "short" if short else "dc"
+    tags = short_tags(E7_SHORTS_LOADED + E7_SHORTS_OPEN) if short else ["1", "0"]
+    corners = []
+    flagged = {}
+    reasons = {}
+    for unit in report["corners"]:
+        steps = [(s["name"], s["kind"], s["status"]) for s in unit.get("steps", [])]
+        # klt can retain usable-looking OP cards after a failed later step.
+        if steps != [(op, "op", "ok"), ("hold", "tran", "ok")]:
+            unit = {**unit, "status": "error"}
+        corners.append(unit)
+        cards = {m["name"]: m for m in unit.get("measurements", [])}
+        failures = {tag: failed_hold_controls(unit.get("status"), cards, tag) for tag in tags}
+        lost = [tag for tag in tags if failures[tag]]
+        if lost:
+            flagged[unit["corner_id"]] = lost
+            reasons[unit["corner_id"]] = list(dict.fromkeys(reason for tag in lost for reason in failures[tag]))
+
+    if short:
+        metrics = short_metrics(corners, qualifies=qualify_held_reading)
+    else:
+        metrics = []
+        for row, names in (
+            ("E1", ["v_od_1", "v_od_0"]),
+            ("E2 window", ["v_os_1", "v_os_0"]),
+            ("D2 regulation band", ["v_os_reg_1", "v_os_reg_0"]),
+            ("E3", ["dv_od"]),
+            ("E4 (DC)", ["dv_os"]),
+        ):
+            metrics.append(summarize_names(
+                corners, names, spec_row=row, definition=", ".join(names),
+                provisional_limit="see DC request", default_unit="V", qualifies=qualify_held_reading,
+            ))
+    total = len(tags) * len(corners)
+    return {
+        "metrics": metrics,
+        "flagged": flagged,
+        "reasons": reasons,
+        "total": total,
+        "conditions": len(corners),
+        "qualified": total - sum(len(tags) for tags in flagged.values()),
+    }
+
+
+# A local klt report identifies its SPICE closure but not its request, so a run
+# with a different hold can carry the same public cards and limits. Each entry
+# pairs the request at submission (commit d43c2b0) with the one report it
+# produced; grading a new local run requires a new pair.
+LOCAL_HOLD_RUNS = {
+    "sim/driver-dc": {
+        "request": "766c98a7c2de28a05860917fae6dd54991e43a1e917a57b17405cef1bce8612a",
+        "report": "cfe5c66a29f350533f529d8497711efbe41915dce7603430d215366c4d1e683d",
+    },
+    ZOUT_DIR: {
+        "request": "1711336417383b7277befafaa73898b331894d1af31e74d54678345b64cbbf23",
+        "report": "488357f3962683b4a3f3fb1f518420fb0dfdfe1b8d6844191447001bede23ed3",
+    },
+}
+
+
+def read_hold_grid(repo_root: Path, *, short: bool, report_rel: str, backend: str) -> dict:
+    directory = ZOUT_DIR if short else "sim/driver-dc"
+    request_path = repo_root / directory / ("request-short.json" if short else "request.json")
+    request = load_json(request_path)
+    deck_rel = f"{directory}/{request['netlist']}"
+    report = load_json(repo_root / report_rel)
+    validate_report_binding(report, repo_root / deck_rel, deck_rel=deck_rel,
+                            included_digests={"design/driver/driver.spice": DRIVER_335,
+                                              "design/pad_cell/pad_cell.spice": PAD_CELL},
+                            group_label=directory)
+    validate_corner_grid(report, {"corners": G75_GRID}, directory)
+    requested = {m["name"]: m.get("limits") for m in request["measurements"]}
+    recorded = {m["name"]: m.get("limits") for m in report["measurements"]}
+    if requested != recorded:
+        raise IncompatibleLoadError(f"{report_rel}: held measurement inventory or limits differ from request")
+    if report["environment"]["backend"]["resolved"] != backend:
+        raise IncompatibleLoadError(f"{report_rel}: expected {backend} backend")
+    source = {"backend": backend, "source_path": report_rel}
+    if backend == "batch":
+        receipt = Path(report_rel).with_name("batch-receipt-short.json" if short else "batch-receipt.json")
+        source["job_id"] = check_receipt(report, repo_root / receipt, request, check_netlist=True)
+        source["receipt_path"] = receipt.as_posix()
+    else:
+        run = LOCAL_HOLD_RUNS[directory]
+        if sha256_file(request_path) != run["request"]:
+            raise IncompatibleLoadError(f"{report_rel}: request differs from the local hold run")
+        if sha256_file(repo_root / report_rel) != run["report"]:
+            raise IncompatibleLoadError(f"{report_rel}: report differs from the local hold run")
+    return {**summarize_hold(report, short), **source}
+
+
+def collect_hold_grids(repo_root: Path) -> dict:
+    grids = {}
+    for backend in ("local-parallel", "batch"):
+        for short, label, directory in ((False, "Driver DC", "sim/driver-dc"), (True, "E7 shorts", ZOUT_DIR)):
+            filename = "local-g75.json.gz"
+            if backend == "batch":
+                filename = "report-short.json.gz" if short else "report.json.gz"
+            path = f"{directory}/results/issue-375/{filename}"
+            if backend == "batch" and not (repo_root / path).exists():
+                continue
+            grids[f"{label} ({backend})"] = read_hold_grid(repo_root, short=short, report_rel=path, backend=backend)
+    return grids
+
+
+def render_hold_grids(grids: dict) -> list[str]:
+    lines = [
+        "## Addendum — G75 operating-point qualification (#375)", "",
+        ("The preceding DC and E7 tables preserve the raw historical grades. The qualified grades "
+        "use the 60 ms holds on the 12 pF driver. A flagged instance contributes to neither "
+        "electrical verdict nor extremum. A DC difference requires both states to qualify."), "",
+    ]
+    for label, grid in grids.items():
+        source = f"[G75 report](../../{grid['source_path']})"
+        if "job_id" in grid:
+            source += f" · [Fleet receipt for `{grid['job_id']}`](../../{grid['receipt_path']})"
+        lines.extend([
+            f"### {label}", "",
+            (f"{grid['qualified']} of {grid['total']} instance operating points qualified "
+             f"across {grid['conditions']} conditions. {source}"), "",
+            "| Electrical reading | Pass | Fail | Unqualified | Missing | Qualified minimum | Qualified maximum |",
+            "|---|---:|---:|---:|---:|---|---|",
+        ])
+        for metric in grid["metrics"]:
+            bounds = [format_extremum(metric[f"{b}_value"], metric["unit"], metric[f"{b}_corner"],
+                                      metric[f"{b}_state_or_sample"], metric["status"]) for b in ("min", "max")]
+            lines.append(f"| {metric['spec_row']} | {metric['pass']} | {metric['fail']} | "
+                         f"{metric['unqualified']} | {metric['missing']} | {bounds[0]} | {bounds[1]} |")
+        lines.append("")
+        if grid["flagged"]:
+            lines.extend(["| Flagged G75 condition | Instances excluded | Hold evidence |", "|---|---|---|"])
+            for cid, tags in grid["flagged"].items():
+                lines.append(f"| `{cid}` | {', '.join(tags)} | {', '.join(grid['reasons'][cid])} |")
+            lines.append("")
+    pending = [name for name in ("Driver DC", "E7 shorts") if f"{name} (batch)" not in grids]
+    if pending:
+        lines.extend([f"Fleet evidence pending for {', '.join(pending)}.", ""])
+    return lines
 
 
 def collect_coverage(repo_root: Path) -> dict[str, Any]:
@@ -1812,6 +1994,7 @@ def collect_coverage(repo_root: Path) -> dict[str, Any]:
         "head_digests": head_digests,
         "cross_checks": cross_checks,
         "groups": groups,
+        "hold_grids": collect_hold_grids(repo_root),
     }
 
 
@@ -2109,6 +2292,7 @@ def render_markdown(data: dict[str, Any]) -> str:
             "",
         ]
     )
+    lines.extend(render_hold_grids(data["hold_grids"]))
     return "\n".join(lines)
 
 

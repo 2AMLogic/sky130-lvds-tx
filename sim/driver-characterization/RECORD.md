@@ -332,3 +332,41 @@ The [DC bench record](../driver-dc/RECORD.md) attributes low swing at low VDDIO 
 4. **Missing D2 CMFB loop-gain and phase-margin evidence**: Row D2 requires simulated AC open-loop gain and phase margin `≥ 45°` across G75 + MC in addition to transient settling and offset. Only the DC regulation-band check (`v_os_reg_0/1` within `1.175–1.325 V`, 62 / 75 pass, 13 / 75 fail, 0 missing) is committed; no AC loop-stability simulation exists.
 5. **Unresolved misses and unratified provisional specification**: Even deterministically at schematic level, E1 misses `15 / 75`, E2 misses `13 / 75`, D2 misses `13 / 75`, E4 dynamic `V_OS(PP)` misses `75 / 75` (r2, 1 Gb/s), and E9 eye height misses `2 / 75` (r2, 1 Gb/s) or `3 / 75` (r3, 1 Gb/s at 360 ps). Meanwhile `spec/target-spec.md` remains **`PROPOSED — not ratified`**, so every comparison above is provisional and cannot earn T1 item 8 signoff or a manifest citation.
 6. **E6 and E7 coverage** (`sim/driver-zout-short/`, issues #335 and #372): both rows are graded from `sim/driver-zout-short/results/report.json.gz` and `sim/driver-zout-short/results/report-short.json.gz`, which cover 75 and 75 of the 75 G75 conditions respectively. E7 misses with the 100 Ω load kept: ground-short current `0 / 300`, together `0 / 150`, thin-oxide stress n18 `0 / 1350` / p18 `0 / 1350`; with the partner output open: current `0 / 300`, thin-oxide stress n18 `300 / 900` / p18 `450 / 900` (the unloaded pad rises to the current source's rail, the row E8 limitation reached by another route). E6 grades, extrema and fallback counts use readings with a gradable corner solve and passing `gctl`, `dctl`, `ref` and `settle` controls. `rout` 444/450 qualified, 424 pass at 2 kΩ, 20 below 2 kΩ, 0 below 1 kΩ, 6 unqualified (affected corners `ss/VVCCD=1.980_VVDDIO=2.970V/-40C`, `sf/VVCCD=1.620_VVDDIO=2.970V/-40C`). `zout` 444/450 qualified, 414 pass at 2 kΩ, 30 below 2 kΩ, 0 below 1 kΩ, 6 unqualified (affected corners `ss/VVCCD=1.980_VVDDIO=2.970V/-40C`, `sf/VVCCD=1.620_VVDDIO=2.970V/-40C`). E6 remains open. Both benches are pre-layout schematic simulations.
+
+## Addendum — G75 operating-point qualification (#375)
+
+The preceding DC and E7 tables preserve the raw historical grades. The qualified grades use the 60 ms holds on the 12 pF driver. A flagged instance contributes to neither electrical verdict nor extremum. A DC difference requires both states to qualify.
+
+### Driver DC (local-parallel)
+
+150 of 150 instance operating points qualified across 75 conditions. [G75 report](../../sim/driver-dc/results/issue-375/local-g75.json.gz)
+
+| Electrical reading | Pass | Fail | Unqualified | Missing | Qualified minimum | Qualified maximum |
+|---|---:|---:|---:|---:|---|---|
+| E1 | 150 | 0 | 0 | 0 | 0.3297097 V @ `ss/VVCCD=1.980_VVDDIO=2.970V/-40C` (v_od_1) | 0.3682251 V @ `ff/VVCCD=1.980_VVDDIO=3.630V/125C` (v_od_1) |
+| E2 window | 150 | 0 | 0 | 0 | 1.236752 V @ `ff/VVCCD=1.980_VVDDIO=3.630V/125C` (v_os_1) | 1.248842 V @ `ss/VVCCD=1.620_VVDDIO=2.970V/-40C` (v_os_1) |
+| D2 regulation band | 150 | 0 | 0 | 0 | 1.236752 V @ `ff/VVCCD=1.980_VVDDIO=3.630V/125C` (v_os_reg_1) | 1.248842 V @ `ss/VVCCD=1.620_VVDDIO=2.970V/-40C` (v_os_reg_1) |
+| E3 | 75 | 0 | 0 | 0 | -1.69235e-06 V @ `ss/VVCCD=1.620_VVDDIO=2.970V/-40C` (dv_od) | 1.092809e-09 V @ `sf/VVCCD=1.980_VVDDIO=2.970V/27C` (dv_od) |
+| E4 (DC) | 75 | 0 | 0 | 0 | -8.42741e-09 V @ `ss/VVCCD=1.620_VVDDIO=2.970V/-40C` (dv_os) | 1.477551e-10 V @ `tt/VVCCD=1.620_VVDDIO=3.630V/125C` (dv_os) |
+
+### E7 shorts (local-parallel)
+
+750 of 750 instance operating points qualified across 75 conditions. [G75 report](../../sim/driver-zout-short/results/issue-375/local-g75.json.gz)
+
+| Electrical reading | Pass | Fail | Unqualified | Missing | Qualified minimum | Qualified maximum |
+|---|---:|---:|---:|---:|---|---|
+| E7 (current, load kept) | 300 | 0 | 0 | 0 | 0.003356688 A @ `ss/VVCCD=1.980_VVDDIO=2.970V/-40C` (i_pg0) | 0.003777465 A @ `ff/VVCCD=1.620_VVDDIO=3.630V/125C` (i_pg1) |
+| E7 (current, partner open) | 300 | 0 | 0 | 0 | 0.001309945 A @ `sf/VVCCD=1.980_VVDDIO=2.970V/-40C` (i_no1) | 0.004974007 A @ `sf/VVCCD=1.620_VVDDIO=3.630V/-40C` (i_po0) |
+| E7 (current, outputs together) | 150 | 0 | 0 | 0 | 0.003321904 A @ `ss/VVCCD=1.980_VVDDIO=2.970V/-40C` (i_pn1) | 0.003713316 A @ `ff/VVCCD=1.620_VVDDIO=3.630V/125C` (i_pn1) |
+| E7 (stress n18, load kept) | 1350 | 0 | 0 | 0 | 1.619997 V @ `sf/VVCCD=1.620_VVDDIO=2.970V/125C` (m_pg1_n18_ds) | 1.98 V @ `tt/VVCCD=1.980_VVDDIO=3.630V/-40C` (m_pg1_n18_gs) |
+| E7 (stress p18, load kept) | 1350 | 0 | 0 | 0 | 1.618526 V @ `fs/VVCCD=1.620_VVDDIO=2.970V/125C` (m_pg1_p18_ds) | 1.98 V @ `tt/VVCCD=1.980_VVDDIO=3.630V/-40C` (m_pg1_p18_gs) |
+| E7 (stress nhv, load kept) | 1350 | 0 | 0 | 0 | 2.969881 V @ `sf/VVCCD=1.620_VVDDIO=2.970V/125C` (m_pg1_nhv_gs) | 3.63 V @ `tt/VVCCD=1.980_VVDDIO=3.630V/-40C` (m_pg1_nhv_gs) |
+| E7 (stress phv, load kept) | 1350 | 0 | 0 | 0 | 2.969998 V @ `fs/VVCCD=1.620_VVDDIO=2.970V/125C` (m_pg1_phv_gs) | 3.63 V @ `tt/VVCCD=1.980_VVDDIO=3.630V/-40C` (m_pg1_phv_gs) |
+| E7 (stress esd_nfet_g5v0d10v5, load kept) | 2700 | 0 | 0 | 0 | 0 V @ `tt/VVCCD=1.620_VVDDIO=2.970V/-40C` (m_p_pg1_esd_gs) | 1.24885 V @ `ss/VVCCD=1.620_VVDDIO=2.970V/-40C` (m_p_pn1_esd_gd) |
+| E7 (stress n18, partner open) | 600 | 300 | 0 | 0 | 1.619997 V @ `sf/VVCCD=1.620_VVDDIO=2.970V/125C` (m_po1_n18_ds) | 3.253576 V @ `sf/VVCCD=1.980_VVDDIO=3.630V/-40C` (m_po0_n18_gd) |
+| E7 (stress p18, partner open) | 450 | 450 | 0 | 0 | 1.618526 V @ `fs/VVCCD=1.620_VVDDIO=2.970V/125C` (m_po1_p18_ds) | 3.298377 V @ `sf/VVCCD=1.980_VVDDIO=3.630V/-40C` (m_po0_p18_gs) |
+| E7 (stress nhv, partner open) | 900 | 0 | 0 | 0 | 2.969881 V @ `sf/VVCCD=1.620_VVDDIO=2.970V/125C` (m_po1_nhv_gs) | 3.63 V @ `tt/VVCCD=1.980_VVDDIO=3.630V/-40C` (m_po1_nhv_gs) |
+| E7 (stress phv, partner open) | 900 | 0 | 0 | 0 | 2.969998 V @ `fs/VVCCD=1.620_VVDDIO=2.970V/125C` (m_po1_phv_gs) | 3.63 V @ `tt/VVCCD=1.980_VVDDIO=3.630V/-40C` (m_po1_phv_gs) |
+| E7 (stress esd_nfet_g5v0d10v5, partner open) | 1800 | 0 | 0 | 0 | 0 V @ `tt/VVCCD=1.620_VVDDIO=2.970V/-40C` (m_p_po1_esd_gs) | 3.253576 V @ `sf/VVCCD=1.980_VVDDIO=3.630V/-40C` (m_n_po0_esd_gd) |
+
+Fleet evidence pending for Driver DC, E7 shorts.

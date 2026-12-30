@@ -34,14 +34,10 @@
       ]
     }
   },
-  "analysis": {
-    "kind": "op",
-    "args": ""
-  },
   "measurements": [
     {
       "name": "v_od_1",
-      "expr": "v(outp1)-v(outn1)",
+      "expr": "dc.v_od_1",
       "unit": "V",
       "limits": {
         "min": 0.247,
@@ -52,7 +48,7 @@
     },
     {
       "name": "v_od_0",
-      "expr": "v(outn0)-v(outp0)",
+      "expr": "dc.v_od_0",
       "unit": "V",
       "limits": {
         "min": 0.247,
@@ -63,7 +59,7 @@
     },
     {
       "name": "v_os_1",
-      "expr": "(v(outp1)+v(outn1))/2",
+      "expr": "dc.v_os_1",
       "unit": "V",
       "limits": {
         "min": 1.125,
@@ -74,7 +70,7 @@
     },
     {
       "name": "v_os_0",
-      "expr": "(v(outp0)+v(outn0))/2",
+      "expr": "dc.v_os_0",
       "unit": "V",
       "limits": {
         "min": 1.125,
@@ -85,7 +81,7 @@
     },
     {
       "name": "v_os_reg_1",
-      "expr": "(v(outp1)+v(outn1))/2",
+      "expr": "dc.v_os_reg_1",
       "unit": "V",
       "limits": {
         "min": 1.175,
@@ -96,7 +92,7 @@
     },
     {
       "name": "v_os_reg_0",
-      "expr": "(v(outp0)+v(outn0))/2",
+      "expr": "dc.v_os_reg_0",
       "unit": "V",
       "limits": {
         "min": 1.175,
@@ -107,7 +103,7 @@
     },
     {
       "name": "dv_od",
-      "expr": "abs(v(outp1)-v(outn1)) - abs(v(outp0)-v(outn0))",
+      "expr": "dc.dv_od",
       "unit": "V",
       "limits": {
         "min": -0.05,
@@ -118,7 +114,7 @@
     },
     {
       "name": "dv_os",
-      "expr": "(v(outp1)+v(outn1))/2 - (v(outp0)+v(outn0))/2",
+      "expr": "dc.dv_os",
       "unit": "V",
       "limits": {
         "min": -0.05,
@@ -129,15 +125,41 @@
     },
     {
       "name": "ishunt_p1",
-      "expr": "abs(i(vpcp1))",
+      "expr": "dc.ishunt_p1",
       "unit": "A",
       "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): pad_cell shunt current on outp1, through the ideal 0 V ammeter VPCP1 in the shunt branch. At ngspice's default gmin=1e-12 each node carries ~1-2.7 pA of solver conductance to ground, so at the cold corners this reads the solver floor, not the device -- report as a floor, do not tune gmin here"
     },
     {
       "name": "ishunt_n1",
-      "expr": "abs(i(vpcn1))",
+      "expr": "dc.ishunt_n1",
       "unit": "A",
       "comment": "DIAGNOSTIC OBSERVER, ungraded (no limits): pad_cell shunt current on outn1, through the ideal 0 V ammeter VPCN1 in the shunt branch. Same gmin-floor caveat as ishunt_p1; instance 0 mirrors this cell, so one observer per side of instance 1 is enough"
+    },
+    {
+      "name": "settle_1",
+      "expr": "hold.drift_1_42",
+      "unit": "V",
+      "limits": {
+        "min": 0,
+        "max": 0.005
+      }
+    },
+    {
+      "name": "settle_0",
+      "expr": "hold.drift_0_42",
+      "unit": "V",
+      "limits": {
+        "min": 0,
+        "max": 0.005
+      }
+    },
+    {
+      "name": "hold_complete",
+      "expr": "hold.end_time",
+      "unit": "s",
+      "limits": {
+        "min": 0.06
+      }
     }
   ],
   "options": {
@@ -153,5 +175,607 @@
   },
   "batch": {
     "capacity_wait_s": 600
-  }
+  },
+  "analysis_steps": [
+    {
+      "name": "dc",
+      "analysis": {
+        "kind": "op",
+        "args": ""
+      },
+      "measurements": [
+        {
+          "name": "v_od_1",
+          "expr": "v(outp1)-v(outn1)",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "v_od_0",
+          "expr": "v(outn0)-v(outp0)",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "v_os_1",
+          "expr": "(v(outp1)+v(outn1))/2",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "v_os_0",
+          "expr": "(v(outp0)+v(outn0))/2",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "v_os_reg_1",
+          "expr": "(v(outp1)+v(outn1))/2",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "v_os_reg_0",
+          "expr": "(v(outp0)+v(outn0))/2",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "dv_od",
+          "expr": "abs(v(outp1)-v(outn1)) - abs(v(outp0)-v(outn0))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "dv_os",
+          "expr": "(v(outp1)+v(outn1))/2 - (v(outp0)+v(outn0))/2",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "ishunt_p1",
+          "expr": "abs(i(vpcp1))",
+          "unit": "A",
+          "intermediate": true
+        },
+        {
+          "name": "ishunt_n1",
+          "expr": "abs(i(vpcn1))",
+          "unit": "A",
+          "intermediate": true
+        }
+      ]
+    },
+    {
+      "name": "hold",
+      "analysis": {
+        "kind": "tran",
+        "args": "2e-05 0.06 0 2e-05"
+      },
+      "measurements": [
+        {
+          "name": "drift_1_0",
+          "expr": "vecmax(abs(v(iref1) - v(op1.iref1)))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_1_1",
+          "expr": "max(drift_1_0, vecmax(abs(v(outn1) - v(op1.outn1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_1_2",
+          "expr": "max(drift_1_1, vecmax(abs(v(outp1) - v(op1.outp1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_1_3",
+          "expr": "max(drift_1_2, vecmax(abs(v(xdrv1.biasp) - v(op1.xdrv1.biasp))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_1_4",
+          "expr": "max(drift_1_3, vecmax(abs(v(xdrv1.n1) - v(op1.xdrv1.n1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_1_5",
+          "expr": "max(drift_1_4, vecmax(abs(v(xdrv1.nge0) - v(op1.xdrv1.nge0))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_1_6",
+          "expr": "max(drift_1_5, vecmax(abs(v(xdrv1.nge1) - v(op1.xdrv1.nge1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_1_7",
+          "expr": "max(drift_1_6, vecmax(abs(v(xdrv1.ngm) - v(op1.xdrv1.ngm))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_1_8",
+          "expr": "max(drift_1_7, vecmax(abs(v(xdrv1.pge0) - v(op1.xdrv1.pge0))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_1_9",
+          "expr": "max(drift_1_8, vecmax(abs(v(xdrv1.pge1) - v(op1.xdrv1.pge1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_1_10",
+          "expr": "max(drift_1_9, vecmax(abs(v(xdrv1.pgm) - v(op1.xdrv1.pgm))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_1_11",
+          "expr": "max(drift_1_10, vecmax(abs(v(xdrv1.tail) - v(op1.xdrv1.tail))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_1_12",
+          "expr": "max(drift_1_11, vecmax(abs(v(xdrv1.vcmfb) - v(op1.xdrv1.vcmfb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_1_13",
+          "expr": "max(drift_1_12, vecmax(abs(v(xdrv1.vcms) - v(op1.xdrv1.vcms))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_1_14",
+          "expr": "max(drift_1_13, vecmax(abs(v(xdrv1.xsel_e0.enh) - v(op1.xdrv1.xsel_e0.enh))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_1_15",
+          "expr": "max(drift_1_14, vecmax(abs(v(xdrv1.xsel_e0.enhb) - v(op1.xdrv1.xsel_e0.enhb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_1_16",
+          "expr": "max(drift_1_15, vecmax(abs(v(xdrv1.xsel_e0.selb) - v(op1.xdrv1.xsel_e0.selb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_1_17",
+          "expr": "max(drift_1_16, vecmax(abs(v(xdrv1.xsel_e1.enh) - v(op1.xdrv1.xsel_e1.enh))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_1_18",
+          "expr": "max(drift_1_17, vecmax(abs(v(xdrv1.xsel_e1.enhb) - v(op1.xdrv1.xsel_e1.enhb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_1_19",
+          "expr": "max(drift_1_18, vecmax(abs(v(xdrv1.xsel_e1.selb) - v(op1.xdrv1.xsel_e1.selb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_1_20",
+          "expr": "max(drift_1_19, vecmax(abs(v(xdrv1.xsel_en.enh) - v(op1.xdrv1.xsel_en.enh))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_1_21",
+          "expr": "max(drift_1_20, vecmax(abs(v(xdrv1.xsel_en.enhb) - v(op1.xdrv1.xsel_en.enhb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_1_22",
+          "expr": "max(drift_1_21, vecmax(abs(v(xdrv1.xsel_en.selb) - v(op1.xdrv1.xsel_en.selb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_1_23",
+          "expr": "max(drift_1_22, vecmax(abs(v(xdrv1.xsl_e0.bot) - v(op1.xdrv1.xsl_e0.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_1_24",
+          "expr": "max(drift_1_23, vecmax(abs(v(xdrv1.xsl_e0.nbr) - v(op1.xdrv1.xsl_e0.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_1_25",
+          "expr": "max(drift_1_24, vecmax(abs(v(xdrv1.xsl_e0.top) - v(op1.xdrv1.xsl_e0.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_1_26",
+          "expr": "max(drift_1_25, vecmax(abs(v(xdrv1.xsl_e0.well) - v(op1.xdrv1.xsl_e0.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_1_27",
+          "expr": "max(drift_1_26, vecmax(abs(v(xdrv1.xsl_e0.xmpw) - v(op1.xdrv1.xsl_e0.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_1_28",
+          "expr": "max(drift_1_27, vecmax(abs(v(xdrv1.xsl_e1a.bot) - v(op1.xdrv1.xsl_e1a.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_1_29",
+          "expr": "max(drift_1_28, vecmax(abs(v(xdrv1.xsl_e1a.nbr) - v(op1.xdrv1.xsl_e1a.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_1_30",
+          "expr": "max(drift_1_29, vecmax(abs(v(xdrv1.xsl_e1a.top) - v(op1.xdrv1.xsl_e1a.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_1_31",
+          "expr": "max(drift_1_30, vecmax(abs(v(xdrv1.xsl_e1a.well) - v(op1.xdrv1.xsl_e1a.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_1_32",
+          "expr": "max(drift_1_31, vecmax(abs(v(xdrv1.xsl_e1a.xmpw) - v(op1.xdrv1.xsl_e1a.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_1_33",
+          "expr": "max(drift_1_32, vecmax(abs(v(xdrv1.xsl_e1b.bot) - v(op1.xdrv1.xsl_e1b.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_1_34",
+          "expr": "max(drift_1_33, vecmax(abs(v(xdrv1.xsl_e1b.nbr) - v(op1.xdrv1.xsl_e1b.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_1_35",
+          "expr": "max(drift_1_34, vecmax(abs(v(xdrv1.xsl_e1b.top) - v(op1.xdrv1.xsl_e1b.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_1_36",
+          "expr": "max(drift_1_35, vecmax(abs(v(xdrv1.xsl_e1b.well) - v(op1.xdrv1.xsl_e1b.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_1_37",
+          "expr": "max(drift_1_36, vecmax(abs(v(xdrv1.xsl_e1b.xmpw) - v(op1.xdrv1.xsl_e1b.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_1_38",
+          "expr": "max(drift_1_37, vecmax(abs(v(xdrv1.xsl_main.bot) - v(op1.xdrv1.xsl_main.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_1_39",
+          "expr": "max(drift_1_38, vecmax(abs(v(xdrv1.xsl_main.nbr) - v(op1.xdrv1.xsl_main.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_1_40",
+          "expr": "max(drift_1_39, vecmax(abs(v(xdrv1.xsl_main.top) - v(op1.xdrv1.xsl_main.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_1_41",
+          "expr": "max(drift_1_40, vecmax(abs(v(xdrv1.xsl_main.well) - v(op1.xdrv1.xsl_main.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_1_42",
+          "expr": "max(drift_1_41, vecmax(abs(v(xdrv1.xsl_main.xmpw) - v(op1.xdrv1.xsl_main.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_0_0",
+          "expr": "vecmax(abs(v(iref0) - v(op1.iref0)))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_0_1",
+          "expr": "max(drift_0_0, vecmax(abs(v(outn0) - v(op1.outn0))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_0_2",
+          "expr": "max(drift_0_1, vecmax(abs(v(outp0) - v(op1.outp0))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_0_3",
+          "expr": "max(drift_0_2, vecmax(abs(v(xdrv0.biasp) - v(op1.xdrv0.biasp))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_0_4",
+          "expr": "max(drift_0_3, vecmax(abs(v(xdrv0.n1) - v(op1.xdrv0.n1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_0_5",
+          "expr": "max(drift_0_4, vecmax(abs(v(xdrv0.nge0) - v(op1.xdrv0.nge0))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_0_6",
+          "expr": "max(drift_0_5, vecmax(abs(v(xdrv0.nge1) - v(op1.xdrv0.nge1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_0_7",
+          "expr": "max(drift_0_6, vecmax(abs(v(xdrv0.ngm) - v(op1.xdrv0.ngm))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_0_8",
+          "expr": "max(drift_0_7, vecmax(abs(v(xdrv0.pge0) - v(op1.xdrv0.pge0))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_0_9",
+          "expr": "max(drift_0_8, vecmax(abs(v(xdrv0.pge1) - v(op1.xdrv0.pge1))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_0_10",
+          "expr": "max(drift_0_9, vecmax(abs(v(xdrv0.pgm) - v(op1.xdrv0.pgm))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_0_11",
+          "expr": "max(drift_0_10, vecmax(abs(v(xdrv0.tail) - v(op1.xdrv0.tail))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_0_12",
+          "expr": "max(drift_0_11, vecmax(abs(v(xdrv0.vcmfb) - v(op1.xdrv0.vcmfb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_0_13",
+          "expr": "max(drift_0_12, vecmax(abs(v(xdrv0.vcms) - v(op1.xdrv0.vcms))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_0_14",
+          "expr": "max(drift_0_13, vecmax(abs(v(xdrv0.xsel_e0.enh) - v(op1.xdrv0.xsel_e0.enh))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_0_15",
+          "expr": "max(drift_0_14, vecmax(abs(v(xdrv0.xsel_e0.enhb) - v(op1.xdrv0.xsel_e0.enhb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_0_16",
+          "expr": "max(drift_0_15, vecmax(abs(v(xdrv0.xsel_e0.selb) - v(op1.xdrv0.xsel_e0.selb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_0_17",
+          "expr": "max(drift_0_16, vecmax(abs(v(xdrv0.xsel_e1.enh) - v(op1.xdrv0.xsel_e1.enh))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_0_18",
+          "expr": "max(drift_0_17, vecmax(abs(v(xdrv0.xsel_e1.enhb) - v(op1.xdrv0.xsel_e1.enhb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_0_19",
+          "expr": "max(drift_0_18, vecmax(abs(v(xdrv0.xsel_e1.selb) - v(op1.xdrv0.xsel_e1.selb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_0_20",
+          "expr": "max(drift_0_19, vecmax(abs(v(xdrv0.xsel_en.enh) - v(op1.xdrv0.xsel_en.enh))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_0_21",
+          "expr": "max(drift_0_20, vecmax(abs(v(xdrv0.xsel_en.enhb) - v(op1.xdrv0.xsel_en.enhb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_0_22",
+          "expr": "max(drift_0_21, vecmax(abs(v(xdrv0.xsel_en.selb) - v(op1.xdrv0.xsel_en.selb))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_0_23",
+          "expr": "max(drift_0_22, vecmax(abs(v(xdrv0.xsl_e0.bot) - v(op1.xdrv0.xsl_e0.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_0_24",
+          "expr": "max(drift_0_23, vecmax(abs(v(xdrv0.xsl_e0.nbr) - v(op1.xdrv0.xsl_e0.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_0_25",
+          "expr": "max(drift_0_24, vecmax(abs(v(xdrv0.xsl_e0.top) - v(op1.xdrv0.xsl_e0.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_0_26",
+          "expr": "max(drift_0_25, vecmax(abs(v(xdrv0.xsl_e0.well) - v(op1.xdrv0.xsl_e0.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_0_27",
+          "expr": "max(drift_0_26, vecmax(abs(v(xdrv0.xsl_e0.xmpw) - v(op1.xdrv0.xsl_e0.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_0_28",
+          "expr": "max(drift_0_27, vecmax(abs(v(xdrv0.xsl_e1a.bot) - v(op1.xdrv0.xsl_e1a.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_0_29",
+          "expr": "max(drift_0_28, vecmax(abs(v(xdrv0.xsl_e1a.nbr) - v(op1.xdrv0.xsl_e1a.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_0_30",
+          "expr": "max(drift_0_29, vecmax(abs(v(xdrv0.xsl_e1a.top) - v(op1.xdrv0.xsl_e1a.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_0_31",
+          "expr": "max(drift_0_30, vecmax(abs(v(xdrv0.xsl_e1a.well) - v(op1.xdrv0.xsl_e1a.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_0_32",
+          "expr": "max(drift_0_31, vecmax(abs(v(xdrv0.xsl_e1a.xmpw) - v(op1.xdrv0.xsl_e1a.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_0_33",
+          "expr": "max(drift_0_32, vecmax(abs(v(xdrv0.xsl_e1b.bot) - v(op1.xdrv0.xsl_e1b.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_0_34",
+          "expr": "max(drift_0_33, vecmax(abs(v(xdrv0.xsl_e1b.nbr) - v(op1.xdrv0.xsl_e1b.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_0_35",
+          "expr": "max(drift_0_34, vecmax(abs(v(xdrv0.xsl_e1b.top) - v(op1.xdrv0.xsl_e1b.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_0_36",
+          "expr": "max(drift_0_35, vecmax(abs(v(xdrv0.xsl_e1b.well) - v(op1.xdrv0.xsl_e1b.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_0_37",
+          "expr": "max(drift_0_36, vecmax(abs(v(xdrv0.xsl_e1b.xmpw) - v(op1.xdrv0.xsl_e1b.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_0_38",
+          "expr": "max(drift_0_37, vecmax(abs(v(xdrv0.xsl_main.bot) - v(op1.xdrv0.xsl_main.bot))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_0_39",
+          "expr": "max(drift_0_38, vecmax(abs(v(xdrv0.xsl_main.nbr) - v(op1.xdrv0.xsl_main.nbr))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_0_40",
+          "expr": "max(drift_0_39, vecmax(abs(v(xdrv0.xsl_main.top) - v(op1.xdrv0.xsl_main.top))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_0_41",
+          "expr": "max(drift_0_40, vecmax(abs(v(xdrv0.xsl_main.well) - v(op1.xdrv0.xsl_main.well))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "drift_0_42",
+          "expr": "max(drift_0_41, vecmax(abs(v(xdrv0.xsl_main.xmpw) - v(op1.xdrv0.xsl_main.xmpw))))",
+          "unit": "V",
+          "intermediate": true
+        },
+        {
+          "name": "end_time",
+          "expr": "vecmax(time)",
+          "unit": "s",
+          "intermediate": true
+        }
+      ]
+    }
+  ]
 }
