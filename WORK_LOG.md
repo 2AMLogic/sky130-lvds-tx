@@ -10,6 +10,13 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ### 2026-12-29
 
+- **Issue #372** (closed): sim: E6 bench controls miss at 21 of 75 G75 conditions, so those impedances are not qualified
+- **PR #378**: sim: qualify E6 bench controls: AC-only control, reference, settle check, nodeset (#372)
+- **PR #379**: chore(loom): resync installed Loom to v0.20.203
+- **Issue #169** (closed): T1 items 5 and 7 (digital): produce klt functional-verification reports for the serializer (RTL bit-exact suite, and SDF-annotated post-route gate level)
+- **PR #373**: feat: cite SDF-annotated serializer reports for T1 item 7 digital (#169)
+- **Issue #335** (closed): Complete the E6 output-impedance G75 characterization
+- **PR #371**: sim: complete the E6 output-impedance G75 characterization
 - **PR #367**: chore(loom): resync installed Loom to v0.20.200
 - **Issue #348** (closed): Route the E6 fleet submission to a batch-capable host runtime
 
