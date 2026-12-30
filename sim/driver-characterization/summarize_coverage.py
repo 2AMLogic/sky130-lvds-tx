@@ -1707,11 +1707,19 @@ def summarize_hold(report: dict, short: bool) -> dict:
     }
 
 
-# Local klt reports identify the SPICE closure but omit the request digest.
-# These are the exact request files at submission (commit d43c2b0).
-LOCAL_HOLD_REQUESTS = {
-    "sim/driver-dc": "766c98a7c2de28a05860917fae6dd54991e43a1e917a57b17405cef1bce8612a",
-    ZOUT_DIR: "1711336417383b7277befafaa73898b331894d1af31e74d54678345b64cbbf23",
+# A local klt report identifies its SPICE closure but not its request, so a run
+# with a different hold can carry the same public cards and limits. Each entry
+# pairs the request at submission (commit d43c2b0) with the one report it
+# produced; grading a new local run requires a new pair.
+LOCAL_HOLD_RUNS = {
+    "sim/driver-dc": {
+        "request": "766c98a7c2de28a05860917fae6dd54991e43a1e917a57b17405cef1bce8612a",
+        "report": "cfe5c66a29f350533f529d8497711efbe41915dce7603430d215366c4d1e683d",
+    },
+    ZOUT_DIR: {
+        "request": "1711336417383b7277befafaa73898b331894d1af31e74d54678345b64cbbf23",
+        "report": "488357f3962683b4a3f3fb1f518420fb0dfdfe1b8d6844191447001bede23ed3",
+    },
 }
 
 
@@ -1737,8 +1745,12 @@ def read_hold_grid(repo_root: Path, *, short: bool, report_rel: str, backend: st
         receipt = Path(report_rel).with_name("batch-receipt-short.json" if short else "batch-receipt.json")
         source["job_id"] = check_receipt(report, repo_root / receipt, request, check_netlist=True)
         source["receipt_path"] = receipt.as_posix()
-    elif sha256_file(request_path) != LOCAL_HOLD_REQUESTS[directory]:
-        raise IncompatibleLoadError(f"{report_rel}: request differs from the local hold run")
+    else:
+        run = LOCAL_HOLD_RUNS[directory]
+        if sha256_file(request_path) != run["request"]:
+            raise IncompatibleLoadError(f"{report_rel}: request differs from the local hold run")
+        if sha256_file(repo_root / report_rel) != run["report"]:
+            raise IncompatibleLoadError(f"{report_rel}: report differs from the local hold run")
     return {**summarize_hold(report, short), **source}
 
 

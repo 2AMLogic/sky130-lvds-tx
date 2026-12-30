@@ -941,6 +941,40 @@ class OperatingPointHoldTests(unittest.TestCase):
             sc.read_hold_grid(REPO_ROOT, short=False, backend="batch",
                               report_rel="sim/driver-dc/results/issue-375/local-g75.json.gz")
 
+    def test_local_grid_is_bound_to_its_producing_request_and_report(self):
+        grids = (
+            (False, "sim/driver-dc", "request.json"),
+            (True, "sim/driver-zout-short", "request-short.json"),
+        )
+        for short, directory, request_name in grids:
+            with self.subTest(directory), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                copy_inputs(root)
+                report_rel = f"{directory}/results/issue-375/local-g75.json.gz"
+
+                def grade():
+                    return sc.read_hold_grid(root, short=short, backend="local-parallel", report_rel=report_rel)
+
+                grade()
+                # A different hold can report the same public cards and limits
+                # while observing less, so its drift readings come out smaller.
+                report = sc.load_json(root / report_rel)
+                for corner in report["corners"]:
+                    for card in corner["measurements"]:
+                        if card["name"].startswith("settle_"):
+                            card["value"] /= 1000
+                write_report(root / report_rel, report)
+                with self.assertRaisesRegex(sc.IncompatibleLoadError, "report differs from the local hold run"):
+                    grade()
+
+                shutil.copy2(REPO_ROOT / report_rel, root / report_rel)
+                request_path = root / directory / request_name
+                request = sc.load_json(request_path)
+                request["analysis_steps"][1]["analysis"] = {"kind": "tran", "args": "1m 60m"}
+                request_path.write_text(json.dumps(request), encoding="utf-8")
+                with self.assertRaisesRegex(sc.IncompatibleLoadError, "request differs from the local hold run"):
+                    grade()
+
     def test_pre_hold_fleet_report_cannot_qualify_the_new_grid(self):
         with self.assertRaisesRegex(sc.IncompatibleLoadError, "held measurement inventory"):
             sc.read_hold_grid(REPO_ROOT, short=True, backend="batch",
