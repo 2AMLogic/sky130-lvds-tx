@@ -27,14 +27,21 @@ committed=flow/serializer/serializer_routed.gds
 out=$(mktemp)
 trap 'rm -f "$out"; rm -rf flow/serializer/.klt' EXIT
 
-klt place-and-route --check "$report" "$req" --rerun
-klt place-and-route "$req" --format json > "$out"
+klt place-and-route --check "$report" "$req" --rerun --format json > "$out" || {
+  status=$?
+  # Keep the drift or engine diagnostic visible without the full fresh report.
+  if [ -s "$out" ]; then
+    python3 -I -c '
+import json, sys
+result = json.load(sys.stdin)
+result.pop("fresh", None)
+print(json.dumps(result, indent=2))' < "$out" >&2 || cat "$out" >&2
+  fi
+  exit "$status"
+}
 fresh=$(python3 -I -c '
 import json, sys
-print(json.load(open(sys.argv[1]))["gds_path"]["path"])' "$out")
+print(json.load(sys.stdin)["fresh"]["gds_path"]["path"])' < "$out")
 
-if ! cmp -s "$fresh" "$committed"; then
-  echo "$committed is stale: it differs from a fresh place-and-route of $req" >&2
-  exit 1
-fi
-echo "$committed matches a fresh place-and-route"
+cmp "$fresh" "$committed" >&2
+echo "$report and $committed match a fresh place-and-route"

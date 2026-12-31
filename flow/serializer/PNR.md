@@ -127,10 +127,10 @@ netlist yields a different routed GDS even at identical connectivity — that
 is the drift #115's regeneration exposed and #119 re-closed, not a gate
 failure to suppress. `klt place-and-route --check flow/serializer/pnr.response.json
 flow/serializer/pnr.request.json` (and with `--rerun`) reports `match`.
-`check-serializer-pnr.sh` runs the `--rerun` check and
-byte-compares a fresh GDS to the committed one; it is `local_only` (needs
-OpenROAD and the PDK), so CI re-verifies the committed file's hash but does not
-re-route. The item 2 envelope
+`check-serializer-pnr.sh` runs `--check --rerun` once and compares the GDS at
+`fresh.gds_path.path` byte-for-byte with the committed GDS. The check is
+`local_only` (needs OpenROAD and the PDK), so CI re-verifies the committed
+file's hash. The item 2 envelope
 (`verification/signoff/evidence/item-2-layout-digital-r3.json`) is produced
 by `klt signoff --attest 2` (klayout-tools#4188's producer) under the attest
 venv, with the regeneration claim backed by that script; the r2 envelope is
@@ -157,7 +157,6 @@ Verilog and DEF are, the SPEF is the 0.9.1 text of the same parasitics.
 ```console
 source .venv-pnr/bin/activate
 export PDK_ROOT=<pinned root> PDK=sky130A
-klt place-and-route flow/serializer/pnr.request.json --format json
 sh verification/signoff/check-serializer-pnr.sh
 ```
 
