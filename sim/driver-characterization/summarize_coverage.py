@@ -38,10 +38,8 @@ DRIVER_335 = "4bb17385ec8a546aa02d367459fc769c8ea9763e74864322e862bb2eb149261a" 
 # netlist, as `klt sim --check` grades it (cosmetic, measurements intact).
 DRIVER_335_NORMALIZED = "12d0811c707f1fefffae3971b64e62fc73ed0705dd69a8ce24150f871d1fa7fd"
 ZOUT_DIR = "sim/driver-zout-short"
-# The G75 fleet report of each bench, then the single-condition local probe
-# that stands in until the fleet run is committed (first existing path wins).
-ZOUT_REPORTS = (f"{ZOUT_DIR}/results/report.json.gz",)
-SHORT_REPORTS = (f"{ZOUT_DIR}/results/report-short.json.gz",)
+ZOUT_REPORT = f"{ZOUT_DIR}/results/report.json.gz"
+SHORT_REPORT = f"{ZOUT_DIR}/results/report-short.json.gz"
 
 # sim/driver-dc/RECORD.md at 1d18d15, before the pad-loaded addenda.
 # Hash the G75 Markdown table from its header through row 75, excluding the final LF.
@@ -1315,31 +1313,23 @@ G75_GRID = {
 }
 
 
-def first_existing(repo_root: Path, rels: tuple[str, ...]) -> str:
-    for rel in rels:
-        if (repo_root / rel).is_file():
-            return rel
-    raise FileNotFoundError(f"none of the E6/E7 reports exist: {', '.join(rels)}")
-
-
 def load_bench_report(
     repo_root: Path,
     *,
-    report_rels: tuple[str, ...],
+    report_rel: str,
     deck_rel: str,
     request_rel: str,
     deck_checks: list[tuple[dict[str, Any], dict[str, tuple[str, str, float]], dict[str, tuple[str, str, float]]]],
     group_label: str,
     expected_ac_values: dict[str, float] | None = None,
     bind_request_to_receipt: bool = False,
-) -> tuple[dict[str, Any], str, dict[str, Any], int]:
+) -> tuple[dict[str, Any], dict[str, Any], int]:
     """Validate one E6/E7 report against its deck, request and DUT; return it with its G75 coverage.
 
     ``deck_checks`` holds one (alter map, resistors, capacitors) triple per
     analysis step shape: the resistors are what the deck must read under that
     step's alters.
     """
-    report_rel = first_existing(repo_root, report_rels)
     report = load_json(repo_root / report_rel)
     deck_path = repo_root / deck_rel
     for alters, resistors, capacitors in deck_checks:
@@ -1392,7 +1382,7 @@ def load_bench_report(
             request if bind_request_to_receipt else None,
             check_netlist=True,
         )
-    return report, report_rel, request, len(covered)
+    return report, request, len(covered)
 
 
 E6_POINTS = ("lo", "mid", "hi")
@@ -1433,9 +1423,9 @@ def summarize_e6(
 
 
 def parse_zout_group(repo_root: Path) -> dict[str, Any]:
-    report, report_rel, request, coverage = load_bench_report(
+    report, request, coverage = load_bench_report(
         repo_root,
-        report_rels=ZOUT_REPORTS,
+        report_rel=ZOUT_REPORT,
         deck_rel=f"{ZOUT_DIR}/driver_zout.spice",
         request_rel=f"{ZOUT_DIR}/request.json",
         deck_checks=[
@@ -1508,7 +1498,7 @@ def parse_zout_group(repo_root: Path) -> dict[str, Any]:
         "design_revision": f"design/driver/driver.spice `{DRIVER_335[:12]}`, pad_cell `{PAD_CELL[:12]}` ({report['environment'].get('backend', {}).get('resolved', 'batch')} backend)",
         "dut_path": "design/driver/driver.spice",
         "dut_sha256": DRIVER_335,
-        "source_path": report_rel,
+        "source_path": ZOUT_REPORT,
         "source_note": source_note + ".",
         "corners_total": report["corner_count"],
         "passed_corners": report["passed"],
@@ -1584,9 +1574,9 @@ def short_metrics(corners: list[dict], qualifies: Callable | None = None) -> lis
 
 def parse_short_group(repo_root: Path) -> dict[str, Any]:
     """Preserve the raw pre-hold E7 baseline for the historical tables."""
-    report, report_rel, request, coverage = load_bench_report(
+    report, request, coverage = load_bench_report(
         repo_root,
-        report_rels=SHORT_REPORTS,
+        report_rel=SHORT_REPORT,
         deck_rel=f"{ZOUT_DIR}/driver_short.spice",
         request_rel=f"{ZOUT_DIR}/results/issue-339-final/request-short.json.gz",
         deck_checks=[
@@ -1609,7 +1599,7 @@ def parse_short_group(repo_root: Path) -> dict[str, Any]:
         "design_revision": f"design/driver/driver.spice `{DRIVER_335[:12]}`, pad_cell `{PAD_CELL[:12]}` ({report['environment'].get('backend', {}).get('resolved', 'batch')} backend)",
         "dut_path": "design/driver/driver.spice",
         "dut_sha256": DRIVER_335,
-        "source_path": report_rel,
+        "source_path": SHORT_REPORT,
         "source_note": f"Coverage: {coverage} of 75 G75 conditions in this report"
         + (
             "; the fleet G75 run was refused for capacity (`batch_no_capacity`, shared vCPU budget) on 2026-12-26, so this is the local nominal-condition probe."
