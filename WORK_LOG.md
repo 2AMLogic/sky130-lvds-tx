@@ -8,6 +8,10 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ## Entries
 
+### 2026-12-30
+
+- **PR #381**: feat: qualify driver DC and E7 short-circuit operating points
+
 ### 2026-12-29
 
 - **Issue #372** (closed): sim: E6 bench controls miss at 21 of 75 G75 conditions, so those impedances are not qualified
@@ -356,12 +360,4 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 ### 2026-11-01
 
 - **PR #69**: Bump Repo Skills 0.24.7 -> 0.25.1
-
-### 2026-10-31
-
-- **PR #67**: chore(verification): drop dead main() from shared run_bench() host
-- **Issue #66** (closed): Trim dead main() and stale docstring from verification/smoke/runner.py
-- **PR #64**: chore(verification): retire smoke placeholder bench, cold start runs serializer bench
-- **Issue #30** (closed): Retire placeholder smoke bench and point pnpm test at the serializer bench
-- **PR #61**: build: run serializer bench from pnpm test and drop duplicate check:all
 
