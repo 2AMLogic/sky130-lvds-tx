@@ -403,7 +403,7 @@ def sample_time(bit, phase):
     return (bit + 1 + phase / UI) * UI
 
 
-def bit_sample(wave, bits, phase, name):
+def bit_sample(wave, phase, name):
     """Value of `name` for every measured bit at `phase` after its launch."""
     return {i: wave.at(name, sample_time(i, phase)) for i in range(WIN_FIRST, WIN_LAST + 1)}
 
@@ -493,7 +493,7 @@ def leg_analysis(run_dir, leg, bits):
         for name in names:
             entry = {"group": group, "signal": name}
             for label, phase in phases.items():
-                entry[label] = spread(bit_sample(wave, bits, phase, name), bits)
+                entry[label] = spread(bit_sample(wave, phase, name), bits)
             spreads.append(entry)
     vd = {r["bit"]: r["centred:vd"] for r in table}
     order = sorted(vd)
