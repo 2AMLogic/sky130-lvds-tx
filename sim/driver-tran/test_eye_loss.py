@@ -72,7 +72,7 @@ class SyntheticWaveTests(unittest.TestCase):
         self.assertEqual(height["high_zero"]["value_v"], -0.25)
 
     def test_spread_splits_by_bit_value_and_history_brackets_the_bit(self):
-        samples = eye_loss.bit_sample(self.wave, self.bits, 0.6 * UI, "v(padp)")
+        samples = eye_loss.bit_sample(self.wave, 0.6 * UI, "v(padp)")
         got = eye_loss.spread(samples, self.bits)
         self.assertEqual(got["ones"]["spread"], 0.0)
         self.assertEqual(got["zeros"]["min"], -0.25)

@@ -243,6 +243,11 @@ record**, produced by the regeneration command below. Never hand-edit it.
     SDF-annotated serializer requests (two routed legs and two controls)
     and the fault-injected routed netlist to the inventory. Revision
     32 adds the digest-checking cocotb loader and refreshes the four requests.
+    Revision 33 re-attests after `gen_probe.py` in `sim/driver-cmfb` had its
+    lowercase comparisons inlined. Revision 34 (issue #368) re-attests after the
+    unused `bits` argument was removed from `bit_sample` in `eye_loss.py` and
+    its test; the inventory is unchanged and its cold start passed, run with
+    `KLT_SIM_BACKEND=batch`.
     When an inventoried file changes, keep the earlier envelopes and commit
     a new attestation with a message explaining why it changed.
     The #177 envelopes superseded in that branch are archived under
