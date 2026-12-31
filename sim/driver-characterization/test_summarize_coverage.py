@@ -1041,8 +1041,9 @@ class E6QualificationTests(unittest.TestCase):
 
     def test_recorded_nominal_probe_matches_the_deck_and_qualifies_both_figures(self):
         report = (self.probes / "nominal.json.gz").relative_to(REPO_ROOT).as_posix()
-        with mock.patch.object(sc, "ZOUT_REPORTS", (report,)):
+        with mock.patch.object(sc, "ZOUT_REPORT", report):
             group = sc.parse_zout_group(REPO_ROOT)
+        self.assertEqual(group["source_path"], report)
         self.assertEqual(group["coverage"], 1)
         self.assertEqual(group["report_missing_measurements"], 0)
         metrics = {metric["spec_row"]: metric for metric in group["metrics"]}
@@ -1080,7 +1081,7 @@ class E6QualificationTests(unittest.TestCase):
 
     def test_record_excludes_all_impedance_readings_from_the_strict_probe(self):
         report = (self.probes / "sf-strict.json.gz").relative_to(REPO_ROOT).as_posix()
-        with mock.patch.object(sc, "ZOUT_REPORTS", (report,)):
+        with mock.patch.object(sc, "ZOUT_REPORT", report):
             rendered = sc.render_markdown(sc.collect_coverage(REPO_ROOT))
         for row in ("E6 (resistive part)", "E6 (magnitude at 1 MHz)"):
             line = next(line for line in rendered.splitlines() if line.startswith(f"| {row} |"))
