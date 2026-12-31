@@ -1,0 +1,830 @@
+{
+  "schema_version": 1,
+  "kind": "generic",
+  "status": "pass",
+  "t1_item": 9,
+  "summary": "T1 item 9 (Testbenches shipped): 112/112 attestation checks passed (klt signoff --attest)",
+  "source": "verification/signoff/item-9-inventory.json",
+  "attestation": {
+    "producer": "klt signoff --attest",
+    "inventory_schema_version": 1,
+    "hash_algorithm": "sha256-raw-bytes",
+    "check_count": 112,
+    "passed_count": 112,
+    "checks": [
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "flow/serializer/pnr.request.json",
+        "passed": true,
+        "content_hash": "sha256:d9abb44a4171540abbf8cbb872c791949e2dd97ae2b4c396105548f266ee85e3"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "flow/serializer/sdf.request.json",
+        "passed": true,
+        "content_hash": "sha256:65e8caf69ca83b2b0617420aa138fa7ce04fc8b189dde75ec183b6e5d575746e"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "flow/serializer/synth.request.json",
+        "passed": true,
+        "content_hash": "sha256:171e0671f11da3c97a8a26b510c64c3c6d475e6a603a1bd40429a13362ce5189"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-cmfb/cmfb_loop.spice",
+        "passed": true,
+        "content_hash": "sha256:c4c6eacb7f845ac28930ae91792a76c3dc5425d2adbce9b313ebb4fb0a9f74a8"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-cmfb/cmfb_nodes.spice",
+        "passed": true,
+        "content_hash": "sha256:d9caf243d097c8b70e9f14bc115102fd026b6cbfe4b3ec1c7995ccb2269277e6"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-cmfb/cmfb_step.spice",
+        "passed": true,
+        "content_hash": "sha256:a2d0841cefa19b8de3cbf3393637893ca20fd990582ff9539519090859611a75"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-cmfb/driver_cmfb_probe.spice",
+        "passed": true,
+        "content_hash": "sha256:dcc4087f7e6b6084b65874f83dfc4da2c02dd5c8de5aa51e7c54026d7bdda313"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-cmfb/gen_probe.py",
+        "passed": true,
+        "content_hash": "sha256:72f8c9647643768eba080f144c82cd0a175492e7d17fc78b75fb7b1356097689"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-cmfb/request-negctl.json",
+        "passed": true,
+        "content_hash": "sha256:7bdb2f12b94b6ee8ec77f51b17940776edde318204d09ca301c3da257c3e0386"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-cmfb/request-nodes.json",
+        "passed": true,
+        "content_hash": "sha256:b75da9f056269f2f04145e768afb84bd8f352f457a45cd14fc6107a9cecec976"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-cmfb/request-nominal.json",
+        "passed": true,
+        "content_hash": "sha256:faf8b759e48c87a214d9fe6f7fcff031bffe945932fc5f82ced67b58a2e8d7f8"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-cmfb/request-posctl.json",
+        "passed": true,
+        "content_hash": "sha256:0187d0c7f4183574fc1e9f4e4b8b02c99faea461c4a672b93774fd164ef96191"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-cmfb/request-step-nominal.json",
+        "passed": true,
+        "content_hash": "sha256:54f41dcd512fdec80f10dd7eb58b230b34fb0e5a4ebc86e4de53d4e013d57845"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-cmfb/request.json",
+        "passed": true,
+        "content_hash": "sha256:fa1647e90266d0848707b19b24ec65b4c17096bc229cab9612f39646f406162d"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-cmfb/run-ac.sh",
+        "passed": true,
+        "content_hash": "sha256:b6f2715526a1092364b077c945886d1b9df4cf2bebbb94a5cbaec14415e6c8b0"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-cmfb/summarize.py",
+        "passed": true,
+        "content_hash": "sha256:0d6b8cf25786abd6954038949d81a4330be3364e1b56a81085fcfc5d567d6ee8"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-cmfb/test_gen_probe.py",
+        "passed": true,
+        "content_hash": "sha256:c23a5723bfb7d6a712af723a0399bc4225ddc4fbfbea93b95998440ab3123c2d"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-cmfb/test_summarize.py",
+        "passed": true,
+        "content_hash": "sha256:42be3c9c1f639d309da716c5af76fe72c95a9ef20cde87c26038e0e3aaf45426"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-tran/compare_isolation.py",
+        "passed": true,
+        "content_hash": "sha256:640c9781151d3f059d9112ddea6bd482a2b3295eaf3dff8863eb7a0648519145"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-tran/driver_tran_1g.spice",
+        "passed": true,
+        "content_hash": "sha256:b258e87d9e6e64baa14357019f7348f73a30057303741d689ae889e37a68e692"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-tran/driver_tran_400m.spice",
+        "passed": true,
+        "content_hash": "sha256:9717577e518de492dfa825ecd9f36add1fab6394f2439983d86b4a97936aa361"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-tran/eye_loss.py",
+        "passed": true,
+        "content_hash": "sha256:714778b7c5b9d297b450e203dc8881ba99193e618816353430fb0719730a37f3"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-tran/eye_plot.py",
+        "passed": true,
+        "content_hash": "sha256:c3f2293b041e1d1c7257697e203ef212049fce078caecf9c751fbedae7da5e88"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-tran/gen_bench.py",
+        "passed": true,
+        "content_hash": "sha256:2fa954a12d4e7fd0c72e133d42b3b220cfa8eb502e72e10e4686a54e8a44057c"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-tran/prbs7_stim_1g.spice",
+        "passed": true,
+        "content_hash": "sha256:88ea06d7c6da053098d1ac82758a60642ecb6e895b33bed86a1cb3ae537ad9c1"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-tran/prbs7_stim_400m.spice",
+        "passed": true,
+        "content_hash": "sha256:9f0b3822e50cf9e3020e1e515765b528e998436b4ed70b1084c174e3a2f803b8"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-tran/request-1g.json",
+        "passed": true,
+        "content_hash": "sha256:27f7dc0275661ec41f5e90e492b828ca71c797dd96b0565b2637d3dc36e689a0"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-tran/request-400m.json",
+        "passed": true,
+        "content_hash": "sha256:89384907dd8eeb3e54e2e509c5adf4e74fe72901c353bc5fde730d68984c9316"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-tran/request-control.json",
+        "passed": true,
+        "content_hash": "sha256:ffa3b6ae11c171d50a5c786ac1625dedd2851c54d566e5de00cf2c49cb8e95eb"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-tran/request-nominal-1g.json",
+        "passed": true,
+        "content_hash": "sha256:523d49cab79ff751d56d8c41486d36baadb2871cfd6d5f4e97eab130c03bfef6"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-tran/request-nominal-400m.json",
+        "passed": true,
+        "content_hash": "sha256:518c091f17a4cc5e665bf5c152180a1fe04d9ddc7affee803e9aaa6b34b62c7f"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-tran/request-wave-1g.json",
+        "passed": true,
+        "content_hash": "sha256:7e73e77b997f86a1d78367b5c5d15deb10af23ce3d84e7a53a9b917bc6071e10"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-tran/request-wave-400m.json",
+        "passed": true,
+        "content_hash": "sha256:668957b00c3036a5a041facfdbe5e2202cfb1d4312be5938103995a28e299530"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-tran/stim_meta_1g.json",
+        "passed": true,
+        "content_hash": "sha256:f64370be4de76b8cd9d22c7620085e113cbb7731dc9c73b167819a91dfadbc9e"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-tran/stim_meta_400m.json",
+        "passed": true,
+        "content_hash": "sha256:a21fa1401c0915590200d618823ac106ca5d040e4043de2a81c081697182f431"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-tran/summarize.py",
+        "passed": true,
+        "content_hash": "sha256:7031b44ce8b3477f96339d88cacf62a4c03716ac0e8d43811b2999dde9cadae5"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-tran/test_compare.py",
+        "passed": true,
+        "content_hash": "sha256:806b901b84778c298e4fbd411a8c4e1b779e9377c434e7fc23b781a804a964a0"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-tran/test_eye_loss.py",
+        "passed": true,
+        "content_hash": "sha256:b7949b2cfa9c53bf2745b85fa90d6b1140313c9920d3e2525d196d329f6e36d4"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-tran/test_gen_bench.py",
+        "passed": true,
+        "content_hash": "sha256:f94a526fca574c65508b3f957689f604f9b84d8cd4fc6e4c7739f2169d50978f"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/driver-tran/test_summarize.py",
+        "passed": true,
+        "content_hash": "sha256:93d85302a2285b07b511a4b8c03bc47b3ee0e8229235fc442dceb3c5c2866a06"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/pdk-smoke/inverters.spice",
+        "passed": true,
+        "content_hash": "sha256:f60f32b82db5eff3e4e391dc4024d9b3dc2a20fee58f004f3c82bb4b72d9408a"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/pdk-smoke/request.json",
+        "passed": true,
+        "content_hash": "sha256:a3b156e3ab87f1be4b8fae9684fdfb29f0f0df47286af5af070a3c5dea9078dd"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "verification/serializer/gate-ff_n40C_1v95.request.json",
+        "passed": true,
+        "content_hash": "sha256:1b4fdcc3d6024aeebde747486eed8c2a08b4754c0f7a21bcc755434ea0c364ab"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "verification/serializer/gate-negative-control-ff_n40C_1v95.request.json",
+        "passed": true,
+        "content_hash": "sha256:2233dad000dbc04e015ecee053d786d7408d70a056e7ab140be4c27773804dc4"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "verification/serializer/gate-negative-control-ss_n40C_1v76.request.json",
+        "passed": true,
+        "content_hash": "sha256:4ac3e236a08d6c27dd60ae23f9f94bbffce917c6109bbac8268c8c8cdbdc55dc"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "verification/serializer/gate-ss_n40C_1v76.request.json",
+        "passed": true,
+        "content_hash": "sha256:bb6deebfb6e64cadc9742fb3dcfee595b88779b17fc6588c0b5c998b9dd2e6e4"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "verification/serializer/negative-control.request.json",
+        "passed": true,
+        "content_hash": "sha256:39c273eae0625184a6a7d0ff10bd735cd49f803050d850b28b7cb8b9262f418a"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "verification/serializer/negative_control/serializer_broken.v",
+        "passed": true,
+        "content_hash": "sha256:4cc1c238da55b847db70d6c3ccc92e757e374803d2e163e3e67e726901acc7b4"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "verification/serializer/negative_control/serializer_routed_broken.v",
+        "passed": true,
+        "content_hash": "sha256:d45149605558f86368b515b84c732c57fec4cc51f5b09d696c700d17652a2e9e"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "verification/serializer/rtl.request.json",
+        "passed": true,
+        "content_hash": "sha256:9d4515d6b60bb1882ef7c779cffbf6a63cbe80e085257d5fb3a40001560db861"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "verification/serializer/runner.py",
+        "passed": true,
+        "content_hash": "sha256:37c7529037089e03fbfe2b7b932b2df8cd8e0164f5dba8b836d984cf9b6af961"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "verification/serializer/sdf_serializer_bench.py",
+        "passed": true,
+        "content_hash": "sha256:70ba94e01d12eac22309820760457208f74b45b329a1ef63244b15ce24bd08d4"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "verification/serializer/test_serializer.py",
+        "passed": true,
+        "content_hash": "sha256:55357619058a48b86b15b858f2c2a8f59e6c2bb6b2300aa4410c426c4eb936a1"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "verification/signoff/cold-start.sh",
+        "passed": true,
+        "content_hash": "sha256:26a5230e015b6c1ff932c1f66e7f1997b1b43744cdbc1e696dfc1b228c19f454"
+      },
+      {
+        "check": "command",
+        "role": "cold_start",
+        "argv": [
+          "sh",
+          "verification/signoff/cold-start.sh"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true,
+        "local_only": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "flow/serializer/pnr.request.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "flow/serializer/sdf.request.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "flow/serializer/synth.request.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/driver-cmfb/cmfb_loop.spice",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/driver-cmfb/cmfb_nodes.spice",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/driver-cmfb/cmfb_step.spice",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/driver-cmfb/driver_cmfb_probe.spice",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/driver-cmfb/gen_probe.py",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/driver-cmfb/request-negctl.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/driver-cmfb/request-nodes.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/driver-cmfb/request-nominal.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/driver-cmfb/request-posctl.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/driver-cmfb/request-step-nominal.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/driver-cmfb/request.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/driver-cmfb/run-ac.sh",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/driver-cmfb/summarize.py",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/driver-cmfb/test_gen_probe.py",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/driver-cmfb/test_summarize.py",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/driver-tran/compare_isolation.py",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/driver-tran/driver_tran_1g.spice",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/driver-tran/driver_tran_400m.spice",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/driver-tran/eye_loss.py",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/driver-tran/eye_plot.py",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/driver-tran/gen_bench.py",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/driver-tran/prbs7_stim_1g.spice",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/driver-tran/prbs7_stim_400m.spice",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/driver-tran/request-1g.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/driver-tran/request-400m.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/driver-tran/request-control.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/driver-tran/request-nominal-1g.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/driver-tran/request-nominal-400m.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/driver-tran/request-wave-1g.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/driver-tran/request-wave-400m.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/driver-tran/stim_meta_1g.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/driver-tran/stim_meta_400m.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/driver-tran/summarize.py",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/driver-tran/test_compare.py",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/driver-tran/test_eye_loss.py",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/driver-tran/test_gen_bench.py",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/driver-tran/test_summarize.py",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/pdk-smoke/inverters.spice",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/pdk-smoke/request.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "verification/serializer/gate-ff_n40C_1v95.request.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "verification/serializer/gate-negative-control-ff_n40C_1v95.request.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "verification/serializer/gate-negative-control-ss_n40C_1v76.request.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "verification/serializer/gate-ss_n40C_1v76.request.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "verification/serializer/negative-control.request.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "verification/serializer/negative_control/serializer_broken.v",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "verification/serializer/negative_control/serializer_routed_broken.v",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "verification/serializer/rtl.request.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "verification/serializer/runner.py",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "verification/serializer/sdf_serializer_bench.py",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "verification/serializer/test_serializer.py",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "verification/signoff/cold-start.sh",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "pin",
+        "role": "pdk",
+        "passed": true,
+        "value": {
+          "name": "sky130A",
+          "revision": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
+        }
+      },
+      {
+        "check": "pin",
+        "role": "tools",
+        "passed": true,
+        "value": {
+          "cocotb": "2.0.1",
+          "iverilog": "13.0",
+          "klt": "0.10.0",
+          "ngspice": "46",
+          "openroad": "26Q3-1510-g6cb3f2b704",
+          "yosys": "0.68.0.0.post1208"
+        }
+      },
+      {
+        "check": "pin",
+        "role": "tool_version",
+        "tool": "klt",
+        "passed": true,
+        "value": "0.10.0"
+      }
+    ],
+    "description": "Testbenches shipped for sky130-lvds-tx, both partitions: the committed PDK-smoke benches (analog ngspice via klt sim, digital cocotb/Icarus serializer bench with a negative control, synthesis and P&R requests, the serializer klt functional-verification requests -- RTL good leg plus negative control -- the post-route SDF corner request, and the SDF-annotated gate-level serializer requests at the two in-window setup extremes with their routed-netlist negative control, and the powered driver transient bench: PRBS-7 G75 grids at two rates plus an E5 negative-control fixture, analog ngspice via klt sim), the CMFB loop-gain bench (issue #333: a Tian series-injection AC grid over G75, a closed-loop VCMREF-step cross-check and a negative control, with the nominal-first requests, the loop-probe driver that gen_probe.py derives from the committed design/driver/driver.spice by path, and the record reducer; analog ngspice via klt sim), every .py file under sim/driver-tran/ and sim/driver-cmfb/ (bench generators, analysis helpers and their unit tests alike; the directory is inventoried whole, so an unlisted .py there is a bug), the cold-start wrapper script that drives them (listed so its bytes are hashed), one cold-start command, and the pinned PDK and tool versions."
+  },
+  "provenance": {
+    "klt_version": "0.10.0",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
+    "klayout_version": "0.30.14",
+    "pdk": null,
+    "deck": null,
+    "input": {
+      "path": {
+        "path": "verification/signoff/item-9-inventory.json",
+        "scope": "repo"
+      },
+      "content_hash": "sha256:51c460be24d8bd07556ec4fd7f07beae90c3deafbbc7bef999fb98aa74b69d53"
+    }
+  }
+}
