@@ -351,7 +351,7 @@ def short_of(instance: str) -> tuple[str, int]:
     raise BenchError(f"{instance} is not one of the bench's driver instances")
 
 
-def instance_cards(instance: str, devices: list[dict[str, Any]], mapping: dict[str, str]) -> list[dict[str, Any]]:
+def instance_cards(instance: str, devices: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Top-level cards of one `driver` instance; every one reads a step result."""
     short, state = short_of(instance)
     tag = instance.removeprefix("xdrv_")
@@ -422,7 +422,7 @@ def class_max_pairs(mosfets: dict[str, list[dict[str, Any]]], key: str, tag: str
     return out
 
 
-def pad_cards(instance: str, devices: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def pad_cards(instance: str) -> list[dict[str, Any]]:
     tag = instance.removeprefix("xpad")
     limit = RATINGS_V["esd"][1]
     cards = []
@@ -541,10 +541,10 @@ def build_request(deck_path: Path) -> dict[str, Any]:
         devices = expand(library, name, subckt, mapping, f"{deck_path.name}:{name}")
         if subckt == "driver":
             driver_tags.append(name.removeprefix("xdrv_"))
-            measurements.extend(instance_cards(name, devices, mapping))
+            measurements.extend(instance_cards(name, devices))
             step_measurements.extend(instance_step_measurements(name, devices, mapping))
         elif subckt == "pad_cell":
-            measurements.extend(pad_cards(name, devices))
+            measurements.extend(pad_cards(name))
             step_measurements.extend(pad_step_measurements(name, devices))
         else:
             raise BenchError(f"{deck_path.name}: {name} instantiates {subckt!r}, which the bench does not grade")

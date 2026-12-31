@@ -61,10 +61,6 @@ class ProbeError(Exception):
     """The committed driver no longer matches the cut this script makes."""
 
 
-def _fold(token):
-    return token.lower()
-
-
 def _statements(block):
     """Yield (line_index, tokens) for each statement whose nodes are on its first line."""
     lines = block.splitlines(keepends=True)
@@ -85,7 +81,7 @@ def _statements(block):
 def _pin_count(text, name):
     for line in text.splitlines():
         tokens = line.split()
-        if len(tokens) >= 2 and _fold(tokens[0]) == ".subckt" and _fold(tokens[1]) == name:
+        if len(tokens) >= 2 and tokens[0].lower() == ".subckt" and tokens[1].lower() == name:
             count = 0
             for token in tokens[2:]:
                 if "=" in token:
@@ -102,8 +98,8 @@ def _driver_block(text):
     offset = 0
     for line in text.splitlines(keepends=True):
         tokens = line.split()
-        key = _fold(tokens[0]) if tokens else ""
-        if start is None and key == ".subckt" and len(tokens) > 1 and _fold(tokens[1]) == SUBCKT:
+        key = tokens[0].lower() if tokens else ""
+        if start is None and key == ".subckt" and len(tokens) > 1 and tokens[1].lower() == SUBCKT:
             start = offset
             depth = 1
         elif start is not None:
@@ -121,7 +117,7 @@ def _driver_block(text):
 
 
 def _node_count(tokens, text):
-    kind = _fold(tokens[0][0])
+    kind = tokens[0][0].lower()
     if kind != "x":
         if kind not in PRIMITIVE_NODES:
             raise ProbeError(f"unknown element type in {SUBCKT}: {' '.join(tokens)}")
@@ -138,7 +134,7 @@ def _node_count(tokens, text):
         raise ProbeError(f"X element names no subcircuit: {' '.join(tokens)}")
     count = name - 1
     try:
-        declared = _pin_count(text, _fold(tokens[name]))
+        declared = _pin_count(text, tokens[name].lower())
     except ProbeError:
         declared = None  # a library device; its pin count is not in this file
     if declared is not None and declared != count:
@@ -148,7 +144,7 @@ def _node_count(tokens, text):
 
 def _retoken(line, mapping):
     """Rewrite a line, mapping each whitespace-separated token through `mapping`."""
-    return TOKENS.sub(lambda m: mapping.get(_fold(m.group()), m.group()), line)
+    return TOKENS.sub(lambda m: mapping.get(m.group().lower(), m.group()), line)
 
 
 def probe_text(driver_text, pins=PINS):
@@ -156,14 +152,14 @@ def probe_text(driver_text, pins=PINS):
     before, block, after = _driver_block(driver_text)
     lines = block.splitlines(keepends=True)
     header = lines[0].split()
-    if len(header) < 2 or _fold(header[1]) != SUBCKT:
+    if len(header) < 2 or header[1].lower() != SUBCKT:
         raise ProbeError("driver header line is not a .subckt card")
-    existing = {_fold(t) for t in driver_text.split()}
-    header_tokens = {_fold(t) for t in header}
+    existing = {t.lower() for t in driver_text.split()}
+    header_tokens = {t.lower() for t in header}
     for pin in pins:
-        if _fold(pin) in header_tokens:
+        if pin.lower() in header_tokens:
             raise ProbeError(f"{pin} is already a pin of {SUBCKT}")
-        if (_fold(pin) in existing) != (pin not in CUT_PINS):
+        if (pin.lower() in existing) != (pin not in CUT_PINS):
             raise ProbeError(f"{pin} {'already names' if pin in CUT_PINS else 'names no'}"
                              " a token of the netlist")
 
@@ -175,10 +171,10 @@ def probe_text(driver_text, pins=PINS):
         first = lines[start].split()
         if len(first) < 1 + count:
             raise ProbeError(f"{tokens[0]}: its nodes span a continuation line")
-        name = _fold(tokens[0])
+        name = tokens[0].lower()
         mapping = {}
         for index in range(1, 1 + count):
-            if _fold(first[index]) != _fold(CUT_NET):
+            if first[index].lower() != CUT_NET.lower():
                 continue
             if name not in BREAK:
                 raise ProbeError(f"{tokens[0]} also ties {CUT_NET}; add it to BREAK")
@@ -186,7 +182,7 @@ def probe_text(driver_text, pins=PINS):
             if index - 1 != expected:
                 raise ProbeError(f"{tokens[0]} holds {CUT_NET} at node {index - 1}, not {expected}")
             used.add(name)
-            mapping[_fold(first[index])] = SIDES[side]
+            mapping[first[index].lower()] = SIDES[side]
         lines[start] = _retoken(lines[start], mapping)
     missing = sorted(set(BREAK) - used)
     if missing:
@@ -206,11 +202,11 @@ def unsplit(probe, pins=PINS):
     lines = [line for line in block.splitlines(keepends=True) if line.strip() not in drop]
     header = lines[0].split()
     for pin in reversed(pins):
-        if _fold(header[-1]) != _fold(pin):
+        if header[-1].lower() != pin.lower():
             raise ProbeError(f"last {SUBCKT} pin is not {pin}")
         header = header[:-1]
     lines[0] = " ".join(header) + "\n"
-    join = {_fold(side): CUT_NET for side in SIDES.values()}
+    join = {side.lower(): CUT_NET for side in SIDES.values()}
     for start, tokens in _statements("".join(lines)):
         if tokens and not tokens[0].startswith(("*", ".")):
             lines[start] = _retoken(lines[start], join)

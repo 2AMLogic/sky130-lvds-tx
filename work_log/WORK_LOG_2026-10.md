@@ -2,6 +2,14 @@
 
 Sections moved byte-for-byte from [WORK_LOG.md](../WORK_LOG.md) by `loom-daemon work-docs archive`.
 
+### 2026-10-31
+
+- **PR #67**: chore(verification): drop dead main() from shared run_bench() host
+- **Issue #66** (closed): Trim dead main() and stale docstring from verification/smoke/runner.py
+- **PR #64**: chore(verification): retire smoke placeholder bench, cold start runs serializer bench
+- **Issue #30** (closed): Retire placeholder smoke bench and point pnpm test at the serializer bench
+- **PR #61**: build: run serializer bench from pnpm test and drop duplicate check:all
+
 ### 2026-10-29
 
 - **PR #32**: feat(signoff): attest T1 item 9 with a cold-start wrapper and pinned inventory
