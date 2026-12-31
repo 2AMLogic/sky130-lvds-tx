@@ -28,24 +28,32 @@ to the operator:
 
 **Operator ruling (rjwalters, 2026-10-20, attended `/fleet:decide`, question
 3, answer 2): keep P4** — no back-power while unpowered — **as a joint pad and
-driver requirement, met with fail-safe well biasing, and then ratify.** The
-`DR-001` custom-pad decision stands on its original argument; `DR-002` gains
+driver requirement, use fail-safe well biasing and proceed to ratification.**
+The #166 resize failed P4. Verification on the current design remains open
+([P4 current evidence](#p4-current-evidence)).
+
+The `DR-001` custom-pad decision stands on its original argument. `DR-002` gains
 the fail-safe mechanism below as part of the driver it specifies. Reviewer
 calls 2–6 of the same review stay recommendations, recorded in
 `target-spec.md` under *Open items*, not rulings.
 
 ## Decision (the mechanism, at spec level)
 
-The pad-facing devices are the two top PMOS switches of each H-bridge (drains
-at the pad) and, through them, the PMOS current source; the bottom NMOS
-switches' n+ drains sit in the grounded p-substrate and are reverse-biased for
-any positive pad voltage, so they need no measure beyond a gate held low.
+Each of the four driver slices has a pair of top PMOS switches and a pair
+of bottom NMOS switches with drains at the pads. The bottom switches' n+
+drains sit in the grounded p-substrate and are reverse-biased for positive
+pad voltages. With VCCD absent, `XMGNA` and `XMGNB` pull their gates toward
+the slice's BOT node.
 
 1. **Floating n-well for the pad-facing PMOS switches.** The n-well of each
    top switch pair is biased through PMOS switches. For each pad, one PMOS
    connects VCCD to the well with its gate at the pad, and another connects
-   the pad to the well with its gate at VCCD. P4b requires the well to track
-   max(VCCD, V_pad) within 0.3 V. When powered, VCCD (1.62–1.98 V) biases the
+   the pad to the well with its gate at VCCD. Both pads share one WELL per
+   slice. P4b requires WELL to track max(VCCD, PADP, PADN)
+   within 0.3 V, the reference used by `VREFMAX` in
+   [the DC bench](../../sim/unpowered-pad/tb_unpowered.spice). At the
+   Sweep B endpoints the pads differ by 0.7 V. With VCCD at zero, the
+   reference is the higher pad. When powered, VCCD (1.62–1.98 V) biases the
    well. When unpowered, the pads bias the well, and P4a limits the signed
    drain-to-well forward bias, V_pad − V(WELL), to ≤ 0.3 V. In the #166
    resize Sweep B at fs/125 °C, the main slice's `XMSPA` reached +0.247153 V
@@ -57,13 +65,15 @@ any positive pad voltage, so they need no measure beyond a gate held low.
    bias on the thin-oxide switches, outside the intended use of `DR-002`'s
    ≤ 1.98 V terminal rule. A design record may choose another reference
    if it shows acceptable body-bias stress and meets rows P4–P4b.
-2. **Gate tracking for the switch gates.** When VCCD = 0 V the predriver
-   output is undefined and would otherwise leave a PMOS switch on with its
-   gate at 0 V. A gate-tracking PMOS from the well to each top-switch gate,
-   gated by VCCD, pulls the gate to the well potential when VCCD is absent,
-   so the switch is off and the pad-to-source-node path is open. Powered,
-   that device is off (its gate is at VCCD, above the well by at most the
-   well-switch drop) and does not load the predriver.
+2. **Gate tracking for the switch gates.** With VCCD = 0 V, the tracking
+   PMOS devices pull each top-switch gate toward WELL. P4b limits the
+   magnitude of the gate-to-well voltage to 0.3 V. PMOS channel conduction
+   depends on the gate voltage relative to the higher of the pad and TOP.
+   The gate can track WELL while the pad still drives current into the
+   switch. On the earlier #177 DUT (`1885eec5…`), the
+   [Sweep B trace](../../sim/unpowered-pad/results/issue-177/trace/request-trace-b/report.json)
+   recorded 124.11 µA at the main `XMSPA` pad terminal (`t_main_mspa_hi`)
+   at fs/125 °C. P4 checks total pad current separately.
 3. **Device class of the auxiliary devices.** The well-switch and
    gate-tracking devices use `pfet_g5v0d10v5` (thick oxide) because the
    2.4 V power-off test can put 2.4 V across their gate and source, above
@@ -71,10 +81,11 @@ any positive pad voltage, so they need no measure beyond a gate held low.
    `XMWPA` and `XMWPB` have both gates at VCCD = 0 V and connect opposite
    pads through the same slice well. Their channels can conduct from the
    higher pad through WELL to the lower pad.
-4. **The current source needs no measure of its own.** Its drain is the
-   switch source node, not the pad; with both switches off that node has no
-   DC path from the pad, and the device's own n-well is at VDDIO = 0 V with
-   its drain floating.
+4. **Current paths to TOP.** The drain of the current source `XMPS` connects
+   to TOP, the common source node of the top switches. In the current netlist,
+   diode-connected `XMQTA`/`XMQTB` provide parallel paths from the pads to
+   TOP even if the top switches are off. The bulk of `XMPS` connects to
+   its own floating well, `XMPW`.
 5. **The ESD network** connects only to VSSIO, as `DR-001` requires. The P4
    budget applies to total current at each pad and includes the ESD diode's
    reverse leakage, the snapback NMOS's off-state leakage, leakage through
@@ -84,8 +95,7 @@ any positive pad voltage, so they need no measure beyond a gate held low.
    the current netlist is open. [P4 current evidence](#p4-current-evidence)
 6. **Budget.** The well-switch drains add to the pad node; they count under
    P1's *LVDS driver drains ≤ 0.5 pF* allocation, not as new budget. The
-   floating well is per switch pair, so each lane's two top switches share
-   one well.
+   two top switches in each slice share one well.
 
 The technique is the standard fail-safe / "floating-well" I/O method
 (Pelgrom and Dijkstra, "A 3/5 V compatible I/O buffer", IEEE J. Solid-State
@@ -103,7 +113,7 @@ limit was **not verified** (the standard's text is licensed); the P4 figure of
 |---|---|---|---|
 | P4 | Pad current, unpowered | ≤ ±20 µA per pad | VCCD = VDDIO = 0 V; both pads of a pair swept 0–2.4 V together and in the partner's differential pattern (one pad at 0.9–1.6 V, the other at its complement about 1.25 V); 125 °C and −40 °C; all five process corners; **driver and pad cell attached** |
 | P4a | Junction forward bias | every p+/n-well, n-well/p-substrate and n+/p-substrate junction of the pad-facing devices (switches, well-switch and gate-tracking devices, ESD diode) reverse-biased or ≤ 0.3 V forward over the P4 sweep, reported per device | same sweep |
-| P4b | Well and gate tracking | the floating well within 0.3 V of max(VCCD, V_pad) over the sweep; every top-switch gate within 0.3 V of its well when VCCD = 0 V; every thin-oxide terminal pair ≤ 1.98 V in the unpowered state (gate-referenced and channel pairs only: see the amendment of 2026-11-23 below); a 1 ms ramp of VCCD and VDDIO from 0 to nominal and back, with the pad held at 1.25 V, shows no pad-current excursion above ±1 mA | same corners, DC sweep plus one ramp transient |
+| P4b | Well and gate tracking | each slice's shared top-switch n-well within 0.3 V of max(VCCD, PADP, PADN) over the sweep; every top-switch gate within 0.3 V of its well when VCCD = 0 V; every thin-oxide terminal pair ≤ 1.98 V in the unpowered state (gate-referenced and channel pairs only: see the amendment of 2026-11-23 below); a 1 ms ramp of VCCD and VDDIO from 0 to nominal and back, with the pad held at 1.25 V, shows no pad-current excursion above ±1 mA | same corners, DC sweep plus one ramp transient |
 
 These rows are measurable by DC and transient simulation of the driver with
 the pad cell, then post-layout; silicon confirms them in `measurements/`. They
@@ -478,8 +488,10 @@ This section changes no row, limit or verdict. It supersedes the statements in
 the two sections above that row P4a does not yet name the n+/p-substrate class.
 
 - **No unpowered-pad run on the current netlist.** `design/lvds_tx_analog.spice`
-  hashes `43c5adcf…`. The reports cited here ran `0a9d14f8…`, `4acd14d6…` or
-  the base-run netlist, so P4, P4a and P4b are unverified on the current design.
+  hashes `43c5adcf…`. The cited reports use the base-run netlist or earlier
+  DUTs including `1885eec5…` (#177 trace), `57d2db97…` (#174 ramp),
+  `4acd14d6…` (#271 and #262) and `0a9d14f8…` (#166 resize).
+  P4, P4a and P4b remain unverified on the current design.
 - **P4 has a recorded FAIL** ([P4 current evidence](#p4-current-evidence)). The
   ±20 µA target is unchanged.
 - **Grid coverage.** The historical base run's Sweep B graded all ten corners
@@ -507,11 +519,6 @@ the two sections above that row P4a does not yet name the n+/p-substrate class.
   `XMBN2`, `XMNS`, `XMQTA`, `XMQTB`, the predriver output stages, the
   isolation transmission gates and their four control inverters, the source
   switch and its floating-well network, and `XMESD`.
-- **Corrections to the Decision section.** The bottom-switch gates are not held
-  low when unpowered: `XMGNA` and `XMGNB` tie them to their slice's BOT node.
-  Item 4 (the current source needs no measure) does not hold: `XMQTA`/`XMQTB`
-  connect the pads to TOP, and `XMPS`'s bulk is the floating well `XMPW`.
-  Each of the four slices has its own top-switch well.
 
 ### P4b terminal-pair evidence
 
