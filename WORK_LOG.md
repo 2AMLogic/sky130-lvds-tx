@@ -4,9 +4,25 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ## Archives
 
+- [2026-11](work_log/WORK_LOG_2026-11.md)
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
 ## Entries
+
+### 2026-12-31
+
+- **PR #234**: docs(spec): widen row P4a's junction list to name n+/p-substrate
+- **PR #386**: Remove the unused bits argument from bit_sample in the driver eye probe
+- **PR #387**: Verify the serializer response and GDS with one place-and-route run
+- **PR #385**: Use one report path per E6 and E7 coverage bench
+- **PR #382**: Inline lowercase comparisons in the CMFB probe generator
+- **PR #383**: Remove unused inputs from E7 measurement card helpers
+- **Issue #211** (closed): spec: row P4a's junction enumeration does not name the n+/p-substrate class the bench grades under it
+- **Issue #368** (closed): Remove the unused bits argument from bit_sample in the driver eye probe
+- **Issue #376** (closed): Reuse one serializer place-and-route run for both freshness checks
+- **Issue #369** (closed): Simplify E6 and E7 coverage loading to one report path per bench
+- **Issue #377** (closed): Inline the redundant _fold wrapper in the CMFB probe generator
+- **Issue #374** (closed): Narrow the E7 generator inputs for top-level measurement cards
 
 ### 2026-12-30
 
@@ -356,8 +372,4 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 - **PR #72**: feat: cite klt lvs reports for T1 item 4 on both partitions
 - **Issue #49** (closed): T1 item 4 prerequisite (digital): diagnose and fix the VNB power.inconsistent_pin_net finding in the routed serializer
 - **PR #71**: docs: record digital LVS r2 report with power_connectivity match
-
-### 2026-11-01
-
-- **PR #69**: Bump Repo Skills 0.24.7 -> 0.25.1
 
