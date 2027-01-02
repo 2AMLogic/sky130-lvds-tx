@@ -36,6 +36,7 @@ WIN_FIRST, WIN_LAST = 127, 253
 WINDOW_START, WINDOW_STOP = (WIN_FIRST + 1) * UI, (WIN_LAST + 2) * UI
 FIXED_PHASE = 360e-12          # gen_bench.py's committed sample phase
 HISTORY = 6                    # bits printed before each measured bit
+LOOKAHEAD = 2                  # bits printed after each measured bit
 PAD_VOLTAGE_TOLERANCE_V = 10e-6  # compared rows are rounded to 1 µV
 TRACE_VECTORS = [
     "v(d0)", "v(d1)", "v(clk)",
@@ -67,21 +68,14 @@ FIXED_ROW_VECTORS = ("v(xtx.xdrv.pgm)", "v(xtx.xdrv.ngm)",
                      "v(xtx.xdrv.xsl_main.top)", "v(xtx.xdrv.xsl_main.bot)")
 LEGS = ("base", "resized")
 KLT_REQUESTS = {"nom": "request-nominal-1g.json", "trace": "request-trace-1g.json"}
+STIM_META = "stim_meta_1g.json"
 BENCH_FILES = ("driver_tran_1g.spice", "prbs7_stim_1g.spice",
-               "request-nominal-1g.json", "stim_meta_1g.json")
+               "request-nominal-1g.json", STIM_META)
 P5 = "sky130_fd_pr__pfet_g5v0d10v5"
 N5 = "sky130_fd_pr__nfet_g5v0d10v5"
 P1 = "sky130_fd_pr__pfet_01v8"
 N1 = "sky130_fd_pr__nfet_01v8"
 SLICE = "xtx.xdrv.xsl_main."
-
-
-def prbs7_bits():
-    period, state = [], 0x01
-    for _ in range(127):
-        period.append((state >> 6) & 1)
-        state = ((state << 1) | (((state >> 6) ^ (state >> 5)) & 1)) & 0x7F
-    return [period[i % 127] for i in range(256)]
 
 
 def sha256(path):
@@ -96,6 +90,22 @@ def read_json(path):
     opener = gzip.open if str(path).endswith(".gz") else open
     with opener(path, "rt") as stream:
         return json.load(stream)
+
+
+def stimulus_bits(run_dir, leg):
+    """Read the bit labels saved with this leg's captures by prepare."""
+    path = run_dir / leg / "sim/driver-tran" / STIM_META
+    if not path.is_file():
+        raise ValueError(f"{leg}: missing stimulus metadata {path}")
+    meta = read_json(path)
+    bits = meta.get("bits") if isinstance(meta, dict) else None
+    if not isinstance(bits, list) or any(type(b) is not int or b not in (0, 1) for b in bits):
+        raise ValueError(f"{path}: expected 'bits' to be a list of binary integers")
+    if len(bits) <= WIN_LAST + LOOKAHEAD:
+        raise ValueError(f"{path}: bit history requires stimulus through index {WIN_LAST + LOOKAHEAD}")
+    if set(bits[WIN_FIRST:WIN_LAST + 1]) != {0, 1}:
+        raise ValueError(f"{path}: eye height requires both zeros and ones in the measurement window")
+    return bits
 
 
 def trace_request(wave_request):
@@ -440,7 +450,7 @@ def bathtub(wave, bits, start_ps=500, stop_ps=1000, step_ps=25):
 def history(bits, i, n=HISTORY):
     """The n bits before bit i, bit i, and the two after, as a string."""
     return ("".join(str(bits[j]) for j in range(i - n, i)) + "|"
-            + str(bits[i]) + "|" + "".join(str(bits[j]) for j in range(i + 1, i + 3)))
+            + str(bits[i]) + "|" + "".join(str(bits[j]) for j in range(i + 1, i + 1 + LOOKAHEAD)))
 
 
 def pearson(xs, ys):
@@ -620,7 +630,9 @@ def current_analysis(run_dir, leg, bits, centre, c_load=1e-12):
 
 def cmd_analyse(args):
     run_dir = Path(args.out)
-    bits = prbs7_bits()
+    bits = stimulus_bits(run_dir, "base")
+    if bits != stimulus_bits(run_dir, "resized"):
+        raise ValueError(f"base and resized stimulus sequences differ in {STIM_META}")
     legs = {leg: leg_analysis(run_dir, leg, bits) for leg in LEGS}
     paired = {}
     for label in ("fixed", "centred"):

@@ -416,8 +416,10 @@ Inventory: `verification/signoff/item-9-inventory.json`; envelopes
 manifest cites the latest), produced by `klt signoff --attest 9` at the pinned
 klt (`0.10.0` since #181, envelope `r30`; `0.9.1` before). `r31`
 (#169) added the SDF-annotated serializer requests and the fault-injected
-routed netlist ([`flow/serializer/SDF.md`](../flow/serializer/SDF.md)); the current
-revision is `r34` (#368), which re-hashes the eye probe and its tests. Its `cold_start`
+routed netlist ([`flow/serializer/SDF.md`](../flow/serializer/SDF.md)). The current
+revision, `r35` (#388), covers the eye probe and its tests. The probe now
+checks that both captures carry the same stimulus bits before using them
+to group samples and label bit histories. The inventory's `cold_start`
 (`verification/signoff/cold-start.sh`) is `local_only`, so CI re-hashes the
 inventoried files but does not re-run it.
 

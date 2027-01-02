@@ -137,6 +137,8 @@ class CaptureValidationTests(unittest.TestCase):
         self.addCleanup(scratch.cleanup)
         self.root = Path(scratch.name)
         self.output = self.root / "analysis.json"
+        # A single measured one, with markers at the two ends of the histories.
+        self.bits = bits_with([121, 127, 255])
 
     def bench(self, leg):
         return self.root / leg / "sim/driver-tran"
@@ -145,6 +147,7 @@ class CaptureValidationTests(unittest.TestCase):
         bench = self.bench(leg)
         nom = bench / "out-nom"
         nom.mkdir(parents=True)
+        (bench / "stim_meta_1g.json").write_text(json.dumps({"bits": self.bits}))
         shutil.copyfile(RESULTS / f"report-{leg}-1g.json.gz", nom / "report.json.gz")
         trace = bench / "out-trace/tt"
         trace.mkdir(parents=True)
@@ -182,7 +185,7 @@ class CaptureValidationTests(unittest.TestCase):
 
     def test_balance_uses_the_main_steering_and_load_terms_at_each_pad(self):
         self.current("base")
-        result = eye_loss.current_analysis(self.root, "base", eye_loss.prbs7_bits(), 0.96 * UI)
+        result = eye_loss.current_analysis(self.root, "base", self.bits, 0.96 * UI)
         for row in result["per_bit"]:
             self.assertAlmostEqual(row["partial_balance_p_a"], 1.25e-3)
             self.assertAlmostEqual(row["partial_balance_n_a"], 0.25e-3)
@@ -227,12 +230,53 @@ class CaptureValidationTests(unittest.TestCase):
         for leg in eye_loss.LEGS:
             self.assertEqual(len(result["current_probe"][leg]["per_bit"]), 127)
 
+    def test_saved_bits_drive_eye_grouping_histories_and_current_selection(self):
+        for leg in eye_loss.LEGS:
+            self.current(leg, self.trace(leg, 128 * UI, 255 * UI))
+        eye_loss.main(["analyse", str(self.root), str(self.output), "--current-probe"])
+        result = eye_loss.read_json(self.output)
+        for leg in eye_loss.LEGS:
+            trace = result["legs"][leg]
+            for phase in ("fixed", "centred"):
+                self.assertEqual(trace[phase]["from_waveform"]["low_one"]["bit"], 127)
+            currents = result["current_probe"][leg]["per_bit"]
+            for rows in (trace["per_bit"], currents):
+                self.assertEqual(len(rows), 127)
+                self.assertEqual([r["value"] for r in rows], self.bits[127:254])
+                self.assertEqual(rows[0]["history"], "100000|1|00")
+                self.assertEqual(rows[-1]["history"], "000000|0|01")
+            self.assertEqual(currents[0]["on_p_a"], 4e-3)
+            self.assertEqual(currents[1]["on_p_a"], 2e-3)
+
+    def test_invalid_stimulus_cannot_replace_evidence(self):
+        for leg in eye_loss.LEGS:
+            self.trace(leg, 128 * UI, 255 * UI)
+        self.output.write_text("prior evidence")
+        path = self.bench("resized") / "stim_meta_1g.json"
+        path.unlink()
+        for case, meta, problem in (
+            ("missing file", None, "missing stimulus"),
+            ("missing bits", {}, "binary"),
+            ("string", {"bits": "01" * 128}, "binary"),
+            ("boolean", {"bits": self.bits[:-1] + [True]}, "binary"),
+            ("nonbinary", {"bits": self.bits[:-1] + [2]}, "binary"),
+            ("short history", {"bits": self.bits[:-1]}, "history"),
+            ("no measured one", {"bits": bits_with([121, 255])}, "both"),
+            ("different history", {"bits": self.bits[:-1] + [0]}, "differ"),
+        ):
+            with self.subTest(case=case):
+                if meta is not None:
+                    path.write_text(json.dumps(meta))
+                with self.assertRaisesRegex(ValueError, problem):
+                    eye_loss.main(["analyse", str(self.root), str(self.output)])
+                self.assertEqual(self.output.read_text(), "prior evidence")
+
     def test_late_start_in_current_capture_is_rejected(self):
         path = self.bench("resized") / "out-current/waveform.raw"
         path.parent.mkdir(parents=True)
         path.write_text("Variables:\n0 time time\nValues:\n0 1.285e-7\n1 2.55e-7\n")
         with self.assertRaisesRegex(ValueError, "capture must span"):
-            eye_loss.current_analysis(self.root, "resized", eye_loss.prbs7_bits(), 0.96 * UI)
+            eye_loss.current_analysis(self.root, "resized", self.bits, 0.96 * UI)
 
     def test_prepare_refuses_a_directory_holding_an_earlier_comparison(self):
         self.current("base")
