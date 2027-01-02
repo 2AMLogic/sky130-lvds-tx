@@ -247,7 +247,10 @@ record**, produced by the regeneration command below. Never hand-edit it.
     lowercase comparisons inlined. Revision 34 (issue #368) re-attests after the
     unused `bits` argument was removed from `bit_sample` in `eye_loss.py` and
     its test; the inventory is unchanged and its cold start passed, run with
-    `KLT_SIM_BACKEND=batch`.
+    `KLT_SIM_BACKEND=batch`. Revision 35 (issue #388) updates only the hashes
+    of `eye_loss.py` and its tests. The paired E9 probe now reads the bits
+    saved with each capture. The cold start passed with the three-corner
+    analog smoke on the local backend using ngspice 46.
     When an inventoried file changes, keep the earlier envelopes and commit
     a new attestation with a message explaining why it changed.
     The #177 envelopes superseded in that branch are archived under
